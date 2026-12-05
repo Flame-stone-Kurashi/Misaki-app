@@ -52,13 +52,122 @@
     }
 
     /* ==========================================
-       16:9 橫向 Visual Novel 雙層舞台（底層背景 + 獨立立繪）
+       獨立頂部工具列（位於舞台上方，完全唔遮立繪與背景）
+       ========================================== */
+    .top-toolbar {
+      flex: 0 0 auto;
+      background-color: #0b0e17;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 20;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #151b2b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 3.5px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: #f1f5f9;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--emerald);
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .status-pill.speaking .status-dot {
+      background-color: var(--pink);
+      transform: scale(1.25);
+    }
+
+    .status-pill.loading .status-dot {
+      background-color: var(--vn-gold);
+      animation: pulseDot 0.8s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1.1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    .hud-btn {
+      background: #151b2b;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+      padding: 3.5px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hud-btn.active {
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+    }
+
+    .hud-btn.ai-on {
+      background: linear-gradient(135deg, rgba(219, 39, 119, 0.9), rgba(147, 51, 234, 0.9));
+      border-color: rgba(251, 207, 232, 0.65);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .quota-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #151b2b;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+      padding: 3.5px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ==========================================
+       16:9 橫向 Visual Novel 雙層舞台（純淨背景 + 完整立繪）
        ========================================== */
     .vn-stage {
       flex: 0 0 auto;
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 46dvh;
+      max-height: 44dvh;
       position: relative;
       background: linear-gradient(135deg, #1e2638 0%, #121724 100%);
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -81,9 +190,7 @@
     .stage-overlay {
       position: absolute;
       inset: 0;
-      background:
-        linear-gradient(to bottom, rgba(9, 11, 16, 0.62) 0%, rgba(9, 11, 16, 0) 34%),
-        linear-gradient(to top, rgba(16, 20, 30, 0.85) 0%, rgba(16, 20, 30, 0) 26%);
+      background: linear-gradient(to top, rgba(16, 20, 30, 0.72) 0%, rgba(16, 20, 30, 0) 24%);
       z-index: 3;
       pointer-events: none;
     }
@@ -93,7 +200,7 @@
       bottom: -2%;
       left: 50%;
       transform: translateX(-50%);
-      height: 94%;
+      height: 96%;
       aspect-ratio: 3 / 4;
       display: flex;
       align-items: flex-end;
@@ -117,109 +224,6 @@
       object-position: bottom center;
       filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
       user-select: none;
-    }
-
-    /* 頂部 HUD 工具列 */
-    .hud-bar {
-      position: absolute;
-      top: 7px;
-      left: 8px;
-      right: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      z-index: 10;
-    }
-
-    .hud-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .hud-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(11, 15, 25, 0.82);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 4px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      color: #f1f5f9;
-      white-space: nowrap;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--emerald);
-      transition: transform 0.2s, background-color 0.2s;
-    }
-
-    .status-pill.speaking .status-dot {
-      background-color: var(--pink);
-      transform: scale(1.25);
-    }
-
-    .hud-btn {
-      background: rgba(11, 15, 25, 0.84);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #f8fafc;
-      padding: 4px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      white-space: nowrap;
-    }
-
-    .hud-btn:active {
-      transform: scale(0.95);
-    }
-
-    .hud-btn.active {
-      border-color: rgba(52, 211, 153, 0.55);
-      color: #a7f3d0;
-    }
-
-    .hud-btn.ai-on {
-      background: linear-gradient(135deg, rgba(219, 39, 119, 0.88), rgba(147, 51, 234, 0.88));
-      border-color: rgba(251, 207, 232, 0.65);
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    .quota-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(11, 15, 25, 0.84);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(251, 191, 36, 0.38);
-      color: #fde68a;
-      padding: 4px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      cursor: pointer;
-      white-space: nowrap;
     }
 
     .scene-tag {
@@ -493,6 +497,15 @@
 
     @media (orientation: landscape) and (max-height: 540px) {
       .game-shell { max-width: 100%; }
+      .top-toolbar {
+        position: absolute;
+        top: 6px;
+        left: 10px;
+        right: 10px;
+        background: rgba(11, 14, 23, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+      }
       .vn-stage {
         position: absolute;
         inset: 0;
@@ -507,7 +520,7 @@
         right: 12px;
         bottom: 54px;
         width: 56%;
-        max-height: 82%;
+        max-height: 76%;
         z-index: 15;
         padding: 0;
       }
@@ -524,7 +537,7 @@
 
     .toast {
       position: fixed;
-      top: 66px;
+      top: 76px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(12, 16, 26, 0.96);
@@ -700,8 +713,8 @@
     }
 
     .quota-box {
-      background: rgba(251, 191, 36, 0.08);
-      border: 1px solid rgba(251, 191, 36, 0.3);
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.3);
       border-radius: 9px;
       padding: 8px 10px;
       display: flex;
@@ -709,7 +722,7 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 12px;
-      color: #fde68a;
+      color: #a7f3d0;
     }
 
     .log-item {
@@ -726,33 +739,31 @@
 </head>
 <body>
   <div class="game-shell">
-    <!-- 上半部：16:9 橫向 Visual Novel 雙層舞台 -->
-    <header class="vn-stage">
-      <div class="hud-bar">
-        <!-- 第一行：語音模式切換＋即時額度＋系統功能 -->
-        <div class="hud-row">
-          <div class="hud-group">
-            <div class="status-pill" id="statusPill">
-              <span class="status-dot"></span>
-              <span id="statusText">待機中</span>
-            </div>
-            <button class="hud-btn" id="aiVoiceToggleBtn" type="button" title="一撳切換 AI 單一聲線或免費系統語音">🤖 AI聲: 關</button>
-            <button class="quota-pill" id="hudQuotaBtn" type="button" title="點擊刷新可用額度">💎 額度: 未連接</button>
+    <!-- 獨立頂部工具列：唔會遮住任何人物與背景 -->
+    <div class="top-toolbar">
+      <div class="hud-row">
+        <div class="hud-group">
+          <div class="status-pill" id="statusPill">
+            <span class="status-dot"></span>
+            <span id="statusText">待機中</span>
           </div>
-          <div class="hud-group">
-            <button class="hud-btn active" id="autoReadBtn" type="button">🔊 自動讀</button>
-            <button class="hud-btn" id="switchSceneBtn" type="button">🏞️ 場景</button>
-            <button class="hud-btn" id="assetBtn" type="button">🖼️ 素材</button>
-            <button class="hud-btn" id="logBtn" type="button">📜 履歷</button>
-            <button class="hud-btn" id="settingsBtn" type="button">⚙️</button>
-          </div>
+          <button class="hud-btn" id="aiVoiceToggleBtn" type="button" title="一撳切換 AI 單一聲線或免費系統語音">🆓 AI聲: 關</button>
+          <button class="quota-pill" id="hudQuotaBtn" type="button" title="顯示本月免費估算剩餘點數，點擊前往官網核對">💎 免費剩餘 ~8,000點</button>
+        </div>
+        <div class="hud-group">
+          <button class="hud-btn active" id="autoReadBtn" type="button">🔊 自動讀</button>
+          <button class="hud-btn" id="switchSceneBtn" type="button">🏞️ 場景</button>
+          <button class="hud-btn" id="assetBtn" type="button">🖼️ 素材</button>
+          <button class="hud-btn" id="logBtn" type="button">📜 履歷</button>
+          <button class="hud-btn" id="settingsBtn" type="button">⚙️</button>
         </div>
       </div>
+    </div>
 
-      <!-- 圖層 1：獨立橫向背景 -->
+    <!-- 上半部：16:9 橫向 Visual Novel 純淨雙層舞台 -->
+    <header class="vn-stage">
       <img id="bgImg" class="bg-layer" alt="場景背景" />
 
-      <!-- 圖層 2：獨立去背人物立繪 -->
       <div class="char-wrapper" id="charWrapper">
         <img id="charImg" class="char-sprite" alt="美咲立繪" />
       </div>
@@ -792,7 +803,6 @@
         <div class="vn-text" id="followupLineText" style="color:#e2e8f0;font-size:13.5px;"></div>
       </section>
 
-      <!-- 遊戲分歧選項 -->
       <section class="vn-choices" id="choicesContainer"></section>
     </main>
 
@@ -806,7 +816,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- 隱藏檔案選擇器 -->
   <input type="file" id="bg1Input" accept="image/*" style="display:none;" />
   <input type="file" id="bg2Input" accept="image/*" style="display:none;" />
   <input type="file" id="spriteFileInput" accept="image/*" style="display:none;" />
@@ -903,19 +912,21 @@
         <button type="button" id="closeSettingsBtn" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
       </div>
 
-      <!-- 一、AI 單一聲線（Fish Audio）設定 -->
       <div class="setting-card">
         <div class="toggle-row">
           <div>
             <div style="font-size:13px;font-weight:700;color:#f9a8d4;">🤖 AI 單一聲線模式（Fish Audio）</div>
-            <div style="font-size:11px;color:#94a3b8;">開啟後廣東話與日文使用同一把甜美聲線</div>
+            <div style="font-size:11px;color:#94a3b8;">已啟用平行預載加速，重播同一句免扣額度</div>
           </div>
           <button type="button" class="switch-pill" id="modalAiSwitchBtn">已關閉</button>
         </div>
 
         <div class="quota-box">
-          <span id="modalQuotaDetail">💎 可用額度：未輸入 API Key</span>
-          <button type="button" id="refreshQuotaBtn" style="background:rgba(251,191,36,0.2);border:1px solid rgba(251,191,36,0.45);color:#fde68a;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">🔄 刷新</button>
+          <span id="modalQuotaDetail">💎 本月免費估算剩餘：~8,000 / 8,000 點</span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" id="resetQuotaBtn" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;border-radius:6px;padding:3px 7px;font-size:11px;cursor:pointer;">歸零重計</button>
+            <a href="https://fish.audio/zh-CN/app/billing/" target="_blank" rel="noopener" style="background:rgba(52,211,153,0.2);border:1px solid rgba(52,211,153,0.45);color:#a7f3d0;border-radius:6px;padding:3px 7px;font-size:11px;text-decoration:none;">官網帳單 ↗</a>
+          </div>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:4px;">
@@ -939,7 +950,6 @@
         </div>
       </div>
 
-      <!-- 二、免費瀏覽器系統語音備用設定 -->
       <div class="setting-card">
         <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">🆓 免費系統語音設定（關閉 AI 聲時使用）</div>
         <div style="display:flex;flex-direction:column;gap:4px;">
@@ -960,9 +970,6 @@
   </div>
 
   <script>
-    /* ==========================================
-       1. 獨立圖層與 7 款表情立繪引擎
-       ========================================== */
     const bgImg = document.getElementById('bgImg');
     const charImg = document.getElementById('charImg');
     const sceneTag = document.getElementById('sceneTag');
@@ -1022,7 +1029,7 @@
       ctx.fillText('美咲立繪位置', 180, 255);
       ctx.font = '14px sans-serif';
       ctx.fillStyle = '#cbd5e1';
-      ctx.fillText('請按右上角「🖼️ 素材」載入', 180, 285);
+      ctx.fillText('請按頂部「🖼️ 素材」載入', 180, 285);
       return c.toDataURL('image/png');
     }
 
@@ -1330,9 +1337,6 @@
       charImg.src = getBaseSprite();
     }
 
-    /* ==========================================
-       2. Visual Novel 打字機對話引擎 + 多情緒劇本庫
-       ========================================== */
     const chatLineText = document.getElementById('chatLineText');
     const jpSentence = document.getElementById('jpSentence');
     const jpRomaji = document.getElementById('jpRomaji');
@@ -1562,9 +1566,6 @@
       presentVnTurn(nextData, true);
     }
 
-    /* ==========================================
-       3. 雙模式語音引擎（AI 單一聲線 Fish Audio / 免費系統語音）
-       ========================================== */
     const statusPill = document.getElementById('statusPill');
     const statusText = document.getElementById('statusText');
     const autoReadBtn = document.getElementById('autoReadBtn');
@@ -1583,18 +1584,22 @@
     let fishApiKey = '';
     let fishModel = 's3-pro-free';
     let fishVoiceId = '';
+    let usedCreditsEst = 0;
     let allVoices = [];
     let selectedCantoVoiceURI = '';
     let selectedJpVoiceURI = '';
     let speechSessionId = 0;
     let activeAudioEl = null;
+
     const aiAudioCache = new Map();
+    const aiPendingPromises = new Map();
 
     try {
       useAiVoice = localStorage.getItem('misaki_use_ai_voice') === 'true';
       fishApiKey = localStorage.getItem('misaki_fish_api_key') || '';
       fishModel = localStorage.getItem('misaki_fish_model') || 's3-pro-free';
       fishVoiceId = localStorage.getItem('misaki_fish_voice_id') || '';
+      usedCreditsEst = Number(localStorage.getItem('misaki_fish_used_est') || '0') || 0;
       selectedCantoVoiceURI = localStorage.getItem('misaki_canto_voice') || '';
       selectedJpVoiceURI = localStorage.getItem('misaki_jp_voice') || '';
     } catch (e) {}
@@ -1602,6 +1607,30 @@
     fishApiKeyInput.value = fishApiKey;
     fishModelSelect.value = fishModel;
     fishVoiceIdInput.value = fishVoiceId;
+
+    function updateQuotaDisplay() {
+      const freeLimit = 8000;
+      const remain = Math.max(0, freeLimit - usedCreditsEst);
+      if (!fishApiKey.trim()) {
+        hudQuotaBtn.textContent = '💎 額度: 未設Key';
+        modalQuotaDetail.textContent = '💎 請先貼上 Fish Audio API Key';
+        return;
+      }
+      if (fishModel === 's3-pro-free') {
+        hudQuotaBtn.textContent = `💎 免費測試 (~${usedCreditsEst}點)`;
+        modalQuotaDetail.textContent = `💎 s3-pro-free 免費測試中 ｜ 估算剩餘 ~${remain.toLocaleString()} / 8,000 點`;
+      } else {
+        hudQuotaBtn.textContent = `💎 剩餘 ~${remain.toLocaleString()}點`;
+        modalQuotaDetail.textContent = `💎 本月免費估算剩餘：~${remain.toLocaleString()} / 8,000 點`;
+      }
+    }
+
+    function recordEstimatedUsage(text) {
+      const bytes = new TextEncoder().encode(text).length;
+      usedCreditsEst += Math.max(10, bytes * 15);
+      try { localStorage.setItem('misaki_fish_used_est', String(usedCreditsEst)); } catch (e) {}
+      updateQuotaDisplay();
+    }
 
     function updateAiModeUI() {
       if (useAiVoice) {
@@ -1615,6 +1644,7 @@
         modalAiSwitchBtn.classList.remove('enabled');
         modalAiSwitchBtn.textContent = '已關閉（用免費聲）';
       }
+      updateQuotaDisplay();
     }
 
     updateAiModeUI();
@@ -1639,86 +1669,23 @@
         } catch (e) {}
         activeAudioEl = null;
       }
-      setSpeakingUI(false, '待機中');
+      setSpeakingUI('idle', '待機中');
     }
 
-    function setSpeakingUI(active, label = '待機中') {
+    function setSpeakingUI(state, label = '待機中') {
       statusText.textContent = label;
-      if (active) {
+      statusPill.classList.remove('speaking', 'loading');
+      if (state === 'speaking') {
         statusPill.classList.add('speaking');
         startCharSpeak();
+      } else if (state === 'loading') {
+        statusPill.classList.add('loading');
+        stopCharSpeak();
       } else {
-        statusPill.classList.remove('speaking');
         stopCharSpeak();
       }
     }
 
-    // 查詢 Fish Audio 可用額度（同時檢查免費月費點數包及储值 Credit）
-    async function refreshFishQuota(silent = false) {
-      const key = (fishApiKeyInput.value || fishApiKey).trim();
-      if (!key) {
-        hudQuotaBtn.textContent = '💎 額度: 未設Key';
-        modalQuotaDetail.textContent = '💎 可用額度：請先貼上 API Key';
-        if (!silent) showToast('請先喺 ⚙️ 設定貼上 Fish Audio API Key');
-        return;
-      }
-
-      hudQuotaBtn.textContent = '💎 查詢中...';
-      try {
-        const headers = { 'Authorization': `Bearer ${key}` };
-        const [creditRes, pkgRes] = await Promise.allSettled([
-          fetch('https://api.fish.audio/wallet/self/api-credit?check_free_credit=true', { headers }),
-          fetch('https://api.fish.audio/wallet/self/package', { headers })
-        ]);
-
-        let hudLabel = '';
-        let detailParts = [];
-
-        if (pkgRes.status === 'fulfilled' && pkgRes.value.ok) {
-          const pkg = await pkgRes.value.json();
-          if (typeof pkg.balance === 'number' && typeof pkg.total === 'number' && pkg.total > 0) {
-            hudLabel = `💎 ${pkg.balance.toLocaleString()}/${pkg.total.toLocaleString()}點`;
-            detailParts.push(`月費點數: ${pkg.balance.toLocaleString()} / ${pkg.total.toLocaleString()}`);
-          }
-        }
-
-        if (creditRes.status === 'fulfilled' && creditRes.value.ok) {
-          const cr = await creditRes.value.json();
-          const creditNum = parseFloat(cr.credit || '0');
-          if (!hudLabel) {
-            hudLabel = `💎 $${creditNum.toFixed(2)}`;
-          }
-          detailParts.push(`錢包餘額: $${creditNum.toFixed(3)}`);
-          if (cr.has_free_credit) {
-            detailParts.push('含免費試用額度');
-          }
-        }
-
-        if (detailParts.length > 0) {
-          hudQuotaBtn.textContent = hudLabel;
-          modalQuotaDetail.textContent = `💎 ${detailParts.join(' ｜ ')}`;
-          if (!silent) showToast('已更新最新可用額度！');
-        } else {
-          const status = creditRes.status === 'fulfilled' ? creditRes.value.status : 0;
-          if (status === 401) {
-            hudQuotaBtn.textContent = '💎 Key無效';
-            modalQuotaDetail.textContent = '❌ API Key 無效或已過期';
-          } else {
-            hudQuotaBtn.textContent = '💎 額度: 查詢受限';
-            modalQuotaDetail.textContent = '⚠️ 瀏覽器跨域限制或網絡異常，請直接試聽測試';
-          }
-        }
-      } catch (err) {
-        hudQuotaBtn.textContent = '💎 額度: 離線/受限';
-        modalQuotaDetail.textContent = '⚠️ 無法連線查詢額度（本機檔案可能受 CORS 限制）';
-      }
-    }
-
-    if (fishApiKey) {
-      refreshFishQuota(true);
-    }
-
-    // 切換使用／不使用 AI 語音
     function toggleAiVoiceMode() {
       const nextState = !useAiVoice;
       if (nextState && !fishApiKey.trim()) {
@@ -1730,7 +1697,7 @@
       try { localStorage.setItem('misaki_use_ai_voice', String(useAiVoice)); } catch (e) {}
       updateAiModeUI();
       stopAllAudio();
-      showToast(useAiVoice ? '已開啟 AI 單一聲線（粵日同聲）✨' : '已切換為免費系統語音 🆓');
+      showToast(useAiVoice ? '已開啟 AI 單一聲線（平行預載加速）✨' : '已切換為免費系統語音 🆓');
     }
 
     aiVoiceToggleBtn.addEventListener('click', toggleAiVoiceMode);
@@ -1747,28 +1714,35 @@
       useAiVoice = !useAiVoice;
       try { localStorage.setItem('misaki_use_ai_voice', String(useAiVoice)); } catch (e) {}
       updateAiModeUI();
-      if (useAiVoice) refreshFishQuota(true);
     });
 
     hudQuotaBtn.addEventListener('click', () => {
-      if (!fishApiKey) {
-        settingsModal.classList.add('open');
-      } else {
-        refreshFishQuota(false);
-      }
+      settingsModal.classList.add('open');
     });
-    document.getElementById('refreshQuotaBtn').addEventListener('click', () => refreshFishQuota(false));
 
-    // Fish Audio 單一段落播放（帶快取）
-    async function speakWithFishAudio(text, speed, sessionId) {
-      if (!text || sessionId !== speechSessionId) return false;
+    document.getElementById('resetQuotaBtn').addEventListener('click', () => {
+      usedCreditsEst = 0;
+      try { localStorage.setItem('misaki_fish_used_est', '0'); } catch (e) {}
+      updateQuotaDisplay();
+      showToast('已重置本月估算點數計數器');
+    });
+
+    function fetchFishAudioUrl(text, speed) {
+      if (!text || !fishApiKey.trim()) return Promise.reject(new Error('NO_KEY'));
       const cacheKey = `${fishModel}|${fishVoiceId}|${speed}|${text}`;
-      let audioUrl = aiAudioCache.get(cacheKey);
 
-      if (!audioUrl) {
+      if (aiAudioCache.has(cacheKey)) {
+        return Promise.resolve(aiAudioCache.get(cacheKey));
+      }
+      if (aiPendingPromises.has(cacheKey)) {
+        return aiPendingPromises.get(cacheKey);
+      }
+
+      const reqPromise = (async () => {
         const bodyPayload = {
           text: text,
           format: 'mp3',
+          mp3_bitrate: 64,
           prosody: { speed: speed }
         };
         if (fishVoiceId.trim()) {
@@ -1790,12 +1764,19 @@
         }
 
         const blob = await res.blob();
-        if (sessionId !== speechSessionId) return false;
-        audioUrl = URL.createObjectURL(blob);
-        aiAudioCache.set(cacheKey, audioUrl);
-        refreshFishQuota(true);
-      }
+        const url = URL.createObjectURL(blob);
+        aiAudioCache.set(cacheKey, url);
+        recordEstimatedUsage(text);
+        return url;
+      })().finally(() => {
+        aiPendingPromises.delete(cacheKey);
+      });
 
+      aiPendingPromises.set(cacheKey, reqPromise);
+      return reqPromise;
+    }
+
+    function playAudioUrl(audioUrl, sessionId) {
       return new Promise((resolve) => {
         if (sessionId !== speechSessionId) {
           resolve(false);
@@ -1817,7 +1798,6 @@
       });
     }
 
-    // 瀏覽器內置免費語音系統
     function populateVoices() {
       if (!('speechSynthesis' in window)) return;
       allVoices = window.speechSynthesis.getVoices();
@@ -1893,49 +1873,62 @@
       });
     }
 
-    async function speakUnifiedSegment(text, langType, rate, sessionId) {
-      if (useAiVoice && fishApiKey.trim()) {
+    async function speakWithPrefetchedPromise(promiseObj, text, langType, rate, sessionId) {
+      if (useAiVoice && fishApiKey.trim() && promiseObj) {
         try {
-          setSpeakingUI(true, langType === 'ja' ? 'AI 讀日文中...' : 'AI 講廣東話中...');
-          const ok = await speakWithFishAudio(text, rate, sessionId);
+          setSpeakingUI('loading', 'AI 準備聲線...');
+          const url = await promiseObj;
+          if (sessionId !== speechSessionId) return;
+          setSpeakingUI('speaking', langType === 'ja' ? 'AI 讀日文中...' : 'AI 講廣東話中...');
+          const ok = await playAudioUrl(url, sessionId);
           if (ok) return;
         } catch (err) {
           if (err.message === 'HTTP_401') {
-            showToast('API Key 無效，已自動改用免費系統語音');
+            showToast('API Key 無效，已改用免費系統語音');
           } else if (err.message === 'HTTP_402') {
             showToast('AI 額度已用完，已自動切換為免費系統語音');
             useAiVoice = false;
             try { localStorage.setItem('misaki_use_ai_voice', 'false'); } catch (e) {}
             updateAiModeUI();
-          } else {
-            showToast('AI 語音暫時無法連線，改用免費語音播放');
           }
         }
       }
       if (sessionId !== speechSessionId) return;
-      setSpeakingUI(true, langType === 'ja' ? `慢速讀日文 (${rate}x)...` : '講緊廣東話...');
+      setSpeakingUI('speaking', langType === 'ja' ? `慢速讀日文 (${rate}x)...` : '講緊廣東話...');
       await speakSegmentNative(text, langType, rate, sessionId);
     }
 
     async function playJapaneseOnly(jpText, rate = 0.8) {
       stopAllAudio();
       const sid = speechSessionId;
-      await speakUnifiedSegment(jpText, 'ja', rate, sid);
-      if (sid === speechSessionId) setSpeakingUI(false, '待機中');
+      const p = (useAiVoice && fishApiKey.trim()) ? fetchFishAudioUrl(jpText, rate) : null;
+      await speakWithPrefetchedPromise(p, jpText, 'ja', rate, sid);
+      if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
     }
 
     async function playFullTurn(data) {
       stopAllAudio();
       const sid = speechSessionId;
 
-      await speakUnifiedSegment(data.cantonese_chat, 'zh', 1.0, sid);
+      const seg1Text = data.cantonese_chat;
+      const seg2Text = data.japanese_demo;
+      const seg3Text = `${data.cantonese_meaning}。${data.cantonese_followup}`;
+
+      let p1 = null, p2 = null, p3 = null;
+      if (useAiVoice && fishApiKey.trim()) {
+        p1 = fetchFishAudioUrl(seg1Text, 1.0);
+        p2 = fetchFishAudioUrl(seg2Text, 0.85);
+        p3 = fetchFishAudioUrl(seg3Text, 1.0);
+      }
+
+      await speakWithPrefetchedPromise(p1, seg1Text, 'zh', 1.0, sid);
       if (sid !== speechSessionId) return;
 
-      await speakUnifiedSegment(data.japanese_demo, 'ja', 0.8, sid);
+      await speakWithPrefetchedPromise(p2, seg2Text, 'ja', 0.8, sid);
       if (sid !== speechSessionId) return;
 
-      await speakUnifiedSegment(`${data.cantonese_meaning}。${data.cantonese_followup}`, 'zh', 1.0, sid);
-      if (sid === speechSessionId) setSpeakingUI(false, '待機中');
+      await speakWithPrefetchedPromise(p3, seg3Text, 'zh', 1.0, sid);
+      if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
     }
 
     document.getElementById('btnReplayNorm').addEventListener('click', () => {
@@ -1974,7 +1967,7 @@
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     micBtn.addEventListener('click', () => {
       if (!SpeechRec || window.location.protocol === 'file:') {
-        showToast('本機檔案模式請直接用手機鍵盤語音輸入或打字～');
+        showToast('請直接用手機鍵盤語音輸入或打字～');
         textInput.focus();
         return;
       }
@@ -2013,7 +2006,6 @@
     document.getElementById('settingsBtn').addEventListener('click', () => {
       populateVoices();
       updateAiModeUI();
-      if (fishApiKey) refreshFishQuota(true);
       settingsModal.classList.add('open');
     });
     document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
@@ -2043,23 +2035,23 @@
 
     document.getElementById('saveVoiceBtn').addEventListener('click', () => {
       applySettingsFromInputs();
-      if (fishApiKey) refreshFishQuota(true);
       settingsModal.classList.remove('open');
-      showToast('已儲存語音與額度設定！');
+      showToast('已儲存語音設定！');
     });
 
     document.getElementById('testVoiceBtn').addEventListener('click', async () => {
       applySettingsFromInputs();
       stopAllAudio();
       const sid = speechSessionId;
-      await speakUnifiedSegment('哈囉，我係美咲呀！', 'zh', 1.0, sid);
+      const p1 = (useAiVoice && fishApiKey.trim()) ? fetchFishAudioUrl('哈囉，我係美咲呀！', 1.0) : null;
+      const p2 = (useAiVoice && fishApiKey.trim()) ? fetchFishAudioUrl('今日も一緒に頑張ろうね！', 0.85) : null;
+      await speakWithPrefetchedPromise(p1, '哈囉，我係美咲呀！', 'zh', 1.0, sid);
       if (sid === speechSessionId) {
-        await speakUnifiedSegment('今日も一緒に頑張ろうね！', 'ja', 0.85, sid);
+        await speakWithPrefetchedPromise(p2, '今日も一緒に頑張ろうね！', 'ja', 0.85, sid);
       }
-      if (sid === speechSessionId) setSpeakingUI(false, '待機中');
+      if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
     });
 
-    // 遊戲開場白
     presentVnTurn({
       emotion: 'happy',
       cantonese_chat: '哈囉！我啱啱喺東京中目黑買咗杯熱咖啡，隨時可以陪你輕鬆練日文！',
