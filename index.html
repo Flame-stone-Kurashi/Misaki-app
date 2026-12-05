@@ -903,22 +903,24 @@
         <button type="button" id="closeSettingsBtn" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
       </div>
 
+      <!-- 通用朗讀範圍（免費系統聲與 AI 聲同時適用） -->
+      <div class="setting-card">
+        <div style="font-size:13px;font-weight:700;color:#fde68a;">🎯 通用朗讀模式（系統聲與 AI 聲均適用）</div>
+        <select class="voice-select" id="aiScopeSelect">
+          <option value="pure_jp">🌸 廣東話純文字 ＋ 只讀日文（單一女聲最順暢）</option>
+          <option value="jp_only">⚡ 雙語朗讀（廣東話 ＋ 日文）</option>
+          <option value="all_single">🎀 全句 AI 單一聲線（僅開啟 AI 聲時）</option>
+        </select>
+        <div style="font-size:11px;color:#94a3b8;">揀「廣東話純文字 ＋ 只讀日文」時，即使使用免費系統語音亦只會用日文女聲讀出日文，唔會有兩把聲跳嚟跳去。</div>
+      </div>
+
       <div class="setting-card">
         <div class="toggle-row">
           <div>
             <div style="font-size:13px;font-weight:700;color:#f9a8d4;">🤖 AI 語音模式（Fish Audio）</div>
-            <div style="font-size:11px;color:#94a3b8;">單請求極速合成，重播同一句即時零延遲</div>
+            <div style="font-size:11px;color:#94a3b8;">超過 4 秒未回應自動轉系統語音，唔會白等</div>
           </div>
           <button type="button" class="switch-pill" id="modalAiSwitchBtn">已關閉</button>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11.5px;color:#cbd5e1;">配音朗讀範圍（預設純日文配音最順暢）</label>
-          <select class="voice-select" id="aiScopeSelect">
-            <option value="pure_jp">🌸 純日文配音：廣東話純文字 ＋ AI 讀日文（推薦）</option>
-            <option value="jp_only">⚡ 混合雙語：系統讀廣東話 ＋ AI 讀日文</option>
-            <option value="all_single">🎀 全句 AI 單一聲線（廣東話＋日文同聲）</option>
-          </select>
         </div>
 
         <div class="quota-box">
@@ -951,14 +953,14 @@
       </div>
 
       <div class="setting-card">
-        <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">🆓 免費系統語音設定（關閉 AI 聲或雙語重聽時使用）</div>
+        <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">🆓 免費系統語音設定（0 秒即時發聲）</div>
         <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11.5px;color:#cbd5e1;">廣東話聲線（粵語）</label>
-          <select class="voice-select" id="cantoVoiceSelect"></select>
+          <label style="font-size:11.5px;color:#cbd5e1;">日文聲線（純日文模式／預設主要發聲）</label>
+          <select class="voice-select" id="jpVoiceSelect"></select>
         </div>
         <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11.5px;color:#cbd5e1;">日文聲線（關閉 AI 聲時使用）</label>
-          <select class="voice-select" id="jpVoiceSelect"></select>
+          <label style="font-size:11.5px;color:#cbd5e1;">廣東話聲線（僅雙語朗讀模式使用）</label>
+          <select class="voice-select" id="cantoVoiceSelect"></select>
         </div>
       </div>
 
@@ -1582,7 +1584,7 @@
 
     let autoReadEnabled = true;
     let useAiVoice = false;
-    let aiScope = 'pure_jp'; // 預設 'pure_jp'（廣東話純文字＋AI讀日文），可選 'jp_only' 或 'all_single'
+    let aiScope = 'pure_jp'; // 通用朗讀模式：'pure_jp'（廣東話純文字＋只讀日文） / 'jp_only'（雙語朗讀） / 'all_single'
     let fishApiKey = '';
     let fishModel = 's3-pro-free';
     let fishVoiceId = '';
@@ -1650,7 +1652,7 @@
         modalAiSwitchBtn.textContent = '已開啟（用 AI 聲）';
       } else {
         aiVoiceToggleBtn.classList.remove('ai-on');
-        aiVoiceToggleBtn.textContent = '🆓 AI聲: 關';
+        aiVoiceToggleBtn.textContent = aiScope === 'pure_jp' ? '🆓 系統純日文' : '🆓 AI聲: 關';
         modalAiSwitchBtn.classList.remove('enabled');
         modalAiSwitchBtn.textContent = '已關閉（用免費聲）';
       }
@@ -1712,8 +1714,8 @@
       updateAiModeUI();
       stopAllAudio();
       showToast(useAiVoice
-        ? (aiScope === 'pure_jp' ? '已開啟純日文 AI 配音（廣東話純文字）🌸' : '已開啟 AI 語音模式 ✨')
-        : '已切換為免費系統語音 🆓');
+        ? (aiScope === 'pure_jp' ? '已開啟 AI 純日文配音 🌸' : '已開啟 AI 語音模式 ✨')
+        : (aiScope === 'pure_jp' ? '已切換為免費系統純日文（0 秒秒開）🆓' : '已切換為免費系統語音 🆓'));
     }
 
     aiVoiceToggleBtn.addEventListener('click', toggleAiVoiceMode);
@@ -1751,7 +1753,7 @@
 
       const controller = new AbortController();
       activeAbortCtrl = controller;
-      const timeoutId = setTimeout(() => controller.abort(), 14000);
+      const timeoutId = setTimeout(() => controller.abort(), 4000);
 
       try {
         const bodyPayload = {
@@ -1899,9 +1901,9 @@
         } catch (err) {
           if (sessionId !== speechSessionId) return;
           if (err.name === 'AbortError') {
-            showToast('雲端回應較慢，已自動改用即時系統語音');
+            showToast('雲端超過 4 秒，已改用即時系統語音');
           } else if (err.message === 'HTTP_402') {
-            showToast('AI 額度已用完，已切換為免費系統語音');
+            showToast('此模型需付費權限，已切換為免費系統語音');
             useAiVoice = false;
             try { localStorage.setItem('misaki_use_ai_voice', 'false'); } catch (e) {}
             updateAiModeUI();
@@ -1924,14 +1926,15 @@
       stopAllAudio();
       const sid = speechSessionId;
 
+      // 只要揀咗「pure_jp（廣東話純文字 ＋ 只讀日文）」，無論用免費系統聲定 AI 聲，都只讀日文
+      if (aiScope === 'pure_jp') {
+        await speakWithAiSingle(data.japanese_demo, 'ja', 0.85, sid);
+        if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
+        return;
+      }
+
       if (useAiVoice && fishApiKey.trim()) {
-        if (aiScope === 'pure_jp') {
-          // 純日文配音模式：廣東話純文字顯示，只請求並播放唯一一句日文 AI 女聲
-          await speakWithAiSingle(data.japanese_demo, 'ja', 0.85, sid);
-          if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
-          return;
-        } else if (aiScope === 'jp_only') {
-          // 混合雙語模式：廣東話系統語音 ＋ AI 讀日文
+        if (aiScope === 'jp_only') {
           const jpPromise = fetchFishSingle(data.japanese_demo, 0.85, sid).catch(() => null);
           setSpeakingUI('speaking', '講緊廣東話...');
           await speakSegmentNative(data.cantonese_chat, 'zh', 1.0, sid);
@@ -1954,7 +1957,6 @@
           if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
           return;
         } else {
-          // 全句 AI 單一聲線模式：合併成單一短請求
           const combinedText = `${data.cantonese_chat} ${data.japanese_demo}`;
           await speakWithAiSingle(combinedText, 'zh', 0.95, sid);
           if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
@@ -1962,7 +1964,7 @@
         }
       }
 
-      // 純免費系統語音（關閉 AI 聲時）
+      // 雙語完整朗讀（免費系統語音）
       setSpeakingUI('speaking', '講緊廣東話...');
       await speakSegmentNative(data.cantonese_chat, 'zh', 1.0, sid);
       if (sid !== speechSessionId) return;
@@ -1984,7 +1986,6 @@
     });
     document.getElementById('btnReplayAll').addEventListener('click', async () => {
       if (!currentTurnData) return;
-      // 點擊「雙語重聽」時強制朗讀廣東話＋日文完整版
       stopAllAudio();
       const sid = speechSessionId;
       setSpeakingUI('speaking', '講緊廣東話...');
