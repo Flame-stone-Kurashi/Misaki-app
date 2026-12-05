@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>美咲 Misaki · 日系文字互動學習</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-outer: #090b10;
+      --bg-app: #10141e;
+      --vn-box: rgba(14, 19, 32, 0.92);
+      --vn-border: rgba(244, 114, 182, 0.42);
+      --vn-gold: #fbbf24;
+      --pink: #f472b6;
+      --pink-deep: #e11d48;
+      --emerald: #34d399;
+      --blue: #3b82f6;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .game-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 760px;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ==========================================
+       16:9 橫向 Visual Novel 雙層舞台（底層背景 + 獨立立繪）
+       ========================================== */
+    .vn-stage {
+      flex: 0 0 auto;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 46dvh;
+      position: relative;
+      background: linear-gradient(135deg, #1e2638 0%, #121724 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      transition: opacity 0.45s ease;
+      z-index: 1;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(9, 11, 16, 0.62) 0%, rgba(9, 11, 16, 0) 34%),
+        linear-gradient(to top, rgba(16, 20, 30, 0.85) 0%, rgba(16, 20, 30, 0) 26%);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .char-wrapper {
+      position: absolute;
+      bottom: -2%;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 94%;
+      aspect-ratio: 3 / 4;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 2;
+      pointer-events: none;
+      transform-origin: bottom center;
+      animation: charBreath 5.5s ease-in-out infinite;
+    }
+
+    @keyframes charBreath {
+      0%, 100% { transform: translateX(-50%) scaleY(1); }
+      50% { transform: translateX(-50%) scaleY(1.005); }
+    }
+
+    .char-sprite {
+      height: 100%;
+      width: auto;
+      max-width: none;
+      object-fit: contain;
+      object-position: bottom center;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
+      user-select: none;
+    }
+
+    /* 頂部 HUD 工具列 */
+    .hud-bar {
+      position: absolute;
+      top: 7px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 10;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(11, 15, 25, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: #f1f5f9;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--emerald);
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .status-pill.speaking .status-dot {
+      background-color: var(--pink);
+      transform: scale(1.25);
+    }
+
+    .hud-btn {
+      background: rgba(11, 15, 25, 0.84);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hud-btn.active {
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+    }
+
+    .hud-btn.ai-on {
+      background: linear-gradient(135deg, rgba(219, 39, 119, 0.88), rgba(147, 51, 234, 0.88));
+      border-color: rgba(251, 207, 232, 0.65);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .quota-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(11, 15, 25, 0.84);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .scene-tag {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      background: rgba(11, 15, 25, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      z-index: 8;
+    }
+
+    .setup-banner {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: linear-gradient(135deg, #ec4899, #e11d48);
+      border: none;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 10;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ==========================================
+       下半部：Visual Novel 文字對話框 + 分歧選項區
+       ========================================== */
+    .vn-lower {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 10px 0 10px;
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    .vn-dialogue-box {
+      position: relative;
+      background: var(--vn-box);
+      border: 1.5px solid var(--vn-border);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      padding: 18px 13px 12px 13px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .vn-nameplate {
+      position: absolute;
+      top: -12px;
+      left: 14px;
+      background: linear-gradient(135deg, #be185d, #9d174d);
+      border: 1px solid rgba(251, 207, 232, 0.5);
+      color: #fff;
+      padding: 2px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .vn-emotion-badge {
+      position: absolute;
+      top: -11px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .vn-text {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #f8fafc;
+      min-height: 22px;
+    }
+
+    .vn-cursor {
+      display: inline-block;
+      color: var(--pink);
+      font-size: 12px;
+      margin-left: 4px;
+      animation: blinkCursor 0.85s infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .jp-card {
+      background: rgba(9, 12, 20, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: default;
+    }
+
+    .jp-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-top: 2px;
+    }
+
+    .b-jp { background: rgba(244, 114, 182, 0.22); color: #f9a8d4; }
+    .b-ro { background: rgba(251, 191, 36, 0.22); color: #fde68a; }
+    .b-cn { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; }
+
+    .jp-main {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.38;
+    }
+
+    .jp-ro {
+      font-size: 13px;
+      color: #fcd34d;
+      line-height: 1.35;
+    }
+
+    .jp-cn {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .voice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .v-btn {
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 1px solid transparent;
+    }
+
+    .v-btn:active { transform: scale(0.96); }
+    .v-norm { background: rgba(244, 114, 182, 0.16); border-color: rgba(244, 114, 182, 0.35); color: #fbcfe8; }
+    .v-slow { background: rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.35); color: #fde68a; }
+    .v-all { background: rgba(52, 211, 153, 0.15); border-color: rgba(52, 211, 153, 0.35); color: #a7f3d0; }
+
+    .vn-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 6px;
+    }
+
+    .choice-item {
+      width: 100%;
+      text-align: left;
+      background: linear-gradient(90deg, rgba(30, 39, 62, 0.92) 0%, rgba(22, 28, 46, 0.92) 100%);
+      border: 1px solid rgba(244, 114, 182, 0.32);
+      border-left: 3px solid var(--pink);
+      color: #f1f5f9;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+
+    .choice-item:active {
+      transform: scale(0.985);
+      border-color: var(--vn-gold);
+    }
+
+    .choice-arrow {
+      color: var(--pink);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .bottom-dock {
+      flex: 0 0 auto;
+      background-color: #131826;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .mic-btn {
+      flex: 0 0 auto;
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 19px;
+      border: none;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .text-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 38px;
+      background-color: #0b0e17;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 19px;
+      padding: 0 13px;
+      color: #ffffff;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--pink);
+    }
+
+    .send-btn {
+      flex: 0 0 auto;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 19px;
+      border: none;
+      background-color: var(--blue);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      .game-shell { max-width: 100%; }
+      .vn-stage {
+        position: absolute;
+        inset: 0;
+        aspect-ratio: auto;
+        max-height: none;
+        height: 100%;
+        border-bottom: none;
+      }
+      .char-wrapper { left: 26%; height: 98%; }
+      .vn-lower {
+        position: absolute;
+        right: 12px;
+        bottom: 54px;
+        width: 56%;
+        max-height: 82%;
+        z-index: 15;
+        padding: 0;
+      }
+      .bottom-dock {
+        position: absolute;
+        right: 12px;
+        bottom: 6px;
+        width: 56%;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 6px 8px;
+      }
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 16, 26, 0.96);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      z-index: 120;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: #171d2e;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .modal-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .asset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .expr-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .asset-slot {
+      background: #0e1320;
+      border: 1px dashed rgba(255, 255, 255, 0.26);
+      border-radius: 11px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .asset-slot.selected-scene {
+      border: 1.5px solid var(--emerald);
+    }
+
+    .thumb-bg {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #1e263b;
+    }
+
+    .thumb-char {
+      width: 100%;
+      height: 92px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: repeating-conic-gradient(#1f273b 0% 25%, #161c2c 0% 50%) 50% / 14px 14px;
+    }
+
+    .slot-title { font-size: 11.5px; font-weight: 600; color: #f8fafc; text-align: center; }
+    .slot-sub { font-size: 10px; color: #94a3b8; text-align: center; }
+
+    .preview-chip {
+      background: rgba(244, 114, 182, 0.18);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      color: #fbcfe8;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      margin-top: 2px;
+    }
+
+    .modal-actions { display: flex; gap: 8px; }
+    .m-btn {
+      flex: 1;
+      height: 36px;
+      border-radius: 9px;
+      border: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .m-sec { background: #263047; color: #e2e8f0; }
+    .m-pri { background: var(--pink-deep); color: #fff; }
+
+    .voice-select, .setting-input {
+      width: 100%;
+      height: 36px;
+      background: #0e1320;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      color: #fff;
+      padding: 0 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .setting-input:focus {
+      border-color: var(--pink);
+    }
+
+    .setting-card {
+      background: #0e1320;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .switch-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #1e263b;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .switch-pill.enabled {
+      background: linear-gradient(135deg, #ec4899, #9333ea);
+      border-color: rgba(251, 207, 232, 0.65);
+      color: #ffffff;
+    }
+
+    .quota-box {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #fde68a;
+    }
+
+    .log-item {
+      background: #0f1422;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- 上半部：16:9 橫向 Visual Novel 雙層舞台 -->
+    <header class="vn-stage">
+      <div class="hud-bar">
+        <!-- 第一行：語音模式切換＋即時額度＋系統功能 -->
+        <div class="hud-row">
+          <div class="hud-group">
+            <div class="status-pill" id="statusPill">
+              <span class="status-dot"></span>
+              <span id="statusText">待機中</span>
+            </div>
+            <button class="hud-btn" id="aiVoiceToggleBtn" type="button" title="一撳切換 AI 單一聲線或免費系統語音">🤖 AI聲: 關</button>
+            <button class="quota-pill" id="hudQuotaBtn" type="button" title="點擊刷新可用額度">💎 額度: 未連接</button>
+          </div>
+          <div class="hud-group">
+            <button class="hud-btn active" id="autoReadBtn" type="button">🔊 自動讀</button>
+            <button class="hud-btn" id="switchSceneBtn" type="button">🏞️ 場景</button>
+            <button class="hud-btn" id="assetBtn" type="button">🖼️ 素材</button>
+            <button class="hud-btn" id="logBtn" type="button">📜 履歷</button>
+            <button class="hud-btn" id="settingsBtn" type="button">⚙️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 圖層 1：獨立橫向背景 -->
+      <img id="bgImg" class="bg-layer" alt="場景背景" />
+
+      <!-- 圖層 2：獨立去背人物立繪 -->
+      <div class="char-wrapper" id="charWrapper">
+        <img id="charImg" class="char-sprite" alt="美咲立繪" />
+      </div>
+
+      <div class="stage-overlay"></div>
+      <div class="scene-tag" id="sceneTag">📍 東京中目黑街角</div>
+      <button class="setup-banner" id="setupBanner" type="button">📥 載入背景與多款表情</button>
+    </header>
+
+    <!-- 下半部：Visual Novel 對話框與選項分歧 -->
+    <main class="vn-lower">
+      <section class="vn-dialogue-box" id="dialogueBox" title="點擊可即時完成文字顯示">
+        <div class="vn-nameplate">🌸 美咲 Misaki</div>
+        <div class="vn-emotion-badge" id="emotionBadge">😊 微笑</div>
+        <div class="vn-text"><span id="chatLineText"></span><span class="vn-cursor">▼</span></div>
+
+        <div class="jp-card" id="jpCardBox">
+          <div class="jp-line">
+            <span class="badge b-jp">日文</span>
+            <span class="jp-main" id="jpSentence"></span>
+          </div>
+          <div class="jp-line">
+            <span class="badge b-ro">拼音</span>
+            <span class="jp-ro" id="jpRomaji"></span>
+          </div>
+          <div class="jp-line">
+            <span class="badge b-cn">意思</span>
+            <span class="jp-cn" id="jpMeaning"></span>
+          </div>
+          <div class="voice-row">
+            <button type="button" class="v-btn v-norm" id="btnReplayNorm">🔊 重播 (0.8x)</button>
+            <button type="button" class="v-btn v-slow" id="btnReplaySlow">🐢 超慢 (0.65x)</button>
+            <button type="button" class="v-btn v-all" id="btnReplayAll">▶️ 雙語重聽</button>
+          </div>
+        </div>
+
+        <div class="vn-text" id="followupLineText" style="color:#e2e8f0;font-size:13.5px;"></div>
+      </section>
+
+      <!-- 遊戲分歧選項 -->
+      <section class="vn-choices" id="choicesContainer"></section>
+    </main>
+
+    <!-- 底部自由輸入欄 -->
+    <footer class="bottom-dock">
+      <button class="mic-btn" id="micBtn" type="button">🎙️ 講廣東話</button>
+      <input class="text-input" id="textInput" type="text" placeholder="或直接輸入廣東話／日文自由對話..." autocomplete="off" />
+      <button class="send-btn" id="sendBtn" type="button">送出</button>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 隱藏檔案選擇器 -->
+  <input type="file" id="bg1Input" accept="image/*" style="display:none;" />
+  <input type="file" id="bg2Input" accept="image/*" style="display:none;" />
+  <input type="file" id="spriteFileInput" accept="image/*" style="display:none;" />
+
+  <!-- 遊戲素材庫彈窗 -->
+  <div class="modal-backdrop" id="assetModal">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>🖼️ 遊戲圖層素材庫（背景／多表情差分）</span>
+        <button type="button" id="closeAssetBtn" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+
+      <div style="font-size:12px;color:#fde68a;font-weight:600;">一、16:9 橫向場景背景</div>
+      <div class="asset-grid">
+        <div class="asset-slot" id="slotBg1">
+          <img id="prevBg1" class="thumb-bg" alt="背景1" />
+          <div class="slot-title">場景 1：東京街頭</div>
+          <div class="slot-sub">點擊選取 16:9 橫圖</div>
+        </div>
+        <div class="asset-slot" id="slotBg2">
+          <img id="prevBg2" class="thumb-bg" alt="背景2" />
+          <div class="slot-title">場景 2：咖啡店室內</div>
+          <div class="slot-sub">點擊選取 16:9 橫圖</div>
+        </div>
+      </div>
+
+      <div style="font-size:12px;color:#f9a8d4;font-weight:600;margin-top:2px;">二、基礎說話立繪（自動去除外圍白底）</div>
+      <div class="asset-grid">
+        <div class="asset-slot" data-sprite-key="closed">
+          <img id="prev_closed" class="thumb-char" alt="平時微笑" />
+          <div class="slot-title">平時微笑（閉嘴）</div>
+          <span class="preview-chip" data-preview-key="closed">👁️ 預覽</span>
+        </div>
+        <div class="asset-slot" data-sprite-key="open">
+          <img id="prev_open" class="thumb-char" alt="平時說話" />
+          <div class="slot-title">平時說話（開口）</div>
+          <span class="preview-chip" data-preview-key="open">👁️ 預覽</span>
+        </div>
+      </div>
+
+      <div style="font-size:12px;color:#93c5fd;font-weight:600;margin-top:2px;">三、5 款情緒表情差分（自動去背＋劇情自動切換）</div>
+      <div class="expr-grid">
+        <div class="asset-slot" data-sprite-key="happy">
+          <img id="prev_happy" class="thumb-char" alt="開心" />
+          <div class="slot-title">1. 開心</div>
+          <span class="preview-chip" data-preview-key="happy">👁️ 預覽</span>
+        </div>
+        <div class="asset-slot" data-sprite-key="sad">
+          <img id="prev_sad" class="thumb-char" alt="唔開心" />
+          <div class="slot-title">2. 唔開心</div>
+          <span class="preview-chip" data-preview-key="sad">👁️ 預覽</span>
+        </div>
+        <div class="asset-slot" data-sprite-key="angry">
+          <img id="prev_angry" class="thumb-char" alt="憤怒" />
+          <div class="slot-title">3. 憤怒</div>
+          <span class="preview-chip" data-preview-key="angry">👁️ 預覽</span>
+        </div>
+        <div class="asset-slot" data-sprite-key="expectant">
+          <img id="prev_expectant" class="thumb-char" alt="期待" />
+          <div class="slot-title">4. 期待</div>
+          <span class="preview-chip" data-preview-key="expectant">👁️ 預覽</span>
+        </div>
+        <div class="asset-slot" data-sprite-key="surprised">
+          <img id="prev_surprised" class="thumb-char" alt="驚訝" />
+          <div class="slot-title">5. 驚訝</div>
+          <span class="preview-chip" data-preview-key="surprised">👁️ 預覽</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="m-btn m-sec" id="activateBg1Btn">切換場景 1</button>
+        <button type="button" class="m-btn m-sec" id="activateBg2Btn">切換場景 2</button>
+        <button type="button" class="m-btn m-pri" id="doneAssetBtn">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 對話履歷（Backlog）彈窗 -->
+  <div class="modal-backdrop" id="logModal">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>📜 對話履歷（Backlog）</span>
+        <button type="button" id="closeLogBtn" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div id="logList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- 語音與額度設定彈窗 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>⚙️ 語音引擎與額度設定</span>
+        <button type="button" id="closeSettingsBtn" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+
+      <!-- 一、AI 單一聲線（Fish Audio）設定 -->
+      <div class="setting-card">
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#f9a8d4;">🤖 AI 單一聲線模式（Fish Audio）</div>
+            <div style="font-size:11px;color:#94a3b8;">開啟後廣東話與日文使用同一把甜美聲線</div>
+          </div>
+          <button type="button" class="switch-pill" id="modalAiSwitchBtn">已關閉</button>
+        </div>
+
+        <div class="quota-box">
+          <span id="modalQuotaDetail">💎 可用額度：未輸入 API Key</span>
+          <button type="button" id="refreshQuotaBtn" style="background:rgba(251,191,36,0.2);border:1px solid rgba(251,191,36,0.45);color:#fde68a;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">🔄 刷新</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <label style="font-size:11.5px;color:#cbd5e1;">Fish Audio API Key（僅儲存於本機瀏覽器）</label>
+          <input type="password" class="setting-input" id="fishApiKeyInput" placeholder="貼上你的 Fish Audio API Key..." autocomplete="off" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:11.5px;color:#cbd5e1;">語音模型</label>
+            <select class="voice-select" id="fishModelSelect">
+              <option value="s3-pro-free">s3-pro-free（免費測試）</option>
+              <option value="s3-pro">s3-pro（最新旗艦）</option>
+              <option value="s2-pro">s2-pro（高自然度）</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:11.5px;color:#cbd5e1;">女聲 Model ID（選填）</label>
+            <input type="text" class="setting-input" id="fishVoiceIdInput" placeholder="留空用預設或貼上 ID" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 二、免費瀏覽器系統語音備用設定 -->
+      <div class="setting-card">
+        <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">🆓 免費系統語音設定（關閉 AI 聲時使用）</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <label style="font-size:11.5px;color:#cbd5e1;">廣東話聲線（粵語）</label>
+          <select class="voice-select" id="cantoVoiceSelect"></select>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <label style="font-size:11.5px;color:#cbd5e1;">日文聲線（慢速跟讀專用）</label>
+          <select class="voice-select" id="jpVoiceSelect"></select>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="m-btn m-sec" id="testVoiceBtn">🔊 試聽雙語</button>
+        <button type="button" class="m-btn m-pri" id="saveVoiceBtn">儲存並套用</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================
+       1. 獨立圖層與 7 款表情立繪引擎
+       ========================================== */
+    const bgImg = document.getElementById('bgImg');
+    const charImg = document.getElementById('charImg');
+    const sceneTag = document.getElementById('sceneTag');
+    const setupBanner = document.getElementById('setupBanner');
+    const emotionBadge = document.getElementById('emotionBadge');
+
+    const SPRITE_STORAGE_KEYS = {
+      closed: 'vn_char_closed',
+      open: 'vn_char_open',
+      happy: 'vn_char_happy',
+      sad: 'vn_char_sad',
+      angry: 'vn_char_angry',
+      expectant: 'vn_char_expectant',
+      surprised: 'vn_char_surprised'
+    };
+
+    const EMOTION_LABELS = {
+      neutral: '😊 微笑',
+      closed: '😊 微笑',
+      open: '🗣️ 說話',
+      happy: '😄 開心',
+      sad: '😢 唔開心',
+      angry: '😠 憤怒',
+      expectant: '✨ 期待',
+      surprised: '😲 驚訝'
+    };
+
+    function makeDefaultBg(title, c1, c2) {
+      const c = document.createElement('canvas');
+      c.width = 960;
+      c.height = 540;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 960, 540);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 960, 540);
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, 480, 120);
+      return c.toDataURL('image/png');
+    }
+
+    function makeDefaultChar() {
+      const c = document.createElement('canvas');
+      c.width = 360;
+      c.height = 480;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.16)';
+      ctx.beginPath();
+      ctx.roundRect(60, 90, 240, 360, 32);
+      ctx.fill();
+      ctx.fillStyle = '#fbcfe8';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('美咲立繪位置', 180, 255);
+      ctx.font = '14px sans-serif';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('請按右上角「🖼️ 素材」載入', 180, 285);
+      return c.toDataURL('image/png');
+    }
+
+    const defaultBg1 = makeDefaultBg('16:9 橫向背景圖層（東京街頭）', '#283655', '#1a2236');
+    const defaultBg2 = makeDefaultBg('16:9 橫向背景圖層（東京咖啡店）', '#4a3525', '#241a14');
+    const defaultChar = makeDefaultChar();
+
+    let bg1Data = '';
+    let bg2Data = '';
+    let activeBgIndex = 1;
+    const sprites = {
+      closed: '',
+      open: '',
+      happy: '',
+      sad: '',
+      angry: '',
+      expectant: '',
+      surprised: ''
+    };
+    let currentEmotion = 'neutral';
+
+    try {
+      bg1Data = localStorage.getItem('vn_bg_1') || '';
+      bg2Data = localStorage.getItem('vn_bg_2') || '';
+      activeBgIndex = Number(localStorage.getItem('vn_active_bg') || '1') || 1;
+      Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
+        sprites[k] = localStorage.getItem(SPRITE_STORAGE_KEYS[k]) || '';
+      });
+    } catch (e) {}
+
+    function getBaseSprite() {
+      if (currentEmotion !== 'neutral' && sprites[currentEmotion]) {
+        return sprites[currentEmotion];
+      }
+      return sprites.closed || sprites.open || defaultChar;
+    }
+
+    function setEmotion(emotionKey) {
+      currentEmotion = emotionKey || 'neutral';
+      emotionBadge.textContent = EMOTION_LABELS[currentEmotion] || '😊 微笑';
+      charImg.src = getBaseSprite();
+    }
+
+    function renderLayers() {
+      const targetBg = activeBgIndex === 2
+        ? (bg2Data || bg1Data || defaultBg2)
+        : (bg1Data || bg2Data || defaultBg1);
+
+      bgImg.style.opacity = '0.35';
+      setTimeout(() => {
+        bgImg.src = targetBg;
+        bgImg.style.opacity = '1';
+      }, 90);
+
+      sceneTag.textContent = activeBgIndex === 2 ? '📍 東京木系咖啡店' : '📍 東京中目黑街角';
+      charImg.src = getBaseSprite();
+
+      document.getElementById('prevBg1').src = bg1Data || defaultBg1;
+      document.getElementById('prevBg2').src = bg2Data || defaultBg2;
+      Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
+        const el = document.getElementById('prev_' + k);
+        if (el) el.src = sprites[k] || sprites.closed || defaultChar;
+      });
+
+      document.getElementById('slotBg1').classList.toggle('selected-scene', activeBgIndex === 1);
+      document.getElementById('slotBg2').classList.toggle('selected-scene', activeBgIndex === 2);
+
+      const loadedCount = Object.values(sprites).filter(Boolean).length;
+      if ((bg1Data || bg2Data) && loadedCount >= 2) {
+        setupBanner.style.display = 'none';
+      } else {
+        setupBanner.style.display = 'inline-block';
+      }
+    }
+
+    renderLayers();
+
+    function loadBgFile(file, slotNum) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 960;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          const url = c.toDataURL('image/jpeg', 0.84);
+
+          if (slotNum === 1) {
+            bg1Data = url;
+            activeBgIndex = 1;
+            try { localStorage.setItem('vn_bg_1', url); localStorage.setItem('vn_active_bg', '1'); } catch (e) {}
+          } else {
+            bg2Data = url;
+            activeBgIndex = 2;
+            try { localStorage.setItem('vn_bg_2', url); localStorage.setItem('vn_active_bg', '2'); } catch (e) {}
+          }
+          renderLayers();
+          showToast(`已載入場景 ${slotNum} 橫向背景！`);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadSpriteFile(file, spriteKey) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxH = 560;
+          const scale = img.height > maxH ? maxH / img.height : 1;
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const data = imgData.data;
+
+          const r0 = data[0], g0 = data[1], b0 = data[2], a0 = data[3];
+          if (a0 > 200 && r0 > 220 && g0 > 220 && b0 > 220) {
+            const visited = new Uint8Array(w * h);
+            const queue = new Int32Array(w * h);
+            let head = 0, tail = 0;
+
+            function isBgWhite(idx) {
+              const p = idx * 4;
+              const r = data[p], g = data[p + 1], b = data[p + 2];
+              const maxC = Math.max(r, g, b);
+              const minC = Math.min(r, g, b);
+              return r > 215 && g > 215 && b > 215 && (maxC - minC) < 35;
+            }
+
+            for (let x = 0; x < w; x++) {
+              if (isBgWhite(x)) { visited[x] = 1; queue[tail++] = x; }
+            }
+            for (let y = 1; y < h - 2; y++) {
+              const leftIdx = y * w;
+              const rightIdx = y * w + (w - 1);
+              if (!visited[leftIdx] && isBgWhite(leftIdx)) { visited[leftIdx] = 1; queue[tail++] = leftIdx; }
+              if (!visited[rightIdx] && isBgWhite(rightIdx)) { visited[rightIdx] = 1; queue[tail++] = rightIdx; }
+            }
+
+            while (head < tail) {
+              const curr = queue[head++];
+              data[curr * 4 + 3] = 0;
+              const cx = curr % w;
+              const cy = (curr - cx) / w;
+
+              if (cx > 0) {
+                const n = curr - 1;
+                if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+              }
+              if (cx < w - 1) {
+                const n = curr + 1;
+                if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+              }
+              if (cy > 0) {
+                const n = curr - w;
+                if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+              }
+              if (cy < h - 1) {
+                const n = curr + w;
+                if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+              }
+            }
+
+            for (let y = 1; y < h - 1; y++) {
+              for (let x = 1; x < w - 1; x++) {
+                const idx = y * w + x;
+                if (!visited[idx]) {
+                  if (visited[idx - 1] || visited[idx + 1] || visited[idx - w] || visited[idx + w]) {
+                    data[idx * 4 + 3] = Math.min(data[idx * 4 + 3], 130);
+                  }
+                }
+              }
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+          }
+
+          const pngUrl = c.toDataURL('image/png');
+          sprites[spriteKey] = pngUrl;
+          try {
+            localStorage.setItem(SPRITE_STORAGE_KEYS[spriteKey], pngUrl);
+          } catch (e) {
+            showToast('圖片已載入（瀏覽器快取空間已滿，重新整理需再選取）');
+          }
+          setEmotion(spriteKey === 'closed' || spriteKey === 'open' ? 'neutral' : spriteKey);
+          renderLayers();
+          showToast(`已載入「${EMOTION_LABELS[spriteKey]}」並自動去背！`);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    const assetModal = document.getElementById('assetModal');
+    const spriteFileInput = document.getElementById('spriteFileInput');
+    let pendingSpriteKey = 'closed';
+
+    document.getElementById('assetBtn').addEventListener('click', () => assetModal.classList.add('open'));
+    setupBanner.addEventListener('click', () => assetModal.classList.add('open'));
+    document.getElementById('closeAssetBtn').addEventListener('click', () => assetModal.classList.remove('open'));
+    document.getElementById('doneAssetBtn').addEventListener('click', () => assetModal.classList.remove('open'));
+
+    document.getElementById('slotBg1').addEventListener('click', () => document.getElementById('bg1Input').click());
+    document.getElementById('slotBg2').addEventListener('click', () => document.getElementById('bg2Input').click());
+
+    document.querySelectorAll('[data-sprite-key]').forEach(slot => {
+      slot.addEventListener('click', (e) => {
+        if (e.target.closest('[data-preview-key]')) return;
+        pendingSpriteKey = slot.getAttribute('data-sprite-key');
+        spriteFileInput.click();
+      });
+    });
+
+    document.querySelectorAll('[data-preview-key]').forEach(chip => {
+      chip.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const k = chip.getAttribute('data-preview-key');
+        if (!sprites[k]) {
+          showToast('請先點擊格子載入呢款表情圖片～');
+          return;
+        }
+        setEmotion(k === 'closed' || k === 'open' ? 'neutral' : k);
+        charImg.src = sprites[k];
+        showToast(`正在預覽：${EMOTION_LABELS[k]}`);
+      });
+    });
+
+    document.getElementById('bg1Input').addEventListener('change', (e) => {
+      if (e.target.files[0]) loadBgFile(e.target.files[0], 1);
+      e.target.value = '';
+    });
+    document.getElementById('bg2Input').addEventListener('change', (e) => {
+      if (e.target.files[0]) loadBgFile(e.target.files[0], 2);
+      e.target.value = '';
+    });
+    spriteFileInput.addEventListener('change', (e) => {
+      if (e.target.files[0]) loadSpriteFile(e.target.files[0], pendingSpriteKey);
+      e.target.value = '';
+    });
+
+    function switchScene(targetNum) {
+      if (typeof targetNum === 'number') {
+        activeBgIndex = targetNum;
+      } else {
+        activeBgIndex = activeBgIndex === 1 ? 2 : 1;
+      }
+      try { localStorage.setItem('vn_active_bg', String(activeBgIndex)); } catch (e) {}
+      renderLayers();
+      showToast(activeBgIndex === 2 ? '場景切換：東京木系咖啡店 ☕' : '場景切換：東京中目黑街角 🌸');
+    }
+
+    document.getElementById('switchSceneBtn').addEventListener('click', () => switchScene());
+    document.getElementById('activateBg1Btn').addEventListener('click', () => switchScene(1));
+    document.getElementById('activateBg2Btn').addEventListener('click', () => switchScene(2));
+
+    let lipTimer = null;
+    let isSpeakingAnim = false;
+    let mouthFlag = false;
+
+    function startCharSpeak() {
+      if (isSpeakingAnim) return;
+      isSpeakingAnim = true;
+
+      if (currentEmotion !== 'neutral' && sprites[currentEmotion]) {
+        charImg.src = sprites[currentEmotion];
+        return;
+      }
+
+      const closedSrc = sprites.closed || sprites.open || defaultChar;
+      const openSrc = sprites.open || closedSrc;
+
+      function stepMouth() {
+        if (!isSpeakingAnim) return;
+        mouthFlag = !mouthFlag;
+        charImg.src = mouthFlag ? openSrc : closedSrc;
+        const nextDelay = mouthFlag
+          ? 110 + Math.floor(Math.random() * 90)
+          : 95 + Math.floor(Math.random() * 140);
+        lipTimer = setTimeout(stepMouth, nextDelay);
+      }
+
+      stepMouth();
+    }
+
+    function stopCharSpeak() {
+      isSpeakingAnim = false;
+      if (lipTimer) {
+        clearTimeout(lipTimer);
+        lipTimer = null;
+      }
+      mouthFlag = false;
+      charImg.src = getBaseSprite();
+    }
+
+    /* ==========================================
+       2. Visual Novel 打字機對話引擎 + 多情緒劇本庫
+       ========================================== */
+    const chatLineText = document.getElementById('chatLineText');
+    const jpSentence = document.getElementById('jpSentence');
+    const jpRomaji = document.getElementById('jpRomaji');
+    const jpMeaning = document.getElementById('jpMeaning');
+    const followupLineText = document.getElementById('followupLineText');
+    const choicesContainer = document.getElementById('choicesContainer');
+
+    let currentTurnData = null;
+    let typingTimer = null;
+    let isTyping = false;
+    const backlogHistory = [];
+
+    function finishTypingImmediately() {
+      if (!isTyping || !currentTurnData) return;
+      clearInterval(typingTimer);
+      typingTimer = null;
+      isTyping = false;
+      chatLineText.textContent = currentTurnData.cantonese_chat;
+      followupLineText.textContent = currentTurnData.cantonese_followup;
+    }
+
+    document.getElementById('dialogueBox').addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      finishTypingImmediately();
+    });
+
+    function presentVnTurn(data, shouldAutoPlay = true) {
+      currentTurnData = data;
+      backlogHistory.push(data);
+      setEmotion(data.emotion || 'neutral');
+
+      jpSentence.textContent = data.japanese_demo;
+      jpRomaji.textContent = data.romaji;
+      jpMeaning.textContent = data.cantonese_meaning;
+
+      choicesContainer.innerHTML = '';
+      const opts = data.choices || [
+        { label: '✨ 傾下今日東京有咩限定甜品（期待）', prompt: '今日傾新聞' },
+        { label: '😄 練習去拉麵店／餐廳開心點餐（開心）', prompt: '餐廳點餐練習' },
+        { label: '😠 講笑話整蠱美咲（憤怒）', prompt: '整蠱你' }
+      ];
+      opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-item';
+        btn.innerHTML = `<span>▶ ${opt.label}</span><span class="choice-arrow">選擇</span>`;
+        btn.addEventListener('click', () => handlePlayerAction(opt.prompt, opt.scene));
+        choicesContainer.appendChild(btn);
+      });
+
+      clearInterval(typingTimer);
+      isTyping = true;
+      chatLineText.textContent = '';
+      followupLineText.textContent = '';
+
+      const fullChat = data.cantonese_chat;
+      let idx = 0;
+      typingTimer = setInterval(() => {
+        idx++;
+        chatLineText.textContent = fullChat.slice(0, idx);
+        if (idx >= fullChat.length) {
+          clearInterval(typingTimer);
+          typingTimer = null;
+          isTyping = false;
+          followupLineText.textContent = data.cantonese_followup;
+        }
+      }, 28);
+
+      if (shouldAutoPlay && autoReadEnabled) {
+        playFullTurn(data);
+      }
+    }
+
+    const vnEpisodes = [
+      {
+        keys: ['咖啡', '轉去咖啡店', '休息', '週末'],
+        scene: 2,
+        data: {
+          emotion: 'happy',
+          cantonese_chat: '好開心呀！我哋入到嚟中目黑呢間木系咖啡店喇，搵個靠窗位坐低慢慢傾呀。',
+          japanese_demo: '今日はカフェでのんびりしてるよ。',
+          romaji: 'Kyō wa kafe de nonbiri shite ru yo.',
+          cantonese_meaning: '「今日喺咖啡店悠閒咁休息緊呀。」（のんびりする＝悠閒放鬆）',
+          cantonese_followup: '你平時放假鍾意留喺屋企抖下，定係鍾意周圍搵咖啡店坐？',
+          choices: [
+            { label: '✨ 問佢日本便利店有咩熱賣甜品', prompt: '今日傾新聞' },
+            { label: '😠 講笑話話唔幫佢買單整蠱佢', prompt: '整蠱你' },
+            { label: '😢 傾下喺東京地鐵蕩失路嘅經歷', prompt: '東京搭車問路', scene: 1 }
+          ]
+        }
+      },
+      {
+        keys: ['新聞', '今日傾新聞', '甜品', '話題', '期待'],
+        data: {
+          emotion: 'expectant',
+          cantonese_chat: '講起呢個我就超期待喇！今日東京便利店新出限量版焙茶巴斯克蛋糕，我放工就想去買！',
+          japanese_demo: 'これ、今すごく話題になってるよ！',
+          romaji: 'Kore, ima sugoku wadai ni natte ru yo!',
+          cantonese_meaning: '「呢樣嘢而家超級有話題性呀！」（話題になってる＝成為熱門話題）',
+          cantonese_followup: '如果香港便利店出呢類限定甜品，你會唔會即刻落街買嚟試？',
+          choices: [
+            { label: '😲 同佢講你已經買晒最後兩件', prompt: '好驚訝' },
+            { label: '😄 練習去拉麵店／餐廳開心點餐', prompt: '餐廳點餐練習' },
+            { label: '☕ 轉去咖啡店坐低傾計', prompt: '轉去咖啡店', scene: 2 }
+          ]
+        }
+      },
+      {
+        keys: ['整蠱', '嬲', '憤怒', '激'],
+        data: {
+          emotion: 'angry',
+          cantonese_chat: '喂呀！你竟然咁樣整蠱我，真係激死我喇！快啲學識呢句日文同我講對唔住呀：',
+          japanese_demo: 'もう、本当に怒ったよ！',
+          romaji: 'Mō, hontō ni okotta yo!',
+          cantonese_meaning: '「真是的，我真係嬲㗎喇！」（怒った＝生氣了）',
+          cantonese_followup: '講笑啫～你平時同朋友開玩笑嘅時候會唔會咁樣激對方？',
+          choices: [
+            { label: '😄 即刻請佢去咖啡店飲嘢𠱁返佢', prompt: '轉去咖啡店', scene: 2 },
+            { label: '😲 講個令佢大吃一驚嘅小秘密', prompt: '好驚訝' },
+            { label: '😊 返去正經練習餐廳點餐', prompt: '餐廳點餐練習' }
+          ]
+        }
+      },
+      {
+        keys: ['驚訝', '好驚訝', '秘密', '竟然'],
+        data: {
+          emotion: 'surprised',
+          cantonese_chat: '吓？！真係㗎？完全估唔到竟然會係咁，嚇咗我一跳呀！',
+          japanese_demo: 'えっ、本当なの？びっくりした！',
+          romaji: 'E, hontō na no? Bikkuri shita!',
+          cantonese_meaning: '「吓，真係㗎？嚇親我一跳呀！」（びっくりした＝嚇一跳／好驚訝）',
+          cantonese_followup: '呢句「びっくりした」喺日本日常對話超級常用，你試下跟住讀一次？',
+          choices: [
+            { label: '✨ 傾下東京便利店限量甜品', prompt: '今日傾新聞' },
+            { label: '😢 練習蕩失路問車站點行', prompt: '東京搭車問路' },
+            { label: '😄 練習餐廳點餐句子', prompt: '餐廳點餐練習' }
+          ]
+        }
+      },
+      {
+        keys: ['搭車', '問路', '車站', '地鐵', '唔開心', '蕩失路'],
+        data: {
+          emotion: 'sad',
+          cantonese_chat: '嗚⋯⋯東京新宿同渋谷站出口多到好似迷宮咁，上次我行極都搵唔到出口行到腳都軟埋。嗰陣就要問路人：',
+          japanese_demo: '駅までどうやって行きますか？',
+          romaji: 'Eki made dō yatte ikimasu ka?',
+          cantonese_meaning: '「請問去車站要點樣行呀？」（駅＝車站；どうやって＝點樣）',
+          cantonese_followup: '你之前去東京或者大阪自由行，有冇試過喺大站入面蕩失路？',
+          choices: [
+            { label: '😄 帶佢入咖啡店坐低休息', prompt: '轉去咖啡店', scene: 2 },
+            { label: '✨ 傾下東京最新美食話題', prompt: '今日傾新聞' },
+            { label: '😊 練習便利店購物對話', prompt: '便利店購物' }
+          ]
+        }
+      },
+      {
+        keys: ['餐廳', '點餐', '飯', '食'],
+        data: {
+          emotion: 'happy',
+          cantonese_chat: '去日本旅行入到居酒屋或者拉麵店，學識呢句點餐就可以開開心心食大餐啦！',
+          japanese_demo: 'ご飯を一つください。',
+          romaji: 'Gohan o hitotsu kudasai.',
+          cantonese_meaning: '「唔該畀一碗白飯我。」（一つ＝一個／一份；ください＝請給我）',
+          cantonese_followup: '你平時去日本旅行，最鍾意食拉麵定係燒肉多啲呀？',
+          choices: [
+            { label: '✨ 傾下便利店限量甜品', prompt: '今日傾新聞' },
+            { label: '😠 試下講笑話激下美咲', prompt: '整蠱你' },
+            { label: '☕ 轉去咖啡店飲杯嘢', prompt: '轉去咖啡店', scene: 2 }
+          ]
+        }
+      },
+      {
+        keys: ['便利店', '購物', '叮熱'],
+        data: {
+          emotion: 'neutral',
+          cantonese_chat: '日本便利店店員成日會問你要唔要叮熱個便當，你可以直接同佢講呢句：',
+          japanese_demo: '温めてもらえますか？',
+          romaji: 'Atatamete moraemasu ka?',
+          cantonese_meaning: '「可唔可以幫我叮熱佢呀？」（温める＝加熱；もらえますか＝可以幫我做嗎）',
+          cantonese_followup: '你去日本便利店夜晚宵夜最愛買邊款炸雞或者飯糰？',
+          choices: [
+            { label: '✨ 傾下今日東京便利店新出甜品', prompt: '今日傾新聞' },
+            { label: '😢 學下東京地鐵站問路', prompt: '東京搭車問路' },
+            { label: '😄 轉去咖啡店坐低抖下', prompt: '轉去咖啡店', scene: 2 }
+          ]
+        }
+      }
+    ];
+
+    const freeChatPool = [
+      {
+        emotion: 'happy',
+        cantonese_chat: '哈哈，聽你咁講我都覺得好有同感呀！平時喺東京同朋友傾計，我哋成日都會咁樣講：',
+        japanese_demo: 'それ、めっちゃわかるよ！',
+        romaji: 'Sore, meccha wakaru yo!',
+        cantonese_meaning: '「嗰樣嘢我超級明白呀！」（めっちゃ＝超級／好；わかる＝明白）',
+        cantonese_followup: '你平時睇日劇或者動漫嘅時候，有冇聽過呢個口頭禪？'
+      },
+      {
+        emotion: 'expectant',
+        cantonese_chat: '原來係咁！慢慢嚟唔使急，每日玩幾分鐘學一句實用日文好快就會越講越順口。',
+        japanese_demo: '無理しないで、ゆっくりでいいよ。',
+        romaji: 'Muri shinaide, yukkuri de ii yo.',
+        cantonese_meaning: '「唔好勉強自己，慢慢嚟就得㗎喇。」（無理しないで＝唔好勉強；ゆっくり＝慢慢）',
+        cantonese_followup: '想唔想試下轉去咖啡店場景，定係繼續喺街頭傾落去？'
+      }
+    ];
+    let freeIdx = 0;
+
+    function handlePlayerAction(rawText, forcedScene) {
+      const text = rawText.trim();
+      if (!text) return;
+
+      const matched = vnEpisodes.find(ep => ep.keys.some(k => text.includes(k)));
+      const targetScene = forcedScene || (matched && matched.scene);
+      if (targetScene && targetScene !== activeBgIndex) {
+        switchScene(targetScene);
+      }
+
+      let nextData;
+      if (matched) {
+        nextData = matched.data;
+      } else {
+        nextData = freeChatPool[freeIdx % freeChatPool.length];
+        freeIdx++;
+      }
+      presentVnTurn(nextData, true);
+    }
+
+    /* ==========================================
+       3. 雙模式語音引擎（AI 單一聲線 Fish Audio / 免費系統語音）
+       ========================================== */
+    const statusPill = document.getElementById('statusPill');
+    const statusText = document.getElementById('statusText');
+    const autoReadBtn = document.getElementById('autoReadBtn');
+    const aiVoiceToggleBtn = document.getElementById('aiVoiceToggleBtn');
+    const hudQuotaBtn = document.getElementById('hudQuotaBtn');
+    const modalAiSwitchBtn = document.getElementById('modalAiSwitchBtn');
+    const modalQuotaDetail = document.getElementById('modalQuotaDetail');
+    const fishApiKeyInput = document.getElementById('fishApiKeyInput');
+    const fishModelSelect = document.getElementById('fishModelSelect');
+    const fishVoiceIdInput = document.getElementById('fishVoiceIdInput');
+    const cantoVoiceSelect = document.getElementById('cantoVoiceSelect');
+    const jpVoiceSelect = document.getElementById('jpVoiceSelect');
+
+    let autoReadEnabled = true;
+    let useAiVoice = false;
+    let fishApiKey = '';
+    let fishModel = 's3-pro-free';
+    let fishVoiceId = '';
+    let allVoices = [];
+    let selectedCantoVoiceURI = '';
+    let selectedJpVoiceURI = '';
+    let speechSessionId = 0;
+    let activeAudioEl = null;
+    const aiAudioCache = new Map();
+
+    try {
+      useAiVoice = localStorage.getItem('misaki_use_ai_voice') === 'true';
+      fishApiKey = localStorage.getItem('misaki_fish_api_key') || '';
+      fishModel = localStorage.getItem('misaki_fish_model') || 's3-pro-free';
+      fishVoiceId = localStorage.getItem('misaki_fish_voice_id') || '';
+      selectedCantoVoiceURI = localStorage.getItem('misaki_canto_voice') || '';
+      selectedJpVoiceURI = localStorage.getItem('misaki_jp_voice') || '';
+    } catch (e) {}
+
+    fishApiKeyInput.value = fishApiKey;
+    fishModelSelect.value = fishModel;
+    fishVoiceIdInput.value = fishVoiceId;
+
+    function updateAiModeUI() {
+      if (useAiVoice) {
+        aiVoiceToggleBtn.classList.add('ai-on');
+        aiVoiceToggleBtn.textContent = '🤖 AI聲: 開';
+        modalAiSwitchBtn.classList.add('enabled');
+        modalAiSwitchBtn.textContent = '已開啟（用 AI 聲）';
+      } else {
+        aiVoiceToggleBtn.classList.remove('ai-on');
+        aiVoiceToggleBtn.textContent = '🆓 AI聲: 關';
+        modalAiSwitchBtn.classList.remove('enabled');
+        modalAiSwitchBtn.textContent = '已關閉（用免費聲）';
+      }
+    }
+
+    updateAiModeUI();
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function stopAllAudio() {
+      speechSessionId++;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (activeAudioEl) {
+        try {
+          activeAudioEl.pause();
+          activeAudioEl.currentTime = 0;
+        } catch (e) {}
+        activeAudioEl = null;
+      }
+      setSpeakingUI(false, '待機中');
+    }
+
+    function setSpeakingUI(active, label = '待機中') {
+      statusText.textContent = label;
+      if (active) {
+        statusPill.classList.add('speaking');
+        startCharSpeak();
+      } else {
+        statusPill.classList.remove('speaking');
+        stopCharSpeak();
+      }
+    }
+
+    // 查詢 Fish Audio 可用額度（同時檢查免費月費點數包及储值 Credit）
+    async function refreshFishQuota(silent = false) {
+      const key = (fishApiKeyInput.value || fishApiKey).trim();
+      if (!key) {
+        hudQuotaBtn.textContent = '💎 額度: 未設Key';
+        modalQuotaDetail.textContent = '💎 可用額度：請先貼上 API Key';
+        if (!silent) showToast('請先喺 ⚙️ 設定貼上 Fish Audio API Key');
+        return;
+      }
+
+      hudQuotaBtn.textContent = '💎 查詢中...';
+      try {
+        const headers = { 'Authorization': `Bearer ${key}` };
+        const [creditRes, pkgRes] = await Promise.allSettled([
+          fetch('https://api.fish.audio/wallet/self/api-credit?check_free_credit=true', { headers }),
+          fetch('https://api.fish.audio/wallet/self/package', { headers })
+        ]);
+
+        let hudLabel = '';
+        let detailParts = [];
+
+        if (pkgRes.status === 'fulfilled' && pkgRes.value.ok) {
+          const pkg = await pkgRes.value.json();
+          if (typeof pkg.balance === 'number' && typeof pkg.total === 'number' && pkg.total > 0) {
+            hudLabel = `💎 ${pkg.balance.toLocaleString()}/${pkg.total.toLocaleString()}點`;
+            detailParts.push(`月費點數: ${pkg.balance.toLocaleString()} / ${pkg.total.toLocaleString()}`);
+          }
+        }
+
+        if (creditRes.status === 'fulfilled' && creditRes.value.ok) {
+          const cr = await creditRes.value.json();
+          const creditNum = parseFloat(cr.credit || '0');
+          if (!hudLabel) {
+            hudLabel = `💎 $${creditNum.toFixed(2)}`;
+          }
+          detailParts.push(`錢包餘額: $${creditNum.toFixed(3)}`);
+          if (cr.has_free_credit) {
+            detailParts.push('含免費試用額度');
+          }
+        }
+
+        if (detailParts.length > 0) {
+          hudQuotaBtn.textContent = hudLabel;
+          modalQuotaDetail.textContent = `💎 ${detailParts.join(' ｜ ')}`;
+          if (!silent) showToast('已更新最新可用額度！');
+        } else {
+          const status = creditRes.status === 'fulfilled' ? creditRes.value.status : 0;
+          if (status === 401) {
+            hudQuotaBtn.textContent = '💎 Key無效';
+            modalQuotaDetail.textContent = '❌ API Key 無效或已過期';
+          } else {
+            hudQuotaBtn.textContent = '💎 額度: 查詢受限';
+            modalQuotaDetail.textContent = '⚠️ 瀏覽器跨域限制或網絡異常，請直接試聽測試';
+          }
+        }
+      } catch (err) {
+        hudQuotaBtn.textContent = '💎 額度: 離線/受限';
+        modalQuotaDetail.textContent = '⚠️ 無法連線查詢額度（本機檔案可能受 CORS 限制）';
+      }
+    }
+
+    if (fishApiKey) {
+      refreshFishQuota(true);
+    }
+
+    // 切換使用／不使用 AI 語音
+    function toggleAiVoiceMode() {
+      const nextState = !useAiVoice;
+      if (nextState && !fishApiKey.trim()) {
+        settingsModal.classList.add('open');
+        showToast('請先貼上 Fish Audio API Key 再開啟 AI 聲線～');
+        return;
+      }
+      useAiVoice = nextState;
+      try { localStorage.setItem('misaki_use_ai_voice', String(useAiVoice)); } catch (e) {}
+      updateAiModeUI();
+      stopAllAudio();
+      showToast(useAiVoice ? '已開啟 AI 單一聲線（粵日同聲）✨' : '已切換為免費系統語音 🆓');
+    }
+
+    aiVoiceToggleBtn.addEventListener('click', toggleAiVoiceMode);
+    modalAiSwitchBtn.addEventListener('click', () => {
+      if (!useAiVoice && !(fishApiKeyInput.value || fishApiKey).trim()) {
+        showToast('請先喺下方輸入框貼上 API Key～');
+        fishApiKeyInput.focus();
+        return;
+      }
+      if (fishApiKeyInput.value.trim()) {
+        fishApiKey = fishApiKeyInput.value.trim();
+        try { localStorage.setItem('misaki_fish_api_key', fishApiKey); } catch (e) {}
+      }
+      useAiVoice = !useAiVoice;
+      try { localStorage.setItem('misaki_use_ai_voice', String(useAiVoice)); } catch (e) {}
+      updateAiModeUI();
+      if (useAiVoice) refreshFishQuota(true);
+    });
+
+    hudQuotaBtn.addEventListener('click', () => {
+      if (!fishApiKey) {
+        settingsModal.classList.add('open');
+      } else {
+        refreshFishQuota(false);
+      }
+    });
+    document.getElementById('refreshQuotaBtn').addEventListener('click', () => refreshFishQuota(false));
+
+    // Fish Audio 單一段落播放（帶快取）
+    async function speakWithFishAudio(text, speed, sessionId) {
+      if (!text || sessionId !== speechSessionId) return false;
+      const cacheKey = `${fishModel}|${fishVoiceId}|${speed}|${text}`;
+      let audioUrl = aiAudioCache.get(cacheKey);
+
+      if (!audioUrl) {
+        const bodyPayload = {
+          text: text,
+          format: 'mp3',
+          prosody: { speed: speed }
+        };
+        if (fishVoiceId.trim()) {
+          bodyPayload.reference_id = fishVoiceId.trim();
+        }
+
+        const res = await fetch('https://api.fish.audio/v1/tts', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${fishApiKey.trim()}`,
+            'Content-Type': 'application/json',
+            'model': fishModel
+          },
+          body: JSON.stringify(bodyPayload)
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP_${res.status}`);
+        }
+
+        const blob = await res.blob();
+        if (sessionId !== speechSessionId) return false;
+        audioUrl = URL.createObjectURL(blob);
+        aiAudioCache.set(cacheKey, audioUrl);
+        refreshFishQuota(true);
+      }
+
+      return new Promise((resolve) => {
+        if (sessionId !== speechSessionId) {
+          resolve(false);
+          return;
+        }
+        const audio = new Audio(audioUrl);
+        activeAudioEl = audio;
+        let settled = false;
+        const finish = (ok) => {
+          if (!settled) {
+            settled = true;
+            if (activeAudioEl === audio) activeAudioEl = null;
+            resolve(ok);
+          }
+        };
+        audio.onended = () => finish(true);
+        audio.onerror = () => finish(false);
+        audio.play().catch(() => finish(false));
+      });
+    }
+
+    // 瀏覽器內置免費語音系統
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      allVoices = window.speechSynthesis.getVoices();
+      if (!allVoices.length) return;
+
+      cantoVoiceSelect.innerHTML = '';
+      jpVoiceSelect.innerHTML = '';
+
+      const cantoVoices = allVoices.filter(v => /zh-HK|yue|Cantonese|香港|粵/i.test(v.lang + ' ' + v.name));
+      const fallbackZh = allVoices.filter(v => /zh/i.test(v.lang));
+      const finalCantoList = cantoVoices.length ? cantoVoices : (fallbackZh.length ? fallbackZh : allVoices);
+
+      const jpVoices = allVoices.filter(v => /ja-JP|ja|Japanese|日本/i.test(v.lang + ' ' + v.name));
+      const finalJpList = jpVoices.length ? jpVoices : allVoices;
+
+      finalCantoList.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        cantoVoiceSelect.appendChild(opt);
+      });
+
+      finalJpList.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        jpVoiceSelect.appendChild(opt);
+      });
+
+      if (selectedCantoVoiceURI && finalCantoList.some(v => v.voiceURI === selectedCantoVoiceURI)) {
+        cantoVoiceSelect.value = selectedCantoVoiceURI;
+      } else if (finalCantoList[0]) {
+        selectedCantoVoiceURI = finalCantoList[0].voiceURI;
+        cantoVoiceSelect.value = selectedCantoVoiceURI;
+      }
+
+      if (selectedJpVoiceURI && finalJpList.some(v => v.voiceURI === selectedJpVoiceURI)) {
+        jpVoiceSelect.value = selectedJpVoiceURI;
+      } else if (finalJpList[0]) {
+        selectedJpVoiceURI = finalJpList[0].voiceURI;
+        jpVoiceSelect.value = selectedJpVoiceURI;
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function speakSegmentNative(text, langType, rate, sessionId) {
+      return new Promise((resolve) => {
+        if (!('speechSynthesis' in window) || !text || sessionId !== speechSessionId) {
+          resolve();
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = rate;
+        if (langType === 'ja') {
+          utter.lang = 'ja-JP';
+          const v = allVoices.find(item => item.voiceURI === selectedJpVoiceURI);
+          if (v) utter.voice = v;
+        } else {
+          utter.lang = 'zh-HK';
+          const v = allVoices.find(item => item.voiceURI === selectedCantoVoiceURI);
+          if (v) utter.voice = v;
+        }
+        let finished = false;
+        const done = () => { if (!finished) { finished = true; resolve(); } };
+        utter.onend = done;
+        utter.onerror = done;
+        setTimeout(done, Math.max(2500, text.length * (langType === 'ja' ? 420 : 280)));
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    async function speakUnifiedSegment(text, langType, rate, sessionId) {
+      if (useAiVoice && fishApiKey.trim()) {
+        try {
+          setSpeakingUI(true, langType === 'ja' ? 'AI 讀日文中...' : 'AI 講廣東話中...');
+          const ok = await speakWithFishAudio(text, rate, sessionId);
+          if (ok) return;
+        } catch (err) {
+          if (err.message === 'HTTP_401') {
+            showToast('API Key 無效，已自動改用免費系統語音');
+          } else if (err.message === 'HTTP_402') {
+            showToast('AI 額度已用完，已自動切換為免費系統語音');
+            useAiVoice = false;
+            try { localStorage.setItem('misaki_use_ai_voice', 'false'); } catch (e) {}
+            updateAiModeUI();
+          } else {
+            showToast('AI 語音暫時無法連線，改用免費語音播放');
+          }
+        }
+      }
+      if (sessionId !== speechSessionId) return;
+      setSpeakingUI(true, langType === 'ja' ? `慢速讀日文 (${rate}x)...` : '講緊廣東話...');
+      await speakSegmentNative(text, langType, rate, sessionId);
+    }
+
+    async function playJapaneseOnly(jpText, rate = 0.8) {
+      stopAllAudio();
+      const sid = speechSessionId;
+      await speakUnifiedSegment(jpText, 'ja', rate, sid);
+      if (sid === speechSessionId) setSpeakingUI(false, '待機中');
+    }
+
+    async function playFullTurn(data) {
+      stopAllAudio();
+      const sid = speechSessionId;
+
+      await speakUnifiedSegment(data.cantonese_chat, 'zh', 1.0, sid);
+      if (sid !== speechSessionId) return;
+
+      await speakUnifiedSegment(data.japanese_demo, 'ja', 0.8, sid);
+      if (sid !== speechSessionId) return;
+
+      await speakUnifiedSegment(`${data.cantonese_meaning}。${data.cantonese_followup}`, 'zh', 1.0, sid);
+      if (sid === speechSessionId) setSpeakingUI(false, '待機中');
+    }
+
+    document.getElementById('btnReplayNorm').addEventListener('click', () => {
+      if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.8);
+    });
+    document.getElementById('btnReplaySlow').addEventListener('click', () => {
+      if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.65);
+    });
+    document.getElementById('btnReplayAll').addEventListener('click', () => {
+      if (currentTurnData) playFullTurn(currentTurnData);
+    });
+
+    autoReadBtn.addEventListener('click', () => {
+      autoReadEnabled = !autoReadEnabled;
+      autoReadBtn.classList.toggle('active', autoReadEnabled);
+      autoReadBtn.textContent = autoReadEnabled ? '🔊 自動讀' : '🔇 靜音中';
+      if (!autoReadEnabled) {
+        stopAllAudio();
+      }
+    });
+
+    const textInput = document.getElementById('textInput');
+    document.getElementById('sendBtn').addEventListener('click', () => {
+      handlePlayerAction(textInput.value);
+      textInput.value = '';
+    });
+    textInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handlePlayerAction(textInput.value);
+        textInput.value = '';
+      }
+    });
+
+    const micBtn = document.getElementById('micBtn');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    micBtn.addEventListener('click', () => {
+      if (!SpeechRec || window.location.protocol === 'file:') {
+        showToast('本機檔案模式請直接用手機鍵盤語音輸入或打字～');
+        textInput.focus();
+        return;
+      }
+      try {
+        const recognition = new SpeechRec();
+        recognition.lang = 'zh-HK';
+        recognition.interimResults = false;
+        micBtn.textContent = '🔴 聆聽中...';
+        recognition.onresult = (e) => handlePlayerAction(e.results[0][0].transcript);
+        recognition.onend = () => { micBtn.textContent = '🎙️ 講廣東話'; };
+        recognition.start();
+      } catch (err) {
+        micBtn.textContent = '🎙️ 講廣東話';
+      }
+    });
+
+    const logModal = document.getElementById('logModal');
+    const logList = document.getElementById('logList');
+    document.getElementById('logBtn').addEventListener('click', () => {
+      logList.innerHTML = '';
+      backlogHistory.slice().reverse().forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `
+          <div style="color:#f1f5f9;">${item.cantonese_chat}</div>
+          <div style="color:#f9a8d4;font-weight:700;">${item.japanese_demo}</div>
+          <div style="color:#fde68a;font-size:11.5px;">${item.romaji}</div>
+        `;
+        logList.appendChild(div);
+      });
+      logModal.classList.add('open');
+    });
+    document.getElementById('closeLogBtn').addEventListener('click', () => logModal.classList.remove('open'));
+
+    const settingsModal = document.getElementById('settingsModal');
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      populateVoices();
+      updateAiModeUI();
+      if (fishApiKey) refreshFishQuota(true);
+      settingsModal.classList.add('open');
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+
+    function applySettingsFromInputs() {
+      fishApiKey = fishApiKeyInput.value.trim();
+      fishModel = fishModelSelect.value;
+      fishVoiceId = fishVoiceIdInput.value.trim();
+      selectedCantoVoiceURI = cantoVoiceSelect.value;
+      selectedJpVoiceURI = jpVoiceSelect.value;
+
+      if (!fishApiKey && useAiVoice) {
+        useAiVoice = false;
+      }
+
+      try {
+        localStorage.setItem('misaki_use_ai_voice', String(useAiVoice));
+        localStorage.setItem('misaki_fish_api_key', fishApiKey);
+        localStorage.setItem('misaki_fish_model', fishModel);
+        localStorage.setItem('misaki_fish_voice_id', fishVoiceId);
+        localStorage.setItem('misaki_canto_voice', selectedCantoVoiceURI);
+        localStorage.setItem('misaki_jp_voice', selectedJpVoiceURI);
+      } catch (e) {}
+
+      updateAiModeUI();
+    }
+
+    document.getElementById('saveVoiceBtn').addEventListener('click', () => {
+      applySettingsFromInputs();
+      if (fishApiKey) refreshFishQuota(true);
+      settingsModal.classList.remove('open');
+      showToast('已儲存語音與額度設定！');
+    });
+
+    document.getElementById('testVoiceBtn').addEventListener('click', async () => {
+      applySettingsFromInputs();
+      stopAllAudio();
+      const sid = speechSessionId;
+      await speakUnifiedSegment('哈囉，我係美咲呀！', 'zh', 1.0, sid);
+      if (sid === speechSessionId) {
+        await speakUnifiedSegment('今日も一緒に頑張ろうね！', 'ja', 0.85, sid);
+      }
+      if (sid === speechSessionId) setSpeakingUI(false, '待機中');
+    });
+
+    // 遊戲開場白
+    presentVnTurn({
+      emotion: 'happy',
+      cantonese_chat: '哈囉！我啱啱喺東京中目黑買咗杯熱咖啡，隨時可以陪你輕鬆練日文！',
+      japanese_demo: '今日はどんな一日だった？',
+      romaji: 'Kyō wa donna ichinichi datta?',
+      cantonese_meaning: '「今日過得點樣呀？」（今日＝今日；どんな＝點樣嘅；一日＝一日）',
+      cantonese_followup: '你想喺呢度邊行邊傾，定係一齊入去前面間咖啡店坐低？',
+      choices: [
+        { label: '😄 轉換場景：入去東京木系咖啡店坐低', prompt: '轉去咖啡店', scene: 2 },
+        { label: '✨ 傾下今日東京便利店有咩話題甜品', prompt: '今日傾新聞' },
+        { label: '😠 試下講笑話整蠱美咲', prompt: '整蠱你' }
+      ]
+    }, false);
+  </script>
+</body>
+</html>
