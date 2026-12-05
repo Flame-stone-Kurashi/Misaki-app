@@ -785,8 +785,8 @@
             <span class="jp-cn" id="jpMeaning"></span>
           </div>
           <div class="voice-row">
-            <button type="button" class="v-btn v-norm" id="btnReplayNorm">🔊 重播 (0.8x)</button>
-            <button type="button" class="v-btn v-slow" id="btnReplaySlow">🐢 超慢 (0.65x)</button>
+            <button type="button" class="v-btn v-norm" id="btnReplayNorm">🔊 重播日文 (0.85x)</button>
+            <button type="button" class="v-btn v-slow" id="btnReplaySlow">🐢 超慢日文 (0.65x)</button>
             <button type="button" class="v-btn v-all" id="btnReplayAll">▶️ 雙語重聽</button>
           </div>
         </div>
@@ -899,7 +899,7 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-title">
-        <span>⚙️ 語音引擎與速度設定</span>
+        <span>⚙️ 語音引擎與配音模式設定</span>
         <button type="button" id="closeSettingsBtn" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
       </div>
 
@@ -907,16 +907,17 @@
         <div class="toggle-row">
           <div>
             <div style="font-size:13px;font-weight:700;color:#f9a8d4;">🤖 AI 語音模式（Fish Audio）</div>
-            <div style="font-size:11px;color:#94a3b8;">單請求防排隊機制，避免免費帳號並發塞車</div>
+            <div style="font-size:11px;color:#94a3b8;">單請求極速合成，重播同一句即時零延遲</div>
           </div>
           <button type="button" class="switch-pill" id="modalAiSwitchBtn">已關閉</button>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11.5px;color:#cbd5e1;">AI 語音範圍（影響開聲速度）</label>
+          <label style="font-size:11.5px;color:#cbd5e1;">配音朗讀範圍（預設純日文配音最順暢）</label>
           <select class="voice-select" id="aiScopeSelect">
-            <option value="jp_only">⚡ 極速混合：廣東話秒開 ＋ AI 讀日文（推薦）</option>
-            <option value="all_single">🎀 全句 AI 單一聲線（單請求不塞車）</option>
+            <option value="pure_jp">🌸 純日文配音：廣東話純文字 ＋ AI 讀日文（推薦）</option>
+            <option value="jp_only">⚡ 混合雙語：系統讀廣東話 ＋ AI 讀日文</option>
+            <option value="all_single">🎀 全句 AI 單一聲線（廣東話＋日文同聲）</option>
           </select>
         </div>
 
@@ -950,7 +951,7 @@
       </div>
 
       <div class="setting-card">
-        <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">🆓 免費系統語音設定（秒開 0 秒延遲）</div>
+        <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">🆓 免費系統語音設定（關閉 AI 聲或雙語重聽時使用）</div>
         <div style="display:flex;flex-direction:column;gap:4px;">
           <label style="font-size:11.5px;color:#cbd5e1;">廣東話聲線（粵語）</label>
           <select class="voice-select" id="cantoVoiceSelect"></select>
@@ -962,7 +963,7 @@
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="m-btn m-sec" id="testVoiceBtn">🔊 試聽雙語</button>
+        <button type="button" class="m-btn m-sec" id="testVoiceBtn">🔊 試聽日文</button>
         <button type="button" class="m-btn m-pri" id="saveVoiceBtn">儲存並套用</button>
       </div>
     </div>
@@ -1581,7 +1582,7 @@
 
     let autoReadEnabled = true;
     let useAiVoice = false;
-    let aiScope = 'jp_only'; // 'jp_only'（廣東話秒開+AI日文） 或 'all_single'（單請求全AI）
+    let aiScope = 'pure_jp'; // 預設 'pure_jp'（廣東話純文字＋AI讀日文），可選 'jp_only' 或 'all_single'
     let fishApiKey = '';
     let fishModel = 's3-pro-free';
     let fishVoiceId = '';
@@ -1597,7 +1598,7 @@
 
     try {
       useAiVoice = localStorage.getItem('misaki_use_ai_voice') === 'true';
-      aiScope = localStorage.getItem('misaki_ai_scope') || 'jp_only';
+      aiScope = localStorage.getItem('misaki_ai_scope') || 'pure_jp';
       fishApiKey = localStorage.getItem('misaki_fish_api_key') || '';
       fishModel = localStorage.getItem('misaki_fish_model') || 's3-pro-free';
       fishVoiceId = localStorage.getItem('misaki_fish_voice_id') || '';
@@ -1638,7 +1639,13 @@
     function updateAiModeUI() {
       if (useAiVoice) {
         aiVoiceToggleBtn.classList.add('ai-on');
-        aiVoiceToggleBtn.textContent = aiScope === 'jp_only' ? '⚡ AI日文: 開' : '🤖 AI全聲: 開';
+        if (aiScope === 'pure_jp') {
+          aiVoiceToggleBtn.textContent = '🌸 AI純日文: 開';
+        } else if (aiScope === 'jp_only') {
+          aiVoiceToggleBtn.textContent = '⚡ AI混合: 開';
+        } else {
+          aiVoiceToggleBtn.textContent = '🤖 AI全聲: 開';
+        }
         modalAiSwitchBtn.classList.add('enabled');
         modalAiSwitchBtn.textContent = '已開啟（用 AI 聲）';
       } else {
@@ -1705,7 +1712,7 @@
       updateAiModeUI();
       stopAllAudio();
       showToast(useAiVoice
-        ? (aiScope === 'jp_only' ? '已開啟極速模式：廣東話秒開＋AI讀日文 ⚡' : '已開啟全句 AI 單一聲線 🤖')
+        ? (aiScope === 'pure_jp' ? '已開啟純日文 AI 配音（廣東話純文字）🌸' : '已開啟 AI 語音模式 ✨')
         : '已切換為免費系統語音 🆓');
     }
 
@@ -1736,7 +1743,6 @@
       showToast('已重置本月估算點數計數器');
     });
 
-    // 單條排隊請求 Fish Audio（帶超時保護與快取，避免多請求並發排隊）
     async function fetchFishSingle(text, speed, sessionId) {
       const cacheKey = `${fishModel}|${fishVoiceId}|${speed}|${text}`;
       if (aiAudioCache.has(cacheKey)) {
@@ -1745,7 +1751,7 @@
 
       const controller = new AbortController();
       activeAbortCtrl = controller;
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      const timeoutId = setTimeout(() => controller.abort(), 14000);
 
       try {
         const bodyPayload = {
@@ -1884,7 +1890,7 @@
     async function speakWithAiSingle(text, langType, rate, sessionId) {
       if (useAiVoice && fishApiKey.trim()) {
         try {
-          setSpeakingUI('loading', 'AI 合成中...');
+          setSpeakingUI('loading', langType === 'ja' ? 'AI 準備日文...' : 'AI 合成中...');
           const url = await fetchFishSingle(text, rate, sessionId);
           if (sessionId !== speechSessionId) return;
           setSpeakingUI('speaking', langType === 'ja' ? 'AI 讀日文中...' : 'AI 講話中...');
@@ -1907,7 +1913,7 @@
       await speakSegmentNative(text, langType, rate, sessionId);
     }
 
-    async function playJapaneseOnly(jpText, rate = 0.8) {
+    async function playJapaneseOnly(jpText, rate = 0.85) {
       stopAllAudio();
       const sid = speechSessionId;
       await speakWithAiSingle(jpText, 'ja', rate, sid);
@@ -1919,8 +1925,13 @@
       const sid = speechSessionId;
 
       if (useAiVoice && fishApiKey.trim()) {
-        if (aiScope === 'jp_only') {
-          // 極速混合模式：廣東話 0 秒秒開，同時背景預抓唯一一條短日文 AI 聲
+        if (aiScope === 'pure_jp') {
+          // 純日文配音模式：廣東話純文字顯示，只請求並播放唯一一句日文 AI 女聲
+          await speakWithAiSingle(data.japanese_demo, 'ja', 0.85, sid);
+          if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
+          return;
+        } else if (aiScope === 'jp_only') {
+          // 混合雙語模式：廣東話系統語音 ＋ AI 讀日文
           const jpPromise = fetchFishSingle(data.japanese_demo, 0.85, sid).catch(() => null);
           setSpeakingUI('speaking', '講緊廣東話...');
           await speakSegmentNative(data.cantonese_chat, 'zh', 1.0, sid);
@@ -1934,7 +1945,7 @@
             await playAudioUrl(jpUrl, sid);
           } else {
             setSpeakingUI('speaking', '讀日文中...');
-            await speakSegmentNative(data.japanese_demo, 'ja', 0.8, sid);
+            await speakSegmentNative(data.japanese_demo, 'ja', 0.85, sid);
           }
           if (sid !== speechSessionId) return;
 
@@ -1943,7 +1954,7 @@
           if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
           return;
         } else {
-          // 全句 AI 單一聲線模式：合併成單一短請求（廣東話開場 + 日文例句），避免多條併發排隊
+          // 全句 AI 單一聲線模式：合併成單一短請求
           const combinedText = `${data.cantonese_chat} ${data.japanese_demo}`;
           await speakWithAiSingle(combinedText, 'zh', 0.95, sid);
           if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
@@ -1951,13 +1962,13 @@
         }
       }
 
-      // 純免費系統語音
+      // 純免費系統語音（關閉 AI 聲時）
       setSpeakingUI('speaking', '講緊廣東話...');
       await speakSegmentNative(data.cantonese_chat, 'zh', 1.0, sid);
       if (sid !== speechSessionId) return;
 
-      setSpeakingUI('speaking', '慢速讀日文 (0.8x)...');
-      await speakSegmentNative(data.japanese_demo, 'ja', 0.8, sid);
+      setSpeakingUI('speaking', '慢速讀日文 (0.85x)...');
+      await speakSegmentNative(data.japanese_demo, 'ja', 0.85, sid);
       if (sid !== speechSessionId) return;
 
       setSpeakingUI('speaking', '講緊廣東話...');
@@ -1966,13 +1977,24 @@
     }
 
     document.getElementById('btnReplayNorm').addEventListener('click', () => {
-      if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.8);
+      if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.85);
     });
     document.getElementById('btnReplaySlow').addEventListener('click', () => {
       if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.65);
     });
-    document.getElementById('btnReplayAll').addEventListener('click', () => {
-      if (currentTurnData) playFullTurn(currentTurnData);
+    document.getElementById('btnReplayAll').addEventListener('click', async () => {
+      if (!currentTurnData) return;
+      // 點擊「雙語重聽」時強制朗讀廣東話＋日文完整版
+      stopAllAudio();
+      const sid = speechSessionId;
+      setSpeakingUI('speaking', '講緊廣東話...');
+      await speakSegmentNative(currentTurnData.cantonese_chat, 'zh', 1.0, sid);
+      if (sid !== speechSessionId) return;
+      await speakWithAiSingle(currentTurnData.japanese_demo, 'ja', 0.85, sid);
+      if (sid !== speechSessionId) return;
+      setSpeakingUI('speaking', '講緊廣東話...');
+      await speakSegmentNative(`${currentTurnData.cantonese_meaning}。${currentTurnData.cantonese_followup}`, 'zh', 1.0, sid);
+      if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
     });
 
     autoReadBtn.addEventListener('click', () => {
@@ -2072,14 +2094,14 @@
     document.getElementById('saveVoiceBtn').addEventListener('click', () => {
       applySettingsFromInputs();
       settingsModal.classList.remove('open');
-      showToast('已儲存語音與速度設定！');
+      showToast('已儲存語音與配音模式設定！');
     });
 
     document.getElementById('testVoiceBtn').addEventListener('click', async () => {
       applySettingsFromInputs();
       stopAllAudio();
       const sid = speechSessionId;
-      await speakWithAiSingle('哈囉！今日も一緒に頑張ろうね！', 'ja', 0.9, sid);
+      await speakWithAiSingle('今日も一緒に頑張ろうね！', 'ja', 0.85, sid);
       if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
     });
 
