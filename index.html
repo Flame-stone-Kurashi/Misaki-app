@@ -808,6 +808,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .switch-pill.enabled {
@@ -822,11 +823,29 @@
       border-radius: 9px;
       padding: 8px 10px;
       display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #a7f3d0;
+    }
+
+    .quota-top-row {
+      display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
+    }
+
+    .quota-note {
+      font-size: 10.5px;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+
+    .provider-fields {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      font-size: 12px;
-      color: #a7f3d0;
     }
 
     .log-item {
@@ -875,7 +894,7 @@
             <span id="statusText">待機中</span>
           </div>
           <button class="hud-btn" id="aiVoiceToggleBtn" type="button" title="一撳切換 AI 語音或免費系統語音">🆓 AI聲: 關</button>
-          <button class="quota-pill" id="hudQuotaBtn" type="button" title="顯示本月免費估算剩餘點數，點擊開啟設定">💎 免費測試</button>
+          <button class="quota-pill" id="hudQuotaBtn" type="button" title="顯示本機累計用量統計（非官網實時同步），點擊開啟設定">📊 本機統計</button>
         </div>
         <div class="hud-group">
           <button class="hud-btn active" id="autoReadBtn" type="button">🔊 自動讀</button>
@@ -928,7 +947,7 @@
     </main>
   </div>
 
-  <!-- 底部固定輸入欄：左側改為「🎙️ 講日文」，右側提示為「直接輸入中文」 -->
+  <!-- 底部固定輸入欄：左側「🎙️ 講日文」，右側提示為「直接輸入中文」 -->
   <footer class="bottom-dock" id="bottomDock" role="search">
     <button class="mic-btn" id="micBtn" type="button">🎙️ 講日文</button>
     <input
@@ -1056,7 +1075,7 @@
     </div>
   </div>
 
-  <!-- 設定彈窗 -->
+  <!-- 設定彈窗：支援 Fish Audio / MiniMax / Microsoft Azure -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-title">
@@ -1078,43 +1097,116 @@
           <option value="pure_jp">🌸 廣東話純文字 ＋ 只讀日文（系統聲／AI聲均可）</option>
           <option value="bilingual_ai">🗣️ 雙語朗讀：廣東話 ＋ 日文（僅限開啟 AI 聲）</option>
         </select>
-        <div id="scopeHintText" style="font-size:11px;color:#94a3b8;">開啟 AI 聲時，雙語朗讀全程使用同一把 AI 聲線合成廣東話與日文。</div>
+        <div id="scopeHintText" style="font-size:11px;color:#94a3b8;">開啟 AI 聲時，雙語朗讀全程使用所選 AI 引擎合成廣東話與日文。</div>
       </div>
 
       <div class="setting-card">
         <div class="toggle-row">
           <div>
-            <div style="font-size:13px;font-weight:700;color:#f9a8d4;">🤖 AI 語音模式（Fish Audio）</div>
+            <div style="font-size:13px;font-weight:700;color:#f9a8d4;">🤖 AI 語音模式（多引擎支援）</div>
             <div style="font-size:11px;color:#94a3b8;">若雲端等候超過 4 秒將彈出提示，唔會自動轉換系統語音</div>
           </div>
           <button type="button" class="switch-pill" id="modalAiSwitchBtn">已關閉</button>
         </div>
 
-        <div class="quota-box">
-          <span id="modalQuotaDetail">💎 本月免費估算剩餘：~8,000 / 8,000 點</span>
-          <div style="display:flex;gap:4px;">
-            <button type="button" id="resetQuotaBtn" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;border-radius:6px;padding:3px 7px;font-size:11px;cursor:pointer;">歸零</button>
-            <a href="https://fish.audio/zh-CN/app/billing/" target="_blank" rel="noopener" style="background:rgba(52,211,153,0.2);border:1px solid rgba(52,211,153,0.45);color:#a7f3d0;border-radius:6px;padding:3px 7px;font-size:11px;text-decoration:none;">官網帳單 ↗</a>
-          </div>
-        </div>
-
         <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11.5px;color:#cbd5e1;">Fish Audio API Key（僅儲存於本機瀏覽器）</label>
-          <input type="password" class="setting-input" id="fishApiKeyInput" placeholder="貼上你的 Fish Audio API Key..." autocomplete="off" />
+          <label style="font-size:11.5px;color:#cbd5e1;">AI 語音引擎</label>
+          <select class="voice-select" id="aiProviderSelect">
+            <option value="fish">🐟 Fish Audio</option>
+            <option value="minimax">🐚 MiniMax（海螺 AI 語音）</option>
+            <option value="azure">☁️ Microsoft Azure（微軟語音服務）</option>
+          </select>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div style="display:flex;flex-direction:column;gap:4px;">
-            <label style="font-size:11.5px;color:#cbd5e1;">語音模型</label>
-            <select class="voice-select" id="fishModelSelect">
-              <option value="s3-pro-free">s3-pro-free（免費測試）</option>
-              <option value="s3-pro">s3-pro（最新旗艦）</option>
-              <option value="s2-pro">s2-pro（高自然度）</option>
-            </select>
+        <!-- 本機累計用量統計（非官網實時同步） -->
+        <div class="quota-box">
+          <div class="quota-top-row">
+            <span id="modalQuotaDetail">📊 本機已用統計：0 字</span>
+            <div style="display:flex;gap:4px;flex:0 0 auto;">
+              <button type="button" id="resetQuotaBtn" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;border-radius:6px;padding:3px 7px;font-size:11px;cursor:pointer;">歸零</button>
+              <a id="providerBillingLink" href="https://fish.audio/zh-CN/app/billing/" target="_blank" rel="noopener" style="background:rgba(52,211,153,0.2);border:1px solid rgba(52,211,153,0.45);color:#a7f3d0;border-radius:6px;padding:3px 7px;font-size:11px;text-decoration:none;">官網用量 ↗</a>
+            </div>
           </div>
+          <div class="quota-note" id="quotaCaveatText">純前端網頁無法實時讀取官網帳戶餘額，此處僅統計本機累計合成字數／估算點數，實際餘額請按右上「官網用量」查閱。</div>
+        </div>
+
+        <!-- 1. Fish Audio 設定欄 -->
+        <div class="provider-fields" id="fishFields">
           <div style="display:flex;flex-direction:column;gap:4px;">
-            <label style="font-size:11.5px;color:#cbd5e1;">統一女聲 Model ID（選填）</label>
-            <input type="text" class="setting-input" id="fishVoiceIdInput" placeholder="留空用預設或貼上 ID" autocomplete="off" />
+            <label style="font-size:11.5px;color:#cbd5e1;">Fish Audio API Key（僅儲存於本機瀏覽器）</label>
+            <input type="password" class="setting-input" id="fishApiKeyInput" placeholder="貼上 Fish Audio API Key..." autocomplete="off" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">語音模型</label>
+              <select class="voice-select" id="fishModelSelect">
+                <option value="s3-pro-free">s3-pro-free（免費測試）</option>
+                <option value="s3-pro">s3-pro（最新旗艦）</option>
+                <option value="s2-pro">s2-pro（高自然度）</option>
+              </select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">統一女聲 Model ID（選填）</label>
+              <input type="text" class="setting-input" id="fishVoiceIdInput" placeholder="留空用預設或貼上 ID" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. MiniMax 設定欄 -->
+        <div class="provider-fields" id="minimaxFields" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">MiniMax API Key</label>
+              <input type="password" class="setting-input" id="minimaxApiKeyInput" placeholder="貼上 MiniMax API Key..." autocomplete="off" />
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">Group ID（必填）</label>
+              <input type="text" class="setting-input" id="minimaxGroupIdInput" placeholder="貼上 Group ID..." autocomplete="off" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">語音模型</label>
+              <select class="voice-select" id="minimaxModelSelect">
+                <option value="speech-02-turbo">speech-02-turbo（快速自然）</option>
+                <option value="speech-02-hd">speech-02-hd（高清音質）</option>
+              </select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">女聲 Voice ID（選填）</label>
+              <input type="text" class="setting-input" id="minimaxVoiceIdInput" placeholder="預設 female-shaonv" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Microsoft Azure 設定欄 -->
+        <div class="provider-fields" id="azureFields" style="display:none;">
+          <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">Azure Speech Key</label>
+              <input type="password" class="setting-input" id="azureApiKeyInput" placeholder="貼上 Azure Speech Key..." autocomplete="off" />
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">區域 Region</label>
+              <input type="text" class="setting-input" id="azureRegionInput" placeholder="例如 eastasia" autocomplete="off" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">日文女聲</label>
+              <select class="voice-select" id="azureJaVoiceSelect">
+                <option value="ja-JP-NanamiNeural">Nanami（溫柔自然 · 推薦）</option>
+                <option value="ja-JP-AoiNeural">Aoi（清脆少女聲）</option>
+                <option value="ja-JP-MayuNeural">Mayu（親切明亮）</option>
+              </select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">廣東話女聲（雙語用）</label>
+              <select class="voice-select" id="azureHkVoiceSelect">
+                <option value="zh-HK-HiuGaaiNeural">HiuGaai 曉佳（活潑自然）</option>
+                <option value="zh-HK-HiuMaanNeural">HiuMaan 曉曼（溫柔清晰）</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
@@ -2079,7 +2171,6 @@
         return;
       }
 
-      // 判斷為有捕捉到日文發音，直接由美咲讚賞並接話
       presentVnTurn({
         emotion: 'happy',
         cantonese_chat: '你講得很好呀！聽得出你好努力試住用日文表達，我哋再順住練落去：',
@@ -2102,19 +2193,55 @@
     const hudQuotaBtn = document.getElementById('hudQuotaBtn');
     const modalAiSwitchBtn = document.getElementById('modalAiSwitchBtn');
     const modalQuotaDetail = document.getElementById('modalQuotaDetail');
+    const providerBillingLink = document.getElementById('providerBillingLink');
+
+    const aiProviderSelect = document.getElementById('aiProviderSelect');
+    const fishFields = document.getElementById('fishFields');
+    const minimaxFields = document.getElementById('minimaxFields');
+    const azureFields = document.getElementById('azureFields');
+
     const fishApiKeyInput = document.getElementById('fishApiKeyInput');
     const fishModelSelect = document.getElementById('fishModelSelect');
     const fishVoiceIdInput = document.getElementById('fishVoiceIdInput');
+
+    const minimaxApiKeyInput = document.getElementById('minimaxApiKeyInput');
+    const minimaxGroupIdInput = document.getElementById('minimaxGroupIdInput');
+    const minimaxModelSelect = document.getElementById('minimaxModelSelect');
+    const minimaxVoiceIdInput = document.getElementById('minimaxVoiceIdInput');
+
+    const azureApiKeyInput = document.getElementById('azureApiKeyInput');
+    const azureRegionInput = document.getElementById('azureRegionInput');
+    const azureJaVoiceSelect = document.getElementById('azureJaVoiceSelect');
+    const azureHkVoiceSelect = document.getElementById('azureHkVoiceSelect');
+
     const aiScopeSelect = document.getElementById('aiScopeSelect');
     const pitchLevelSelect = document.getElementById('pitchLevelSelect');
 
     let autoReadEnabled = true;
     let useAiVoice = false;
+    let aiProvider = 'fish'; // 'fish' | 'minimax' | 'azure'
     let aiScope = 'pure_jp';
+
+    // Fish Audio 設定
     let fishApiKey = '';
     let fishModel = 's3-pro-free';
     let fishVoiceId = '';
-    let usedCreditsEst = 0;
+
+    // MiniMax 設定
+    let minimaxApiKey = '';
+    let minimaxGroupId = '';
+    let minimaxModel = 'speech-02-turbo';
+    let minimaxVoiceId = '';
+
+    // Microsoft Azure 設定
+    let azureApiKey = '';
+    let azureRegion = 'eastasia';
+    let azureJaVoice = 'ja-JP-NanamiNeural';
+    let azureHkVoice = 'zh-HK-HiuGaaiNeural';
+
+    // 各引擎本機累計統計（非官網實時同步）
+    let localStats = { fish: 0, minimax: 0, azure: 0 };
+
     let nativePitch = 1.24;
     let speechSessionId = 0;
     let activeAudioEl = null;
@@ -2125,15 +2252,84 @@
 
     try {
       useAiVoice = localStorage.getItem('misaki_use_ai_voice') === 'true';
+      const savedProv = localStorage.getItem('misaki_ai_provider') || 'fish';
+      aiProvider = ['fish', 'minimax', 'azure'].includes(savedProv) ? savedProv : 'fish';
       const savedScope = localStorage.getItem('misaki_ai_scope') || 'pure_jp';
       aiScope = savedScope === 'bilingual_ai' ? 'bilingual_ai' : 'pure_jp';
+
       fishApiKey = localStorage.getItem('misaki_fish_api_key') || '';
       fishModel = localStorage.getItem('misaki_fish_model') || 's3-pro-free';
       fishVoiceId = localStorage.getItem('misaki_fish_voice_id') || '';
-      usedCreditsEst = Number(localStorage.getItem('misaki_fish_used_est') || '0') || 0;
+
+      minimaxApiKey = localStorage.getItem('misaki_minimax_api_key') || '';
+      minimaxGroupId = localStorage.getItem('misaki_minimax_group_id') || '';
+      minimaxModel = localStorage.getItem('misaki_minimax_model') || 'speech-02-turbo';
+      minimaxVoiceId = localStorage.getItem('misaki_minimax_voice_id') || '';
+
+      azureApiKey = localStorage.getItem('misaki_azure_api_key') || '';
+      azureRegion = localStorage.getItem('misaki_azure_region') || 'eastasia';
+      azureJaVoice = localStorage.getItem('misaki_azure_ja_voice') || 'ja-JP-NanamiNeural';
+      azureHkVoice = localStorage.getItem('misaki_azure_hk_voice') || 'zh-HK-HiuGaaiNeural';
+
+      localStats.fish = Number(localStorage.getItem('misaki_stat_fish') || localStorage.getItem('misaki_fish_used_est') || '0') || 0;
+      localStats.minimax = Number(localStorage.getItem('misaki_stat_minimax') || '0') || 0;
+      localStats.azure = Number(localStorage.getItem('misaki_stat_azure') || '0') || 0;
+
       const savedPitch = localStorage.getItem('misaki_native_pitch') || '1.24';
       nativePitch = VALID_PITCHES.includes(savedPitch) ? Number(savedPitch) : 1.24;
     } catch (e) {}
+
+    aiProviderSelect.value = aiProvider;
+    fishApiKeyInput.value = fishApiKey;
+    fishModelSelect.value = fishModel;
+    fishVoiceIdInput.value = fishVoiceId;
+
+    minimaxApiKeyInput.value = minimaxApiKey;
+    minimaxGroupIdInput.value = minimaxGroupId;
+    minimaxModelSelect.value = minimaxModel;
+    minimaxVoiceIdInput.value = minimaxVoiceId;
+
+    azureApiKeyInput.value = azureApiKey;
+    azureRegionInput.value = azureRegion;
+    azureJaVoiceSelect.value = azureJaVoice;
+    azureHkVoiceSelect.value = azureHkVoice;
+
+    pitchLevelSelect.value = nativePitch.toFixed(2);
+
+    function hasValidProviderCredentials(prov = aiProvider) {
+      if (prov === 'fish') return Boolean(fishApiKey.trim());
+      if (prov === 'minimax') return Boolean(minimaxApiKey.trim() && minimaxGroupId.trim());
+      if (prov === 'azure') return Boolean(azureApiKey.trim() && azureRegion.trim());
+      return false;
+    }
+
+    function getProviderShortName(prov = aiProvider) {
+      if (prov === 'minimax') return 'MiniMax';
+      if (prov === 'azure') return 'Azure';
+      return 'Fish';
+    }
+
+    function renderProviderFieldsVisibility(prov = aiProviderSelect.value) {
+      fishFields.style.display = prov === 'fish' ? 'flex' : 'none';
+      minimaxFields.style.display = prov === 'minimax' ? 'flex' : 'none';
+      azureFields.style.display = prov === 'azure' ? 'flex' : 'none';
+
+      if (prov === 'fish') {
+        providerBillingLink.href = 'https://fish.audio/zh-CN/app/billing/';
+        providerBillingLink.textContent = 'Fish 帳單 ↗';
+      } else if (prov === 'minimax') {
+        providerBillingLink.href = 'https://platform.minimaxi.com/user-center/payment/balance';
+        providerBillingLink.textContent = 'MiniMax 帳單 ↗';
+      } else {
+        providerBillingLink.href = 'https://portal.azure.com/#view/Microsoft_Azure_Billing/SubscriptionsBlade';
+        providerBillingLink.textContent = 'Azure 帳單 ↗';
+      }
+      updateQuotaDisplay(prov);
+    }
+
+    aiProviderSelect.addEventListener('change', () => {
+      renderProviderFieldsVisibility(aiProviderSelect.value);
+    });
 
     function enforceScopeRule() {
       if (!useAiVoice && aiScope === 'bilingual_ai') {
@@ -2148,49 +2344,52 @@
       btnReplayAll.classList.toggle('locked-ai', !useAiVoice);
     }
 
-    fishApiKeyInput.value = fishApiKey;
-    fishModelSelect.value = fishModel;
-    fishVoiceIdInput.value = fishVoiceId;
-    pitchLevelSelect.value = nativePitch.toFixed(2);
-
-    function updateQuotaDisplay() {
-      const freeLimit = 8000;
-      const remain = Math.max(0, freeLimit - usedCreditsEst);
-      if (!fishApiKey.trim()) {
-        hudQuotaBtn.textContent = '💎 額度: 未設Key';
-        modalQuotaDetail.textContent = '💎 請先貼上 Fish Audio API Key';
-        return;
-      }
-      if (fishModel === 's3-pro-free') {
-        hudQuotaBtn.textContent = `💎 免費測試 (~${usedCreditsEst}點)`;
-        modalQuotaDetail.textContent = `💎 s3-pro-free 免費測試中 ｜ 估算剩餘 ~${remain.toLocaleString()} / 8,000 點`;
+    function updateQuotaDisplay(prov = aiProvider) {
+      if (prov === 'fish') {
+        const pts = localStats.fish;
+        hudQuotaBtn.textContent = fishApiKey.trim() ? `📊 Fish本機: ~${pts.toLocaleString()}點` : '📊 Fish: 未設Key';
+        modalQuotaDetail.textContent = `📊 Fish Audio 本機累計估算：~${pts.toLocaleString()} 點`;
+      } else if (prov === 'minimax') {
+        const chars = localStats.minimax;
+        hudQuotaBtn.textContent = (minimaxApiKey.trim() && minimaxGroupId.trim()) ? `📊 MiniMax本機: ${chars.toLocaleString()}字` : '📊 MiniMax: 未設Key';
+        modalQuotaDetail.textContent = `📊 MiniMax 本機累計合成：${chars.toLocaleString()} 字元`;
       } else {
-        hudQuotaBtn.textContent = `💎 剩餘 ~${remain.toLocaleString()}點`;
-        modalQuotaDetail.textContent = `💎 本月免費估算剩餘：~${remain.toLocaleString()} / 8,000 點`;
+        const chars = localStats.azure;
+        hudQuotaBtn.textContent = (azureApiKey.trim() && azureRegion.trim()) ? `📊 Azure本機: ${chars.toLocaleString()}字` : '📊 Azure: 未設Key';
+        modalQuotaDetail.textContent = `📊 Azure 本機累計：${chars.toLocaleString()} 字元（F0 免費層每月 50 萬字）`;
       }
     }
 
-    function recordEstimatedUsage(text) {
-      const bytes = new TextEncoder().encode(text).length;
-      usedCreditsEst += Math.max(10, bytes * 15);
-      try { localStorage.setItem('misaki_fish_used_est', String(usedCreditsEst)); } catch (e) {}
-      updateQuotaDisplay();
+    function recordLocalUsage(text, prov = aiProvider) {
+      if (prov === 'fish') {
+        const bytes = new TextEncoder().encode(text).length;
+        localStats.fish += Math.max(10, bytes * 15);
+        try { localStorage.setItem('misaki_stat_fish', String(localStats.fish)); } catch (e) {}
+      } else if (prov === 'minimax') {
+        localStats.minimax += text.length;
+        try { localStorage.setItem('misaki_stat_minimax', String(localStats.minimax)); } catch (e) {}
+      } else if (prov === 'azure') {
+        localStats.azure += text.length;
+        try { localStorage.setItem('misaki_stat_azure', String(localStats.azure)); } catch (e) {}
+      }
+      updateQuotaDisplay(prov);
     }
 
     function updateAiModeUI() {
       enforceScopeRule();
+      renderProviderFieldsVisibility(aiProvider);
+      const pName = getProviderShortName(aiProvider);
       if (useAiVoice) {
         aiVoiceToggleBtn.classList.add('ai-on');
-        aiVoiceToggleBtn.textContent = aiScope === 'bilingual_ai' ? '🗣️ AI雙語: 開' : '🌸 AI日文: 開';
+        aiVoiceToggleBtn.textContent = aiScope === 'bilingual_ai' ? `🗣️ ${pName}雙語: 開` : `🌸 ${pName}日文: 開`;
         modalAiSwitchBtn.classList.add('enabled');
-        modalAiSwitchBtn.textContent = '已開啟（用 AI 聲）';
+        modalAiSwitchBtn.textContent = `已開啟（${pName}）`;
       } else {
         aiVoiceToggleBtn.classList.remove('ai-on');
         aiVoiceToggleBtn.textContent = '🆓 AI聲: 關';
         modalAiSwitchBtn.classList.remove('enabled');
         modalAiSwitchBtn.textContent = '已關閉（純日文）';
       }
-      updateQuotaDisplay();
     }
 
     updateAiModeUI();
@@ -2200,7 +2399,7 @@
       toast.textContent = msg;
       toast.classList.add('show');
       clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => toast.classList.remove('show'), 3600);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 3800);
     }
 
     function stopAllAudio() {
@@ -2238,9 +2437,9 @@
 
     function toggleAiVoiceMode() {
       const nextState = !useAiVoice;
-      if (nextState && !fishApiKey.trim()) {
+      if (nextState && !hasValidProviderCredentials(aiProvider)) {
         settingsModal.classList.add('open');
-        showToast('請先貼上 Fish Audio API Key 再開啟 AI 聲線～');
+        showToast(`請先填妥 ${getProviderShortName(aiProvider)} 嘅認證資料再開啟 AI 聲線～`);
         return;
       }
       useAiVoice = nextState;
@@ -2251,19 +2450,15 @@
       try { localStorage.setItem('misaki_use_ai_voice', String(useAiVoice)); } catch (e) {}
       updateAiModeUI();
       stopAllAudio();
-      showToast(useAiVoice ? '已開啟 AI 語音模式 ✨' : '已切換為免費系統純日文（0 秒秒開）🆓');
+      showToast(useAiVoice ? `已開啟 ${getProviderShortName(aiProvider)} AI 語音模式 ✨` : '已切換為免費系統純日文（0 秒秒開）🆓');
     }
 
     aiVoiceToggleBtn.addEventListener('click', toggleAiVoiceMode);
     modalAiSwitchBtn.addEventListener('click', () => {
-      if (!useAiVoice && !(fishApiKeyInput.value || fishApiKey).trim()) {
-        showToast('請先喺下方輸入框貼上 API Key～');
-        fishApiKeyInput.focus();
+      applySettingsFromInputs(false);
+      if (!useAiVoice && !hasValidProviderCredentials(aiProvider)) {
+        showToast(`請先填妥 ${getProviderShortName(aiProvider)} 必填欄位～`);
         return;
-      }
-      if (fishApiKeyInput.value.trim()) {
-        fishApiKey = fishApiKeyInput.value.trim();
-        try { localStorage.setItem('misaki_fish_api_key', fishApiKey); } catch (e) {}
       }
       useAiVoice = !useAiVoice;
       if (!useAiVoice && aiScopeSelect.value === 'bilingual_ai') {
@@ -2287,14 +2482,127 @@
     });
 
     document.getElementById('resetQuotaBtn').addEventListener('click', () => {
-      usedCreditsEst = 0;
-      try { localStorage.setItem('misaki_fish_used_est', '0'); } catch (e) {}
-      updateQuotaDisplay();
-      showToast('已重置本月估算點數計數器');
+      const targetProv = aiProviderSelect.value;
+      localStats[targetProv] = 0;
+      try { localStorage.setItem(`misaki_stat_${targetProv}`, '0'); } catch (e) {}
+      updateQuotaDisplay(targetProv);
+      showToast(`已歸零 ${getProviderShortName(targetProv)} 本機累計統計`);
     });
 
-    async function fetchFishSingle(text, speed, sessionId) {
-      const cacheKey = `${fishModel}|${fishVoiceId}|${speed}|${text}`;
+    // 1. Fish Audio TTS
+    async function fetchFishSingle(text, speed, sessionId, signal) {
+      const bodyPayload = {
+        text: text,
+        format: 'mp3',
+        mp3_bitrate: 64,
+        prosody: { speed: speed }
+      };
+      if (fishVoiceId.trim()) {
+        bodyPayload.reference_id = fishVoiceId.trim();
+      }
+      const res = await fetch('https://api.fish.audio/v1/tts', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${fishApiKey.trim()}`,
+          'Content-Type': 'application/json',
+          'model': fishModel
+        },
+        body: JSON.stringify(bodyPayload),
+        signal
+      });
+      if (!res.ok) throw new Error(`HTTP_${res.status}`);
+      const blob = await res.blob();
+      if (sessionId !== speechSessionId) return null;
+      return URL.createObjectURL(blob);
+    }
+
+    // 2. MiniMax T2A v2 TTS
+    async function fetchMinimaxSingle(text, langType, speed, sessionId, signal) {
+      const voiceId = minimaxVoiceId.trim() || 'female-shaonv';
+      const url = `https://api.minimax.chat/v1/t2a_v2?GroupId=${encodeURIComponent(minimaxGroupId.trim())}`;
+      const bodyPayload = {
+        model: minimaxModel,
+        text: text,
+        stream: false,
+        voice_setting: {
+          voice_id: voiceId,
+          speed: speed,
+          vol: 1.0,
+          pitch: 0
+        },
+        audio_setting: {
+          sample_rate: 32000,
+          bitrate: 128000,
+          format: 'mp3',
+          channel: 1
+        },
+        language_boost: langType === 'ja' ? 'Japanese' : 'Chinese,Yue'
+      };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${minimaxApiKey.trim()}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(bodyPayload),
+        signal
+      });
+      if (!res.ok) throw new Error(`HTTP_${res.status}`);
+      const json = await res.json();
+      if (json.base_resp && json.base_resp.status_code !== 0) {
+        throw new Error(`MINIMAX_${json.base_resp.status_code}`);
+      }
+      const hexAudio = json.data && json.data.audio;
+      if (!hexAudio) throw new Error('MINIMAX_EMPTY_AUDIO');
+      if (sessionId !== speechSessionId) return null;
+
+      const bytes = new Uint8Array(hexAudio.length / 2);
+      for (let i = 0; i < hexAudio.length; i += 2) {
+        bytes[i / 2] = parseInt(hexAudio.substr(i, 2), 16);
+      }
+      const blob = new Blob([bytes], { type: 'audio/mp3' });
+      return URL.createObjectURL(blob);
+    }
+
+    // 3. Microsoft Azure Neural TTS
+    function escapeXml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    async function fetchAzureSingle(text, langType, speed, sessionId, signal) {
+      const region = azureRegion.trim().toLowerCase();
+      const endpoint = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
+      const isJa = langType === 'ja';
+      const xmlLang = isJa ? 'ja-JP' : 'zh-HK';
+      const voiceName = isJa ? azureJaVoice : azureHkVoice;
+      const ratePct = `${Math.round((speed - 1) * 100)}%`;
+
+      const ssml = `<speak version='1.0' xml:lang='${xmlLang}'><voice name='${voiceName}'><prosody rate='${ratePct}'>${escapeXml(text)}</prosody></voice></speak>`;
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Ocp-Apim-Subscription-Key': azureApiKey.trim(),
+          'Content-Type': 'application/ssml+xml',
+          'X-Microsoft-OutputFormat': 'audio-16khz-64kbitrate-mono-mp3'
+        },
+        body: ssml,
+        signal
+      });
+      if (!res.ok) throw new Error(`HTTP_${res.status}`);
+      const blob = await res.blob();
+      if (sessionId !== speechSessionId) return null;
+      return URL.createObjectURL(blob);
+    }
+
+    // 統一 AI 語音調度器（逾時 4 秒絕不自動切換系統語音）
+    async function fetchAiAudioUnified(text, langType, speed, sessionId) {
+      const cacheKey = `${aiProvider}|${fishModel}|${fishVoiceId}|${minimaxModel}|${minimaxVoiceId}|${azureRegion}|${azureJaVoice}|${azureHkVoice}|${langType}|${speed}|${text}`;
       if (aiAudioCache.has(cacheKey)) {
         return aiAudioCache.get(cacheKey);
       }
@@ -2304,35 +2612,19 @@
       const timeoutId = setTimeout(() => controller.abort(), 4000);
 
       try {
-        const bodyPayload = {
-          text: text,
-          format: 'mp3',
-          mp3_bitrate: 64,
-          prosody: { speed: speed }
-        };
-        if (fishVoiceId.trim()) {
-          bodyPayload.reference_id = fishVoiceId.trim();
+        let url = null;
+        if (aiProvider === 'fish') {
+          url = await fetchFishSingle(text, speed, sessionId, controller.signal);
+        } else if (aiProvider === 'minimax') {
+          url = await fetchMinimaxSingle(text, langType, speed, sessionId, controller.signal);
+        } else if (aiProvider === 'azure') {
+          url = await fetchAzureSingle(text, langType, speed, sessionId, controller.signal);
         }
 
-        const res = await fetch('https://api.fish.audio/v1/tts', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${fishApiKey.trim()}`,
-            'Content-Type': 'application/json',
-            'model': fishModel
-          },
-          body: JSON.stringify(bodyPayload),
-          signal: controller.signal
-        });
-
-        clearTimeout(timeoutId);
-        if (!res.ok) throw new Error(`HTTP_${res.status}`);
-
-        const blob = await res.blob();
-        if (sessionId !== speechSessionId) return null;
-        const url = URL.createObjectURL(blob);
-        aiAudioCache.set(cacheKey, url);
-        recordEstimatedUsage(text);
+        if (url && sessionId === speechSessionId) {
+          aiAudioCache.set(cacheKey, url);
+          recordLocalUsage(text, aiProvider);
+        }
         return url;
       } finally {
         clearTimeout(timeoutId);
@@ -2381,24 +2673,32 @@
       });
     }
 
+    function notifyAiErrorAndSuggestFree(err) {
+      const pName = getProviderShortName(aiProvider);
+      if (err && err.name === 'AbortError') {
+        showToast(`⏳ ${pName} 等候逾時（超過 4 秒），建議按上方轉用「免費系統語音」`);
+      } else if (err && (err.message === 'HTTP_401' || err.message === 'HTTP_403')) {
+        showToast(`🔑 ${pName} Key 或區域無效，請檢查設定或轉用「免費系統語音」`);
+      } else if (err && err.message === 'HTTP_402') {
+        showToast(`⚠️ ${pName} 額度不足或需付費權限，建議按上方轉用「免費系統語音」`);
+      } else {
+        showToast(`⚠️ ${pName} 語音連線失敗，建議按上方轉用「免費系統語音」`);
+      }
+    }
+
     async function speakWithAiOrNative(text, langType, rate, sessionId) {
-      if (useAiVoice && fishApiKey.trim()) {
+      if (useAiVoice && hasValidProviderCredentials(aiProvider)) {
+        const pName = getProviderShortName(aiProvider);
         try {
-          setSpeakingUI('loading', langType === 'ja' ? 'AI 準備日文...' : 'AI 合成廣東話...');
-          const url = await fetchFishSingle(text, rate, sessionId);
+          setSpeakingUI('loading', langType === 'ja' ? `${pName} 準備日文...` : `${pName} 合成廣東話...`);
+          const url = await fetchAiAudioUnified(text, langType, rate, sessionId);
           if (sessionId !== speechSessionId) return false;
-          setSpeakingUI('speaking', langType === 'ja' ? 'AI 讀日文中...' : 'AI 講廣東話中...');
+          setSpeakingUI('speaking', langType === 'ja' ? `${pName} 讀日文中...` : `${pName} 講廣東話中...`);
           const ok = await playAudioUrl(url, sessionId);
           return ok;
         } catch (err) {
           if (sessionId !== speechSessionId) return false;
-          if (err.name === 'AbortError') {
-            showToast('⏳ AI 語音等候逾時（超過 4 秒），建議按上方轉用「免費系統語音」');
-          } else if (err.message === 'HTTP_402') {
-            showToast('⚠️ 此 AI 模型需付費權限，建議按上方轉用「免費系統語音」');
-          } else {
-            showToast('⚠️ AI 語音連線失敗，建議按上方轉用「免費系統語音」');
-          }
+          notifyAiErrorAndSuggestFree(err);
           setSpeakingUI('idle', '待機中');
           return false;
         }
@@ -2418,43 +2718,38 @@
     }
 
     async function playAiBilingualUnified(data, sid) {
+      const pName = getProviderShortName(aiProvider);
       const introText = data.cantonese_chat;
       const jpText = data.japanese_demo;
       const outroText = `${data.cantonese_meaning}。${data.cantonese_followup}`;
 
-      setSpeakingUI('loading', 'AI 合成雙語中...');
-      const introPromise = fetchFishSingle(introText, 1.0, sid);
-      const jpPromise = fetchFishSingle(jpText, 0.85, sid);
-      const outroPromise = fetchFishSingle(outroText, 1.0, sid);
+      setSpeakingUI('loading', `${pName} 合成雙語中...`);
+      const introPromise = fetchAiAudioUnified(introText, 'zh', 1.0, sid);
+      const jpPromise = fetchAiAudioUnified(jpText, 'ja', 0.85, sid);
+      const outroPromise = fetchAiAudioUnified(outroText, 'zh', 1.0, sid);
 
       try {
         const introUrl = await introPromise;
         if (sid !== speechSessionId) return;
-        setSpeakingUI('speaking', 'AI 講廣東話中...');
+        setSpeakingUI('speaking', `${pName} 講廣東話中...`);
         await playAudioUrl(introUrl, sid);
         if (sid !== speechSessionId) return;
 
-        setSpeakingUI('loading', 'AI 準備日文...');
+        setSpeakingUI('loading', `${pName} 準備日文...`);
         const jpUrl = await jpPromise;
         if (sid !== speechSessionId) return;
-        setSpeakingUI('speaking', 'AI 讀日文中...');
+        setSpeakingUI('speaking', `${pName} 讀日文中...`);
         await playAudioUrl(jpUrl, sid);
         if (sid !== speechSessionId) return;
 
-        setSpeakingUI('loading', 'AI 準備解說...');
+        setSpeakingUI('loading', `${pName} 準備解說...`);
         const outroUrl = await outroPromise;
         if (sid !== speechSessionId) return;
-        setSpeakingUI('speaking', 'AI 講解說中...');
+        setSpeakingUI('speaking', `${pName} 講解說中...`);
         await playAudioUrl(outroUrl, sid);
       } catch (err) {
         if (sid !== speechSessionId) return;
-        if (err.name === 'AbortError') {
-          showToast('⏳ AI 雙語合成等候逾時，建議按上方「AI聲」轉用免費系統語音');
-        } else if (err.message === 'HTTP_402') {
-          showToast('⚠️ 此 AI 模型需付費權限，建議按上方轉用免費系統語音');
-        } else {
-          showToast('⚠️ AI 語音連線失敗，建議按上方轉用免費系統語音');
-        }
+        notifyAiErrorAndSuggestFree(err);
       } finally {
         if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
       }
@@ -2465,7 +2760,7 @@
       const sid = speechSessionId;
       enforceScopeRule();
 
-      if (useAiVoice && fishApiKey.trim() && aiScope === 'bilingual_ai') {
+      if (useAiVoice && hasValidProviderCredentials(aiProvider) && aiScope === 'bilingual_ai') {
         await playAiBilingualUnified(data, sid);
         return;
       }
@@ -2482,7 +2777,7 @@
     });
     btnReplayAll.addEventListener('click', async () => {
       if (!currentTurnData) return;
-      if (!useAiVoice || !fishApiKey.trim()) {
+      if (!useAiVoice || !hasValidProviderCredentials(aiProvider)) {
         showToast('雙語朗讀只限開啟 AI 聲時使用～');
         return;
       }
@@ -2554,9 +2849,10 @@
     const logList = document.getElementById('logList');
     document.getElementById('logBtn').addEventListener('click', () => {
       logList.innerHTML = '';
-      backlogHistory.slice().reverse().forEach((item, idx) => {
+      backlogHistory.slice().reverse().forEach((item) => {
         const div = document.createElement('div');
         div.className = 'log-item';
+
         const chatDiv = document.createElement('div');
         chatDiv.style.color = '#f1f5f9';
         chatDiv.textContent = item.cantonese_chat;
@@ -2605,14 +2901,27 @@
     });
     document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
 
-    function applySettingsFromInputs() {
+    function applySettingsFromInputs(refreshUI = true) {
+      aiProvider = aiProviderSelect.value;
+
       fishApiKey = fishApiKeyInput.value.trim();
       fishModel = fishModelSelect.value;
       fishVoiceId = fishVoiceIdInput.value.trim();
+
+      minimaxApiKey = minimaxApiKeyInput.value.trim();
+      minimaxGroupId = minimaxGroupIdInput.value.trim();
+      minimaxModel = minimaxModelSelect.value;
+      minimaxVoiceId = minimaxVoiceIdInput.value.trim();
+
+      azureApiKey = azureApiKeyInput.value.trim();
+      azureRegion = azureRegionInput.value.trim() || 'eastasia';
+      azureJaVoice = azureJaVoiceSelect.value;
+      azureHkVoice = azureHkVoiceSelect.value;
+
       const chosenPitch = pitchLevelSelect.value;
       nativePitch = VALID_PITCHES.includes(chosenPitch) ? Number(chosenPitch) : 1.24;
 
-      if (!fishApiKey && useAiVoice) {
+      if (!hasValidProviderCredentials(aiProvider) && useAiVoice) {
         useAiVoice = false;
       }
 
@@ -2620,24 +2929,39 @@
 
       try {
         localStorage.setItem('misaki_use_ai_voice', String(useAiVoice));
+        localStorage.setItem('misaki_ai_provider', aiProvider);
         localStorage.setItem('misaki_ai_scope', aiScope);
+
         localStorage.setItem('misaki_fish_api_key', fishApiKey);
         localStorage.setItem('misaki_fish_model', fishModel);
         localStorage.setItem('misaki_fish_voice_id', fishVoiceId);
+
+        localStorage.setItem('misaki_minimax_api_key', minimaxApiKey);
+        localStorage.setItem('misaki_minimax_group_id', minimaxGroupId);
+        localStorage.setItem('misaki_minimax_model', minimaxModel);
+        localStorage.setItem('misaki_minimax_voice_id', minimaxVoiceId);
+
+        localStorage.setItem('misaki_azure_api_key', azureApiKey);
+        localStorage.setItem('misaki_azure_region', azureRegion);
+        localStorage.setItem('misaki_azure_ja_voice', azureJaVoice);
+        localStorage.setItem('misaki_azure_hk_voice', azureHkVoice);
+
         localStorage.setItem('misaki_native_pitch', nativePitch.toFixed(2));
       } catch (e) {}
 
-      updateAiModeUI();
+      if (refreshUI) {
+        updateAiModeUI();
+      }
     }
 
     document.getElementById('saveVoiceBtn').addEventListener('click', () => {
-      applySettingsFromInputs();
+      applySettingsFromInputs(true);
       settingsModal.classList.remove('open');
       showToast('已儲存設定！');
     });
 
     document.getElementById('testVoiceBtn').addEventListener('click', async () => {
-      applySettingsFromInputs();
+      applySettingsFromInputs(true);
       stopAllAudio();
       const sid = speechSessionId;
       await speakWithAiOrNative('今日も一緒に頑張ろうね！', 'ja', 0.85, sid);
