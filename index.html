@@ -420,6 +420,63 @@
       transform: scale(0.97);
     }
 
+    .scene-list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .scene-option-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(30, 39, 62, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 11px;
+      padding: 9px 12px;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.1s, border-color 0.15s, background-color 0.15s;
+    }
+
+    .scene-option-btn:active {
+      transform: scale(0.98);
+      border-color: var(--pink);
+    }
+
+    .scene-option-btn.current-loc {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .scene-option-badge {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+    }
+
+    .scene-option-btn.current-loc .scene-option-badge {
+      background: rgba(52, 211, 153, 0.22);
+      color: #6ee7b7;
+    }
+
+    .choice-item.scene-hub-btn {
+      background: linear-gradient(90deg, rgba(45, 31, 61, 0.95) 0%, rgba(28, 25, 48, 0.95) 100%);
+      border-color: rgba(251, 191, 36, 0.45);
+      border-left: 3px solid var(--vn-gold);
+    }
+
+    .choice-item.scene-hub-btn .choice-arrow {
+      color: var(--vn-gold);
+    }
+
     .vn-cursor {
       display: inline-block;
       color: var(--pink);
@@ -989,6 +1046,18 @@
       </div>
       <div class="danmaku-desc" id="danmakuDesc"></div>
       <button type="button" class="danmaku-speak-btn" id="danmakuSpeakBtn">🔊 聽日文發音</button>
+    </div>
+  </div>
+
+  <!-- 地點清單彈幕浮層 -->
+  <div class="danmaku-backdrop" id="scenePickerBackdrop">
+    <div class="danmaku-card">
+      <div class="danmaku-header">
+        <span class="danmaku-tag">🗺️ 選擇要去嘅東京地點</span>
+        <button type="button" class="danmaku-close" id="closeScenePickerBtn">✕</button>
+      </div>
+      <div style="font-size:12px;color:#cbd5e1;">揀選你想同美咲一齊去嘅場景：</div>
+      <div class="scene-list-wrap" id="scenePickerList"></div>
     </div>
   </div>
 
@@ -1976,17 +2045,43 @@
       jpMeaning.textContent = data.cantonese_meaning;
 
       choicesContainer.innerHTML = '';
-      const opts = data.choices || [
-        { label: '✨ 傾下便利店新出焙茶蛋糕（期待）', prompt: '今日傾新聞' },
-        { label: '😄 練習去餐廳點一碗白飯（開心）', prompt: '餐廳點餐練習' },
-        { label: '😠 講笑話整蠱美咲（憤怒）', prompt: '整蠱你' }
-      ];
-      opts.forEach(opt => {
+
+      // 第一欄固定為「去其他地方吧！」彈出地點清單彈幕
+      const hubBtn = document.createElement('button');
+      hubBtn.type = 'button';
+      hubBtn.className = 'choice-item scene-hub-btn';
+      hubBtn.innerHTML = `<span>▶ 🗺️ 去其他地方吧！</span><span class="choice-arrow">地點清單</span>`;
+      hubBtn.addEventListener('click', () => openScenePickerDanmaku());
+      choicesContainer.appendChild(hubBtn);
+
+      // 其餘兩欄為貼合當前場景的預設對話選擇
+      const sceneDefaultChoices = {
+        1: [
+          { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
+          { label: '😢 練習蕩失路問車站點行', prompt: '東京搭車問路' }
+        ],
+        2: [
+          { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
+          { label: '😠 講笑話話唔幫佢買單整蠱佢', prompt: '整蠱你' }
+        ],
+        3: [
+          { label: '🎫 問職員 JR 同巴士售票處喺邊', prompt: '機場買車票' },
+          { label: '😊 練習便利店買飯糰叮熱對話', prompt: '便利店購物' }
+        ]
+      };
+      const rawOpts = (data.choices && data.choices.length)
+        ? data.choices.filter(o => !o.scene)
+        : (sceneDefaultChoices[activeBgIndex] || sceneDefaultChoices[1]);
+      const finalTwoOpts = rawOpts.length >= 2
+        ? rawOpts.slice(0, 2)
+        : (sceneDefaultChoices[activeBgIndex] || sceneDefaultChoices[1]);
+
+      finalTwoOpts.forEach(opt => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'choice-item';
         btn.innerHTML = `<span>▶ ${opt.label}</span><span class="choice-arrow">選擇</span>`;
-        btn.addEventListener('click', () => handlePlayerAction(opt.prompt, opt.scene));
+        btn.addEventListener('click', () => handlePlayerAction(opt.prompt));
         choicesContainer.appendChild(btn);
       });
 
@@ -2015,7 +2110,87 @@
     }
 
     // 撥音（ん）與促音（っ）連貫合拼標示，唔再拆開單獨 n 同 t
+    const SCENE_DESTINATIONS = [
+      {
+        scene: 1,
+        icon: '🌸',
+        title: '東京中目黑街角',
+        sub: '街頭漫步、問路、便利店話題',
+        prompt: '前往東京中目黑街角'
+      },
+      {
+        scene: 2,
+        icon: '☕',
+        title: '東京木系咖啡店',
+        sub: '悠閒歎咖啡、甜品閒聊、輕鬆對話',
+        prompt: '轉去咖啡店'
+      },
+      {
+        scene: 3,
+        icon: '🛫',
+        title: '成田機場入境與交通櫃台',
+        sub: '機場問路、巴士及 JR 車票查詢',
+        prompt: '機場入境與交通櫃台'
+      }
+    ];
+
+    const scenePickerBackdrop = document.getElementById('scenePickerBackdrop');
+    const scenePickerList = document.getElementById('scenePickerList');
+
+    function openScenePickerDanmaku() {
+      scenePickerList.innerHTML = '';
+      SCENE_DESTINATIONS.forEach(dest => {
+        const isCurrent = activeBgIndex === dest.scene;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isCurrent ? 'scene-option-btn current-loc' : 'scene-option-btn';
+        btn.innerHTML = `
+          <div>
+            <div>${dest.icon} ${dest.title}</div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${dest.sub}</div>
+          </div>
+          <span class="scene-option-badge">${isCurrent ? '身處此地' : '前往 ▶'}</span>
+        `;
+        btn.addEventListener('click', () => {
+          scenePickerBackdrop.classList.remove('open');
+          handlePlayerAction(dest.prompt, dest.scene);
+        });
+        scenePickerList.appendChild(btn);
+      });
+      scenePickerBackdrop.classList.add('open');
+    }
+
+    document.getElementById('closeScenePickerBtn').addEventListener('click', () => {
+      scenePickerBackdrop.classList.remove('open');
+    });
+    scenePickerBackdrop.addEventListener('click', (e) => {
+      if (e.target === scenePickerBackdrop) {
+        scenePickerBackdrop.classList.remove('open');
+      }
+    });
+
     const vnEpisodes = [
+      {
+        keys: ['前往東京中目黑街角', '中目黑街角'],
+        scene: 1,
+        data: {
+          emotion: 'happy',
+          cantonese_chat: '我哋返到東京中目黑街角喇！微風吹過好舒服，行街嗰陣隨時可以咁樣輕鬆傾計：',
+          japanese_demo: 'ちょっと散歩しながら話そうよ！',
+          romaji: 'Chotto sanpo shinagara hanasō yo!',
+          kana_units: [
+            ['ちょ', 'cho'], ['っと', 'tto'],
+            ['散歩', 'sanpo'], ['し', 'shi'], ['な', 'na'], ['が', 'ga'], ['ら', 'ra'],
+            ['話', 'hana'], ['そう', 'sō'], ['よ', 'yo'], ['！', '']
+          ],
+          cantonese_meaning: '「一齊散下步邊行邊傾啦！」（散歩＝散步；〜ながら＝一邊〜一邊〜）',
+          cantonese_followup: '你想問下便利店新出嘅甜品，定係練習喺街頭問車站點行？',
+          choices: [
+            { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
+            { label: '😢 練習蕩失路問車站點行', prompt: '東京搭車問路' }
+          ]
+        }
+      },
       {
         keys: ['機場', '入境', '交通櫃台', '成田', '去機場'],
         scene: 3,
@@ -2033,8 +2208,27 @@
           cantonese_meaning: '「請問機場利木津巴士嘅乘車處喺邊度呀？」（空港＝機場；乗り場＝乘車處）',
           cantonese_followup: '你平時去東京落機之後，鍾意搭 Skyliner、N’EX 定係利木津巴士出市區？',
           choices: [
-            { label: '🌸 轉換場景：返去東京中目黑街角行下', prompt: '東京搭車問路', scene: 1 },
-            { label: '☕ 轉換場景：入去東京木系咖啡店坐低', prompt: '轉去咖啡店', scene: 2 },
+            { label: '🎫 問職員去東京站嘅車票喺邊買', prompt: '機場買車票' },
+            { label: '😊 練習機場便利店買飯糰叮熱對話', prompt: '便利店購物' }
+          ]
+        }
+      },
+      {
+        keys: ['機場買車票', '售票處', '車票'],
+        data: {
+          emotion: 'happy',
+          cantonese_chat: '喺交通櫃台買車票去東京市區好簡單，只要指住路線圖同職員講呢句就得：',
+          japanese_demo: '東京駅までの切符を二枚ください。',
+          romaji: 'Tōkyō-eki made no kippu o nimai kudasai.',
+          kana_units: [
+            ['東京駅', 'Tōkyō-eki'], ['ま', 'ma'], ['で', 'de'], ['の', 'no'],
+            ['切符', 'kippu'], ['を', 'o'],
+            ['二枚', 'nimai'], ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
+          ],
+          cantonese_meaning: '「唔該畀兩張去東京站嘅車票我。」（切符＝車票；二枚＝兩張）',
+          cantonese_followup: '學識呢句，以後喺機場櫃台買飛就唔使怕雞同鴨講喇！',
+          choices: [
+            { label: '🚌 再問下利木津巴士乘車處喺邊', prompt: '機場入境與交通櫃台' },
             { label: '😊 練習便利店買飯糰叮熱對話', prompt: '便利店購物' }
           ]
         }
@@ -2055,9 +2249,8 @@
           cantonese_meaning: '「今日喺咖啡店悠閒咁休息緊呀。」（のんびりする＝悠閒放鬆）',
           cantonese_followup: '你平時放假鍾意留喺屋企抖下，定係鍾意周圍搵咖啡店坐？',
           choices: [
-            { label: '🛫 轉換場景：去機場入境與交通櫃台', prompt: '機場入境與交通櫃台', scene: 3 },
-            { label: '🌸 轉換場景：返去東京中目黑街角', prompt: '東京搭車問路', scene: 1 },
-            { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' }
+            { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
+            { label: '😠 講笑話話唔幫佢買單整蠱佢', prompt: '整蠱你' }
           ]
         }
       },
@@ -2078,8 +2271,7 @@
           cantonese_followup: '如果香港便利店出呢類限定甜品，你會唔會即刻落街買嚟試？',
           choices: [
             { label: '😲 同佢講你已經買晒最後兩件', prompt: '好驚訝' },
-            { label: '😄 練習去餐廳點一碗白飯', prompt: '餐廳點餐練習' },
-            { label: '☕ 轉去咖啡店坐低傾計', prompt: '轉去咖啡店', scene: 2 }
+            { label: '😄 練習去餐廳點一碗白飯', prompt: '餐廳點餐練習' }
           ]
         }
       },
@@ -2098,7 +2290,6 @@
           cantonese_meaning: '「真是的，我真係嬲㗎喇！」（本当に＝真的；怒った＝生氣了）',
           cantonese_followup: '講笑啫～你平時同朋友開玩笑嘅時候會唔會咁樣激對方？',
           choices: [
-            { label: '😄 即刻請佢去咖啡店飲嘢𠱁返佢', prompt: '轉去咖啡店', scene: 2 },
             { label: '😲 講個令佢大吃一驚嘅小秘密', prompt: '好驚訝' },
             { label: '😊 返去正經練習餐廳點餐', prompt: '餐廳點餐練習' }
           ]
@@ -2121,7 +2312,6 @@
           cantonese_followup: '呢句「びっくりした」喺日本日常對話超級常用，你試下跟住讀一次？',
           choices: [
             { label: '✨ 傾下便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-            { label: '😢 練習蕩失路問車站點行', prompt: '東京搭車問路' },
             { label: '😄 練習餐廳點餐句子', prompt: '餐廳點餐練習' }
           ]
         }
@@ -2141,7 +2331,6 @@
           cantonese_meaning: '「請問去車站要點樣行呀？」（駅＝車站；どうやって＝點樣）',
           cantonese_followup: '你之前去東京或者大阪自由行，有冇試過喺大站入面蕩失路？',
           choices: [
-            { label: '😄 帶佢入咖啡店坐低休息', prompt: '轉去咖啡店', scene: 2 },
             { label: '✨ 傾下便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
             { label: '😊 練習便利店加熱便當對話', prompt: '便利店購物' }
           ]
@@ -2163,8 +2352,7 @@
           cantonese_followup: '你平時去日本旅行，最鍾意食拉麵定係燒肉多啲呀？',
           choices: [
             { label: '✨ 傾下便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-            { label: '😠 試下講笑話激下美咲', prompt: '整蠱你' },
-            { label: '☕ 轉去咖啡店飲杯嘢', prompt: '轉去咖啡店', scene: 2 }
+            { label: '😠 試下講笑話激下美咲', prompt: '整蠱你' }
           ]
         }
       },
@@ -2183,8 +2371,7 @@
           cantonese_followup: '你去日本便利店夜晚宵夜最愛買邊款炸雞或者飯糰？',
           choices: [
             { label: '✨ 傾下便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-            { label: '😢 學下東京地鐵站問路', prompt: '東京搭車問路' },
-            { label: '😄 轉去咖啡店坐低抖下', prompt: '轉去咖啡店', scene: 2 }
+            { label: '😢 學下東京地鐵站問路', prompt: '東京搭車問路' }
           ]
         }
       }
@@ -3097,9 +3284,8 @@
       cantonese_meaning: '「今日過得點樣呀？」（今日＝今日；どんな＝點樣嘅；一日＝一日）',
       cantonese_followup: '你想喺呢度邊行邊傾，定係一齊入去前面間咖啡店坐低？',
       choices: [
-        { label: '😄 轉換場景：入去東京木系咖啡店坐低', prompt: '轉去咖啡店', scene: 2 },
-        { label: '🛫 轉換場景：去機場入境與交通櫃台', prompt: '機場入境與交通櫃台', scene: 3 },
-        { label: '✨ 傾下便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' }
+        { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
+        { label: '😢 練習蕩失路問車站點行', prompt: '東京搭車問路' }
       ]
     }, false);
   </script>
