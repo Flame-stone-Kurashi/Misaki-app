@@ -571,27 +571,29 @@
 
     .voice-row {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: 1fr 1fr 1.1fr 1.45fr;
+      gap: 5px;
       margin-top: 2px;
     }
 
     .v-btn {
       border-radius: 8px;
-      padding: 5px 4px;
+      padding: 6px 3px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       border: 1px solid transparent;
+      white-space: nowrap;
     }
 
     .v-btn:active { transform: scale(0.96); }
     .v-norm { background: rgba(244, 114, 182, 0.16); border-color: rgba(244, 114, 182, 0.35); color: #fbcfe8; }
     .v-slow { background: rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.35); color: #fde68a; }
+    .v-ultra { background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.38); color: #fed7aa; }
     .v-all { background: rgba(52, 211, 153, 0.15); border-color: rgba(52, 211, 153, 0.35); color: #a7f3d0; }
     .v-btn.locked-ai { opacity: 0.45; }
 
@@ -996,8 +998,9 @@
             <span class="jp-cn" id="jpMeaning"></span>
           </div>
           <div class="voice-row">
-            <button type="button" class="v-btn v-norm" id="btnReplayNorm">🔊 重播日文 (0.85x)</button>
-            <button type="button" class="v-btn v-slow" id="btnReplaySlow">🐢 超慢日文 (0.65x)</button>
+            <button type="button" class="v-btn v-norm" id="btnReplayNorm">🔊 重播</button>
+            <button type="button" class="v-btn v-slow" id="btnReplaySlow">🐢 慢速</button>
+            <button type="button" class="v-btn v-ultra" id="btnReplayUltra">🐌 超慢速</button>
             <button type="button" class="v-btn v-all" id="btnReplayAll">▶️ 雙語重聽（AI）</button>
           </div>
         </div>
@@ -3114,7 +3117,7 @@
       }
 
       if (sessionId !== speechSessionId) return false;
-      setSpeakingUI('speaking', langType === 'ja' ? `讀日文 (${rate}x)...` : '講緊廣東話...');
+      setSpeakingUI('speaking', langType === 'ja' ? '朗讀中...' : '講緊廣東話...');
       await speakSegmentNative(text, langType, rate, sessionId);
       return true;
     }
@@ -3189,7 +3192,10 @@
       if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.85);
     });
     document.getElementById('btnReplaySlow').addEventListener('click', () => {
-      if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.65);
+      if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.68);
+    });
+    document.getElementById('btnReplayUltra').addEventListener('click', () => {
+      if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.50);
     });
     btnReplayAll.addEventListener('click', async () => {
       if (!currentTurnData) return;
@@ -3291,17 +3297,24 @@
         const normBtn = document.createElement('button');
         normBtn.type = 'button';
         normBtn.className = 'log-play-btn';
-        normBtn.textContent = '🔊 聽日文 (0.85x)';
+        normBtn.textContent = '🔊 重播';
         normBtn.addEventListener('click', () => playJapaneseOnly(item.japanese_demo, 0.85));
 
         const slowBtn = document.createElement('button');
         slowBtn.type = 'button';
         slowBtn.className = 'log-play-btn slow';
-        slowBtn.textContent = '🐢 慢速 (0.65x)';
-        slowBtn.addEventListener('click', () => playJapaneseOnly(item.japanese_demo, 0.65));
+        slowBtn.textContent = '🐢 慢速';
+        slowBtn.addEventListener('click', () => playJapaneseOnly(item.japanese_demo, 0.68));
+
+        const ultraBtn = document.createElement('button');
+        ultraBtn.type = 'button';
+        ultraBtn.className = 'log-play-btn slow';
+        ultraBtn.textContent = '🐌 超慢速';
+        ultraBtn.addEventListener('click', () => playJapaneseOnly(item.japanese_demo, 0.50));
 
         actionsDiv.appendChild(normBtn);
         actionsDiv.appendChild(slowBtn);
+        actionsDiv.appendChild(ultraBtn);
 
         div.appendChild(chatDiv);
         div.appendChild(jpDiv);
