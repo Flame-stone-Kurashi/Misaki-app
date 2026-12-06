@@ -1,4 +1,4 @@
-// app.js — 介面互動、轉場停頓 2 秒再開聲、多引擎 AI 語音與本機用量統計
+// app.js — 完整離線視覺小說互動、轉場停頓 2 秒再開聲、多引擎 AI 語音與本機統計
 
 let activeLocationId = Number(localStorage.getItem('vn_active_location_id') || '1');
 let autoReadEnabled = localStorage.getItem('vn_auto_read') !== 'false';
@@ -6,9 +6,11 @@ let aiVoiceEnabled = localStorage.getItem('vn_ai_voice') === 'true';
 let voiceEngine = localStorage.getItem('vn_voice_engine') || 'fish';
 let pitchLevel = localStorage.getItem('vn_pitch_level') || '1.16';
 let customBgMap = JSON.parse(localStorage.getItem('vn_custom_bg_map') || '{}');
+let customSpriteMap = JSON.parse(localStorage.getItem('vn_custom_sprite_map') || '{}');
 let engineConfigs = JSON.parse(localStorage.getItem('vn_engine_configs') || '{"fish":{"key":"","model":""},"minimax":{"key":"","model":""},"azure":{"key":"","model":""}}');
 let usageStats = JSON.parse(localStorage.getItem('vn_usage_stats') || '{"fish":0,"minimax":0,"azure":0,"system":0}');
 
+let currentEmotion = 'expectant';
 let currentTurnData = null;
 let backlogHistory = [];
 let typingTimer = null;
@@ -18,8 +20,8 @@ let activeAudioEl = null;
 let audioTimeoutId = null;
 
 const stageBg = document.getElementById('stageBg');
-const spriteEmoji = document.getElementById('spriteEmoji');
-const speakingStatus = document.getElementById('speakingStatus');
+const spriteLayer = document.getElementById('spriteLayer');
+const statusPill = document.getElementById('statusPill');
 const locBadge = document.getElementById('locBadge');
 const emotionTag = document.getElementById('emotionTag');
 const chatLineText = document.getElementById('chatLineText');
@@ -32,26 +34,81 @@ const aiVoiceBtn = document.getElementById('aiVoiceBtn');
 const engineBadge = document.getElementById('engineBadge');
 const chatInput = document.getElementById('chatInput');
 
-const EMOTION_MAP = {
-  expectant: { emoji: '✨', label: '期待' },
-  happy: { emoji: '😊', label: '開心' },
-  angry: { emoji: '😠', label: '嬲嬲' },
-  surprised: { emoji: '😲', label: '驚訝' },
-  neutral: { emoji: '🙂', label: '自然' }
+const EMOTION_META = {
+  expectant: { label: '✨ 期待', brow: 'M68,66 Q80,60 92,66 M108,66 Q120,60 132,66', eye: 'sparkle', mouth: 'M86,110 Q100,124 114,110 Z' },
+  happy:     { label: '😊 開心', brow: 'M68,68 Q80,63 92,68 M108,68 Q120,63 132,68', eye: 'smile',   mouth: 'M85,110 Q100,123 115,110 Z' },
+  angry:     { label: '😠 唔開心', brow: 'M68,62 L92,72 M132,62 L108,72', eye: 'serious', mouth: 'M88,116 Q100,108 112,116' },
+  surprised: { label: '😲 驚訝', brow: 'M68,60 Q80,52 92,60 M108,60 Q120,52 132,60', eye: 'wide',    mouth: 'M94,112 A6,8 0 1,0 106,112 A6,8 0 1,0 94,112' },
+  neutral:   { label: '🙂 自然', brow: 'M68,68 Q80,65 92,68 M108,68 Q120,65 132,68', eye: 'normal',  mouth: 'M88,112 Q100,118 112,112' }
 };
+
+function buildAnimeMisakiSvg(emotionKey) {
+  const m = EMOTION_META[emotionKey] || EMOTION_META.happy;
+  let eyesSvg = '';
+  if (m.eye === 'smile') {
+    eyesSvg = `
+      <path d="M70,84 Q80,74 90,84" fill="none" stroke="#3b231c" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M110,84 Q120,74 130,84" fill="none" stroke="#3b231c" stroke-width="3.2" stroke-linecap="round"/>`;
+  } else if (m.eye === 'wide') {
+    eyesSvg = `
+      <ellipse cx="80" cy="82" rx="7.5" ry="9" fill="#3b231c"/>
+      <circle cx="77.5" cy="79" r="2.6" fill="#fff"/>
+      <ellipse cx="120" cy="82" rx="7.5" ry="9" fill="#3b231c"/>
+      <circle cx="117.5" cy="79" r="2.6" fill="#fff"/>`;
+  } else {
+    eyesSvg = `
+      <ellipse cx="80" cy="82" rx="7" ry="8" fill="#3b231c"/>
+      <circle cx="77.5" cy="79" r="2.5" fill="#fff"/>
+      <circle cx="82" cy="84.5" r="1.3" fill="#fff"/>
+      <ellipse cx="120" cy="82" rx="7" ry="8" fill="#3b231c"/>
+      <circle cx="117.5" cy="79" r="2.5" fill="#fff"/>
+      <circle cx="122" cy="84.5" r="1.3" fill="#fff"/>`;
+  }
+
+  return `
+  <svg viewBox="0 0 200 220" width="185" height="205" xmlns="http://www.w3.org/2000/svg">
+    <path d="M46,85 Q42,155 58,182 L142,182 Q158,155 154,85 Q150,24 100,24 Q50,24 46,85 Z" fill="#3d251e"/>
+    <rect x="89" y="126" width="22" height="24" rx="8" fill="#ffe0cc"/>
+    <path d="M44,220 Q48,154 78,148 L122,148 Q152,154 156,220 Z" fill="#f8fafc"/>
+    <path d="M56,162 Q100,174 144,162" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+    <line x1="74" y1="149" x2="74" y2="165" stroke="#1e293b" stroke-width="3"/>
+    <line x1="126" y1="149" x2="126" y2="165" stroke="#1e293b" stroke-width="3"/>
+    <path d="M62,74 Q62,130 100,134 Q138,130 138,74 Q138,38 100,38 Q62,38 62,74 Z" fill="#ffe6d5"/>
+    <ellipse cx="68" cy="96" rx="7" ry="4" fill="#fda4af" opacity="0.55"/>
+    <ellipse cx="132" cy="96" rx="7" ry="4" fill="#fda4af" opacity="0.55"/>
+    <path d="${m.brow}" fill="none" stroke="#3d251e" stroke-width="2.4" stroke-linecap="round"/>
+    ${eyesSvg}
+    <path d="${m.mouth}" fill="${m.mouth.includes('Z') ? '#fb7185' : 'none'}" stroke="#be123c" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M56,76 Q66,46 84,68 Q96,42 106,68 Q122,44 144,76 Q142,32 100,30 Q58,32 56,76 Z" fill="#4a2e25"/>
+    <rect x="124" y="54" width="12" height="3.2" rx="1.6" fill="#f472b6" transform="rotate(14 124 54)"/>
+  </svg>`;
+}
+
+function renderSprite(emotionKey) {
+  currentEmotion = emotionKey || 'happy';
+  const meta = EMOTION_META[currentEmotion] || EMOTION_META.happy;
+  emotionTag.textContent = meta.label;
+
+  const customUrl = customSpriteMap[currentEmotion] || customSpriteMap.happy;
+  if (customUrl) {
+    spriteLayer.innerHTML = `<img src="${customUrl}" alt="Misaki" />`;
+  } else {
+    spriteLayer.innerHTML = `<div class="sprite-fallback">${buildAnimeMisakiSvg(currentEmotion)}</div>`;
+  }
+}
 
 function getLocationObj(id) {
   return LOCATIONS_12.find(item => item.id === Number(id)) || LOCATIONS_12[0];
 }
 
-function setEmotion(emotionKey) {
-  const info = EMOTION_MAP[emotionKey] || EMOTION_MAP.neutral;
-  spriteEmoji.textContent = info.emoji;
-  emotionTag.textContent = info.label;
-}
-
 function setSpeakingUI(state, text) {
-  speakingStatus.textContent = text || (state === 'speaking' ? '發聲中...' : '準備就緒');
+  if (state === 'speaking') {
+    statusPill.textContent = `🔊 ${text || '朗讀中...'}`;
+    statusPill.classList.add('active');
+  } else {
+    statusPill.textContent = `● ${text || '準備就緒'}`;
+    statusPill.classList.remove('active');
+  }
 }
 
 function stopAllAudio() {
@@ -79,14 +136,14 @@ function speakSystemJapanese(text, rate = 0.85) {
   if (!text) return;
   saveStats('system');
   if (!window.speechSynthesis) {
-    setSpeakingUI('idle', '系統不支援語音');
+    setSpeakingUI('idle', '不支援系統語音');
     return;
   }
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = 'ja-JP';
   utter.rate = rate;
   utter.pitch = Number(pitchLevel) || 1.16;
-  utter.onstart = () => setSpeakingUI('speaking', '日文朗讀中...');
+  utter.onstart = () => setSpeakingUI('speaking', '讀日文中...');
   utter.onend = () => setSpeakingUI('idle', '準備就緒');
   utter.onerror = () => setSpeakingUI('idle', '準備就緒');
 
@@ -129,7 +186,7 @@ async function speakWithAiEngine(text, rate = 0.85) {
         }),
         signal: controller.signal
       });
-      if (!resp.ok) throw new Error('Fish Audio error');
+      if (!resp.ok) throw new Error('Fish error');
       const blob = await resp.blob();
       clearTimeout(audioTimeoutId);
       saveStats('fish');
@@ -170,7 +227,7 @@ async function speakWithAiEngine(text, rate = 0.85) {
     } else {
       clearTimeout(audioTimeoutId);
       saveStats('azure');
-      setSpeakingUI('idle', 'Azure 已記錄設定');
+      setSpeakingUI('idle', 'Azure 設定已記錄');
     }
   } catch (_) {
     clearTimeout(audioTimeoutId);
@@ -187,11 +244,15 @@ function playFullTurn(data, rate = 0.85) {
   }
 }
 
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function formatInteractiveText(str) {
   if (!str) return '';
   let out = str;
   Object.keys(VOCAB_DICT).forEach(term => {
-    const safeTerm = term.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+    const safeTerm = escapeRegExp(term);
     out = out.replace(
       new RegExp(safeTerm, 'g'),
       `<span class="vocab-underline" data-vocab="${term}">${term}</span>`
@@ -222,12 +283,15 @@ function presentVnTurn(data, shouldAutoPlay = true, isSceneTransition = false) {
     clearTimeout(sceneDelayTimer);
     sceneDelayTimer = null;
   }
-  clearInterval(typingTimer);
+  if (typingTimer) {
+    clearInterval(typingTimer);
+    typingTimer = null;
+  }
   isTyping = false;
 
   currentTurnData = data;
   backlogHistory.push(data);
-  setEmotion(data.emotion || 'neutral');
+  renderSprite(data.emotion || 'happy');
 
   appendAlignedUnits(jpAlignedContainer, data.kana_units, data.japanese_demo, data.romaji);
   jpMeaning.textContent = data.cantonese_meaning;
@@ -240,8 +304,8 @@ function presentVnTurn(data, shouldAutoPlay = true, isSceneTransition = false) {
   opts.forEach(opt => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'choice-item';
-    btn.innerHTML = `<span>▶ ${opt.label}</span><span class="choice-arrow">${opt.switchLoc ? '前往' : '選擇'}</span>`;
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span>▶ ${opt.label}</span><span class="choice-tag">${opt.switchLoc ? '前往' : '選擇'}</span>`;
     btn.addEventListener('click', () => {
       if (opt.openLocModal) {
         renderLocationModalGrid();
@@ -272,7 +336,7 @@ function presentVnTurn(data, shouldAutoPlay = true, isSceneTransition = false) {
         chatLineText.innerHTML = formatInteractiveText(fullChat);
         followupLineText.innerHTML = formatInteractiveText(data.cantonese_followup);
       }
-    }, 28);
+    }, 26);
 
     if (shouldAutoPlay && autoReadEnabled) {
       playFullTurn(data);
@@ -281,7 +345,7 @@ function presentVnTurn(data, shouldAutoPlay = true, isSceneTransition = false) {
 
   if (isSceneTransition) {
     stopAllAudio();
-    setSpeakingUI('idle', '轉場中 (2s)...');
+    setSpeakingUI('idle', '轉場停頓 (2s)...');
     sceneDelayTimer = setTimeout(() => {
       sceneDelayTimer = null;
       runDialogueAndSpeech();
@@ -331,17 +395,13 @@ function goToLocation(locId, triggerIntro = true) {
 }
 
 function syncTopButtons() {
-  autoReadBtn.textContent = autoReadEnabled ? '🔊 自動讀：開' : '🔇 自動讀：關';
+  autoReadBtn.textContent = autoReadEnabled ? '🔊 自動讀' : '🔇 自動讀關';
   autoReadBtn.classList.toggle('active', autoReadEnabled);
 
-  aiVoiceBtn.textContent = aiVoiceEnabled ? '🤖 AI 聲：開' : '🤖 AI 聲：關';
+  aiVoiceBtn.textContent = aiVoiceEnabled ? '🤖 AI聲：開' : '🤖 AI聲：關';
   aiVoiceBtn.classList.toggle('active', aiVoiceEnabled);
 
-  if (aiVoiceEnabled) {
-    engineBadge.textContent = `⚙️ ${voiceEngine.toUpperCase()}`;
-  } else {
-    engineBadge.textContent = '⚙️ 系統語音';
-  }
+  engineBadge.textContent = aiVoiceEnabled ? `📊 ${voiceEngine.toUpperCase()}` : '📊 系統語音';
 }
 
 function renderLocationModalGrid() {
@@ -363,7 +423,7 @@ function renderLocationModalGrid() {
 function openVocabModal(term) {
   const item = VOCAB_DICT[term];
   if (!item) return;
-  document.getElementById('vocabModalTitle').textContent = `詞彙彈幕：${term}`;
+  document.getElementById('vocabModalTitle').textContent = `詞彙解釋：${term}`;
   appendAlignedUnits(document.getElementById('vocabAlignedGrid'), item.units, item.speakText, '');
   document.getElementById('vocabDescText').textContent = item.desc;
   document.getElementById('vocabSpeakBtn').onclick = () => {
@@ -443,7 +503,6 @@ function openSettingsModal() {
   document.getElementById('settingsModal').classList.add('open');
 }
 
-// 事件綁定
 autoReadBtn.addEventListener('click', () => {
   autoReadEnabled = !autoReadEnabled;
   localStorage.setItem('vn_auto_read', String(autoReadEnabled));
@@ -491,6 +550,19 @@ document.getElementById('bgUploadInput').addEventListener('change', (e) => {
   reader.readAsDataURL(file);
 });
 
+document.getElementById('spriteUploadInput').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const emo = document.getElementById('spriteEmotionSelect').value || 'happy';
+  const reader = new FileReader();
+  reader.onload = () => {
+    customSpriteMap[emo] = reader.result;
+    localStorage.setItem('vn_custom_sprite_map', JSON.stringify(customSpriteMap));
+    renderSprite(currentEmotion);
+  };
+  reader.readAsDataURL(file);
+});
+
 document.getElementById('replayJpBtn').addEventListener('click', () => {
   if (currentTurnData) playFullTurn(currentTurnData, 0.85);
 });
@@ -512,7 +584,7 @@ document.getElementById('bilingualBtn').addEventListener('click', () => {
 document.getElementById('micBtn').addEventListener('click', () => {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRec) {
-    setSpeakingUI('idle', '此瀏覽器未支援語音辨識');
+    setSpeakingUI('idle', '瀏覽器未支援語音輸入');
     return;
   }
   const rec = new SpeechRec();
@@ -527,7 +599,7 @@ document.getElementById('micBtn').addEventListener('click', () => {
   };
   rec.onerror = () => setSpeakingUI('idle', '未辨識到語音');
   rec.onend = () => {
-    if (speakingStatus.textContent === '聆聽日文中...') {
+    if (statusPill.textContent.includes('聆聽日文中')) {
       setSpeakingUI('idle', '準備就緒');
     }
   };
@@ -549,7 +621,7 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// 初始化
+// 初始化啟動
 syncTopButtons();
 renderLayers();
 const initLoc = getLocationObj(activeLocationId);

@@ -6,14 +6,17 @@
   <title>Misaki 日文對話練習</title>
   <style>
     :root {
-      --bg-dark: #0e1017;
-      --panel-bg: rgba(20, 23, 34, 0.92);
-      --card-bg: rgba(31, 36, 52, 0.88);
-      --accent: #f472b6;
-      --accent-2: #60a5fa;
+      --bg-body: #0b0d14;
+      --bg-shell: #121520;
+      --bg-card: #1a1f2e;
+      --bg-card-inner: #121622;
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --pink: #f472b6;
+      --blue: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
       --text-main: #f8fafc;
       --text-sub: #cbd5e1;
-      --border: rgba(255, 255, 255, 0.12);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -21,45 +24,44 @@
       padding: 0;
       width: 100%;
       min-height: 100%;
-      background: var(--bg-dark);
+      background: var(--bg-body);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       overflow-x: hidden;
     }
     .app-shell {
-      max-width: 540px;
+      max-width: 520px;
       margin: 0 auto;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      background: #11141d;
+      background: var(--bg-shell);
       position: relative;
     }
     .top-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 8px 12px;
-      background: rgba(16, 19, 28, 0.95);
-      border-bottom: 1px solid var(--border);
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
+      padding: 8px 10px;
+      background: rgba(14, 17, 26, 0.96);
+      border-bottom: 1px solid var(--border-soft);
       z-index: 20;
     }
     .pill-btn {
-      background: var(--card-bg);
+      background: #1e2436;
       color: var(--text-main);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
       border-radius: 999px;
       padding: 5px 10px;
       font-size: 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
     .pill-btn.active {
-      border-color: var(--accent);
+      border-color: var(--pink);
       background: rgba(244, 114, 182, 0.18);
     }
     .stage-box {
@@ -68,50 +70,55 @@
       aspect-ratio: 16 / 10;
       background: #1b2234;
       overflow: hidden;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-soft);
     }
     .stage-bg {
       position: absolute;
       inset: 0;
       background-size: cover;
       background-position: center;
-      transition: background 0.4s ease;
+      transition: background 0.35s ease;
     }
-    .sprite-wrap {
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(10,12,20,0.08), rgba(10,12,20,0.35));
+      pointer-events: none;
+    }
+    .sprite-layer {
       position: relative;
       z-index: 2;
       height: 100%;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding-top: 10px;
+      padding-top: 8px;
     }
-    .sprite-card {
-      background: rgba(15, 18, 28, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 16px 16px 0 0;
-      padding: 12px 22px 10px;
-      text-align: center;
-      backdrop-filter: blur(6px);
+    .sprite-layer img {
+      max-height: 96%;
+      max-width: 78%;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,0.45));
+      transition: transform 0.25s ease;
     }
-    .sprite-avatar {
-      font-size: 46px;
-      line-height: 1.1;
-    }
-    .sprite-caption {
-      font-size: 12px;
-      color: var(--text-sub);
-      margin-top: 4px;
+    .sprite-fallback {
+      width: 150px;
+      height: 92%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
     }
     .loc-badge {
       position: absolute;
       right: 10px;
       bottom: 10px;
-      z-index: 3;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
+      z-index: 4;
+      background: rgba(15, 20, 32, 0.88);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       font-size: 12px;
       cursor: pointer;
     }
@@ -126,71 +133,83 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
     }
     .speaker-name {
       font-weight: 700;
-      color: var(--accent);
+      color: var(--pink);
       font-size: 14px;
     }
     .emotion-tag {
       font-size: 12px;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-sub);
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
     }
-    .chat-text, .followup-text {
+    .chat-line {
       font-size: 14px;
-      line-height: 1.6;
+      line-height: 1.65;
+      color: var(--text-main);
     }
-    .followup-text {
+    .followup-line {
+      font-size: 13.5px;
+      line-height: 1.6;
       color: var(--text-sub);
-      font-size: 13px;
     }
     .vocab-underline {
-      border-bottom: 1.5px dashed var(--accent-2);
-      color: #93c5fd;
+      border-bottom: 1.5px dashed var(--amber);
+      color: #fef08a;
       cursor: pointer;
       padding: 0 1px;
     }
-    .jp-box {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
+    .jp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 12px;
     }
+    .jp-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tag-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+    .tag-kana { background: rgba(244, 114, 182, 0.2); color: #f9a8d4; border: 1px solid rgba(244,114,182,0.4); }
+    .tag-mean { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.4); }
     .aligned-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 8px;
+      flex: 1;
     }
     .aligned-unit {
       display: inline-flex;
       flex-direction: column;
       align-items: center;
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--bg-card-inner);
+      border: 1px solid rgba(255,255,255,0.08);
       border-radius: 8px;
       padding: 4px 7px;
-      min-width: 34px;
+      min-width: 30px;
     }
-    .unit-jp {
-      font-size: 15px;
-      font-weight: 600;
-    }
-    .unit-ro {
-      font-size: 11px;
-      color: #93c5fd;
-      margin-top: 2px;
-    }
+    .unit-jp { font-size: 15px; font-weight: 700; color: #fff; }
+    .unit-ro { font-size: 11px; color: #93c5fd; margin-top: 2px; }
     .jp-meaning {
       font-size: 13px;
+      line-height: 1.55;
       color: #e2e8f0;
-      line-height: 1.5;
+      flex: 1;
     }
-    .audio-actions {
+    .audio-bar {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
@@ -201,64 +220,67 @@
       flex-direction: column;
       gap: 7px;
     }
-    .choice-item {
+    .choice-btn {
       width: 100%;
-      text-align: left;
-      background: var(--card-bg);
+      background: var(--bg-card);
       color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      text-align: left;
       cursor: pointer;
     }
-    .choice-arrow {
-      font-size: 11px;
-      color: var(--accent);
+    .choice-btn:active { transform: scale(0.99); }
+    .choice-tag {
+      font-size: 12px;
+      color: var(--pink);
       margin-left: 8px;
       flex-shrink: 0;
     }
-    .input-bar {
+    .input-dock {
       position: sticky;
       bottom: 0;
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 7px;
       padding: 8px 10px;
-      background: rgba(15, 18, 28, 0.96);
-      border-top: 1px solid var(--border);
-      z-index: 20;
+      background: rgba(12, 15, 24, 0.97);
+      border-top: 1px solid var(--border-soft);
+      z-index: 25;
     }
     .mic-btn {
       background: #e11d48;
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 0 12px;
-      font-size: 12px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
     }
     .text-input {
       flex: 1;
       min-width: 0;
-      background: var(--card-bg);
+      background: #1c2233;
       color: var(--text-main);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 9px 14px;
       font-size: 14px;
       outline: none;
     }
     .send-btn {
-      background: var(--accent);
-      color: #111827;
+      background: #3b82f6;
+      color: #fff;
       font-weight: 700;
       border: none;
       border-radius: 999px;
-      padding: 0 14px;
+      padding: 9px 15px;
       font-size: 13px;
       cursor: pointer;
       flex-shrink: 0;
@@ -267,8 +289,8 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 50;
+      background: rgba(0, 0, 0, 0.76);
+      z-index: 60;
       align-items: center;
       justify-content: center;
       padding: 14px;
@@ -277,18 +299,18 @@
     .modal-card {
       width: 100%;
       max-width: 480px;
-      max-height: 82dvh;
+      max-height: 84dvh;
       overflow-y: auto;
-      background: #171b28;
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: #171c2b;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
       padding: 14px;
     }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .loc-grid {
       display: grid;
@@ -296,31 +318,36 @@
       gap: 8px;
     }
     .loc-tile {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
+      background: #20273b;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 9px;
       text-align: left;
       color: var(--text-main);
       cursor: pointer;
     }
-    .loc-tile.current { border-color: var(--accent); }
-    .setting-group { margin-bottom: 12px; }
-    .setting-group label { display: block; font-size: 12px; color: var(--text-sub); margin-bottom: 4px; }
-    .setting-group input, .setting-group select {
+    .loc-tile.current { border-color: var(--pink); }
+    .setting-row { margin-bottom: 12px; }
+    .setting-row label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+    }
+    .setting-row input, .setting-row select {
       width: 100%;
-      background: var(--card-bg);
+      background: #20273b;
       color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 9px;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 8px 10px;
       font-size: 13px;
     }
     .backlog-item {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
+      background: #20273b;
+      border: 1px solid var(--border-soft);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       margin-bottom: 8px;
       font-size: 13px;
     }
@@ -329,47 +356,50 @@
 <body>
   <div class="app-shell">
     <div class="top-bar">
-      <button type="button" class="pill-btn" id="autoReadBtn">🔊 自動讀：開</button>
-      <button type="button" class="pill-btn" id="aiVoiceBtn">🤖 AI 聲：關</button>
-      <span class="pill-btn" id="engineBadge">⚙️ 系統語音</span>
+      <button type="button" class="pill-btn" id="statusPill">● 準備就緒</button>
+      <button type="button" class="pill-btn" id="aiVoiceBtn">🤖 AI聲：關</button>
+      <button type="button" class="pill-btn" id="engineBadge">📊 系統語音</button>
+      <button type="button" class="pill-btn" id="autoReadBtn">🔊 自動讀</button>
       <button type="button" class="pill-btn" id="backlogBtn">📜 履歷</button>
       <button type="button" class="pill-btn" id="settingsBtn">⚙️</button>
     </div>
 
     <div class="stage-box">
       <div class="stage-bg" id="stageBg"></div>
-      <div class="sprite-wrap">
-        <div class="sprite-card">
-          <div class="sprite-avatar" id="spriteEmoji">😊</div>
-          <div class="sprite-caption" id="speakingStatus">準備就緒</div>
-        </div>
-      </div>
+      <div class="stage-overlay"></div>
+      <div class="sprite-layer" id="spriteLayer"></div>
       <button type="button" class="loc-badge" id="locBadge">📍 機場入境與交通櫃台</button>
     </div>
 
     <div class="dialogue-panel">
       <div class="speaker-row">
         <span class="speaker-name">🌸 美咲 Misaki</span>
-        <span class="emotion-tag" id="emotionTag">期待</span>
+        <span class="emotion-tag" id="emotionTag">✨ 期待</span>
       </div>
 
-      <div class="chat-text" id="chatLineText"></div>
-      <div class="followup-text" id="followupLineText"></div>
+      <div class="chat-line" id="chatLineText"></div>
 
-      <div class="jp-box">
-        <div class="aligned-grid" id="jpAlignedContainer"></div>
-        <div class="jp-meaning" id="jpMeaning"></div>
-        <div class="audio-actions">
+      <div class="jp-card">
+        <div class="jp-row">
+          <span class="tag-chip tag-kana">五十音</span>
+          <div class="aligned-grid" id="jpAlignedContainer"></div>
+        </div>
+        <div class="jp-row">
+          <span class="tag-chip tag-mean">意思</span>
+          <div class="jp-meaning" id="jpMeaning"></div>
+        </div>
+        <div class="audio-bar">
           <button type="button" class="pill-btn" id="replayJpBtn">🔁 重播日文 (0.85x)</button>
           <button type="button" class="pill-btn" id="slowJpBtn">🐢 超慢日文 (0.65x)</button>
           <button type="button" class="pill-btn" id="bilingualBtn">🎧 雙語重聽 (AI)</button>
         </div>
       </div>
 
+      <div class="followup-line" id="followupLineText"></div>
       <div class="choices-list" id="choicesContainer"></div>
     </div>
 
-    <form class="input-bar" id="chatForm" autocomplete="off">
+    <form class="input-dock" id="chatForm" autocomplete="off">
       <button type="button" class="mic-btn" id="micBtn">🎙️ 講日文</button>
       <input
         type="text"
@@ -387,33 +417,33 @@
     </form>
   </div>
 
-  <!-- 12 個地點選擇彈窗 -->
+  <!-- 12 個地點選擇 -->
   <div class="modal-backdrop" id="locationModal">
     <div class="modal-card">
       <div class="modal-head">
-        <strong>🗺️ 12 個共同前往地點</strong>
+        <strong>🗺️ 選擇共同前往地點（12 個場景）</strong>
         <button type="button" class="pill-btn" id="closeLocModal">✕ 關閉</button>
       </div>
       <div class="loc-grid" id="locationModalGrid"></div>
     </div>
   </div>
 
-  <!-- 詞彙彈幕視窗 -->
+  <!-- 詞彙彈幕 -->
   <div class="modal-backdrop" id="vocabModal">
     <div class="modal-card">
       <div class="modal-head">
-        <strong id="vocabModalTitle">詞彙詳解</strong>
+        <strong id="vocabModalTitle">詞彙解釋</strong>
         <button type="button" class="pill-btn" id="closeVocabModal">✕ 關閉</button>
       </div>
-      <div class="aligned-grid" id="vocabAlignedGrid"></div>
+      <div class="aligned-grid" id="vocabAlignedGrid" style="margin-bottom:8px;"></div>
       <div class="jp-meaning" id="vocabDescText"></div>
-      <div class="audio-actions">
-        <button type="button" class="pill-btn" id="vocabSpeakBtn">🔊 朗讀詞彙</button>
+      <div class="audio-bar">
+        <button type="button" class="pill-btn" id="vocabSpeakBtn">🔊 讀出詞彙</button>
       </div>
     </div>
   </div>
 
-  <!-- 對話履歷視窗 -->
+  <!-- 對話履歷 -->
   <div class="modal-backdrop" id="backlogModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -424,14 +454,15 @@
     </div>
   </div>
 
-  <!-- 設定視窗（多引擎 AI 語音、五級聲調、背景圖與本機統計） -->
+  <!-- 設定（立繪表情上傳、背景上傳、多引擎 AI 語音、五級聲調、統計） -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-card">
       <div class="modal-head">
-        <strong>⚙️ 設定與語音引擎</strong>
+        <strong>⚙️ 素材與語音設定</strong>
         <button type="button" class="pill-btn" id="closeSettingsModal">✕ 關閉</button>
       </div>
-      <div class="setting-group">
+
+      <div class="setting-row">
         <label for="voiceEngineSelect">AI 語音引擎</label>
         <select id="voiceEngineSelect">
           <option value="fish">Fish Audio</option>
@@ -439,31 +470,46 @@
           <option value="azure">Microsoft Azure</option>
         </select>
       </div>
-      <div class="setting-group">
-        <label for="apiKeyInput">目前引擎 API Key（本機儲存）</label>
-        <input type="password" id="apiKeyInput" placeholder="輸入對應引擎 Key..." />
+      <div class="setting-row">
+        <label for="apiKeyInput">目前引擎 API Key（獨立本機保存）</label>
+        <input type="password" id="apiKeyInput" placeholder="貼上 API Key..." />
       </div>
-      <div class="setting-group">
+      <div class="setting-row">
         <label for="voiceModelInput">聲線 / 模型 ID</label>
-        <input type="text" id="voiceModelInput" placeholder="輸入 Voice / Model ID..." />
+        <input type="text" id="voiceModelInput" placeholder="貼上 Voice / Model ID..." />
       </div>
-      <div class="setting-group">
+      <div class="setting-row">
         <label for="pitchLevelSelect">免費系統語音五級聲調</label>
         <select id="pitchLevelSelect">
-          <option value="1.00">1.00（低沉自然）</option>
-          <option value="1.08">1.08（柔和偏低）</option>
+          <option value="1.00">1.00（自然低調）</option>
+          <option value="1.08">1.08（溫柔偏低）</option>
           <option value="1.16">1.16（標準甜美）</option>
           <option value="1.24">1.24（活潑偏高）</option>
-          <option value="1.32">1.32（元氣高音）</option>
+          <option value="1.32">1.32（元氣高調）</option>
         </select>
       </div>
-      <div class="setting-group">
-        <label for="bgUploadInput">為目前地點上載 16:9 背景圖</label>
+      <div class="setting-row">
+        <label for="bgUploadInput">上載目前地點 16:9 背景圖</label>
         <input type="file" id="bgUploadInput" accept="image/*" />
       </div>
-      <div class="setting-group">
+      <div class="setting-row">
+        <label for="spriteEmotionSelect">自訂 Misaki 表情立繪（可分別上傳）</label>
+        <select id="spriteEmotionSelect" style="margin-bottom:6px;">
+          <option value="happy">開心（happy）</option>
+          <option value="expectant">期待（expectant）</option>
+          <option value="angry">唔開心／嬲（angry）</option>
+          <option value="surprised">驚訝（surprised）</option>
+        </select>
+        <input type="file" id="spriteUploadInput" accept="image/*" />
+      </div>
+      <div class="setting-row">
         <label>本機累計用量統計（非官網實時同步）</label>
         <div id="usageStatsBox" class="jp-meaning"></div>
+        <div class="audio-bar">
+          <a class="pill-btn" href="https://fish.audio" target="_blank" rel="noopener">Fish 官網</a>
+          <a class="pill-btn" href="https://platform.minimaxi.com" target="_blank" rel="noopener">MiniMax 官網</a>
+          <a class="pill-btn" href="https://portal.azure.com" target="_blank" rel="noopener">Azure 官網</a>
+        </div>
       </div>
     </div>
   </div>
