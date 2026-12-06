@@ -2098,10 +2098,18 @@
         ]
       };
       const fallbackThree = sceneDefaultChoices[activeBgIndex] || sceneDefaultChoices[1];
-      const rawOpts = (data.choices && data.choices.length)
+      const candidateOpts = (data.choices && data.choices.length)
         ? data.choices.filter(o => !o.scene)
-        : fallbackThree;
-      const finalThreeOpts = rawOpts.concat(fallbackThree).slice(0, 3);
+        : [];
+      const seenKeys = new Set();
+      const finalThreeOpts = [];
+      candidateOpts.concat(fallbackThree).forEach(opt => {
+        const key = `${opt.label}|${opt.prompt}`;
+        if (!seenKeys.has(key) && finalThreeOpts.length < 3) {
+          seenKeys.add(key);
+          finalThreeOpts.push(opt);
+        }
+      });
 
       finalThreeOpts.forEach(opt => {
         const btn = document.createElement('button');
