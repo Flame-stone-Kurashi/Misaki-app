@@ -2079,29 +2079,31 @@
       hubBtn.addEventListener('click', () => openScenePickerDanmaku());
       choicesContainer.appendChild(hubBtn);
 
-      // 其餘兩欄為貼合當前場景的預設對話選擇
+      // 其餘三欄為貼合當前場景的預設對話選擇
       const sceneDefaultChoices = {
         1: [
           { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-          { label: '😢 練習蕩失路問車站點行', prompt: '東京搭車問路' }
+          { label: '😢 練習蕩失路問車站點行', prompt: '東京搭車問路' },
+          { label: '😠 試下講笑話激下美咲', prompt: '整蠱你' }
         ],
         2: [
           { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-          { label: '😠 講笑話話唔幫佢買單整蠱佢', prompt: '整蠱你' }
+          { label: '😠 講笑話話唔幫佢買單整蠱佢', prompt: '整蠱你' },
+          { label: '😄 練習去餐廳點一碗白飯', prompt: '餐廳點餐練習' }
         ],
         3: [
           { label: '🎫 問職員 JR 同巴士售票處喺邊', prompt: '機場買車票' },
-          { label: '😊 練習便利店買飯糰叮熱對話', prompt: '便利店購物' }
+          { label: '😊 練習便利店買飯糰叮熱對話', prompt: '便利店購物' },
+          { label: '😢 練習蕩失路問車站點行', prompt: '東京搭車問路' }
         ]
       };
+      const fallbackThree = sceneDefaultChoices[activeBgIndex] || sceneDefaultChoices[1];
       const rawOpts = (data.choices && data.choices.length)
         ? data.choices.filter(o => !o.scene)
-        : (sceneDefaultChoices[activeBgIndex] || sceneDefaultChoices[1]);
-      const finalTwoOpts = rawOpts.length >= 2
-        ? rawOpts.slice(0, 2)
-        : (sceneDefaultChoices[activeBgIndex] || sceneDefaultChoices[1]);
+        : fallbackThree;
+      const finalThreeOpts = rawOpts.concat(fallbackThree).slice(0, 3);
 
-      finalTwoOpts.forEach(opt => {
+      finalThreeOpts.forEach(opt => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'choice-item';
