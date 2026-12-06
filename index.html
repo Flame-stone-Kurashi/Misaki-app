@@ -989,6 +989,7 @@
 
   <input type="file" id="bg1Input" accept="image/*" style="display:none;" />
   <input type="file" id="bg2Input" accept="image/*" style="display:none;" />
+  <input type="file" id="bg3Input" accept="image/*" style="display:none;" />
   <input type="file" id="spriteFileInput" accept="image/*" style="display:none;" />
 
   <!-- 遊戲素材庫彈窗 -->
@@ -1010,6 +1011,11 @@
           <img id="prevBg2" class="thumb-bg" alt="背景2" />
           <div class="slot-title">場景 2：咖啡店室內</div>
           <div class="slot-sub">點擊選取 16:9 橫圖</div>
+        </div>
+        <div class="asset-slot" id="slotBg3" style="grid-column: 1 / -1;">
+          <img id="prevBg3" class="thumb-bg" alt="背景3" />
+          <div class="slot-title">場景 3：成田機場入境與交通櫃台</div>
+          <div class="slot-sub">點擊選取 16:9 橫圖（機場入境與交通櫃台場景圖）</div>
         </div>
       </div>
 
@@ -1056,9 +1062,10 @@
         </div>
       </div>
 
-      <div class="modal-actions">
+      <div class="modal-actions" style="flex-wrap:wrap;">
         <button type="button" class="m-btn m-sec" id="activateBg1Btn">切換場景 1</button>
         <button type="button" class="m-btn m-sec" id="activateBg2Btn">切換場景 2</button>
+        <button type="button" class="m-btn m-sec" id="activateBg3Btn">切換場景 3</button>
         <button type="button" class="m-btn m-pri" id="doneAssetBtn">完成</button>
       </div>
     </div>
@@ -1543,11 +1550,14 @@
 
     const defaultBg1 = makeDefaultBg('16:9 橫向背景圖層（東京街頭）', '#283655', '#1a2236');
     const defaultBg2 = makeDefaultBg('16:9 橫向背景圖層（東京咖啡店）', '#4a3525', '#241a14');
+    const defaultBg3 = makeDefaultBg('16:9 橫向背景圖層（成田機場入境與交通櫃台）', '#1e3a5f', '#0f1f38');
     const defaultChar = makeDefaultChar();
 
     let bg1Data = '';
     let bg2Data = '';
+    let bg3Data = '';
     let activeBgIndex = 1;
+    let sceneSwitchDelayPending = false;
     const sprites = {
       closed: '',
       open: '',
@@ -1562,7 +1572,9 @@
     try {
       bg1Data = localStorage.getItem('vn_bg_1') || '';
       bg2Data = localStorage.getItem('vn_bg_2') || '';
+      bg3Data = localStorage.getItem('vn_bg_3') || '';
       activeBgIndex = Number(localStorage.getItem('vn_active_bg') || '1') || 1;
+      if (![1, 2, 3].includes(activeBgIndex)) activeBgIndex = 1;
       Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
         sprites[k] = localStorage.getItem(SPRITE_STORAGE_KEYS[k]) || '';
       });
@@ -1582,9 +1594,14 @@
     }
 
     function renderLayers() {
-      const targetBg = activeBgIndex === 2
-        ? (bg2Data || bg1Data || defaultBg2)
-        : (bg1Data || bg2Data || defaultBg1);
+      let targetBg;
+      if (activeBgIndex === 3) {
+        targetBg = bg3Data || defaultBg3;
+      } else if (activeBgIndex === 2) {
+        targetBg = bg2Data || defaultBg2;
+      } else {
+        targetBg = bg1Data || defaultBg1;
+      }
 
       bgImg.style.opacity = '0.35';
       setTimeout(() => {
@@ -1592,11 +1609,17 @@
         bgImg.style.opacity = '1';
       }, 90);
 
-      sceneTag.textContent = activeBgIndex === 2 ? '📍 東京木系咖啡店' : '📍 東京中目黑街角';
+      const sceneNames = {
+        1: '📍 東京中目黑街角',
+        2: '📍 東京木系咖啡店',
+        3: '📍 成田機場入境與交通櫃台'
+      };
+      sceneTag.textContent = sceneNames[activeBgIndex] || '📍 東京中目黑街角';
       charImg.src = getBaseSprite();
 
       document.getElementById('prevBg1').src = bg1Data || defaultBg1;
       document.getElementById('prevBg2').src = bg2Data || defaultBg2;
+      document.getElementById('prevBg3').src = bg3Data || defaultBg3;
       Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
         const el = document.getElementById('prev_' + k);
         if (el) el.src = sprites[k] || sprites.closed || defaultChar;
@@ -1604,9 +1627,10 @@
 
       document.getElementById('slotBg1').classList.toggle('selected-scene', activeBgIndex === 1);
       document.getElementById('slotBg2').classList.toggle('selected-scene', activeBgIndex === 2);
+      document.getElementById('slotBg3').classList.toggle('selected-scene', activeBgIndex === 3);
 
       const loadedCount = Object.values(sprites).filter(Boolean).length;
-      if ((bg1Data || bg2Data) && loadedCount >= 2) {
+      if ((bg1Data || bg2Data || bg3Data) && loadedCount >= 2) {
         setupBanner.style.display = 'none';
       } else {
         setupBanner.style.display = 'inline-block';
@@ -1634,10 +1658,14 @@
             bg1Data = url;
             activeBgIndex = 1;
             try { localStorage.setItem('vn_bg_1', url); localStorage.setItem('vn_active_bg', '1'); } catch (e) {}
-          } else {
+          } else if (slotNum === 2) {
             bg2Data = url;
             activeBgIndex = 2;
             try { localStorage.setItem('vn_bg_2', url); localStorage.setItem('vn_active_bg', '2'); } catch (e) {}
+          } else {
+            bg3Data = url;
+            activeBgIndex = 3;
+            try { localStorage.setItem('vn_bg_3', url); localStorage.setItem('vn_active_bg', '3'); } catch (e) {}
           }
           renderLayers();
           showToast(`已載入場景 ${slotNum} 橫向背景！`);
@@ -1761,6 +1789,7 @@
 
     document.getElementById('slotBg1').addEventListener('click', () => document.getElementById('bg1Input').click());
     document.getElementById('slotBg2').addEventListener('click', () => document.getElementById('bg2Input').click());
+    document.getElementById('slotBg3').addEventListener('click', () => document.getElementById('bg3Input').click());
 
     document.querySelectorAll('[data-sprite-key]').forEach(slot => {
       slot.addEventListener('click', (e) => {
@@ -1792,24 +1821,32 @@
       if (e.target.files[0]) loadBgFile(e.target.files[0], 2);
       e.target.value = '';
     });
+    document.getElementById('bg3Input').addEventListener('change', (e) => {
+      if (e.target.files[0]) loadBgFile(e.target.files[0], 3);
+      e.target.value = '';
+    });
     spriteFileInput.addEventListener('change', (e) => {
       if (e.target.files[0]) loadSpriteFile(e.target.files[0], pendingSpriteKey);
       e.target.value = '';
     });
 
     function switchScene(targetNum) {
-      if (typeof targetNum === 'number') {
+      const prevBg = activeBgIndex;
+      if (typeof targetNum === 'number' && [1, 2, 3].includes(targetNum)) {
         activeBgIndex = targetNum;
       } else {
-        activeBgIndex = activeBgIndex === 1 ? 2 : 1;
+        activeBgIndex = activeBgIndex === 1 ? 2 : (activeBgIndex === 2 ? 3 : 1);
       }
       try { localStorage.setItem('vn_active_bg', String(activeBgIndex)); } catch (e) {}
+      if (prevBg !== activeBgIndex) {
+        sceneSwitchDelayPending = true;
+      }
       renderLayers();
-      showToast(activeBgIndex === 2 ? '場景切換：東京木系咖啡店 ☕' : '場景切換：東京中目黑街角 🌸');
     }
 
     document.getElementById('activateBg1Btn').addEventListener('click', () => switchScene(1));
     document.getElementById('activateBg2Btn').addEventListener('click', () => switchScene(2));
+    document.getElementById('activateBg3Btn').addEventListener('click', () => switchScene(3));
 
     let lipTimer = null;
     let isSpeakingAnim = false;
@@ -1933,6 +1970,29 @@
     // 撥音（ん）與促音（っ）連貫合拼標示，唔再拆開單獨 n 同 t
     const vnEpisodes = [
       {
+        keys: ['機場', '入境', '交通櫃台', '成田', '去機場'],
+        scene: 3,
+        data: {
+          emotion: 'expectant',
+          cantonese_chat: '我哋嚟到成田機場入境與交通櫃台喇！剛落機要買車票去市區，或者問職員巴士同 JR 櫃台喺邊，可以禮貌咁講：',
+          japanese_demo: '空港リムジンバスの乗り場はどこですか？',
+          romaji: 'Kūkō rimujin basu no noriba wa doko desu ka?',
+          kana_units: [
+            ['空港', 'kūkō'], ['リ', 'ri'], ['ム', 'mu'], ['ジ', 'ji'], ['ン', 'n'],
+            ['バ', 'ba'], ['ス', 'su'], ['の', 'no'],
+            ['乗', 'no'], ['り', 'ri'], ['場', 'ba'], ['は', 'wa'],
+            ['ど', 'do'], ['こ', 'ko'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
+          ],
+          cantonese_meaning: '「請問機場利木津巴士嘅乘車處喺邊度呀？」（空港＝機場；乗り場＝乘車處）',
+          cantonese_followup: '你平時去東京落機之後，鍾意搭 Skyliner、N’EX 定係利木津巴士出市區？',
+          choices: [
+            { label: '🌸 轉換場景：返去東京中目黑街角行下', prompt: '東京搭車問路', scene: 1 },
+            { label: '☕ 轉換場景：入去東京木系咖啡店坐低', prompt: '轉去咖啡店', scene: 2 },
+            { label: '😊 練習便利店買飯糰叮熱對話', prompt: '便利店購物' }
+          ]
+        }
+      },
+      {
         keys: ['咖啡', '轉去咖啡店', '休息', '週末'],
         scene: 2,
         data: {
@@ -1948,9 +2008,9 @@
           cantonese_meaning: '「今日喺咖啡店悠閒咁休息緊呀。」（のんびりする＝悠閒放鬆）',
           cantonese_followup: '你平時放假鍾意留喺屋企抖下，定係鍾意周圍搵咖啡店坐？',
           choices: [
-            { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-            { label: '😠 講笑話話唔幫佢買單整蠱佢', prompt: '整蠱你' },
-            { label: '😢 傾下喺東京地鐵蕩失路嘅經歷', prompt: '東京搭車問路', scene: 1 }
+            { label: '🛫 轉換場景：去機場入境與交通櫃台', prompt: '機場入境與交通櫃台', scene: 3 },
+            { label: '🌸 轉換場景：返去東京中目黑街角', prompt: '東京搭車問路', scene: 1 },
+            { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' }
           ]
         }
       },
@@ -2117,6 +2177,7 @@
       const text = rawText.trim();
       if (!text) return;
 
+      sceneSwitchDelayPending = false;
       const matched = vnEpisodes.find(ep => ep.keys.some(k => text.includes(k)));
       const targetScene = forcedScene || (matched && matched.scene);
       if (targetScene && targetScene !== activeBgIndex) {
@@ -2759,6 +2820,13 @@
       stopAllAudio();
       const sid = speechSessionId;
       enforceScopeRule();
+
+      if (sceneSwitchDelayPending) {
+        sceneSwitchDelayPending = false;
+        setSpeakingUI('loading', '場景轉換中（2秒後開聲）...');
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        if (sid !== speechSessionId || !autoReadEnabled) return;
+      }
 
       if (useAiVoice && hasValidProviderCredentials(aiProvider) && aiScope === 'bilingual_ai') {
         await playAiBilingualUnified(data, sid);
