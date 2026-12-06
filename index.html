@@ -304,7 +304,6 @@
       min-height: 20px;
     }
 
-    /* 可點擊物件／詞彙虛線底線樣式 */
     .vocab-term {
       color: #fde68a;
       border-bottom: 1.5px dashed rgba(251, 191, 36, 0.85);
@@ -319,11 +318,10 @@
       color: #ffffff;
     }
 
-    /* 詞彙彈幕解說浮層 */
     .danmaku-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 15, 0.45);
+      background: rgba(5, 8, 15, 0.52);
       display: none;
       align-items: center;
       justify-content: center;
@@ -337,15 +335,15 @@
 
     .danmaku-card {
       width: 100%;
-      max-width: 360px;
-      background: linear-gradient(145deg, rgba(19, 26, 44, 0.97), rgba(12, 16, 28, 0.98));
+      max-width: 370px;
+      background: linear-gradient(145deg, rgba(19, 26, 44, 0.98), rgba(12, 16, 28, 0.99));
       border: 1.5px solid rgba(251, 191, 36, 0.65);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(244, 114, 182, 0.2);
       border-radius: 16px;
       padding: 14px 15px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
       animation: danmakuPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -380,17 +378,11 @@
       padding: 0 4px;
     }
 
-    .danmaku-jp {
-      font-size: 20px;
-      font-weight: 700;
-      color: #ffffff;
-      line-height: 1.3;
-    }
-
-    .danmaku-ro {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #f9a8d4;
+    .danmaku-aligned-box {
+      background: rgba(9, 12, 20, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
     }
 
     .danmaku-desc {
@@ -844,8 +836,31 @@
       padding: 9px 10px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
       font-size: 12.5px;
+    }
+
+    .log-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .log-play-btn {
+      background: rgba(244, 114, 182, 0.16);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      color: #fbcfe8;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .log-play-btn.slow {
+      background: rgba(251, 191, 36, 0.15);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #fde68a;
     }
   </style>
 </head>
@@ -913,9 +928,9 @@
     </main>
   </div>
 
-  <!-- 底部固定自由輸入欄 -->
+  <!-- 底部固定輸入欄：左側改為「🎙️ 講日文」，右側提示為「直接輸入中文」 -->
   <footer class="bottom-dock" id="bottomDock" role="search">
-    <button class="mic-btn" id="micBtn" type="button">🎙️ 講廣東話</button>
+    <button class="mic-btn" id="micBtn" type="button">🎙️ 講日文</button>
     <input
       class="text-input"
       id="textInput"
@@ -923,7 +938,7 @@
       type="search"
       role="searchbox"
       inputmode="text"
-      placeholder="或直接輸入廣東話／日文自由對話..."
+      placeholder="或直接輸入中文自由對話..."
       autocomplete="off"
       autocorrect="off"
       autocapitalize="off"
@@ -936,15 +951,16 @@
     <button class="send-btn" id="sendBtn" type="button">送出</button>
   </footer>
 
-  <!-- 詞彙點擊彈幕解說浮層 -->
+  <!-- 詞彙點擊彈幕解說浮層（含逐假名對齊拼音） -->
   <div class="danmaku-backdrop" id="danmakuBackdrop">
     <div class="danmaku-card" id="danmakuCard">
       <div class="danmaku-header">
         <span class="danmaku-tag" id="danmakuTag">📌 物件單字彈幕</span>
         <button type="button" class="danmaku-close" id="closeDanmakuBtn">✕</button>
       </div>
-      <div class="danmaku-jp" id="danmakuJp"></div>
-      <div class="danmaku-ro" id="danmakuRo"></div>
+      <div class="danmaku-aligned-box">
+        <div class="jp-aligned-wrap" id="danmakuAlignedWrap"></div>
+      </div>
       <div class="danmaku-desc" id="danmakuDesc"></div>
       <button type="button" class="danmaku-speak-btn" id="danmakuSpeakBtn">🔊 聽日文發音</button>
     </div>
@@ -1199,81 +1215,150 @@
       surprised: '😲 驚訝'
     };
 
-    // 物件與地點詞彙彈幕辭典（虛線底線標記，點擊彈出日文解說）
+    // 共用逐假名／連貫音節對齊渲染器（撥音ん、促音っ維持連貫合拼）
+    function appendAlignedUnits(container, units, fallbackJp, fallbackRo) {
+      container.innerHTML = '';
+      if (Array.isArray(units) && units.length) {
+        units.forEach(([jpPart, roPart]) => {
+          const unit = document.createElement('span');
+          const isPunct = !roPart || /^[、。！？・「」『』（）\s]+$/.test(jpPart);
+          unit.className = isPunct ? 'kana-unit punct' : 'kana-unit';
+          unit.innerHTML = `<span class="kana-char">${jpPart}</span><span class="kana-ro">${roPart || '&nbsp;'}</span>`;
+          container.appendChild(unit);
+        });
+      } else {
+        const unit = document.createElement('span');
+        unit.className = 'kana-unit';
+        unit.innerHTML = `<span class="kana-char">${fallbackJp}</span><span class="kana-ro">${fallbackRo || '&nbsp;'}</span>`;
+        container.appendChild(unit);
+      }
+    }
+
+    // 物件與地點詞彙彈幕辭典（虛線底線標記，點擊彈出日文解說＋逐假名對齊拼音）
     const VOCAB_DICT = {
       '熱咖啡': {
-        jp: 'ホットコーヒー',
-        ro: 'hotto kōhī',
+        speakText: 'ホットコーヒー',
+        units: [
+          ['ホ', 'ho'], ['ッ', ''], ['ト', 'tto'],
+          ['コー', 'kō'], ['ヒー', 'hī']
+        ],
         desc: '熱咖啡（ホット＝熱／Hot；コーヒー＝咖啡／Coffee）。冰咖啡則係 アイスコーヒー (aisu kōhī)。'
       },
       '咖啡店': {
-        jp: 'カフェ',
-        ro: 'kafe',
+        speakText: 'カフェ',
+        units: [
+          ['カ', 'ka'], ['フェ', 'fe']
+        ],
         desc: '咖啡店／Cafe。日本街頭常見時尚咖啡廳叫 カフェ，懷舊傳統咖啡館則叫 喫茶店 (kissaten)。'
       },
       '中目黑': {
-        jp: '中目黒（なかめぐろ）',
-        ro: 'Nakameguro',
+        speakText: '中目黒',
+        units: [
+          ['中目黒', 'Nakameguro'], ['（', ''],
+          ['な', 'na'], ['か', 'ka'], ['め', 'me'], ['ぐ', 'gu'], ['ろ', 'ro'],
+          ['）', '']
+        ],
         desc: '東京目黑區著名文青街區，沿目黑川有好多精品咖啡店同雜貨小店。'
       },
       '便利店': {
-        jp: 'コンビニ',
-        ro: 'konbini',
+        speakText: 'コンビニ',
+        units: [
+          ['コン', 'kon'], ['ビ', 'bi'], ['ニ', 'ni']
+        ],
         desc: '便利店（コンビニエンスストア 的簡稱），日本旅遊買宵夜、甜品同飲品必去。'
       },
       '焙茶蛋糕': {
-        jp: 'ほうじ茶ケーキ',
-        ro: 'hōjicha kēki',
+        speakText: 'ほうじ茶ケーキ',
+        units: [
+          ['ほ', 'ho'], ['う', 'u'], ['じ', 'ji'], ['茶', 'cha'],
+          ['ケー', 'kē'], ['キ', 'ki']
+        ],
         desc: '焙茶蛋糕（ほうじ茶＝烘焙綠茶；ケーキ＝蛋糕）。'
       },
       '居酒屋': {
-        jp: '居酒屋（いざかや）',
-        ro: 'izakaya',
+        speakText: '居酒屋',
+        units: [
+          ['居酒屋', 'izakaya'], ['（', ''],
+          ['い', 'i'], ['ざ', 'za'], ['か', 'ka'], ['や', 'ya'],
+          ['）', '']
+        ],
         desc: '日式小酒館，提供串燒、炸物、刺身同酒類飲品，入座通常會先問飲咩。'
       },
       '拉麵店': {
-        jp: 'ラーメン屋（らーめんや）',
-        ro: 'rāmen-ya',
+        speakText: 'ラーメン屋',
+        units: [
+          ['ラー', 'rā'], ['メン', 'men'], ['屋', 'ya'], ['（', ''],
+          ['らー', 'rā'], ['めん', 'men'], ['や', 'ya'],
+          ['）', '']
+        ],
         desc: '拉麵店（「〜屋」接喺食物後面表示專門店，例如 寿司屋、パン屋）。'
       },
       '拉麵': {
-        jp: 'ラーメン',
-        ro: 'rāmen',
+        speakText: 'ラーメン',
+        units: [
+          ['ラー', 'rā'], ['メン', 'men']
+        ],
         desc: '日式拉麵（以片假名書寫）。'
       },
       '燒肉': {
-        jp: '焼肉（やきにく）',
-        ro: 'yakiniku',
+        speakText: '焼肉',
+        units: [
+          ['焼肉', 'yakiniku'], ['（', ''],
+          ['や', 'ya'], ['き', 'ki'], ['に', 'ni'], ['く', 'ku'],
+          ['）', '']
+        ],
         desc: '日式燒肉（焼く＝烤／煎；肉＝肉類）。'
       },
       '便當': {
-        jp: 'お弁当（おべんとう）',
-        ro: 'obentō',
+        speakText: 'お弁当',
+        units: [
+          ['お', 'o'], ['弁当', 'bentō'], ['（', ''],
+          ['お', 'o'], ['べん', 'ben'], ['とう', 'tō'],
+          ['）', '']
+        ],
         desc: '便當／盒飯，前面加上「お」係日文禮貌美稱。'
       },
       '炸雞': {
-        jp: '唐揚げ（からあげ）',
-        ro: 'karaage',
+        speakText: '唐揚げ',
+        units: [
+          ['唐揚', 'karaa'], ['げ', 'ge'], ['（', ''],
+          ['か', 'ka'], ['ら', 'ra'], ['あ', 'a'], ['げ', 'ge'],
+          ['）', '']
+        ],
         desc: '日式炸雞塊，便利店熱櫃常見人氣小食。'
       },
       '飯糰': {
-        jp: 'おにぎり',
-        ro: 'onigiri',
+        speakText: 'おにぎり',
+        units: [
+          ['お', 'o'], ['に', 'ni'], ['ぎ', 'gi'], ['り', 'ri']
+        ],
         desc: '日式飯糰，便利店最經典嘅輕食。'
       },
       '新宿': {
-        jp: '新宿（しんじゅく）',
-        ro: 'Shinjuku',
+        speakText: '新宿',
+        units: [
+          ['新宿', 'Shinjuku'], ['（', ''],
+          ['しん', 'shin'], ['じゅ', 'ju'], ['く', 'ku'],
+          ['）', '']
+        ],
         desc: '東京最大交通樞紐之一，JR、地鐵同私鐵交匯，出口超過 200 個。'
       },
       '渋谷': {
-        jp: '渋谷（しぶや）',
-        ro: 'Shibuya',
+        speakText: '渋谷',
+        units: [
+          ['渋谷', 'Shibuya'], ['（', ''],
+          ['し', 'shi'], ['ぶ', 'bu'], ['や', 'ya'],
+          ['）', '']
+        ],
         desc: '東京潮流中心，以八公像同十字路口聞名。'
       },
       '車站': {
-        jp: '駅（えき）',
-        ro: 'eki',
+        speakText: '駅',
+        units: [
+          ['駅', 'eki'], ['（', ''],
+          ['え', 'e'], ['き', 'ki'],
+          ['）', '']
+        ],
         desc: '火車站／地鐵站，問路時最常用嘅核心單字。'
       }
     };
@@ -1299,8 +1384,7 @@
 
     const danmakuBackdrop = document.getElementById('danmakuBackdrop');
     const danmakuTag = document.getElementById('danmakuTag');
-    const danmakuJp = document.getElementById('danmakuJp');
-    const danmakuRo = document.getElementById('danmakuRo');
+    const danmakuAlignedWrap = document.getElementById('danmakuAlignedWrap');
     const danmakuDesc = document.getElementById('danmakuDesc');
     const danmakuSpeakBtn = document.getElementById('danmakuSpeakBtn');
     let currentDanmakuJpSpeak = '';
@@ -1309,10 +1393,9 @@
       const entry = VOCAB_DICT[termKey];
       if (!entry) return;
       danmakuTag.textContent = `📌 「${termKey}」日文解說`;
-      danmakuJp.textContent = entry.jp;
-      danmakuRo.textContent = entry.ro;
+      appendAlignedUnits(danmakuAlignedWrap, entry.units, entry.speakText, '');
       danmakuDesc.textContent = entry.desc;
-      currentDanmakuJpSpeak = entry.jp.replace(/（.*?）/g, '');
+      currentDanmakuJpSpeak = entry.speakText;
       danmakuBackdrop.classList.add('open');
     }
 
@@ -1687,24 +1770,6 @@
     let isTyping = false;
     const backlogHistory = [];
 
-    function renderAlignedJapanese(data) {
-      jpAlignedContainer.innerHTML = '';
-      if (Array.isArray(data.kana_units) && data.kana_units.length) {
-        data.kana_units.forEach(([jpPart, roPart]) => {
-          const unit = document.createElement('span');
-          const isPunct = !roPart || /^[、。！？・「」『』\s]+$/.test(jpPart);
-          unit.className = isPunct ? 'kana-unit punct' : 'kana-unit';
-          unit.innerHTML = `<span class="kana-char">${jpPart}</span><span class="kana-ro">${roPart || '&nbsp;'}</span>`;
-          jpAlignedContainer.appendChild(unit);
-        });
-      } else {
-        const unit = document.createElement('span');
-        unit.className = 'kana-unit';
-        unit.innerHTML = `<span class="kana-char">${data.japanese_demo}</span><span class="kana-ro">${data.romaji}</span>`;
-        jpAlignedContainer.appendChild(unit);
-      }
-    }
-
     function finishTypingImmediately() {
       if (!isTyping || !currentTurnData) return;
       clearInterval(typingTimer);
@@ -1731,7 +1796,7 @@
       backlogHistory.push(data);
       setEmotion(data.emotion || 'neutral');
 
-      renderAlignedJapanese(data);
+      appendAlignedUnits(jpAlignedContainer, data.kana_units, data.japanese_demo, data.romaji);
       jpMeaning.textContent = data.cantonese_meaning;
 
       choicesContainer.innerHTML = '';
@@ -1974,6 +2039,60 @@
         freeIdx++;
       }
       presentVnTurn(nextData, true);
+    }
+
+    // 專供「🎙️ 講日文」使用：只識別日文、不顯示用戶轉寫文字，直接由美咲判斷並回覆
+    function handleSpokenJapaneseInput(spokenJp) {
+      const raw = (spokenJp || '').trim();
+      if (!raw) {
+        presentVnTurn({
+          emotion: 'sad',
+          cantonese_chat: '我聽不懂，你試試輸入中文讓我知，我要教你。',
+          japanese_demo: 'もう一度ゆっくり言ってみてね。',
+          romaji: 'Mō ichido yukkuri itte mite ne.',
+          kana_units: [
+            ['も', 'mo'], ['う', 'u'], ['一', 'ichi'], ['度', 'do'],
+            ['ゆ', 'yu'], ['っく', 'kku'], ['り', 'ri'],
+            ['言', 'i'], ['っ', ''], ['て', 'tte'],
+            ['み', 'mi'], ['て', 'te'], ['ね', 'ne'], ['。', '']
+          ],
+          cantonese_meaning: '「請再慢慢講一次畀我聽啦。」',
+          cantonese_followup: '你可以先喺下面輸入中文話畀我知你想表達乜，我即刻教返你日文。'
+        }, true);
+        return;
+      }
+
+      const lower = raw.toLowerCase();
+      if (raw.includes('コーヒー') || raw.includes('カフェ') || raw.includes('飲') || raw.includes('珈琲') || lower.includes('coffee')) {
+        presentVnTurn({
+          emotion: 'expectant',
+          cantonese_chat: '你是在說想喝咖啡嗎？如果去到咖啡店想點一杯咖啡，可以咁樣講：',
+          japanese_demo: 'コーヒーをください。',
+          romaji: 'Kōhī o kudasai.',
+          kana_units: [
+            ['コー', 'kō'], ['ヒー', 'hī'], ['を', 'o'],
+            ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
+          ],
+          cantonese_meaning: '「唔該畀我一杯咖啡。」（〜をください＝請給我〜）',
+          cantonese_followup: '你係想飲熱咖啡定係冰咖啡呀？'
+        }, true);
+        return;
+      }
+
+      // 判斷為有捕捉到日文發音，直接由美咲讚賞並接話
+      presentVnTurn({
+        emotion: 'happy',
+        cantonese_chat: '你講得很好呀！聽得出你好努力試住用日文表達，我哋再順住練落去：',
+        japanese_demo: 'とても上手に言えたよ！',
+        romaji: 'Totemo jōzu ni ieta yo!',
+        kana_units: [
+          ['と', 'to'], ['て', 'te'], ['も', 'mo'],
+          ['上手', 'jōzu'], ['に', 'ni'],
+          ['言', 'i'], ['え', 'e'], ['た', 'ta'], ['よ', 'yo'], ['！', '']
+        ],
+        cantonese_meaning: '「你講得好叻呀！」（とても＝非常；上手＝擅長／叻）',
+        cantonese_followup: '想繼續用日文試多一句，定係想輸入中文問我點講？'
+      }, true);
     }
 
     const statusPill = document.getElementById('statusPill');
@@ -2393,39 +2512,87 @@
       }
     });
 
+    // 「🎙️ 講日文」：只識別日文、不顯示用戶轉寫文字，直接交由美咲判斷並回覆
     const micBtn = document.getElementById('micBtn');
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     micBtn.addEventListener('click', () => {
       if (!SpeechRec || window.location.protocol === 'file:') {
-        showToast('請直接用手機鍵盤語音輸入或打字～');
+        showToast('目前環境未能直接啟動日文咪高峰，請直接輸入中文自由對話～');
         textInputEl.focus();
         return;
       }
       try {
         const recognition = new SpeechRec();
-        recognition.lang = 'zh-HK';
+        recognition.lang = 'ja-JP';
         recognition.interimResults = false;
-        micBtn.textContent = '🔴 聆聽中...';
-        recognition.onresult = (e) => handlePlayerAction(e.results[0][0].transcript);
-        recognition.onend = () => { micBtn.textContent = '🎙️ 講廣東話'; };
+        let receivedResult = false;
+        micBtn.textContent = '🔴 聽日文中...';
+        recognition.onresult = (e) => {
+          receivedResult = true;
+          const transcript = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+          handleSpokenJapaneseInput(transcript);
+        };
+        recognition.onerror = () => {
+          micBtn.textContent = '🎙️ 講日文';
+          handleSpokenJapaneseInput('');
+        };
+        recognition.onend = () => {
+          micBtn.textContent = '🎙️ 講日文';
+          if (!receivedResult) {
+            handleSpokenJapaneseInput('');
+          }
+        };
         recognition.start();
       } catch (err) {
-        micBtn.textContent = '🎙️ 講廣東話';
+        micBtn.textContent = '🎙️ 講日文';
+        handleSpokenJapaneseInput('');
       }
     });
 
+    // 對話履歷（Backlog）：每條附帶聽日文發音按鈕
     const logModal = document.getElementById('logModal');
     const logList = document.getElementById('logList');
     document.getElementById('logBtn').addEventListener('click', () => {
       logList.innerHTML = '';
-      backlogHistory.slice().reverse().forEach(item => {
+      backlogHistory.slice().reverse().forEach((item, idx) => {
         const div = document.createElement('div');
         div.className = 'log-item';
-        div.innerHTML = `
-          <div style="color:#f1f5f9;">${item.cantonese_chat}</div>
-          <div style="color:#f9a8d4;font-weight:700;">${item.japanese_demo}</div>
-          <div style="color:#fde68a;font-size:11.5px;">${item.romaji}</div>
-        `;
+        const chatDiv = document.createElement('div');
+        chatDiv.style.color = '#f1f5f9';
+        chatDiv.textContent = item.cantonese_chat;
+
+        const jpDiv = document.createElement('div');
+        jpDiv.style.color = '#f9a8d4';
+        jpDiv.style.fontWeight = '700';
+        jpDiv.textContent = item.japanese_demo;
+
+        const roDiv = document.createElement('div');
+        roDiv.style.color = '#fde68a';
+        roDiv.style.fontSize = '11.5px';
+        roDiv.textContent = item.romaji;
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'log-actions';
+
+        const normBtn = document.createElement('button');
+        normBtn.type = 'button';
+        normBtn.className = 'log-play-btn';
+        normBtn.textContent = '🔊 聽日文 (0.85x)';
+        normBtn.addEventListener('click', () => playJapaneseOnly(item.japanese_demo, 0.85));
+
+        const slowBtn = document.createElement('button');
+        slowBtn.type = 'button';
+        slowBtn.className = 'log-play-btn slow';
+        slowBtn.textContent = '🐢 慢速 (0.65x)';
+        slowBtn.addEventListener('click', () => playJapaneseOnly(item.japanese_demo, 0.65));
+
+        actionsDiv.appendChild(normBtn);
+        actionsDiv.appendChild(slowBtn);
+
+        div.appendChild(chatDiv);
+        div.appendChild(jpDiv);
+        div.appendChild(roDiv);
+        div.appendChild(actionsDiv);
         logList.appendChild(div);
       });
       logModal.classList.add('open');
