@@ -1658,7 +1658,7 @@
     };
     let currentEmotion = 'neutral';
 
-    const SPRITE_CACHE_VER = 'v14_hair_bracket_clean';
+    const SPRITE_CACHE_VER = 'v15_original_outer_bg_only';
     try {
       bg1Data = localStorage.getItem('vn_bg_1') || '';
       bg2Data = localStorage.getItem('vn_bg_2') || '';
@@ -1681,141 +1681,9 @@
       }
     } catch (e) {}
 
-    function isHslBrightLowSat(data, idx) {
-      const p = idx * 4;
-      if (data[p + 3] < 15) return true;
-      const r = data[p] / 255, g = data[p + 1] / 255, b = data[p + 2] / 255;
-      const maxC = Math.max(r, g, b);
-      const minC = Math.min(r, g, b);
-      const l = (maxC + minC) * 0.5;
-      if (l <= 0.68) return false;
-      const d = maxC - minC;
-      const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-      return s < 0.22;
-    }
-
-    function isDarkHairPixel(data, idx) {
-      const p = idx * 4;
-      if (data[p + 3] < 180) return false;
-      const r = data[p], g = data[p + 1], b = data[p + 2];
-      // 深啡色頭髮：亮度低且紅通道略高於藍通道
-      const lum = (r * 0.299 + g * 0.587 + b * 0.114);
-      return lum < 115 && r >= b - 8;
-    }
-
-    // 精準清除頭髮內側月牙形白塊（必須同時符合：位於上半身頭髮高度、且上下或左右被深色頭髮夾住）
-    function removeHairInnerWhiteCrescents(data, w, h) {
-      const totalPixels = w * h;
-      const cleared = new Uint8Array(totalPixels);
-      const yStart = Math.floor(h * 0.14);
-      const yEnd = Math.floor(h * 0.57); // 嚴格止於肩膀上方，絕不進入白色毛衣區域
-      const maxScanY = Math.max(24, Math.floor(h * 0.14));
-      const maxScanX = Math.max(18, Math.floor(w * 0.08));
-      let changed = false;
-
-      for (let y = yStart; y <= yEnd; y++) {
-        for (let x = 2; x < w - 2; x++) {
-          const idx = y * w + x;
-          if (data[idx * 4 + 3] < 20) continue;
-          if (!isHslBrightLowSat(data, idx)) continue;
-
-          // 檢查上下是否都有深色頭髮夾住（髮尾內側月牙空隙典型幾何特徵）
-          let hasHairAbove = false;
-          for (let dy = 1; dy <= maxScanY && y - dy >= 0; dy++) {
-            const upIdx = (y - dy) * w + x;
-            if (data[upIdx * 4 + 3] < 20) break;
-            if (isDarkHairPixel(data, upIdx)) { hasHairAbove = true; break; }
-            if (!isHslBrightLowSat(data, upIdx)) break; // 遇到膚色等非白非髮像素即停
-          }
-
-          let hasHairBelow = false;
-          for (let dy = 1; dy <= maxScanY && y + dy < h; dy++) {
-            const dnIdx = (y + dy) * w + x;
-            if (data[dnIdx * 4 + 3] < 20) break;
-            if (isDarkHairPixel(data, dnIdx)) { hasHairBelow = true; break; }
-            if (!isHslBrightLowSat(data, dnIdx)) break;
-          }
-
-          // 同時檢查左右是否被深色頭髮包夾（處理髮絲之間細縫）
-          let hasHairLeft = false;
-          for (let dx = 1; dx <= maxScanX && x - dx >= 0; dx++) {
-            const lIdx = y * w + (x - dx);
-            if (data[lIdx * 4 + 3] < 20) break;
-            if (isDarkHairPixel(data, lIdx)) { hasHairLeft = true; break; }
-            if (!isHslBrightLowSat(data, lIdx)) break;
-          }
-
-          let hasHairRight = false;
-          for (let dx = 1; dx <= maxScanX && x + dx < w; dx++) {
-            const rIdx = y * w + (x + dx);
-            if (data[rIdx * 4 + 3] < 20) break;
-            if (isDarkHairPixel(data, rIdx)) { hasHairRight = true; break; }
-            if (!isHslBrightLowSat(data, rIdx)) break;
-          }
-
-          if ((hasHairAbove && hasHairBelow) || (hasHairLeft && hasHairRight)) {
-            cleared[idx] = 1;
-            data[idx * 4 + 3] = 0;
-            changed = true;
-          }
-        }
-      }
-
-      if (changed) {
-        // 1px 邊緣收縮（erosion）吃掉白邊
-        for (let y = yStart; y <= yEnd; y++) {
-          for (let x = 1; x < w - 1; x++) {
-            const idx = y * w + x;
-            if (!cleared[idx] && data[idx * 4 + 3] > 0) {
-              if (cleared[idx - 1] || cleared[idx + 1] || cleared[idx - w] || cleared[idx + w]) {
-                data[idx * 4 + 3] = 0;
-              }
-            }
-          }
-        }
-      }
-      return changed;
-    }
-
     function cleanEnclosedWhiteGapsFromSrc(srcUrl, cb) {
-      if (!srcUrl || srcUrl.startsWith('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAB4AAAAQ4')) {
-        if (cb) cb(srcUrl);
-        return;
-      }
-      const img = new Image();
-      img.onload = () => {
-        const w = img.width;
-        const h = img.height;
-        if (!w || !h) { if (cb) cb(srcUrl); return; }
-        const c = document.createElement('canvas');
-        c.width = w;
-        c.height = h;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const changed = removeHairInnerWhiteCrescents(imgData.data, w, h);
-        if (changed) {
-          ctx.putImageData(imgData, 0, 0);
-          if (cb) cb(c.toDataURL('image/png'));
-        } else {
-          if (cb) cb(srcUrl);
-        }
-      };
-      img.src = srcUrl;
+      if (cb) cb(srcUrl);
     }
-
-    // 啟動時自動清理已載入立繪左右髮尾內側嘅封閉白色月牙縫隙（唔觸及底部白色毛衣）
-    Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
-      if (sprites[k]) {
-        cleanEnclosedWhiteGapsFromSrc(sprites[k], (cleanedUrl) => {
-          if (cleanedUrl && cleanedUrl !== sprites[k]) {
-            sprites[k] = cleanedUrl;
-            try { localStorage.setItem(SPRITE_STORAGE_KEYS[k], cleanedUrl); } catch (e) {}
-            renderLayers();
-          }
-        });
-      }
-    });
 
     function getBaseSprite() {
       if (currentEmotion !== 'neutral' && sprites[currentEmotion]) {
@@ -1968,57 +1836,66 @@
           const data = imgData.data;
 
           const r0 = data[0], g0 = data[1], b0 = data[2], a0 = data[3];
-          const totalPixels = w * h;
-          const visited = new Uint8Array(totalPixels);
-          const transparentMask = new Uint8Array(totalPixels);
-          const queue = new Int32Array(totalPixels);
+          if (a0 > 200 && r0 > 220 && g0 > 220 && b0 > 220) {
+            const visited = new Uint8Array(w * h);
+            const queue = new Int32Array(w * h);
+            let head = 0, tail = 0;
 
-          // 1. 外圍邊界 Flood-Fill 清除外圍白底（HSL 亮度 L > 68% 且飽和度 S < 22%）
-          let head = 0, tail = 0;
-          if (a0 > 180 && isHslBrightLowSat(data, 0)) {
-            for (let x = 0; x < w; x++) {
-              const topIdx = x;
-              const botIdx = (h - 1) * w + x;
-              if (!visited[topIdx] && isHslBrightLowSat(data, topIdx)) { visited[topIdx] = 1; queue[tail++] = topIdx; }
-              if (!visited[botIdx] && isHslBrightLowSat(data, botIdx)) { visited[botIdx] = 1; queue[tail++] = botIdx; }
+            function isBgWhite(idx) {
+              const p = idx * 4;
+              const r = data[p], g = data[p + 1], b = data[p + 2];
+              const maxC = Math.max(r, g, b);
+              const minC = Math.min(r, g, b);
+              return r > 215 && g > 215 && b > 215 && (maxC - minC) < 35;
             }
-            for (let y = 1; y < h - 1; y++) {
+
+            for (let x = 0; x < w; x++) {
+              if (isBgWhite(x)) { visited[x] = 1; queue[tail++] = x; }
+            }
+            for (let y = 1; y < h - 2; y++) {
               const leftIdx = y * w;
               const rightIdx = y * w + (w - 1);
-              if (!visited[leftIdx] && isHslBrightLowSat(data, leftIdx)) { visited[leftIdx] = 1; queue[tail++] = leftIdx; }
-              if (!visited[rightIdx] && isHslBrightLowSat(data, rightIdx)) { visited[rightIdx] = 1; queue[tail++] = rightIdx; }
+              if (!visited[leftIdx] && isBgWhite(leftIdx)) { visited[leftIdx] = 1; queue[tail++] = leftIdx; }
+              if (!visited[rightIdx] && isBgWhite(rightIdx)) { visited[rightIdx] = 1; queue[tail++] = rightIdx; }
             }
 
             while (head < tail) {
               const curr = queue[head++];
-              transparentMask[curr] = 1;
               data[curr * 4 + 3] = 0;
               const cx = curr % w;
               const cy = (curr - cx) / w;
 
-              if (cx > 0) { const n = curr - 1; if (!visited[n] && isHslBrightLowSat(data, n)) { visited[n] = 1; queue[tail++] = n; } }
-              if (cx < w - 1) { const n = curr + 1; if (!visited[n] && isHslBrightLowSat(data, n)) { visited[n] = 1; queue[tail++] = n; } }
-              if (cy > 0) { const n = curr - w; if (!visited[n] && isHslBrightLowSat(data, n)) { visited[n] = 1; queue[tail++] = n; } }
-              if (cy < h - 1) { const n = curr + w; if (!visited[n] && isHslBrightLowSat(data, n)) { visited[n] = 1; queue[tail++] = n; } }
+              if (cx > 0) {
+                const n = curr - 1;
+                if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+              }
+              if (cx < w - 1) {
+                const n = curr + 1;
+                if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+              }
+              if (cy > 0) {
+                const n = curr - w;
+                if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+              }
+              if (cy < h - 1) {
+                const n = curr + w;
+                if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+              }
             }
-          }
 
-          // 2. 外圍白底 1px 邊緣收縮吃掉外圈白邊
-          for (let y = 1; y < h - 1; y++) {
-            for (let x = 1; x < w - 1; x++) {
-              const idx = y * w + x;
-              if (!transparentMask[idx] && data[idx * 4 + 3] > 0) {
-                if (transparentMask[idx - 1] || transparentMask[idx + 1] || transparentMask[idx - w] || transparentMask[idx + w]) {
-                  data[idx * 4 + 3] = 0;
+            for (let y = 1; y < h - 1; y++) {
+              for (let x = 1; x < w - 1; x++) {
+                const idx = y * w + x;
+                if (!visited[idx]) {
+                  if (visited[idx - 1] || visited[idx + 1] || visited[idx - w] || visited[idx + w]) {
+                    data[idx * 4 + 3] = Math.min(data[idx * 4 + 3], 130);
+                  }
                 }
               }
             }
+
+            ctx.putImageData(imgData, 0, 0);
           }
-
-          // 3. 精準清除頭髮內側月牙形白塊（嚴格限於頭髮高度且上下/左右被深色頭髮包夾，100% 保護白色毛衣）
-          removeHairInnerWhiteCrescents(data, w, h);
-
-          ctx.putImageData(imgData, 0, 0);
 
           const pngUrl = c.toDataURL('image/png');
           sprites[spriteKey] = pngUrl;
