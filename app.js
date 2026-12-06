@@ -1,0 +1,1620 @@
+// app.js
+// 主程式邏輯：舞台雙層背景過場、立繪去背與嘴型動畫、對話打字機、彈幕詞典與多引擎 AI TTS
+
+(() => {
+  const LOCATIONS = Array.isArray(window.MISAKI_LOCATIONS) ? window.MISAKI_LOCATIONS : [];
+  const VOCAB_DICT = window.MISAKI_VOCAB_DICT || {};
+  const vnEpisodes = Array.isArray(window.MISAKI_EPISODES) ? window.MISAKI_EPISODES : [];
+  const freeChatPool = Array.isArray(window.MISAKI_FREE_CHAT_POOL) ? window.MISAKI_FREE_CHAT_POOL : [];
+  const openingTurn = window.MISAKI_OPENING_TURN || null;
+
+  const bgImgA = document.getElementById('bgImgA');
+  const bgImgB = document.getElementById('bgImgB');
+  let activeBgEl = bgImgA;
+  let currentDisplayedBgSrc = '';
+  let bgTransitionToken = 0;
+  const charImg = document.getElementById('charImg');
+  const sceneTag = document.getElementById('sceneTag');
+  const setupBanner = document.getElementById('setupBanner');
+  const emotionBadge = document.getElementById('emotionBadge');
+
+  // 精準貼住鍵盤正上方
+  const bottomDock = document.getElementById('bottomDock');
+  const textInputEl = document.getElementById('textInput');
+  function updateDockPosition() {
+    if (!window.visualViewport) {
+      bottomDock.style.top = '';
+      bottomDock.style.bottom = '0px';
+      return;
+    }
+    const vv = window.visualViewport;
+    const isKeyboardOpen = window.innerHeight - vv.height > 110;
+    if (isKeyboardOpen) {
+      const dockH = bottomDock.offsetHeight || 54;
+      const targetTop = Math.max(0, vv.offsetTop + vv.height - dockH);
+      bottomDock.style.bottom = 'auto';
+      bottomDock.style.top = `${targetTop}px`;
+    } else {
+      bottomDock.style.top = '';
+      bottomDock.style.bottom = '0px';
+    }
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      updateDockPosition();
+      if (document.activeElement === textInputEl) {
+        window.scrollTo(0, 0);
+      }
+    });
+    window.visualViewport.addEventListener('scroll', updateDockPosition);
+  }
+  textInputEl.addEventListener('focus', () => {
+    window.scrollTo(0, 0);
+    setTimeout(() => {
+      window.scrollTo(0, 0);
+      updateDockPosition();
+    }, 60);
+    setTimeout(updateDockPosition, 260);
+  });
+  textInputEl.addEventListener('blur', () => {
+    setTimeout(() => {
+      bottomDock.style.top = '';
+      bottomDock.style.bottom = '0px';
+    }, 80);
+  });
+
+  const SPRITE_STORAGE_KEYS = {
+    closed: 'vn_char_closed',
+    open: 'vn_char_open',
+    happy: 'vn_char_happy',
+    sad: 'vn_char_sad',
+    angry: 'vn_char_angry',
+    expectant: 'vn_char_expectant',
+    surprised: 'vn_char_surprised'
+  };
+
+  const EMOTION_LABELS = {
+    neutral: '😊 微笑',
+    closed: '😊 微笑',
+    open: '🗣️ 說話',
+    happy: '😄 開心',
+    sad: '😢 唔開心',
+    angry: '😠 憤怒',
+    expectant: '✨ 期待',
+    surprised: '😲 驚訝'
+  };
+
+  function appendAlignedUnits(container, units, fallbackJp, fallbackRo) {
+    container.innerHTML = '';
+    if (Array.isArray(units) && units.length) {
+      units.forEach(([jpPart, roPart]) => {
+        const unit = document.createElement('span');
+        const isPunct = !roPart || /^[、。！？・「」『』（）\s]+$/.test(jpPart);
+        unit.className = isPunct ? 'kana-unit punct' : 'kana-unit';
+        unit.innerHTML = `<span class="kana-char">${jpPart}</span><span class="kana-ro">${roPart || '&nbsp;'}</span>`;
+        container.appendChild(unit);
+      });
+    } else {
+      const unit = document.createElement('span');
+      unit.className = 'kana-unit';
+      unit.innerHTML = `<span class="kana-char">${fallbackJp}</span><span class="kana-ro">${fallbackRo || '&nbsp;'}</span>`;
+      container.appendChild(unit);
+    }
+  }
+
+  const VOCAB_KEYS_SORTED = Object.keys(VOCAB_DICT).sort((a, b) => b.length - a.length);
+  const VOCAB_REGEX = VOCAB_KEYS_SORTED.length
+    ? new RegExp(`(${VOCAB_KEYS_SORTED.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g')
+    : null;
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatInteractiveText(rawText) {
+    if (!rawText) return '';
+    const escaped = escapeHtml(rawText);
+    if (!VOCAB_REGEX) return escaped;
+    return escaped.replace(VOCAB_REGEX, (match) => {
+      return `<span class="vocab-term" data-vocab="${match}">${match}</span>`;
+    });
+  }
+
+  const danmakuBackdrop = document.getElementById('danmakuBackdrop');
+  const danmakuTag = document.getElementById('danmakuTag');
+  const danmakuAlignedWrap = document.getElementById('danmakuAlignedWrap');
+  const danmakuDesc = document.getElementById('danmakuDesc');
+  const danmakuSpeakBtn = document.getElementById('danmakuSpeakBtn');
+  let currentDanmakuJpSpeak = '';
+
+  function openVocabDanmaku(termKey) {
+    const entry = VOCAB_DICT[termKey];
+    if (!entry) return;
+    danmakuTag.textContent = `📌 「${termKey}」日文解說`;
+    appendAlignedUnits(danmakuAlignedWrap, entry.units, entry.speakText, '');
+    danmakuDesc.textContent = entry.desc;
+    currentDanmakuJpSpeak = entry.speakText;
+    danmakuBackdrop.classList.add('open');
+  }
+
+  document.getElementById('closeDanmakuBtn').addEventListener('click', () => {
+    danmakuBackdrop.classList.remove('open');
+  });
+  danmakuBackdrop.addEventListener('click', (e) => {
+    if (e.target === danmakuBackdrop) {
+      danmakuBackdrop.classList.remove('open');
+    }
+  });
+  danmakuSpeakBtn.addEventListener('click', () => {
+    if (currentDanmakuJpSpeak) {
+      playJapaneseOnly(currentDanmakuJpSpeak, 0.85);
+    }
+  });
+
+  function makeDefaultBg(title, c1, c2) {
+    const c = document.createElement('canvas');
+    c.width = 960;
+    c.height = 540;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 960, 540);
+    g.addColorStop(0, c1);
+    g.addColorStop(1, c2);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 960, 540);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(title, 480, 120);
+    return c.toDataURL('image/png');
+  }
+
+  function makeDefaultChar() {
+    const c = document.createElement('canvas');
+    c.width = 360;
+    c.height = 480;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = 'rgba(244, 114, 182, 0.16)';
+    ctx.beginPath();
+    ctx.roundRect(60, 90, 240, 360, 32);
+    ctx.fill();
+    ctx.fillStyle = '#fbcfe8';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('美咲立繪位置', 180, 255);
+    ctx.font = '14px sans-serif';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText('請按「☰ → 管理素材／表情」載入', 180, 285);
+    return c.toDataURL('image/png');
+  }
+
+  const defaultBgCache = {};
+  LOCATIONS.forEach(loc => {
+    const [c1, c2] = loc.defaultColors || ['#283655', '#1a2236'];
+    defaultBgCache[loc.scene] = makeDefaultBg(loc.defaultCanvasTitle || loc.title, c1, c2);
+  });
+  const defaultChar = makeDefaultChar();
+
+  // 儲存各場景背景（保持舊有 localStorage key: vn_bg_1, vn_bg_2, vn_bg_3...）
+  const bgDataMap = {};
+  let activeBgIndex = 1;
+  let pendingBgSlotNum = 1;
+  let sceneSwitchDelayPending = false;
+
+  const sprites = {
+    closed: '',
+    open: '',
+    happy: '',
+    sad: '',
+    angry: '',
+    expectant: '',
+    surprised: ''
+  };
+  let currentEmotion = 'neutral';
+
+  const validSceneNums = LOCATIONS.map(l => l.scene);
+  const SPRITE_CACHE_VER = 'v15_original_outer_bg_only';
+  try {
+    LOCATIONS.forEach(loc => {
+      bgDataMap[loc.scene] = localStorage.getItem(`vn_bg_${loc.scene}`) || '';
+    });
+    const savedBgIdx = Number(localStorage.getItem('vn_active_bg') || '1') || 1;
+    activeBgIndex = validSceneNums.includes(savedBgIdx) ? savedBgIdx : (validSceneNums[0] || 1);
+
+    const savedVer = localStorage.getItem('vn_sprite_cache_ver') || '';
+    if (savedVer !== SPRITE_CACHE_VER) {
+      Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
+        localStorage.removeItem(SPRITE_STORAGE_KEYS[k]);
+        sprites[k] = '';
+      });
+      localStorage.setItem('vn_sprite_cache_ver', SPRITE_CACHE_VER);
+    } else {
+      Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
+        sprites[k] = localStorage.getItem(SPRITE_STORAGE_KEYS[k]) || '';
+      });
+    }
+  } catch (e) {}
+
+  function getLocationByScene(sceneNum) {
+    return LOCATIONS.find(l => l.scene === sceneNum) || LOCATIONS[0];
+  }
+
+  function getBaseSprite() {
+    if (currentEmotion !== 'neutral' && sprites[currentEmotion]) {
+      return sprites[currentEmotion];
+    }
+    return sprites.closed || sprites.open || defaultChar;
+  }
+
+  function setEmotion(emotionKey) {
+    currentEmotion = emotionKey || 'neutral';
+    emotionBadge.textContent = EMOTION_LABELS[currentEmotion] || '😊 微笑';
+    charImg.src = getBaseSprite();
+  }
+
+  function crossfadeBackground(targetBg) {
+    if (!targetBg) return;
+    if (!currentDisplayedBgSrc) {
+      currentDisplayedBgSrc = targetBg;
+      bgImgA.src = targetBg;
+      bgImgA.classList.add('active');
+      bgImgB.classList.remove('active');
+      activeBgEl = bgImgA;
+      return;
+    }
+    if (currentDisplayedBgSrc === targetBg) return;
+
+    const token = ++bgTransitionToken;
+    const incomingEl = activeBgEl === bgImgA ? bgImgB : bgImgA;
+    const outgoingEl = activeBgEl;
+
+    const applyCrossfade = () => {
+      if (token !== bgTransitionToken) return;
+      currentDisplayedBgSrc = targetBg;
+      activeBgEl = incomingEl;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (token !== bgTransitionToken) return;
+          incomingEl.classList.add('active');
+          outgoingEl.classList.remove('active');
+        });
+      });
+    };
+
+    incomingEl.onload = () => {
+      incomingEl.onload = null;
+      applyCrossfade();
+    };
+    incomingEl.src = targetBg;
+    if (incomingEl.complete) {
+      incomingEl.onload = null;
+      applyCrossfade();
+    }
+  }
+
+  // 動態建立素材庫內的背景格子與快速切換按鈕
+  const assetBgGrid = document.getElementById('assetBgGrid');
+  const assetSceneSwitchRow = document.getElementById('assetSceneSwitchRow');
+  const bgFileInput = document.getElementById('bgFileInput');
+
+  function buildAssetSceneSlots() {
+    assetBgGrid.innerHTML = '';
+    assetSceneSwitchRow.innerHTML = '';
+
+    LOCATIONS.forEach(loc => {
+      const slot = document.createElement('div');
+      slot.className = 'asset-slot' + (loc.scene === activeBgIndex ? ' selected-scene' : '');
+      slot.id = `slotBg_${loc.scene}`;
+      if (loc.fullWidthSlot) {
+        slot.style.gridColumn = '1 / -1';
+      }
+
+      const img = document.createElement('img');
+      img.id = `prevBg_${loc.scene}`;
+      img.className = 'thumb-bg';
+      img.alt = `背景${loc.scene}`;
+      img.src = bgDataMap[loc.scene] || defaultBgCache[loc.scene];
+
+      const titleDiv = document.createElement('div');
+      titleDiv.className = 'slot-title';
+      titleDiv.textContent = loc.slotTitle;
+
+      const subDiv = document.createElement('div');
+      subDiv.className = 'slot-sub';
+      subDiv.textContent = loc.slotSub;
+
+      slot.appendChild(img);
+      slot.appendChild(titleDiv);
+      slot.appendChild(subDiv);
+      slot.addEventListener('click', () => {
+        pendingBgSlotNum = loc.scene;
+        bgFileInput.click();
+      });
+      assetBgGrid.appendChild(slot);
+
+      const swBtn = document.createElement('button');
+      swBtn.type = 'button';
+      swBtn.className = 'm-btn m-sec';
+      swBtn.textContent = `切換場景 ${loc.scene}`;
+      swBtn.addEventListener('click', () => switchScene(loc.scene));
+      assetSceneSwitchRow.appendChild(swBtn);
+    });
+  }
+
+  buildAssetSceneSlots();
+
+  function renderLayers() {
+    const loc = getLocationByScene(activeBgIndex);
+    const targetBg = bgDataMap[activeBgIndex] || defaultBgCache[activeBgIndex];
+    crossfadeBackground(targetBg);
+
+    sceneTag.textContent = (loc && loc.tagText) || '📍 東京中目黑街角';
+    charImg.src = getBaseSprite();
+
+    LOCATIONS.forEach(item => {
+      const prevEl = document.getElementById(`prevBg_${item.scene}`);
+      if (prevEl) {
+        prevEl.src = bgDataMap[item.scene] || defaultBgCache[item.scene];
+      }
+      const slotEl = document.getElementById(`slotBg_${item.scene}`);
+      if (slotEl) {
+        slotEl.classList.toggle('selected-scene', activeBgIndex === item.scene);
+      }
+    });
+
+    Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
+      const el = document.getElementById('prev_' + k);
+      if (el) el.src = sprites[k] || sprites.closed || defaultChar;
+    });
+
+    const hasAnyBg = Object.values(bgDataMap).some(Boolean);
+    const loadedCount = Object.values(sprites).filter(Boolean).length;
+    if (hasAnyBg && loadedCount >= 2) {
+      setupBanner.style.display = 'none';
+    } else {
+      setupBanner.style.display = 'inline-block';
+    }
+  }
+
+  renderLayers();
+
+  function loadBgFile(file, slotNum) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 960;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const url = c.toDataURL('image/jpeg', 0.84);
+
+        bgDataMap[slotNum] = url;
+        activeBgIndex = slotNum;
+        try {
+          localStorage.setItem(`vn_bg_${slotNum}`, url);
+          localStorage.setItem('vn_active_bg', String(slotNum));
+        } catch (e) {}
+
+        renderLayers();
+        showToast(`已載入場景 ${slotNum} 橫向背景！`);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  bgFileInput.addEventListener('change', (e) => {
+    if (e.target.files[0]) loadBgFile(e.target.files[0], pendingBgSlotNum);
+    e.target.value = '';
+  });
+
+  function loadSpriteFile(file, spriteKey) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxH = 560;
+        const scale = img.height > maxH ? maxH / img.height : 1;
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+
+        const r0 = data[0], g0 = data[1], b0 = data[2], a0 = data[3];
+        if (a0 > 200 && r0 > 220 && g0 > 220 && b0 > 220) {
+          const visited = new Uint8Array(w * h);
+          const queue = new Int32Array(w * h);
+          let head = 0, tail = 0;
+
+          function isBgWhite(idx) {
+            const p = idx * 4;
+            const r = data[p], g = data[p + 1], b = data[p + 2];
+            const maxC = Math.max(r, g, b);
+            const minC = Math.min(r, g, b);
+            return r > 215 && g > 215 && b > 215 && (maxC - minC) < 35;
+          }
+
+          for (let x = 0; x < w; x++) {
+            if (isBgWhite(x)) { visited[x] = 1; queue[tail++] = x; }
+          }
+          for (let y = 1; y < h - 2; y++) {
+            const leftIdx = y * w;
+            const rightIdx = y * w + (w - 1);
+            if (!visited[leftIdx] && isBgWhite(leftIdx)) { visited[leftIdx] = 1; queue[tail++] = leftIdx; }
+            if (!visited[rightIdx] && isBgWhite(rightIdx)) { visited[rightIdx] = 1; queue[tail++] = rightIdx; }
+          }
+
+          while (head < tail) {
+            const curr = queue[head++];
+            data[curr * 4 + 3] = 0;
+            const cx = curr % w;
+            const cy = (curr - cx) / w;
+
+            if (cx > 0) {
+              const n = curr - 1;
+              if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+            }
+            if (cx < w - 1) {
+              const n = curr + 1;
+              if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+            }
+            if (cy > 0) {
+              const n = curr - w;
+              if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+            }
+            if (cy < h - 1) {
+              const n = curr + w;
+              if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+            }
+          }
+
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              if (!visited[idx]) {
+                if (visited[idx - 1] || visited[idx + 1] || visited[idx - w] || visited[idx + w]) {
+                  data[idx * 4 + 3] = Math.min(data[idx * 4 + 3], 130);
+                }
+              }
+            }
+          }
+
+          ctx.putImageData(imgData, 0, 0);
+        }
+
+        const pngUrl = c.toDataURL('image/png');
+        sprites[spriteKey] = pngUrl;
+        try {
+          localStorage.setItem(SPRITE_STORAGE_KEYS[spriteKey], pngUrl);
+        } catch (e) {
+          showToast('圖片已載入（瀏覽器快取空間已滿，重新整理需再選取）');
+        }
+        setEmotion(spriteKey === 'closed' || spriteKey === 'open' ? 'neutral' : spriteKey);
+        renderLayers();
+        showToast(`已載入「${EMOTION_LABELS[spriteKey]}」並自動去背！`);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  const assetModal = document.getElementById('assetModal');
+  const settingsModal = document.getElementById('settingsModal');
+  const spriteFileInput = document.getElementById('spriteFileInput');
+  let pendingSpriteKey = 'closed';
+
+  setupBanner.addEventListener('click', () => assetModal.classList.add('open'));
+  document.getElementById('closeAssetBtn').addEventListener('click', () => assetModal.classList.remove('open'));
+  document.getElementById('doneAssetBtn').addEventListener('click', () => assetModal.classList.remove('open'));
+
+  document.getElementById('settingsSwitchSceneBtn').addEventListener('click', () => switchScene());
+  document.getElementById('settingsOpenAssetBtn').addEventListener('click', () => {
+    settingsModal.classList.remove('open');
+    assetModal.classList.add('open');
+  });
+
+  document.querySelectorAll('[data-sprite-key]').forEach(slot => {
+    slot.addEventListener('click', (e) => {
+      if (e.target.closest('[data-preview-key]')) return;
+      pendingSpriteKey = slot.getAttribute('data-sprite-key');
+      spriteFileInput.click();
+    });
+  });
+
+  document.querySelectorAll('[data-preview-key]').forEach(chip => {
+    chip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const k = chip.getAttribute('data-preview-key');
+      if (!sprites[k]) {
+        showToast('請先點擊格子載入呢款表情圖片～');
+        return;
+      }
+      setEmotion(k === 'closed' || k === 'open' ? 'neutral' : k);
+      charImg.src = sprites[k];
+      showToast(`正在預覽：${EMOTION_LABELS[k]}`);
+    });
+  });
+
+  spriteFileInput.addEventListener('change', (e) => {
+    if (e.target.files[0]) loadSpriteFile(e.target.files[0], pendingSpriteKey);
+    e.target.value = '';
+  });
+
+  function switchScene(targetNum) {
+    const prevBg = activeBgIndex;
+    if (typeof targetNum === 'number' && validSceneNums.includes(targetNum)) {
+      activeBgIndex = targetNum;
+    } else {
+      const curIdx = validSceneNums.indexOf(activeBgIndex);
+      const nextIdx = (curIdx + 1) % validSceneNums.length;
+      activeBgIndex = validSceneNums[nextIdx] || 1;
+    }
+    try { localStorage.setItem('vn_active_bg', String(activeBgIndex)); } catch (e) {}
+    if (prevBg !== activeBgIndex) {
+      sceneSwitchDelayPending = true;
+    }
+    renderLayers();
+  }
+
+  let lipTimer = null;
+  let isSpeakingAnim = false;
+  let mouthFlag = false;
+
+  function startCharSpeak() {
+    if (isSpeakingAnim) return;
+    isSpeakingAnim = true;
+
+    if (currentEmotion !== 'neutral' && sprites[currentEmotion]) {
+      charImg.src = sprites[currentEmotion];
+      return;
+    }
+
+    const closedSrc = sprites.closed || sprites.open || defaultChar;
+    const openSrc = sprites.open || closedSrc;
+
+    function stepMouth() {
+      if (!isSpeakingAnim) return;
+      mouthFlag = !mouthFlag;
+      charImg.src = mouthFlag ? openSrc : closedSrc;
+      const nextDelay = mouthFlag
+        ? 110 + Math.floor(Math.random() * 90)
+        : 95 + Math.floor(Math.random() * 140);
+      lipTimer = setTimeout(stepMouth, nextDelay);
+    }
+
+    stepMouth();
+  }
+
+  function stopCharSpeak() {
+    isSpeakingAnim = false;
+    if (lipTimer) {
+      clearTimeout(lipTimer);
+      lipTimer = null;
+    }
+    mouthFlag = false;
+    charImg.src = getBaseSprite();
+  }
+
+  const chatLineText = document.getElementById('chatLineText');
+  const jpAlignedContainer = document.getElementById('jpAlignedContainer');
+  const jpMeaning = document.getElementById('jpMeaning');
+  const followupLineText = document.getElementById('followupLineText');
+  const choicesContainer = document.getElementById('choicesContainer');
+  const btnReplayAll = document.getElementById('btnReplayAll');
+
+  let currentTurnData = null;
+  let typingTimer = null;
+  let isTyping = false;
+  const backlogHistory = [];
+
+  function finishTypingImmediately() {
+    if (!isTyping || !currentTurnData) return;
+    clearInterval(typingTimer);
+    typingTimer = null;
+    isTyping = false;
+    chatLineText.innerHTML = formatInteractiveText(currentTurnData.cantonese_chat);
+    followupLineText.innerHTML = formatInteractiveText(currentTurnData.cantonese_followup);
+  }
+
+  document.getElementById('dialogueBox').addEventListener('click', (e) => {
+    const vocabEl = e.target.closest('.vocab-term');
+    if (vocabEl) {
+      e.stopPropagation();
+      finishTypingImmediately();
+      openVocabDanmaku(vocabEl.getAttribute('data-vocab'));
+      return;
+    }
+    if (e.target.closest('button')) return;
+    finishTypingImmediately();
+  });
+
+  function presentVnTurn(data, shouldAutoPlay = true) {
+    if (!data) return;
+    currentTurnData = data;
+    backlogHistory.push(data);
+    setEmotion(data.emotion || 'neutral');
+
+    appendAlignedUnits(jpAlignedContainer, data.kana_units, data.japanese_demo, data.romaji);
+    jpMeaning.textContent = data.cantonese_meaning;
+
+    choicesContainer.innerHTML = '';
+
+    const hubBtn = document.createElement('button');
+    hubBtn.type = 'button';
+    hubBtn.className = 'choice-item scene-hub-btn';
+    hubBtn.innerHTML = `<span>▶ 🗺️ 去其他地方吧！</span><span class="choice-arrow">地點清單</span>`;
+    hubBtn.addEventListener('click', () => openScenePickerDanmaku());
+    choicesContainer.appendChild(hubBtn);
+
+    const curLoc = getLocationByScene(activeBgIndex);
+    const fallbackThree = (curLoc && curLoc.defaultChoices) || (LOCATIONS[0] && LOCATIONS[0].defaultChoices) || [];
+    const candidateOpts = (data.choices && data.choices.length)
+      ? data.choices.filter(o => !o.scene)
+      : [];
+    const seenKeys = new Set();
+    const finalThreeOpts = [];
+    candidateOpts.concat(fallbackThree).forEach(opt => {
+      const key = `${opt.label}|${opt.prompt}`;
+      if (!seenKeys.has(key) && finalThreeOpts.length < 3) {
+        seenKeys.add(key);
+        finalThreeOpts.push(opt);
+      }
+    });
+
+    finalThreeOpts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-item';
+      btn.innerHTML = `<span>▶ ${opt.label}</span><span class="choice-arrow">選擇</span>`;
+      btn.addEventListener('click', () => handlePlayerAction(opt.prompt));
+      choicesContainer.appendChild(btn);
+    });
+
+    clearInterval(typingTimer);
+    isTyping = true;
+    chatLineText.textContent = '';
+    followupLineText.textContent = '';
+
+    const fullChat = data.cantonese_chat;
+    let idx = 0;
+    typingTimer = setInterval(() => {
+      idx++;
+      chatLineText.textContent = fullChat.slice(0, idx);
+      if (idx >= fullChat.length) {
+        clearInterval(typingTimer);
+        typingTimer = null;
+        isTyping = false;
+        chatLineText.innerHTML = formatInteractiveText(fullChat);
+        followupLineText.innerHTML = formatInteractiveText(data.cantonese_followup);
+      }
+    }, 28);
+
+    if (shouldAutoPlay && autoReadEnabled) {
+      playFullTurn(data);
+    }
+  }
+
+  const scenePickerBackdrop = document.getElementById('scenePickerBackdrop');
+  const scenePickerList = document.getElementById('scenePickerList');
+
+  function openScenePickerDanmaku() {
+    scenePickerList.innerHTML = '';
+    LOCATIONS.forEach(dest => {
+      const isCurrent = activeBgIndex === dest.scene;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = isCurrent ? 'scene-option-btn current-loc' : 'scene-option-btn';
+      btn.innerHTML = `
+        <div>
+          <div>${dest.icon} ${dest.title}</div>
+          <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${dest.pickerSub}</div>
+        </div>
+        <span class="scene-option-badge">${isCurrent ? '身處此地' : '前往 ▶'}</span>
+      `;
+      btn.addEventListener('click', () => {
+        scenePickerBackdrop.classList.remove('open');
+        handlePlayerAction(dest.prompt, dest.scene);
+      });
+      scenePickerList.appendChild(btn);
+    });
+    scenePickerBackdrop.classList.add('open');
+  }
+
+  document.getElementById('closeScenePickerBtn').addEventListener('click', () => {
+    scenePickerBackdrop.classList.remove('open');
+  });
+  scenePickerBackdrop.addEventListener('click', (e) => {
+    if (e.target === scenePickerBackdrop) {
+      scenePickerBackdrop.classList.remove('open');
+    }
+  });
+
+  let freeIdx = 0;
+
+  function handlePlayerAction(rawText, forcedScene) {
+    const text = rawText.trim();
+    if (!text) return;
+
+    sceneSwitchDelayPending = false;
+    const matched = vnEpisodes.find(ep => ep.keys.some(k => text.includes(k)));
+    const targetScene = forcedScene || (matched && matched.scene);
+    if (targetScene && targetScene !== activeBgIndex) {
+      switchScene(targetScene);
+    }
+
+    let nextData;
+    if (matched) {
+      nextData = matched.data;
+    } else if (freeChatPool.length) {
+      nextData = freeChatPool[freeIdx % freeChatPool.length];
+      freeIdx++;
+    }
+    if (nextData) {
+      presentVnTurn(nextData, true);
+    }
+  }
+
+  function handleSpokenJapaneseInput(spokenJp) {
+    const raw = (spokenJp || '').trim();
+    if (!raw) {
+      presentVnTurn({
+        emotion: 'sad',
+        cantonese_chat: '我聽不懂，你試試輸入中文讓我知，我要教你。',
+        japanese_demo: 'もう一度ゆっくり言ってみてね。',
+        romaji: 'Mō ichido yukkuri itte mite ne.',
+        kana_units: [
+          ['も', 'mo'], ['う', 'u'], ['一', 'ichi'], ['度', 'do'],
+          ['ゆ', 'yu'], ['っく', 'kku'], ['り', 'ri'],
+          ['言', 'i'], ['っ', ''], ['て', 'tte'],
+          ['み', 'mi'], ['て', 'te'], ['ね', 'ne'], ['。', '']
+        ],
+        cantonese_meaning: '「請再慢慢講一次畀我聽啦。」',
+        cantonese_followup: '你可以先喺下面輸入中文話畀我知你想表達乜，我即刻教返你日文。'
+      }, true);
+      return;
+    }
+
+    const lower = raw.toLowerCase();
+    if (raw.includes('コーヒー') || raw.includes('カフェ') || raw.includes('飲') || raw.includes('珈琲') || lower.includes('coffee')) {
+      presentVnTurn({
+        emotion: 'expectant',
+        cantonese_chat: '你是在說想喝咖啡嗎？如果去到咖啡店想點一杯咖啡，可以咁樣講：',
+        japanese_demo: 'コーヒーをください。',
+        romaji: 'Kōhī o kudasai.',
+        kana_units: [
+          ['コー', 'kō'], ['ヒー', 'hī'], ['を', 'o'],
+          ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
+        ],
+        cantonese_meaning: '「唔該畀我一杯咖啡。」（〜をください＝請給我〜）',
+        cantonese_followup: '你係想飲熱咖啡定係冰咖啡呀？'
+      }, true);
+      return;
+    }
+
+    presentVnTurn({
+      emotion: 'happy',
+      cantonese_chat: '你講得很好呀！聽得出你好努力試住用日文表達，我哋再順住練落去：',
+      japanese_demo: 'とても上手に言えたよ！',
+      romaji: 'Totemo jōzu ni ieta yo!',
+      kana_units: [
+        ['と', 'to'], ['て', 'te'], ['も', 'mo'],
+        ['上手', 'jōzu'], ['に', 'ni'],
+        ['言', 'i'], ['え', 'e'], ['た', 'ta'], ['よ', 'yo'], ['！', '']
+      ],
+      cantonese_meaning: '「你講得好叻呀！」（とても＝非常；上手＝擅長／叻）',
+      cantonese_followup: '想繼續用日文試多一句，定係想輸入中文問我點講？'
+    }, true);
+  }
+
+  const statusPill = document.getElementById('statusPill');
+  const statusText = document.getElementById('statusText');
+  const autoReadBtn = document.getElementById('autoReadBtn');
+  const aiVoiceToggleBtn = document.getElementById('aiVoiceToggleBtn');
+  const hudQuotaBtn = document.getElementById('hudQuotaBtn');
+  const modalAiSwitchBtn = document.getElementById('modalAiSwitchBtn');
+  const modalQuotaDetail = document.getElementById('modalQuotaDetail');
+  const providerBillingLink = document.getElementById('providerBillingLink');
+
+  const aiProviderSelect = document.getElementById('aiProviderSelect');
+  const fishFields = document.getElementById('fishFields');
+  const minimaxFields = document.getElementById('minimaxFields');
+  const azureFields = document.getElementById('azureFields');
+
+  const fishApiKeyInput = document.getElementById('fishApiKeyInput');
+  const fishModelSelect = document.getElementById('fishModelSelect');
+  const fishVoiceIdInput = document.getElementById('fishVoiceIdInput');
+
+  const minimaxApiKeyInput = document.getElementById('minimaxApiKeyInput');
+  const minimaxGroupIdInput = document.getElementById('minimaxGroupIdInput');
+  const minimaxModelSelect = document.getElementById('minimaxModelSelect');
+  const minimaxVoiceIdInput = document.getElementById('minimaxVoiceIdInput');
+
+  const azureApiKeyInput = document.getElementById('azureApiKeyInput');
+  const azureRegionInput = document.getElementById('azureRegionInput');
+  const azureJaVoiceSelect = document.getElementById('azureJaVoiceSelect');
+  const azureHkVoiceSelect = document.getElementById('azureHkVoiceSelect');
+
+  const aiScopeSelect = document.getElementById('aiScopeSelect');
+  const pitchLevelSelect = document.getElementById('pitchLevelSelect');
+
+  let autoReadEnabled = true;
+  let useAiVoice = false;
+  let aiProvider = 'fish';
+  let aiScope = 'pure_jp';
+
+  let fishApiKey = '';
+  let fishModel = 's3-pro-free';
+  let fishVoiceId = '';
+
+  let minimaxApiKey = '';
+  let minimaxGroupId = '';
+  let minimaxModel = 'speech-02-turbo';
+  let minimaxVoiceId = '';
+
+  let azureApiKey = '';
+  let azureRegion = 'eastasia';
+  let azureJaVoice = 'ja-JP-NanamiNeural';
+  let azureHkVoice = 'zh-HK-HiuGaaiNeural';
+
+  let localStats = { fish: 0, minimax: 0, azure: 0 };
+
+  let nativePitch = 1.24;
+  let speechSessionId = 0;
+  let activeAudioEl = null;
+  let activeAbortCtrl = null;
+
+  const aiAudioCache = new Map();
+  const VALID_PITCHES = ['1.00', '1.08', '1.16', '1.24', '1.32'];
+
+  try {
+    useAiVoice = localStorage.getItem('misaki_use_ai_voice') === 'true';
+    const savedProv = localStorage.getItem('misaki_ai_provider') || 'fish';
+    aiProvider = ['fish', 'minimax', 'azure'].includes(savedProv) ? savedProv : 'fish';
+    const savedScope = localStorage.getItem('misaki_ai_scope') || 'pure_jp';
+    aiScope = savedScope === 'bilingual_ai' ? 'bilingual_ai' : 'pure_jp';
+
+    fishApiKey = localStorage.getItem('misaki_fish_api_key') || '';
+    fishModel = localStorage.getItem('misaki_fish_model') || 's3-pro-free';
+    fishVoiceId = localStorage.getItem('misaki_fish_voice_id') || '';
+
+    minimaxApiKey = localStorage.getItem('misaki_minimax_api_key') || '';
+    minimaxGroupId = localStorage.getItem('misaki_minimax_group_id') || '';
+    minimaxModel = localStorage.getItem('misaki_minimax_model') || 'speech-02-turbo';
+    minimaxVoiceId = localStorage.getItem('misaki_minimax_voice_id') || '';
+
+    azureApiKey = localStorage.getItem('misaki_azure_api_key') || '';
+    azureRegion = localStorage.getItem('misaki_azure_region') || 'eastasia';
+    azureJaVoice = localStorage.getItem('misaki_azure_ja_voice') || 'ja-JP-NanamiNeural';
+    azureHkVoice = localStorage.getItem('misaki_azure_hk_voice') || 'zh-HK-HiuGaaiNeural';
+
+    localStats.fish = Number(localStorage.getItem('misaki_stat_fish') || localStorage.getItem('misaki_fish_used_est') || '0') || 0;
+    localStats.minimax = Number(localStorage.getItem('misaki_stat_minimax') || '0') || 0;
+    localStats.azure = Number(localStorage.getItem('misaki_stat_azure') || '0') || 0;
+
+    const savedPitch = localStorage.getItem('misaki_native_pitch') || '1.24';
+    nativePitch = VALID_PITCHES.includes(savedPitch) ? Number(savedPitch) : 1.24;
+  } catch (e) {}
+
+  aiProviderSelect.value = aiProvider;
+  fishApiKeyInput.value = fishApiKey;
+  fishModelSelect.value = fishModel;
+  fishVoiceIdInput.value = fishVoiceId;
+
+  minimaxApiKeyInput.value = minimaxApiKey;
+  minimaxGroupIdInput.value = minimaxGroupId;
+  minimaxModelSelect.value = minimaxModel;
+  minimaxVoiceIdInput.value = minimaxVoiceId;
+
+  azureApiKeyInput.value = azureApiKey;
+  azureRegionInput.value = azureRegion;
+  azureJaVoiceSelect.value = azureJaVoice;
+  azureHkVoiceSelect.value = azureHkVoice;
+
+  pitchLevelSelect.value = nativePitch.toFixed(2);
+
+  function hasValidProviderCredentials(prov = aiProvider) {
+    if (prov === 'fish') return Boolean(fishApiKey.trim());
+    if (prov === 'minimax') return Boolean(minimaxApiKey.trim() && minimaxGroupId.trim());
+    if (prov === 'azure') return Boolean(azureApiKey.trim() && azureRegion.trim());
+    return false;
+  }
+
+  function getProviderShortName(prov = aiProvider) {
+    if (prov === 'minimax') return 'MiniMax';
+    if (prov === 'azure') return 'Azure';
+    return 'Fish';
+  }
+
+  function renderProviderFieldsVisibility(prov = aiProviderSelect.value) {
+    fishFields.style.display = prov === 'fish' ? 'flex' : 'none';
+    minimaxFields.style.display = prov === 'minimax' ? 'flex' : 'none';
+    azureFields.style.display = prov === 'azure' ? 'flex' : 'none';
+
+    if (prov === 'fish') {
+      providerBillingLink.href = 'https://fish.audio/zh-CN/app/billing/';
+      providerBillingLink.textContent = 'Fish 帳單 ↗';
+    } else if (prov === 'minimax') {
+      providerBillingLink.href = 'https://platform.minimaxi.com/user-center/payment/balance';
+      providerBillingLink.textContent = 'MiniMax 帳單 ↗';
+    } else {
+      providerBillingLink.href = 'https://portal.azure.com/#view/Microsoft_Azure_Billing/SubscriptionsBlade';
+      providerBillingLink.textContent = 'Azure 帳單 ↗';
+    }
+    updateQuotaDisplay(prov);
+  }
+
+  aiProviderSelect.addEventListener('change', () => {
+    renderProviderFieldsVisibility(aiProviderSelect.value);
+  });
+
+  function enforceScopeRule() {
+    if (!useAiVoice && aiScope === 'bilingual_ai') {
+      aiScope = 'pure_jp';
+      try { localStorage.setItem('misaki_ai_scope', 'pure_jp'); } catch (e) {}
+    }
+    aiScopeSelect.value = aiScope;
+    const bilingualOpt = aiScopeSelect.querySelector('option[value="bilingual_ai"]');
+    if (bilingualOpt) {
+      bilingualOpt.disabled = !useAiVoice;
+    }
+    btnReplayAll.classList.toggle('locked-ai', !useAiVoice);
+  }
+
+  function updateQuotaDisplay(prov = aiProvider) {
+    if (prov === 'fish') {
+      const pts = localStats.fish;
+      hudQuotaBtn.textContent = fishApiKey.trim() ? `📊 Fish本機: ~${pts.toLocaleString()}點` : '📊 Fish: 未設Key';
+      modalQuotaDetail.textContent = `📊 Fish Audio 本機累計估算：~${pts.toLocaleString()} 點`;
+    } else if (prov === 'minimax') {
+      const chars = localStats.minimax;
+      hudQuotaBtn.textContent = (minimaxApiKey.trim() && minimaxGroupId.trim()) ? `📊 MiniMax本機: ${chars.toLocaleString()}字` : '📊 MiniMax: 未設Key';
+      modalQuotaDetail.textContent = `📊 MiniMax 本機累計合成：${chars.toLocaleString()} 字元`;
+    } else {
+      const chars = localStats.azure;
+      hudQuotaBtn.textContent = (azureApiKey.trim() && azureRegion.trim()) ? `📊 Azure本機: ${chars.toLocaleString()}字` : '📊 Azure: 未設Key';
+      modalQuotaDetail.textContent = `📊 Azure 本機累計：${chars.toLocaleString()} 字元（F0 免費層每月 50 萬字）`;
+    }
+  }
+
+  function recordLocalUsage(text, prov = aiProvider) {
+    if (prov === 'fish') {
+      const bytes = new TextEncoder().encode(text).length;
+      localStats.fish += Math.max(10, bytes * 15);
+      try { localStorage.setItem('misaki_stat_fish', String(localStats.fish)); } catch (e) {}
+    } else if (prov === 'minimax') {
+      localStats.minimax += text.length;
+      try { localStorage.setItem('misaki_stat_minimax', String(localStats.minimax)); } catch (e) {}
+    } else if (prov === 'azure') {
+      localStats.azure += text.length;
+      try { localStorage.setItem('misaki_stat_azure', String(localStats.azure)); } catch (e) {}
+    }
+    updateQuotaDisplay(prov);
+  }
+
+  function updateAiModeUI() {
+    enforceScopeRule();
+    renderProviderFieldsVisibility(aiProvider);
+    const pName = getProviderShortName(aiProvider);
+    if (useAiVoice) {
+      aiVoiceToggleBtn.classList.add('ai-on');
+      aiVoiceToggleBtn.textContent = aiScope === 'bilingual_ai' ? `🗣️ ${pName}雙語: 開` : `🌸 ${pName}日文: 開`;
+      modalAiSwitchBtn.classList.add('enabled');
+      modalAiSwitchBtn.textContent = `已開啟（${pName}）`;
+    } else {
+      aiVoiceToggleBtn.classList.remove('ai-on');
+      aiVoiceToggleBtn.textContent = '🆓 AI聲: 關';
+      modalAiSwitchBtn.classList.remove('enabled');
+      modalAiSwitchBtn.textContent = '已關閉（純日文）';
+    }
+  }
+
+  updateAiModeUI();
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove('show'), 3800);
+  }
+
+  function stopAllAudio() {
+    speechSessionId++;
+    if (activeAbortCtrl) {
+      try { activeAbortCtrl.abort(); } catch (e) {}
+      activeAbortCtrl = null;
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    if (activeAudioEl) {
+      try {
+        activeAudioEl.pause();
+        activeAudioEl.currentTime = 0;
+      } catch (e) {}
+      activeAudioEl = null;
+    }
+    setSpeakingUI('idle', '待機中');
+  }
+
+  function setSpeakingUI(state, label = '待機中') {
+    statusText.textContent = label;
+    statusPill.classList.remove('speaking', 'loading');
+    if (state === 'speaking') {
+      statusPill.classList.add('speaking');
+      startCharSpeak();
+    } else if (state === 'loading') {
+      statusPill.classList.add('loading');
+      stopCharSpeak();
+    } else {
+      stopCharSpeak();
+    }
+  }
+
+  function toggleAiVoiceMode() {
+    const nextState = !useAiVoice;
+    if (nextState && !hasValidProviderCredentials(aiProvider)) {
+      settingsModal.classList.add('open');
+      showToast(`請先填妥 ${getProviderShortName(aiProvider)} 嘅認證資料再開啟 AI 聲線～`);
+      return;
+    }
+    useAiVoice = nextState;
+    if (!useAiVoice && aiScope === 'bilingual_ai') {
+      aiScope = 'pure_jp';
+      try { localStorage.setItem('misaki_ai_scope', 'pure_jp'); } catch (e) {}
+    }
+    try { localStorage.setItem('misaki_use_ai_voice', String(useAiVoice)); } catch (e) {}
+    updateAiModeUI();
+    stopAllAudio();
+    showToast(useAiVoice ? `已開啟 ${getProviderShortName(aiProvider)} AI 語音模式 ✨` : '已切換為免費系統純日文（0 秒秒開）🆓');
+  }
+
+  aiVoiceToggleBtn.addEventListener('click', toggleAiVoiceMode);
+  modalAiSwitchBtn.addEventListener('click', () => {
+    applySettingsFromInputs(false);
+    if (!useAiVoice && !hasValidProviderCredentials(aiProvider)) {
+      showToast(`請先填妥 ${getProviderShortName(aiProvider)} 必填欄位～`);
+      return;
+    }
+    useAiVoice = !useAiVoice;
+    if (!useAiVoice && aiScopeSelect.value === 'bilingual_ai') {
+      aiScopeSelect.value = 'pure_jp';
+      aiScope = 'pure_jp';
+    }
+    try { localStorage.setItem('misaki_use_ai_voice', String(useAiVoice)); } catch (e) {}
+    updateAiModeUI();
+  });
+
+  aiScopeSelect.addEventListener('change', () => {
+    if (!useAiVoice && aiScopeSelect.value === 'bilingual_ai') {
+      aiScopeSelect.value = 'pure_jp';
+      showToast('雙語朗讀只限開啟 AI 聲時使用～');
+    }
+  });
+
+  hudQuotaBtn.addEventListener('click', () => {
+    updateAiModeUI();
+    settingsModal.classList.add('open');
+  });
+
+  document.getElementById('resetQuotaBtn').addEventListener('click', () => {
+    const targetProv = aiProviderSelect.value;
+    localStats[targetProv] = 0;
+    try { localStorage.setItem(`misaki_stat_${targetProv}`, '0'); } catch (e) {}
+    updateQuotaDisplay(targetProv);
+    showToast(`已歸零 ${getProviderShortName(targetProv)} 本機累計統計`);
+  });
+
+  async function fetchFishSingle(text, speed, sessionId, signal) {
+    const bodyPayload = {
+      text: text,
+      format: 'mp3',
+      mp3_bitrate: 64,
+      prosody: { speed: speed }
+    };
+    if (fishVoiceId.trim()) {
+      bodyPayload.reference_id = fishVoiceId.trim();
+    }
+    const res = await fetch('https://api.fish.audio/v1/tts', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${fishApiKey.trim()}`,
+        'Content-Type': 'application/json',
+        'model': fishModel
+      },
+      body: JSON.stringify(bodyPayload),
+      signal
+    });
+    if (!res.ok) throw new Error(`HTTP_${res.status}`);
+    const blob = await res.blob();
+    if (sessionId !== speechSessionId) return null;
+    return URL.createObjectURL(blob);
+  }
+
+  async function fetchMinimaxSingle(text, langType, speed, sessionId, signal) {
+    const voiceId = minimaxVoiceId.trim() || 'female-shaonv';
+    const url = `https://api.minimax.chat/v1/t2a_v2?GroupId=${encodeURIComponent(minimaxGroupId.trim())}`;
+    const bodyPayload = {
+      model: minimaxModel,
+      text: text,
+      stream: false,
+      voice_setting: {
+        voice_id: voiceId,
+        speed: speed,
+        vol: 1.0,
+        pitch: 0
+      },
+      audio_setting: {
+        sample_rate: 32000,
+        bitrate: 128000,
+        format: 'mp3',
+        channel: 1
+      },
+      language_boost: langType === 'ja' ? 'Japanese' : 'Chinese,Yue'
+    };
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${minimaxApiKey.trim()}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(bodyPayload),
+      signal
+    });
+    if (!res.ok) throw new Error(`HTTP_${res.status}`);
+    const json = await res.json();
+    if (json.base_resp && json.base_resp.status_code !== 0) {
+      throw new Error(`MINIMAX_${json.base_resp.status_code}`);
+    }
+    const hexAudio = json.data && json.data.audio;
+    if (!hexAudio) throw new Error('MINIMAX_EMPTY_AUDIO');
+    if (sessionId !== speechSessionId) return null;
+
+    const bytes = new Uint8Array(hexAudio.length / 2);
+    for (let i = 0; i < hexAudio.length; i += 2) {
+      bytes[i / 2] = parseInt(hexAudio.substr(i, 2), 16);
+    }
+    const blob = new Blob([bytes], { type: 'audio/mp3' });
+    return URL.createObjectURL(blob);
+  }
+
+  function escapeXml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  async function fetchAzureSingle(text, langType, speed, sessionId, signal) {
+    const region = azureRegion.trim().toLowerCase();
+    const endpoint = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
+    const isJa = langType === 'ja';
+    const xmlLang = isJa ? 'ja-JP' : 'zh-HK';
+    const voiceName = isJa ? azureJaVoice : azureHkVoice;
+    const ratePct = `${Math.round((speed - 1) * 100)}%`;
+
+    const ssml = `<speak version='1.0' xml:lang='${xmlLang}'><voice name='${voiceName}'><prosody rate='${ratePct}'>${escapeXml(text)}</prosody></voice></speak>`;
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Ocp-Apim-Subscription-Key': azureApiKey.trim(),
+        'Content-Type': 'application/ssml+xml',
+        'X-Microsoft-OutputFormat': 'audio-16khz-64kbitrate-mono-mp3'
+      },
+      body: ssml,
+      signal
+    });
+    if (!res.ok) throw new Error(`HTTP_${res.status}`);
+    const blob = await res.blob();
+    if (sessionId !== speechSessionId) return null;
+    return URL.createObjectURL(blob);
+  }
+
+  async function fetchAiAudioUnified(text, langType, speed, sessionId) {
+    const cacheKey = `${aiProvider}|${fishModel}|${fishVoiceId}|${minimaxModel}|${minimaxVoiceId}|${azureRegion}|${azureJaVoice}|${azureHkVoice}|${langType}|${speed}|${text}`;
+    if (aiAudioCache.has(cacheKey)) {
+      return aiAudioCache.get(cacheKey);
+    }
+
+    const controller = new AbortController();
+    activeAbortCtrl = controller;
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+    try {
+      let url = null;
+      if (aiProvider === 'fish') {
+        url = await fetchFishSingle(text, speed, sessionId, controller.signal);
+      } else if (aiProvider === 'minimax') {
+        url = await fetchMinimaxSingle(text, langType, speed, sessionId, controller.signal);
+      } else if (aiProvider === 'azure') {
+        url = await fetchAzureSingle(text, langType, speed, sessionId, controller.signal);
+      }
+
+      if (url && sessionId === speechSessionId) {
+        aiAudioCache.set(cacheKey, url);
+        recordLocalUsage(text, aiProvider);
+      }
+      return url;
+    } finally {
+      clearTimeout(timeoutId);
+      if (activeAbortCtrl === controller) activeAbortCtrl = null;
+    }
+  }
+
+  function playAudioUrl(audioUrl, sessionId) {
+    return new Promise((resolve) => {
+      if (!audioUrl || sessionId !== speechSessionId) {
+        resolve(false);
+        return;
+      }
+      const audio = new Audio(audioUrl);
+      activeAudioEl = audio;
+      let settled = false;
+      const finish = (ok) => {
+        if (!settled) {
+          settled = true;
+          if (activeAudioEl === audio) activeAudioEl = null;
+          resolve(ok);
+        }
+      };
+      audio.onended = () => finish(true);
+      audio.onerror = () => finish(false);
+      audio.play().catch(() => finish(false));
+    });
+  }
+
+  function speakSegmentNative(text, langType, rate, sessionId) {
+    return new Promise((resolve) => {
+      if (!('speechSynthesis' in window) || !text || sessionId !== speechSessionId) {
+        resolve();
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = rate;
+      utter.pitch = nativePitch;
+      utter.lang = langType === 'ja' ? 'ja-JP' : 'zh-HK';
+      let finished = false;
+      const done = () => { if (!finished) { finished = true; resolve(); } };
+      utter.onend = done;
+      utter.onerror = done;
+      setTimeout(done, Math.max(2500, text.length * (langType === 'ja' ? 420 : 280)));
+      window.speechSynthesis.speak(utter);
+    });
+  }
+
+  function notifyAiErrorAndSuggestFree(err) {
+    const pName = getProviderShortName(aiProvider);
+    if (err && err.name === 'AbortError') {
+      showToast(`⏳ ${pName} 等候逾時（超過 4 秒），建議按上方轉用「免費系統語音」`);
+    } else if (err && (err.message === 'HTTP_401' || err.message === 'HTTP_403')) {
+      showToast(`🔑 ${pName} Key 或區域無效，請檢查設定或轉用「免費系統語音」`);
+    } else if (err && err.message === 'HTTP_402') {
+      showToast(`⚠️ ${pName} 額度不足或需付費權限，建議按上方轉用「免費系統語音」`);
+    } else {
+      showToast(`⚠️ ${pName} 語音連線失敗，建議按上方轉用「免費系統語音」`);
+    }
+  }
+
+  async function speakWithAiOrNative(text, langType, rate, sessionId) {
+    if (useAiVoice && hasValidProviderCredentials(aiProvider)) {
+      const pName = getProviderShortName(aiProvider);
+      try {
+        setSpeakingUI('loading', langType === 'ja' ? `${pName} 準備日文...` : `${pName} 合成廣東話...`);
+        const url = await fetchAiAudioUnified(text, langType, rate, sessionId);
+        if (sessionId !== speechSessionId) return false;
+        setSpeakingUI('speaking', langType === 'ja' ? `${pName} 讀日文中...` : `${pName} 講廣東話中...`);
+        const ok = await playAudioUrl(url, sessionId);
+        return ok;
+      } catch (err) {
+        if (sessionId !== speechSessionId) return false;
+        notifyAiErrorAndSuggestFree(err);
+        setSpeakingUI('idle', '待機中');
+        return false;
+      }
+    }
+
+    if (sessionId !== speechSessionId) return false;
+    setSpeakingUI('speaking', langType === 'ja' ? '朗讀中...' : '講緊廣東話...');
+    await speakSegmentNative(text, langType, rate, sessionId);
+    return true;
+  }
+
+  async function playJapaneseOnly(jpText, rate = 0.85) {
+    stopAllAudio();
+    const sid = speechSessionId;
+    await speakWithAiOrNative(jpText, 'ja', rate, sid);
+    if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
+  }
+
+  async function playAiBilingualUnified(data, sid) {
+    const pName = getProviderShortName(aiProvider);
+    const introText = data.cantonese_chat;
+    const jpText = data.japanese_demo;
+    const outroText = `${data.cantonese_meaning}。${data.cantonese_followup}`;
+
+    setSpeakingUI('loading', `${pName} 合成雙語中...`);
+    const introPromise = fetchAiAudioUnified(introText, 'zh', 1.0, sid);
+    const jpPromise = fetchAiAudioUnified(jpText, 'ja', 0.85, sid);
+    const outroPromise = fetchAiAudioUnified(outroText, 'zh', 1.0, sid);
+
+    try {
+      const introUrl = await introPromise;
+      if (sid !== speechSessionId) return;
+      setSpeakingUI('speaking', `${pName} 講廣東話中...`);
+      await playAudioUrl(introUrl, sid);
+      if (sid !== speechSessionId) return;
+
+      setSpeakingUI('loading', `${pName} 準備日文...`);
+      const jpUrl = await jpPromise;
+      if (sid !== speechSessionId) return;
+      setSpeakingUI('speaking', `${pName} 讀日文中...`);
+      await playAudioUrl(jpUrl, sid);
+      if (sid !== speechSessionId) return;
+
+      setSpeakingUI('loading', `${pName} 準備解說...`);
+      const outroUrl = await outroPromise;
+      if (sid !== speechSessionId) return;
+      setSpeakingUI('speaking', `${pName} 講解說中...`);
+      await playAudioUrl(outroUrl, sid);
+    } catch (err) {
+      if (sid !== speechSessionId) return;
+      notifyAiErrorAndSuggestFree(err);
+    } finally {
+      if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
+    }
+  }
+
+  async function playFullTurn(data) {
+    stopAllAudio();
+    const sid = speechSessionId;
+    enforceScopeRule();
+
+    if (sceneSwitchDelayPending) {
+      sceneSwitchDelayPending = false;
+      setSpeakingUI('loading', '場景轉換中（2秒後開聲）...');
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      if (sid !== speechSessionId || !autoReadEnabled) return;
+    }
+
+    if (useAiVoice && hasValidProviderCredentials(aiProvider) && aiScope === 'bilingual_ai') {
+      await playAiBilingualUnified(data, sid);
+      return;
+    }
+
+    await speakWithAiOrNative(data.japanese_demo, 'ja', 0.85, sid);
+    if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
+  }
+
+  document.getElementById('btnReplayNorm').addEventListener('click', () => {
+    if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.85);
+  });
+  document.getElementById('btnReplaySlow').addEventListener('click', () => {
+    if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.68);
+  });
+  document.getElementById('btnReplayUltra').addEventListener('click', () => {
+    if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.50);
+  });
+  btnReplayAll.addEventListener('click', async () => {
+    if (!currentTurnData) return;
+    if (!useAiVoice || !hasValidProviderCredentials(aiProvider)) {
+      showToast('雙語朗讀只限開啟 AI 聲時使用～');
+      return;
+    }
+    stopAllAudio();
+    const sid = speechSessionId;
+    await playAiBilingualUnified(currentTurnData, sid);
+  });
+
+  autoReadBtn.addEventListener('click', () => {
+    autoReadEnabled = !autoReadEnabled;
+    autoReadBtn.style.borderColor = autoReadEnabled ? 'rgba(52,211,153,0.55)' : 'rgba(255,255,255,0.16)';
+    autoReadBtn.style.color = autoReadEnabled ? '#a7f3d0' : '#94a3b8';
+    autoReadBtn.textContent = autoReadEnabled ? '🔊 自動讀：開' : '🔇 自動讀：關';
+    if (!autoReadEnabled) {
+      stopAllAudio();
+    }
+  });
+
+  document.getElementById('sendBtn').addEventListener('click', () => {
+    handlePlayerAction(textInputEl.value);
+    textInputEl.value = '';
+  });
+  textInputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handlePlayerAction(textInputEl.value);
+      textInputEl.value = '';
+    }
+  });
+
+  const micBtn = document.getElementById('micBtn');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  micBtn.addEventListener('click', () => {
+    if (!SpeechRec || window.location.protocol === 'file:') {
+      showToast('目前環境未能直接啟動日文咪高峰，請直接輸入中文自由對話～');
+      textInputEl.focus();
+      return;
+    }
+    try {
+      const recognition = new SpeechRec();
+      recognition.lang = 'ja-JP';
+      recognition.interimResults = false;
+      let receivedResult = false;
+      micBtn.textContent = '🔴 聽日文中...';
+      recognition.onresult = (e) => {
+        receivedResult = true;
+        const transcript = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+        handleSpokenJapaneseInput(transcript);
+      };
+      recognition.onerror = () => {
+        micBtn.textContent = '🎙️ 講日文';
+        handleSpokenJapaneseInput('');
+      };
+      recognition.onend = () => {
+        micBtn.textContent = '🎙️ 講日文';
+        if (!receivedResult) {
+          handleSpokenJapaneseInput('');
+        }
+      };
+      recognition.start();
+    } catch (err) {
+      micBtn.textContent = '🎙️ 講日文';
+      handleSpokenJapaneseInput('');
+    }
+  });
+
+  const logModal = document.getElementById('logModal');
+  const logList = document.getElementById('logList');
+  document.getElementById('logBtn').addEventListener('click', () => {
+    settingsModal.classList.remove('open');
+    logList.innerHTML = '';
+    backlogHistory.slice().reverse().forEach((item) => {
+      const div = document.createElement('div');
+      div.className = 'log-item';
+
+      const chatDiv = document.createElement('div');
+      chatDiv.style.color = '#f1f5f9';
+      chatDiv.textContent = item.cantonese_chat;
+
+      const jpDiv = document.createElement('div');
+      jpDiv.style.color = '#f9a8d4';
+      jpDiv.style.fontWeight = '700';
+      jpDiv.textContent = item.japanese_demo;
+
+      const roDiv = document.createElement('div');
+      roDiv.style.color = '#fde68a';
+      roDiv.style.fontSize = '11.5px';
+      roDiv.textContent = item.romaji;
+
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'log-actions';
+
+      const normBtn = document.createElement('button');
+      normBtn.type = 'button';
+      normBtn.className = 'log-play-btn';
+      normBtn.textContent = '🔊 重播';
+      normBtn.addEventListener('click', () => playJapaneseOnly(item.japanese_demo, 0.85));
+
+      const slowBtn = document.createElement('button');
+      slowBtn.type = 'button';
+      slowBtn.className = 'log-play-btn slow';
+      slowBtn.textContent = '🐢 慢速';
+      slowBtn.addEventListener('click', () => playJapaneseOnly(item.japanese_demo, 0.68));
+
+      const ultraBtn = document.createElement('button');
+      ultraBtn.type = 'button';
+      ultraBtn.className = 'log-play-btn slow';
+      ultraBtn.textContent = '🐌 超慢速';
+      ultraBtn.addEventListener('click', () => playJapaneseOnly(item.japanese_demo, 0.50));
+
+      actionsDiv.appendChild(normBtn);
+      actionsDiv.appendChild(slowBtn);
+      actionsDiv.appendChild(ultraBtn);
+
+      div.appendChild(chatDiv);
+      div.appendChild(jpDiv);
+      div.appendChild(roDiv);
+      div.appendChild(actionsDiv);
+      logList.appendChild(div);
+    });
+    logModal.classList.add('open');
+  });
+  document.getElementById('closeLogBtn').addEventListener('click', () => logModal.classList.remove('open'));
+
+  document.getElementById('settingsBtn').addEventListener('click', () => {
+    updateAiModeUI();
+    settingsModal.classList.add('open');
+  });
+  document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+
+  function applySettingsFromInputs(refreshUI = true) {
+    aiProvider = aiProviderSelect.value;
+
+    fishApiKey = fishApiKeyInput.value.trim();
+    fishModel = fishModelSelect.value;
+    fishVoiceId = fishVoiceIdInput.value.trim();
+
+    minimaxApiKey = minimaxApiKeyInput.value.trim();
+    minimaxGroupId = minimaxGroupIdInput.value.trim();
+    minimaxModel = minimaxModelSelect.value;
+    minimaxVoiceId = minimaxVoiceIdInput.value.trim();
+
+    azureApiKey = azureApiKeyInput.value.trim();
+    azureRegion = azureRegionInput.value.trim() || 'eastasia';
+    azureJaVoice = azureJaVoiceSelect.value;
+    azureHkVoice = azureHkVoiceSelect.value;
+
+    const chosenPitch = pitchLevelSelect.value;
+    nativePitch = VALID_PITCHES.includes(chosenPitch) ? Number(chosenPitch) : 1.24;
+
+    if (!hasValidProviderCredentials(aiProvider) && useAiVoice) {
+      useAiVoice = false;
+    }
+
+    aiScope = useAiVoice ? aiScopeSelect.value : 'pure_jp';
+
+    try {
+      localStorage.setItem('misaki_use_ai_voice', String(useAiVoice));
+      localStorage.setItem('misaki_ai_provider', aiProvider);
+      localStorage.setItem('misaki_ai_scope', aiScope);
+
+      localStorage.setItem('misaki_fish_api_key', fishApiKey);
+      localStorage.setItem('misaki_fish_model', fishModel);
+      localStorage.setItem('misaki_fish_voice_id', fishVoiceId);
+
+      localStorage.setItem('misaki_minimax_api_key', minimaxApiKey);
+      localStorage.setItem('misaki_minimax_group_id', minimaxGroupId);
+      localStorage.setItem('misaki_minimax_model', minimaxModel);
+      localStorage.setItem('misaki_minimax_voice_id', minimaxVoiceId);
+
+      localStorage.setItem('misaki_azure_api_key', azureApiKey);
+      localStorage.setItem('misaki_azure_region', azureRegion);
+      localStorage.setItem('misaki_azure_ja_voice', azureJaVoice);
+      localStorage.setItem('misaki_azure_hk_voice', azureHkVoice);
+
+      localStorage.setItem('misaki_native_pitch', nativePitch.toFixed(2));
+    } catch (e) {}
+
+    if (refreshUI) {
+      updateAiModeUI();
+    }
+  }
+
+  document.getElementById('saveVoiceBtn').addEventListener('click', () => {
+    applySettingsFromInputs(true);
+    settingsModal.classList.remove('open');
+    showToast('已儲存設定！');
+  });
+
+  document.getElementById('testVoiceBtn').addEventListener('click', async () => {
+    applySettingsFromInputs(true);
+    stopAllAudio();
+    const sid = speechSessionId;
+    await speakWithAiOrNative('今日も一緒に頑張ろうね！', 'ja', 0.85, sid);
+    if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
+  });
+
+  // 啟動開局示範回合
+  if (openingTurn) {
+    presentVnTurn(openingTurn, false);
+  }
+})();
