@@ -173,10 +173,16 @@
       height: 100%;
       object-fit: cover;
       object-position: center center;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.85s ease-in-out;
       z-index: 1;
+      opacity: 0;
+      will-change: opacity;
       user-select: none;
       pointer-events: none;
+    }
+
+    .bg-layer.active {
+      opacity: 1;
     }
 
     .stage-overlay {
@@ -906,7 +912,8 @@
 
     <!-- 上半部：16:9 橫向 Visual Novel 純淨雙層舞台 -->
     <header class="vn-stage">
-      <img id="bgImg" class="bg-layer" alt="場景背景" />
+      <img id="bgImgA" class="bg-layer active" alt="場景背景A" />
+      <img id="bgImgB" class="bg-layer" alt="場景背景B" />
 
       <div class="char-wrapper" id="charWrapper">
         <img id="charImg" class="char-sprite" alt="美咲立繪" />
@@ -1241,7 +1248,11 @@
   </div>
 
   <script>
-    const bgImg = document.getElementById('bgImg');
+    const bgImgA = document.getElementById('bgImgA');
+    const bgImgB = document.getElementById('bgImgB');
+    let activeBgEl = bgImgA;
+    let currentDisplayedBgSrc = '';
+    let bgTransitionToken = 0;
     const charImg = document.getElementById('charImg');
     const sceneTag = document.getElementById('sceneTag');
     const setupBanner = document.getElementById('setupBanner');
@@ -1593,6 +1604,46 @@
       charImg.src = getBaseSprite();
     }
 
+    function crossfadeBackground(targetBg) {
+      if (!targetBg) return;
+      if (!currentDisplayedBgSrc) {
+        currentDisplayedBgSrc = targetBg;
+        bgImgA.src = targetBg;
+        bgImgA.classList.add('active');
+        bgImgB.classList.remove('active');
+        activeBgEl = bgImgA;
+        return;
+      }
+      if (currentDisplayedBgSrc === targetBg) return;
+
+      const token = ++bgTransitionToken;
+      const incomingEl = activeBgEl === bgImgA ? bgImgB : bgImgA;
+      const outgoingEl = activeBgEl;
+
+      const applyCrossfade = () => {
+        if (token !== bgTransitionToken) return;
+        currentDisplayedBgSrc = targetBg;
+        activeBgEl = incomingEl;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (token !== bgTransitionToken) return;
+            incomingEl.classList.add('active');
+            outgoingEl.classList.remove('active');
+          });
+        });
+      };
+
+      incomingEl.onload = () => {
+        incomingEl.onload = null;
+        applyCrossfade();
+      };
+      incomingEl.src = targetBg;
+      if (incomingEl.complete) {
+        incomingEl.onload = null;
+        applyCrossfade();
+      }
+    }
+
     function renderLayers() {
       let targetBg;
       if (activeBgIndex === 3) {
@@ -1603,11 +1654,7 @@
         targetBg = bg1Data || defaultBg1;
       }
 
-      bgImg.style.opacity = '0.35';
-      setTimeout(() => {
-        bgImg.src = targetBg;
-        bgImg.style.opacity = '1';
-      }, 90);
+      crossfadeBackground(targetBg);
 
       const sceneNames = {
         1: '📍 東京中目黑街角',
