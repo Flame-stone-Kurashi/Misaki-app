@@ -1658,84 +1658,32 @@
     };
     let currentEmotion = 'neutral';
 
+    const SPRITE_CACHE_VER = 'v11_keep_white_clothes';
     try {
       bg1Data = localStorage.getItem('vn_bg_1') || '';
       bg2Data = localStorage.getItem('vn_bg_2') || '';
       bg3Data = localStorage.getItem('vn_bg_3') || '';
       activeBgIndex = Number(localStorage.getItem('vn_active_bg') || '1') || 1;
       if (![1, 2, 3].includes(activeBgIndex)) activeBgIndex = 1;
-      Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
-        sprites[k] = localStorage.getItem(SPRITE_STORAGE_KEYS[k]) || '';
-      });
+
+      const savedVer = localStorage.getItem('vn_sprite_cache_ver') || '';
+      if (savedVer !== SPRITE_CACHE_VER) {
+        // 清除舊版曾誤挖白色上衣的快取，提示重新載入原圖
+        Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
+          localStorage.removeItem(SPRITE_STORAGE_KEYS[k]);
+          sprites[k] = '';
+        });
+        localStorage.setItem('vn_sprite_cache_ver', SPRITE_CACHE_VER);
+      } else {
+        Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
+          sprites[k] = localStorage.getItem(SPRITE_STORAGE_KEYS[k]) || '';
+        });
+      }
     } catch (e) {}
 
     function cleanEnclosedWhiteGapsFromSrc(srcUrl, cb) {
-      if (!srcUrl || srcUrl.startsWith('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAB4AAAAQ4')) {
-        if (cb) cb(srcUrl);
-        return;
-      }
-      const img = new Image();
-      img.onload = () => {
-        const w = img.width;
-        const h = img.height;
-        if (!w || !h) { if (cb) cb(srcUrl); return; }
-        const c = document.createElement('canvas');
-        c.width = w;
-        c.height = h;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const data = imgData.data;
-        const totalPixels = w * h;
-        const compVisited = new Uint8Array(totalPixels);
-        const queue = new Int32Array(totalPixels);
-
-        function isNearWhite(idx) {
-          const p = idx * 4;
-          if (data[p + 3] < 15) return true;
-          const r = data[p], g = data[p + 1], b = data[p + 2];
-          const maxC = Math.max(r, g, b);
-          const minC = Math.min(r, g, b);
-          return r > 195 && g > 195 && b > 195 && (maxC - minC) < 45;
-        }
-
-        let changed = false;
-        for (let i = 0; i < totalPixels; i++) {
-          if (!compVisited[i] && data[i * 4 + 3] > 20 && isNearWhite(i)) {
-            let compHead = 0, compTail = 0;
-            compVisited[i] = 1;
-            queue[compTail++] = i;
-            let touchesEdge = false;
-
-            while (compHead < compTail) {
-              const curr = queue[compHead++];
-              const cx = curr % w;
-              const cy = (curr - cx) / w;
-              if (cx === 0 || cx === w - 1 || cy === 0 || cy === h - 1) touchesEdge = true;
-
-              if (cx > 0) { const n = curr - 1; if (!compVisited[n] && data[n * 4 + 3] > 20 && isNearWhite(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
-              if (cx < w - 1) { const n = curr + 1; if (!compVisited[n] && data[n * 4 + 3] > 20 && isNearWhite(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
-              if (cy > 0) { const n = curr - w; if (!compVisited[n] && data[n * 4 + 3] > 20 && isNearWhite(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
-              if (cy < h - 1) { const n = curr + w; if (!compVisited[n] && data[n * 4 + 3] > 20 && isNearWhite(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
-            }
-
-            if (!touchesEdge && compTail >= 3 && compTail < totalPixels * 0.12) {
-              changed = true;
-              for (let k = 0; k < compTail; k++) {
-                data[queue[k] * 4 + 3] = 0;
-              }
-            }
-          }
-        }
-
-        if (changed) {
-          ctx.putImageData(imgData, 0, 0);
-          if (cb) cb(c.toDataURL('image/png'));
-        } else {
-          if (cb) cb(srcUrl);
-        }
-      };
-      img.src = srcUrl;
+      // 不再挖空角色內部任何白色區塊，完整保留白色上衣與服飾細節
+      if (cb) cb(srcUrl);
     }
 
     function getBaseSprite() {
@@ -1943,49 +1891,7 @@
             }
           }
 
-          // 2. 只清除「完全封閉」嘅白色縫隙（唔掂外邊界且細於畫面 12%），避免誤傷白色衣服／上衣
-          const compVisited = new Uint8Array(totalPixels);
-          for (let i = 0; i < totalPixels; i++) {
-            if (!compVisited[i] && data[i * 4 + 3] > 20 && isNearWhitePixel(i)) {
-              let compHead = 0, compTail = 0;
-              compVisited[i] = 1;
-              queue[compTail++] = i;
-              let touchesEdge = false;
-
-              while (compHead < compTail) {
-                const curr = queue[compHead++];
-                const cx = curr % w;
-                const cy = (curr - cx) / w;
-                if (cx === 0 || cx === w - 1 || cy === 0 || cy === h - 1) {
-                  touchesEdge = true;
-                }
-                if (cx > 0) { const n = curr - 1; if (!compVisited[n] && data[n * 4 + 3] > 20 && isNearWhitePixel(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
-                if (cx < w - 1) { const n = curr + 1; if (!compVisited[n] && data[n * 4 + 3] > 20 && isNearWhitePixel(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
-                if (cy > 0) { const n = curr - w; if (!compVisited[n] && data[n * 4 + 3] > 20 && isNearWhitePixel(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
-                if (cy < h - 1) { const n = curr + w; if (!compVisited[n] && data[n * 4 + 3] > 20 && isNearWhitePixel(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
-              }
-
-              if (!touchesEdge && compTail >= 3 && compTail < totalPixels * 0.12) {
-                for (let k = 0; k < compTail; k++) {
-                  const pxIdx = queue[k];
-                  transparentMask[pxIdx] = 1;
-                  data[pxIdx * 4 + 3] = 0;
-                }
-              }
-            }
-          }
-
-          // 3. 邊緣柔化處理，減少白邊殘留
-          for (let y = 1; y < h - 1; y++) {
-            for (let x = 1; x < w - 1; x++) {
-              const idx = y * w + x;
-              if (!transparentMask[idx]) {
-                if (transparentMask[idx - 1] || transparentMask[idx + 1] || transparentMask[idx - w] || transparentMask[idx + w]) {
-                  data[idx * 4 + 3] = Math.min(data[idx * 4 + 3], 120);
-                }
-              }
-            }
-          }
+          // 只清除最外圍邊界連通的外圍白底，完全保留角色內部所有白色衣服／上衣區域
 
           ctx.putImageData(imgData, 0, 0);
 
