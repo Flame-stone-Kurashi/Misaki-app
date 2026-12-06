@@ -1871,7 +1871,7 @@
         }
         const utter = new SpeechSynthesisUtterance(text);
         utter.rate = rate;
-        utter.pitch = 1.12; // 固定升少少 Key，令美咲聲線更年輕清脆（唔開放畀用戶調）
+        utter.pitch = 1.22; // 固定升少少 Key，令美咲聲線更年輕清脆（唔開放畀用戶調）
         if (langType === 'ja') {
           utter.lang = 'ja-JP';
           const v = allVoices.find(item => item.voiceURI === selectedJpVoiceURI);
