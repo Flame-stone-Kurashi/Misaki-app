@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="color-scheme" content="dark" />
   <title>美咲 Misaki · 日系文字互動學習</title>
   <style>
@@ -251,7 +251,7 @@
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      padding: 8px 10px 10px 10px;
+      padding: 8px 10px 12px 10px;
       gap: 7px;
     }
 
@@ -426,7 +426,7 @@
       font-weight: 700;
     }
 
-    /* 固定貼底輸入欄：無需下移頁面即可直接看到，彈出鍵盤時貼住鍵盤上方 */
+    /* 固定貼底輸入欄：無需下移頁面即可直接看到，彈出鍵盤時由 visualViewport 精準定位於鍵盤正上方 */
     .bottom-dock {
       position: fixed;
       left: 50%;
@@ -435,13 +435,13 @@
       width: 100%;
       max-width: 760px;
       background-color: #131826;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) 10px;
       display: flex;
       align-items: center;
       gap: 6px;
-      z-index: 40;
-      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.45);
+      z-index: 60;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.55);
     }
 
     .mic-btn {
@@ -463,11 +463,11 @@
       min-width: 0;
       height: 38px;
       background-color: #0b0e17;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 19px;
       padding: 0 13px;
       color: #ffffff;
-      font-size: 13.5px;
+      font-size: 14px;
       outline: none;
       -webkit-appearance: none;
       appearance: none;
@@ -769,7 +769,7 @@
     </main>
   </div>
 
-  <!-- 底部固定自由輸入欄（使用 search 語義避免觸發瀏覽器密碼/信用卡/定位自動填入欄） -->
+  <!-- 底部固定自由輸入欄 -->
   <footer class="bottom-dock" id="bottomDock" role="search">
     <button class="mic-btn" id="micBtn" type="button">🎙️ 講廣東話</button>
     <input
@@ -882,7 +882,7 @@
     </div>
   </div>
 
-  <!-- 設定彈窗（含：場景與素材、朗讀模式、AI 語音與系統語音） -->
+  <!-- 設定彈窗 -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-title">
@@ -945,15 +945,18 @@
         </div>
       </div>
 
+      <!-- 免費系統語音設定：改為等差五級聲調（1.00 ~ 1.32） -->
       <div class="setting-card">
         <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">🆓 免費系統語音設定（0 秒即時發聲）</div>
         <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11.5px;color:#cbd5e1;">日文聲線（純日文模式主要發聲）</label>
-          <select class="voice-select" id="jpVoiceSelect"></select>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11.5px;color:#cbd5e1;">廣東話聲線（僅開啟 AI 聲＋雙語朗讀時使用）</label>
-          <select class="voice-select" id="cantoVoiceSelect"></select>
+          <label style="font-size:11.5px;color:#cbd5e1;">聲調高低（五級調節）</label>
+          <select class="voice-select" id="pitchLevelSelect">
+            <option value="1.00">第 1 級（1.00 · 系統原音高）</option>
+            <option value="1.08">第 2 級（1.08 · 微升柔和）</option>
+            <option value="1.16">第 3 級（1.16 · 輕快自然）</option>
+            <option value="1.24">第 4 級（1.24 · 清脆少女感 · 預設）</option>
+            <option value="1.32">第 5 級（1.32 · 元氣高音）</option>
+          </select>
         </div>
       </div>
 
@@ -971,30 +974,50 @@
     const setupBanner = document.getElementById('setupBanner');
     const emotionBadge = document.getElementById('emotionBadge');
 
-    // 鍵盤彈出時只將底部輸入欄貼住鍵盤上方，不推擠成個畫面上移
+    // 精準貼住鍵盤正上方，確保打字時輸入框與輸入內容清晰可見且不推高舞台
     const bottomDock = document.getElementById('bottomDock');
     const textInputEl = document.getElementById('textInput');
-    function syncDockWithViewport() {
-      if (!window.visualViewport) return;
+    function updateDockPosition() {
+      if (!window.visualViewport) {
+        bottomDock.style.top = '';
+        bottomDock.style.bottom = '0px';
+        return;
+      }
       const vv = window.visualViewport;
-      const keyboardHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      bottomDock.style.bottom = keyboardHeight > 0 ? `${keyboardHeight}px` : '0px';
-      if (keyboardHeight > 0 && document.activeElement === textInputEl) {
-        window.scrollTo(0, 0);
+      const isKeyboardOpen = window.innerHeight - vv.height > 110;
+      if (isKeyboardOpen) {
+        const dockH = bottomDock.offsetHeight || 54;
+        const targetTop = Math.max(0, vv.offsetTop + vv.height - dockH);
+        bottomDock.style.bottom = 'auto';
+        bottomDock.style.top = `${targetTop}px`;
+      } else {
+        bottomDock.style.top = '';
+        bottomDock.style.bottom = '0px';
       }
     }
+
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', syncDockWithViewport);
-      window.visualViewport.addEventListener('scroll', syncDockWithViewport);
+      window.visualViewport.addEventListener('resize', () => {
+        updateDockPosition();
+        if (document.activeElement === textInputEl) {
+          window.scrollTo(0, 0);
+        }
+      });
+      window.visualViewport.addEventListener('scroll', updateDockPosition);
     }
     textInputEl.addEventListener('focus', () => {
-      requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      setTimeout(() => {
         window.scrollTo(0, 0);
-        syncDockWithViewport();
-      });
+        updateDockPosition();
+      }, 60);
+      setTimeout(updateDockPosition, 260);
     });
     textInputEl.addEventListener('blur', () => {
-      bottomDock.style.bottom = '0px';
+      setTimeout(() => {
+        bottomDock.style.top = '';
+        bottomDock.style.bottom = '0px';
+      }, 80);
     });
 
     const SPRITE_STORAGE_KEYS = {
@@ -1604,8 +1627,7 @@
     const fishModelSelect = document.getElementById('fishModelSelect');
     const fishVoiceIdInput = document.getElementById('fishVoiceIdInput');
     const aiScopeSelect = document.getElementById('aiScopeSelect');
-    const cantoVoiceSelect = document.getElementById('cantoVoiceSelect');
-    const jpVoiceSelect = document.getElementById('jpVoiceSelect');
+    const pitchLevelSelect = document.getElementById('pitchLevelSelect');
 
     let autoReadEnabled = true;
     let useAiVoice = false;
@@ -1614,14 +1636,13 @@
     let fishModel = 's3-pro-free';
     let fishVoiceId = '';
     let usedCreditsEst = 0;
-    let allVoices = [];
-    let selectedCantoVoiceURI = '';
-    let selectedJpVoiceURI = '';
+    let nativePitch = 1.24; // 第 4 級預設（等差五級：1.00 / 1.08 / 1.16 / 1.24 / 1.32）
     let speechSessionId = 0;
     let activeAudioEl = null;
     let activeAbortCtrl = null;
 
     const aiAudioCache = new Map();
+    const VALID_PITCHES = ['1.00', '1.08', '1.16', '1.24', '1.32'];
 
     try {
       useAiVoice = localStorage.getItem('misaki_use_ai_voice') === 'true';
@@ -1631,8 +1652,8 @@
       fishModel = localStorage.getItem('misaki_fish_model') || 's3-pro-free';
       fishVoiceId = localStorage.getItem('misaki_fish_voice_id') || '';
       usedCreditsEst = Number(localStorage.getItem('misaki_fish_used_est') || '0') || 0;
-      selectedCantoVoiceURI = localStorage.getItem('misaki_canto_voice') || '';
-      selectedJpVoiceURI = localStorage.getItem('misaki_jp_voice') || '';
+      const savedPitch = localStorage.getItem('misaki_native_pitch') || '1.24';
+      nativePitch = VALID_PITCHES.includes(savedPitch) ? Number(savedPitch) : 1.24;
     } catch (e) {}
 
     function enforceScopeRule() {
@@ -1651,6 +1672,7 @@
     fishApiKeyInput.value = fishApiKey;
     fishModelSelect.value = fishModel;
     fishVoiceIdInput.value = fishVoiceId;
+    pitchLevelSelect.value = nativePitch.toFixed(2);
 
     function updateQuotaDisplay() {
       const freeLimit = 8000;
@@ -1781,7 +1803,6 @@
     });
 
     hudQuotaBtn.addEventListener('click', () => {
-      populateVoices();
       updateAiModeUI();
       settingsModal.classList.add('open');
     });
@@ -1862,55 +1883,6 @@
       });
     }
 
-    function populateVoices() {
-      if (!('speechSynthesis' in window)) return;
-      allVoices = window.speechSynthesis.getVoices();
-      if (!allVoices.length) return;
-
-      cantoVoiceSelect.innerHTML = '';
-      jpVoiceSelect.innerHTML = '';
-
-      const cantoVoices = allVoices.filter(v => /zh-HK|yue|Cantonese|香港|粵/i.test(v.lang + ' ' + v.name));
-      const fallbackZh = allVoices.filter(v => /zh/i.test(v.lang));
-      const finalCantoList = cantoVoices.length ? cantoVoices : (fallbackZh.length ? fallbackZh : allVoices);
-
-      const jpVoices = allVoices.filter(v => /ja-JP|ja|Japanese|日本/i.test(v.lang + ' ' + v.name));
-      const finalJpList = jpVoices.length ? jpVoices : allVoices;
-
-      finalCantoList.forEach(v => {
-        const opt = document.createElement('option');
-        opt.value = v.voiceURI;
-        opt.textContent = `${v.name} (${v.lang})`;
-        cantoVoiceSelect.appendChild(opt);
-      });
-
-      finalJpList.forEach(v => {
-        const opt = document.createElement('option');
-        opt.value = v.voiceURI;
-        opt.textContent = `${v.name} (${v.lang})`;
-        jpVoiceSelect.appendChild(opt);
-      });
-
-      if (selectedCantoVoiceURI && finalCantoList.some(v => v.voiceURI === selectedCantoVoiceURI)) {
-        cantoVoiceSelect.value = selectedCantoVoiceURI;
-      } else if (finalCantoList[0]) {
-        selectedCantoVoiceURI = finalCantoList[0].voiceURI;
-        cantoVoiceSelect.value = selectedCantoVoiceURI;
-      }
-
-      if (selectedJpVoiceURI && finalJpList.some(v => v.voiceURI === selectedJpVoiceURI)) {
-        jpVoiceSelect.value = selectedJpVoiceURI;
-      } else if (finalJpList[0]) {
-        selectedJpVoiceURI = finalJpList[0].voiceURI;
-        jpVoiceSelect.value = selectedJpVoiceURI;
-      }
-    }
-
-    if ('speechSynthesis' in window) {
-      populateVoices();
-      window.speechSynthesis.onvoiceschanged = populateVoices;
-    }
-
     function speakSegmentNative(text, langType, rate, sessionId) {
       return new Promise((resolve) => {
         if (!('speechSynthesis' in window) || !text || sessionId !== speechSessionId) {
@@ -1919,16 +1891,8 @@
         }
         const utter = new SpeechSynthesisUtterance(text);
         utter.rate = rate;
-        utter.pitch = 1.12;
-        if (langType === 'ja') {
-          utter.lang = 'ja-JP';
-          const v = allVoices.find(item => item.voiceURI === selectedJpVoiceURI);
-          if (v) utter.voice = v;
-        } else {
-          utter.lang = 'zh-HK';
-          const v = allVoices.find(item => item.voiceURI === selectedCantoVoiceURI);
-          if (v) utter.voice = v;
-        }
+        utter.pitch = nativePitch;
+        utter.lang = langType === 'ja' ? 'ja-JP' : 'zh-HK';
         let finished = false;
         const done = () => { if (!finished) { finished = true; resolve(); } };
         utter.onend = done;
@@ -2093,7 +2057,6 @@
     document.getElementById('closeLogBtn').addEventListener('click', () => logModal.classList.remove('open'));
 
     document.getElementById('settingsBtn').addEventListener('click', () => {
-      populateVoices();
       updateAiModeUI();
       settingsModal.classList.add('open');
     });
@@ -2103,8 +2066,8 @@
       fishApiKey = fishApiKeyInput.value.trim();
       fishModel = fishModelSelect.value;
       fishVoiceId = fishVoiceIdInput.value.trim();
-      selectedCantoVoiceURI = cantoVoiceSelect.value;
-      selectedJpVoiceURI = jpVoiceSelect.value;
+      const chosenPitch = pitchLevelSelect.value;
+      nativePitch = VALID_PITCHES.includes(chosenPitch) ? Number(chosenPitch) : 1.24;
 
       if (!fishApiKey && useAiVoice) {
         useAiVoice = false;
@@ -2118,8 +2081,7 @@
         localStorage.setItem('misaki_fish_api_key', fishApiKey);
         localStorage.setItem('misaki_fish_model', fishModel);
         localStorage.setItem('misaki_fish_voice_id', fishVoiceId);
-        localStorage.setItem('misaki_canto_voice', selectedCantoVoiceURI);
-        localStorage.setItem('misaki_jp_voice', selectedJpVoiceURI);
+        localStorage.setItem('misaki_native_pitch', nativePitch.toFixed(2));
       } catch (e) {}
 
       updateAiModeUI();
