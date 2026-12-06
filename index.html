@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="color-scheme" content="dark" />
   <title>美咲 Misaki · 日系文字互動學習</title>
   <style>
@@ -30,9 +30,8 @@
 
     html, body {
       width: 100%;
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
+      min-height: 100vh;
+      overflow-x: hidden;
       background-color: var(--bg-outer);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
@@ -42,13 +41,11 @@
       display: flex;
       flex-direction: column;
       width: 100%;
-      height: 100%;
-      height: 100dvh;
+      min-height: 100vh;
       max-width: 760px;
       margin: 0 auto;
       background-color: var(--bg-app);
       position: relative;
-      overflow: hidden;
     }
 
     .top-toolbar {
@@ -161,7 +158,6 @@
       flex: 0 0 auto;
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 44dvh;
       position: relative;
       background: linear-gradient(135deg, #1e2638 0%, #121724 100%);
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -251,12 +247,10 @@
 
     .vn-lower {
       flex: 1 1 auto;
-      min-height: 0;
       display: flex;
       flex-direction: column;
-      padding: 10px 10px 0 10px;
+      padding: 10px 10px 4px 10px;
       gap: 8px;
-      overflow-y: auto;
     }
 
     .vn-dialogue-box {
@@ -394,6 +388,7 @@
     .v-norm { background: rgba(244, 114, 182, 0.16); border-color: rgba(244, 114, 182, 0.35); color: #fbcfe8; }
     .v-slow { background: rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.35); color: #fde68a; }
     .v-all { background: rgba(52, 211, 153, 0.15); border-color: rgba(52, 211, 153, 0.35); color: #a7f3d0; }
+    .v-btn.locked-ai { opacity: 0.45; }
 
     .vn-choices {
       display: flex;
@@ -434,7 +429,7 @@
       flex: 0 0 auto;
       background-color: #131826;
       border-top: 1px solid rgba(255, 255, 255, 0.09);
-      padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px;
+      padding: 8px 10px 12px 10px;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -486,46 +481,6 @@
       white-space: nowrap;
     }
 
-    @media (orientation: landscape) and (max-height: 540px) {
-      .game-shell { max-width: 100%; }
-      .top-toolbar {
-        position: absolute;
-        top: 6px;
-        left: 10px;
-        right: 10px;
-        background: rgba(11, 14, 23, 0.78);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 12px;
-      }
-      .vn-stage {
-        position: absolute;
-        inset: 0;
-        aspect-ratio: auto;
-        max-height: none;
-        height: 100%;
-        border-bottom: none;
-      }
-      .char-wrapper { left: 26%; height: 98%; }
-      .vn-lower {
-        position: absolute;
-        right: 12px;
-        bottom: 54px;
-        width: 56%;
-        max-height: 76%;
-        z-index: 15;
-        padding: 0;
-      }
-      .bottom-dock {
-        position: absolute;
-        right: 12px;
-        bottom: 6px;
-        width: 56%;
-        border-radius: 14px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        padding: 6px 8px;
-      }
-    }
-
     .toast {
       position: fixed;
       top: 76px;
@@ -563,7 +518,7 @@
     .modal-box {
       width: 100%;
       max-width: 440px;
-      max-height: 86dvh;
+      max-height: 86vh;
       overflow-y: auto;
       background: #171d2e;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -730,7 +685,7 @@
 </head>
 <body>
   <div class="game-shell">
-    <!-- 獨立頂部工具列：唔會遮住任何人物與背景 -->
+    <!-- 獨立頂部工具列：精簡狀態與常用功能 -->
     <div class="top-toolbar">
       <div class="hud-row">
         <div class="hud-group">
@@ -739,12 +694,10 @@
             <span id="statusText">待機中</span>
           </div>
           <button class="hud-btn" id="aiVoiceToggleBtn" type="button" title="一撳切換 AI 語音或免費系統語音">🆓 AI聲: 關</button>
-          <button class="quota-pill" id="hudQuotaBtn" type="button" title="顯示本月免費估算剩餘點數，點擊前往官網核對">💎 免費測試</button>
+          <button class="quota-pill" id="hudQuotaBtn" type="button" title="顯示本月免費估算剩餘點數，點擊開啟設定">💎 免費測試</button>
         </div>
         <div class="hud-group">
           <button class="hud-btn active" id="autoReadBtn" type="button">🔊 自動讀</button>
-          <button class="hud-btn" id="switchSceneBtn" type="button">🏞️ 場景</button>
-          <button class="hud-btn" id="assetBtn" type="button">🖼️ 素材</button>
           <button class="hud-btn" id="logBtn" type="button">📜 履歷</button>
           <button class="hud-btn" id="settingsBtn" type="button">⚙️</button>
         </div>
@@ -787,7 +740,7 @@
           <div class="voice-row">
             <button type="button" class="v-btn v-norm" id="btnReplayNorm">🔊 重播日文 (0.85x)</button>
             <button type="button" class="v-btn v-slow" id="btnReplaySlow">🐢 超慢日文 (0.65x)</button>
-            <button type="button" class="v-btn v-all" id="btnReplayAll">▶️ 雙語重聽</button>
+            <button type="button" class="v-btn v-all" id="btnReplayAll">▶️ 雙語重聽（AI）</button>
           </div>
         </div>
 
@@ -800,7 +753,18 @@
     <!-- 底部自由輸入欄 -->
     <footer class="bottom-dock">
       <button class="mic-btn" id="micBtn" type="button">🎙️ 講廣東話</button>
-      <input class="text-input" id="textInput" type="text" placeholder="或直接輸入廣東話／日文自由對話..." autocomplete="off" />
+      <input
+        class="text-input"
+        id="textInput"
+        type="text"
+        placeholder="或直接輸入廣東話／日文自由對話..."
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="send"
+        data-form-type="other"
+      />
       <button class="send-btn" id="sendBtn" type="button">送出</button>
     </footer>
   </div>
@@ -895,23 +859,31 @@
     </div>
   </div>
 
-  <!-- 語音與額度設定彈窗 -->
+  <!-- 設定彈窗（含：場景與素材、朗讀模式、AI 語音與系統語音） -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-title">
-        <span>⚙️ 語音引擎與配音模式設定</span>
+        <span>⚙️ 場景素材與語音設定</span>
         <button type="button" id="closeSettingsBtn" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
       </div>
 
-      <!-- 通用朗讀範圍（免費系統聲與 AI 聲同時適用） -->
+      <!-- 場景切換與素材管理（放返入齒輪設定頁） -->
       <div class="setting-card">
-        <div style="font-size:13px;font-weight:700;color:#fde68a;">🎯 通用朗讀模式（系統聲與 AI 聲均適用）</div>
+        <div style="font-size:13px;font-weight:700;color:#93c5fd;">🏞️ 場景與立繪素材管理</div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="m-btn m-sec" id="settingsSwitchSceneBtn">🔄 切換場景</button>
+          <button type="button" class="m-btn m-sec" id="settingsOpenAssetBtn">🖼️ 管理素材／表情</button>
+        </div>
+      </div>
+
+      <!-- 朗讀模式：雙語朗讀只限開啟 AI 聲時使用 -->
+      <div class="setting-card">
+        <div style="font-size:13px;font-weight:700;color:#fde68a;">🎯 朗讀模式</div>
         <select class="voice-select" id="aiScopeSelect">
-          <option value="pure_jp">🌸 廣東話純文字 ＋ 只讀日文（單一女聲最順暢）</option>
-          <option value="jp_only">⚡ 雙語朗讀（廣東話 ＋ 日文）</option>
-          <option value="all_single">🎀 全句 AI 單一聲線（僅開啟 AI 聲時）</option>
+          <option value="pure_jp">🌸 廣東話純文字 ＋ 只讀日文（系統聲／AI聲均可）</option>
+          <option value="bilingual_ai">🗣️ 雙語朗讀：廣東話 ＋ 日文（僅限開啟 AI 聲）</option>
         </select>
-        <div style="font-size:11px;color:#94a3b8;">揀「廣東話純文字 ＋ 只讀日文」時，即使使用免費系統語音亦只會用日文女聲讀出日文，唔會有兩把聲跳嚟跳去。</div>
+        <div id="scopeHintText" style="font-size:11px;color:#94a3b8;">關閉 AI 聲時固定只讀日文；開啟 AI 聲後方可使用雙語朗讀。</div>
       </div>
 
       <div class="setting-card">
@@ -955,11 +927,11 @@
       <div class="setting-card">
         <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">🆓 免費系統語音設定（0 秒即時發聲）</div>
         <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11.5px;color:#cbd5e1;">日文聲線（純日文模式／預設主要發聲）</label>
+          <label style="font-size:11.5px;color:#cbd5e1;">日文聲線（純日文模式主要發聲）</label>
           <select class="voice-select" id="jpVoiceSelect"></select>
         </div>
         <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11.5px;color:#cbd5e1;">廣東話聲線（僅雙語朗讀模式使用）</label>
+          <label style="font-size:11.5px;color:#cbd5e1;">廣東話聲線（僅開啟 AI 聲＋雙語朗讀時使用）</label>
           <select class="voice-select" id="cantoVoiceSelect"></select>
         </div>
       </div>
@@ -1031,7 +1003,7 @@
       ctx.fillText('美咲立繪位置', 180, 255);
       ctx.font = '14px sans-serif';
       ctx.fillStyle = '#cbd5e1';
-      ctx.fillText('請按頂部「🖼️ 素材」載入', 180, 285);
+      ctx.fillText('請按「🖼️ 管理素材／表情」載入', 180, 285);
       return c.toDataURL('image/png');
     }
 
@@ -1239,13 +1211,19 @@
     }
 
     const assetModal = document.getElementById('assetModal');
+    const settingsModal = document.getElementById('settingsModal');
     const spriteFileInput = document.getElementById('spriteFileInput');
     let pendingSpriteKey = 'closed';
 
-    document.getElementById('assetBtn').addEventListener('click', () => assetModal.classList.add('open'));
     setupBanner.addEventListener('click', () => assetModal.classList.add('open'));
     document.getElementById('closeAssetBtn').addEventListener('click', () => assetModal.classList.remove('open'));
     document.getElementById('doneAssetBtn').addEventListener('click', () => assetModal.classList.remove('open'));
+
+    document.getElementById('settingsSwitchSceneBtn').addEventListener('click', () => switchScene());
+    document.getElementById('settingsOpenAssetBtn').addEventListener('click', () => {
+      settingsModal.classList.remove('open');
+      assetModal.classList.add('open');
+    });
 
     document.getElementById('slotBg1').addEventListener('click', () => document.getElementById('bg1Input').click());
     document.getElementById('slotBg2').addEventListener('click', () => document.getElementById('bg2Input').click());
@@ -1296,7 +1274,6 @@
       showToast(activeBgIndex === 2 ? '場景切換：東京木系咖啡店 ☕' : '場景切換：東京中目黑街角 🌸');
     }
 
-    document.getElementById('switchSceneBtn').addEventListener('click', () => switchScene());
     document.getElementById('activateBg1Btn').addEventListener('click', () => switchScene(1));
     document.getElementById('activateBg2Btn').addEventListener('click', () => switchScene(2));
 
@@ -1345,6 +1322,7 @@
     const jpMeaning = document.getElementById('jpMeaning');
     const followupLineText = document.getElementById('followupLineText');
     const choicesContainer = document.getElementById('choicesContainer');
+    const btnReplayAll = document.getElementById('btnReplayAll');
 
     let currentTurnData = null;
     let typingTimer = null;
@@ -1584,7 +1562,8 @@
 
     let autoReadEnabled = true;
     let useAiVoice = false;
-    let aiScope = 'pure_jp'; // 通用朗讀模式：'pure_jp'（廣東話純文字＋只讀日文） / 'jp_only'（雙語朗讀） / 'all_single'
+    // 'pure_jp'（廣東話純文字＋只讀日文） 或 'bilingual_ai'（雙語朗讀，僅限開啟 AI 聲）
+    let aiScope = 'pure_jp';
     let fishApiKey = '';
     let fishModel = 's3-pro-free';
     let fishVoiceId = '';
@@ -1600,7 +1579,8 @@
 
     try {
       useAiVoice = localStorage.getItem('misaki_use_ai_voice') === 'true';
-      aiScope = localStorage.getItem('misaki_ai_scope') || 'pure_jp';
+      const savedScope = localStorage.getItem('misaki_ai_scope') || 'pure_jp';
+      aiScope = savedScope === 'bilingual_ai' ? 'bilingual_ai' : 'pure_jp';
       fishApiKey = localStorage.getItem('misaki_fish_api_key') || '';
       fishModel = localStorage.getItem('misaki_fish_model') || 's3-pro-free';
       fishVoiceId = localStorage.getItem('misaki_fish_voice_id') || '';
@@ -1609,10 +1589,23 @@
       selectedJpVoiceURI = localStorage.getItem('misaki_jp_voice') || '';
     } catch (e) {}
 
+    // 雙語朗讀僅限開啟 AI 聲時使用：若未開 AI 聲，自動回到純日文模式
+    function enforceScopeRule() {
+      if (!useAiVoice && aiScope === 'bilingual_ai') {
+        aiScope = 'pure_jp';
+        try { localStorage.setItem('misaki_ai_scope', 'pure_jp'); } catch (e) {}
+      }
+      aiScopeSelect.value = aiScope;
+      const bilingualOpt = aiScopeSelect.querySelector('option[value="bilingual_ai"]');
+      if (bilingualOpt) {
+        bilingualOpt.disabled = !useAiVoice;
+      }
+      btnReplayAll.classList.toggle('locked-ai', !useAiVoice);
+    }
+
     fishApiKeyInput.value = fishApiKey;
     fishModelSelect.value = fishModel;
     fishVoiceIdInput.value = fishVoiceId;
-    aiScopeSelect.value = aiScope;
 
     function updateQuotaDisplay() {
       const freeLimit = 8000;
@@ -1639,22 +1632,17 @@
     }
 
     function updateAiModeUI() {
+      enforceScopeRule();
       if (useAiVoice) {
         aiVoiceToggleBtn.classList.add('ai-on');
-        if (aiScope === 'pure_jp') {
-          aiVoiceToggleBtn.textContent = '🌸 AI純日文: 開';
-        } else if (aiScope === 'jp_only') {
-          aiVoiceToggleBtn.textContent = '⚡ AI混合: 開';
-        } else {
-          aiVoiceToggleBtn.textContent = '🤖 AI全聲: 開';
-        }
+        aiVoiceToggleBtn.textContent = aiScope === 'bilingual_ai' ? '🗣️ AI雙語: 開' : '🌸 AI日文: 開';
         modalAiSwitchBtn.classList.add('enabled');
         modalAiSwitchBtn.textContent = '已開啟（用 AI 聲）';
       } else {
         aiVoiceToggleBtn.classList.remove('ai-on');
-        aiVoiceToggleBtn.textContent = aiScope === 'pure_jp' ? '🆓 系統純日文' : '🆓 AI聲: 關';
+        aiVoiceToggleBtn.textContent = '🆓 AI聲: 關';
         modalAiSwitchBtn.classList.remove('enabled');
-        modalAiSwitchBtn.textContent = '已關閉（用免費聲）';
+        modalAiSwitchBtn.textContent = '已關閉（純日文）';
       }
       updateQuotaDisplay();
     }
@@ -1710,12 +1698,14 @@
         return;
       }
       useAiVoice = nextState;
+      if (!useAiVoice && aiScope === 'bilingual_ai') {
+        aiScope = 'pure_jp';
+        try { localStorage.setItem('misaki_ai_scope', 'pure_jp'); } catch (e) {}
+      }
       try { localStorage.setItem('misaki_use_ai_voice', String(useAiVoice)); } catch (e) {}
       updateAiModeUI();
       stopAllAudio();
-      showToast(useAiVoice
-        ? (aiScope === 'pure_jp' ? '已開啟 AI 純日文配音 🌸' : '已開啟 AI 語音模式 ✨')
-        : (aiScope === 'pure_jp' ? '已切換為免費系統純日文（0 秒秒開）🆓' : '已切換為免費系統語音 🆓'));
+      showToast(useAiVoice ? '已開啟 AI 語音模式 ✨' : '已切換為免費系統純日文（0 秒秒開）🆓');
     }
 
     aiVoiceToggleBtn.addEventListener('click', toggleAiVoiceMode);
@@ -1730,11 +1720,24 @@
         try { localStorage.setItem('misaki_fish_api_key', fishApiKey); } catch (e) {}
       }
       useAiVoice = !useAiVoice;
+      if (!useAiVoice && aiScopeSelect.value === 'bilingual_ai') {
+        aiScopeSelect.value = 'pure_jp';
+        aiScope = 'pure_jp';
+      }
       try { localStorage.setItem('misaki_use_ai_voice', String(useAiVoice)); } catch (e) {}
       updateAiModeUI();
     });
 
+    aiScopeSelect.addEventListener('change', () => {
+      if (!useAiVoice && aiScopeSelect.value === 'bilingual_ai') {
+        aiScopeSelect.value = 'pure_jp';
+        showToast('雙語朗讀只限開啟 AI 聲時使用～');
+      }
+    });
+
     hudQuotaBtn.addEventListener('click', () => {
+      populateVoices();
+      updateAiModeUI();
       settingsModal.classList.add('open');
     });
 
@@ -1871,7 +1874,7 @@
         }
         const utter = new SpeechSynthesisUtterance(text);
         utter.rate = rate;
-        utter.pitch = 1.22; // 固定升少少 Key，令美咲聲線更年輕清脆（唔開放畀用戶調）
+        utter.pitch = 1.22;
         if (langType === 'ja') {
           utter.lang = 'ja-JP';
           const v = allVoices.find(item => item.voiceURI === selectedJpVoiceURI);
@@ -1906,7 +1909,11 @@
           } else if (err.message === 'HTTP_402') {
             showToast('此模型需付費權限，已切換為免費系統語音');
             useAiVoice = false;
-            try { localStorage.setItem('misaki_use_ai_voice', 'false'); } catch (e) {}
+            if (aiScope === 'bilingual_ai') aiScope = 'pure_jp';
+            try {
+              localStorage.setItem('misaki_use_ai_voice', 'false');
+              localStorage.setItem('misaki_ai_scope', aiScope);
+            } catch (e) {}
             updateAiModeUI();
           }
         }
@@ -1926,56 +1933,35 @@
     async function playFullTurn(data) {
       stopAllAudio();
       const sid = speechSessionId;
+      enforceScopeRule();
 
-      // 只要揀咗「pure_jp（廣東話純文字 ＋ 只讀日文）」，無論用免費系統聲定 AI 聲，都只讀日文
-      if (aiScope === 'pure_jp') {
-        await speakWithAiSingle(data.japanese_demo, 'ja', 0.85, sid);
+      // 雙語朗讀僅限開啟 AI 聲時使用；否則固定只讀日文
+      if (useAiVoice && fishApiKey.trim() && aiScope === 'bilingual_ai') {
+        const jpPromise = fetchFishSingle(data.japanese_demo, 0.85, sid).catch(() => null);
+        setSpeakingUI('speaking', '講緊廣東話...');
+        await speakSegmentNative(data.cantonese_chat, 'zh', 1.0, sid);
+        if (sid !== speechSessionId) return;
+
+        setSpeakingUI('loading', 'AI 準備日文...');
+        const jpUrl = await jpPromise;
+        if (sid !== speechSessionId) return;
+        if (jpUrl) {
+          setSpeakingUI('speaking', 'AI 讀日文中...');
+          await playAudioUrl(jpUrl, sid);
+        } else {
+          setSpeakingUI('speaking', '讀日文中...');
+          await speakSegmentNative(data.japanese_demo, 'ja', 0.85, sid);
+        }
+        if (sid !== speechSessionId) return;
+
+        setSpeakingUI('speaking', '講緊廣東話...');
+        await speakSegmentNative(`${data.cantonese_meaning}。${data.cantonese_followup}`, 'zh', 1.0, sid);
         if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
         return;
       }
 
-      if (useAiVoice && fishApiKey.trim()) {
-        if (aiScope === 'jp_only') {
-          const jpPromise = fetchFishSingle(data.japanese_demo, 0.85, sid).catch(() => null);
-          setSpeakingUI('speaking', '講緊廣東話...');
-          await speakSegmentNative(data.cantonese_chat, 'zh', 1.0, sid);
-          if (sid !== speechSessionId) return;
-
-          setSpeakingUI('loading', 'AI 準備日文...');
-          const jpUrl = await jpPromise;
-          if (sid !== speechSessionId) return;
-          if (jpUrl) {
-            setSpeakingUI('speaking', 'AI 讀日文中...');
-            await playAudioUrl(jpUrl, sid);
-          } else {
-            setSpeakingUI('speaking', '讀日文中...');
-            await speakSegmentNative(data.japanese_demo, 'ja', 0.85, sid);
-          }
-          if (sid !== speechSessionId) return;
-
-          setSpeakingUI('speaking', '講緊廣東話...');
-          await speakSegmentNative(`${data.cantonese_meaning}。${data.cantonese_followup}`, 'zh', 1.0, sid);
-          if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
-          return;
-        } else {
-          const combinedText = `${data.cantonese_chat} ${data.japanese_demo}`;
-          await speakWithAiSingle(combinedText, 'zh', 0.95, sid);
-          if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
-          return;
-        }
-      }
-
-      // 雙語完整朗讀（免費系統語音）
-      setSpeakingUI('speaking', '講緊廣東話...');
-      await speakSegmentNative(data.cantonese_chat, 'zh', 1.0, sid);
-      if (sid !== speechSessionId) return;
-
-      setSpeakingUI('speaking', '慢速讀日文 (0.85x)...');
-      await speakSegmentNative(data.japanese_demo, 'ja', 0.85, sid);
-      if (sid !== speechSessionId) return;
-
-      setSpeakingUI('speaking', '講緊廣東話...');
-      await speakSegmentNative(`${data.cantonese_meaning}。${data.cantonese_followup}`, 'zh', 1.0, sid);
+      // 預設／純日文模式：廣東話純文字，只讀日文
+      await speakWithAiSingle(data.japanese_demo, 'ja', 0.85, sid);
       if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
     }
 
@@ -1985,8 +1971,12 @@
     document.getElementById('btnReplaySlow').addEventListener('click', () => {
       if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.65);
     });
-    document.getElementById('btnReplayAll').addEventListener('click', async () => {
+    btnReplayAll.addEventListener('click', async () => {
       if (!currentTurnData) return;
+      if (!useAiVoice || !fishApiKey.trim()) {
+        showToast('雙語朗讀只限開啟 AI 聲時使用～');
+        return;
+      }
       stopAllAudio();
       const sid = speechSessionId;
       setSpeakingUI('speaking', '講緊廣東話...');
@@ -2060,7 +2050,6 @@
     });
     document.getElementById('closeLogBtn').addEventListener('click', () => logModal.classList.remove('open'));
 
-    const settingsModal = document.getElementById('settingsModal');
     document.getElementById('settingsBtn').addEventListener('click', () => {
       populateVoices();
       updateAiModeUI();
@@ -2072,13 +2061,14 @@
       fishApiKey = fishApiKeyInput.value.trim();
       fishModel = fishModelSelect.value;
       fishVoiceId = fishVoiceIdInput.value.trim();
-      aiScope = aiScopeSelect.value;
       selectedCantoVoiceURI = cantoVoiceSelect.value;
       selectedJpVoiceURI = jpVoiceSelect.value;
 
       if (!fishApiKey && useAiVoice) {
         useAiVoice = false;
       }
+
+      aiScope = useAiVoice ? aiScopeSelect.value : 'pure_jp';
 
       try {
         localStorage.setItem('misaki_use_ai_voice', String(useAiVoice));
@@ -2096,7 +2086,7 @@
     document.getElementById('saveVoiceBtn').addEventListener('click', () => {
       applySettingsFromInputs();
       settingsModal.classList.remove('open');
-      showToast('已儲存語音與配音模式設定！');
+      showToast('已儲存設定！');
     });
 
     document.getElementById('testVoiceBtn').addEventListener('click', async () => {
