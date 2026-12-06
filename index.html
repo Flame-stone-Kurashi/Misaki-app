@@ -1666,6 +1666,106 @@
       });
     } catch (e) {}
 
+    function cleanHairGapsFromImageSrc(srcUrl, cb) {
+      if (!srcUrl || srcUrl.startsWith('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAB4AAAAQ4') ) {
+        if (cb) cb(srcUrl);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const w = img.width;
+        const h = img.height;
+        if (!w || !h) { if (cb) cb(srcUrl); return; }
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const totalPixels = w * h;
+        const compVisited = new Uint8Array(totalPixels);
+        const queue = new Int32Array(totalPixels);
+
+        function isNearWhite(idx) {
+          const p = idx * 4;
+          if (data[p + 3] < 15) return true;
+          const r = data[p], g = data[p + 1], b = data[p + 2];
+          const maxC = Math.max(r, g, b);
+          const minC = Math.min(r, g, b);
+          return r > 195 && g > 195 && b > 195 && (maxC - minC) < 45;
+        }
+
+        let changed = false;
+        for (let i = 0; i < totalPixels; i++) {
+          if (!compVisited[i] && data[i * 4 + 3] > 20 && isNearWhite(i)) {
+            let compHead = 0, compTail = 0;
+            compVisited[i] = 1;
+            queue[compTail++] = i;
+            let touchesEdge = false;
+            let minX = w, maxX = 0, minY = h, maxY = 0;
+
+            while (compHead < compTail) {
+              const curr = queue[compHead++];
+              const cx = curr % w;
+              const cy = (curr - cx) / w;
+              if (cx === 0 || cx === w - 1 || cy === 0 || cy === h - 1) touchesEdge = true;
+              if (cx < minX) minX = cx;
+              if (cx > maxX) maxX = cx;
+              if (cy < minY) minY = cy;
+              if (cy > maxY) maxY = cy;
+
+              if (cx > 0) { const n = curr - 1; if (!compVisited[n] && isNearWhite(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+              if (cx < w - 1) { const n = curr + 1; if (!compVisited[n] && isNearWhite(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+              if (cy > 0) { const n = curr - w; if (!compVisited[n] && isNearWhite(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+              if (cy < h - 1) { const n = curr + w; if (!compVisited[n] && isNearWhite(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+            }
+
+            const spanW = maxX - minX + 1;
+            const spanH = maxY - minY + 1;
+            const centerX = (minX + maxX) * 0.5;
+            const centerY = (minY + maxY) * 0.5;
+            const isEnclosedGap = !touchesEdge && compTail >= 3 && compTail < totalPixels * 0.15;
+            const inHairTailBand = centerY > h * 0.35 && centerY < h * 0.86;
+            const isHairPocket =
+              inHairTailBand &&
+              spanW < w * 0.22 &&
+              spanH > 18 &&
+              compTail < totalPixels * 0.06 &&
+              ((centerX > w * 0.15 && centerX < w * 0.44) || (centerX > w * 0.56 && centerX < w * 0.85));
+
+            if (isEnclosedGap || isHairPocket) {
+              changed = true;
+              for (let k = 0; k < compTail; k++) {
+                data[queue[k] * 4 + 3] = 0;
+              }
+            }
+          }
+        }
+
+        if (changed) {
+          ctx.putImageData(imgData, 0, 0);
+          if (cb) cb(c.toDataURL('image/png'));
+        } else {
+          if (cb) cb(srcUrl);
+        }
+      };
+      img.src = srcUrl;
+    }
+
+    // 啟動時為已儲存立繪補做一次髮縫去白處理
+    Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
+      if (sprites[k]) {
+        cleanHairGapsFromImageSrc(sprites[k], (cleanedUrl) => {
+          if (cleanedUrl && cleanedUrl !== sprites[k]) {
+            sprites[k] = cleanedUrl;
+            try { localStorage.setItem(SPRITE_STORAGE_KEYS[k], cleanedUrl); } catch (e) {}
+            renderLayers();
+          }
+        });
+      }
+    });
+
     function getBaseSprite() {
       if (currentEmotion !== 'neutral' && sprites[currentEmotion]) {
         return sprites[currentEmotion];
@@ -1828,21 +1928,22 @@
             const r = data[p], g = data[p + 1], b = data[p + 2];
             const maxC = Math.max(r, g, b);
             const minC = Math.min(r, g, b);
-            return r > 212 && g > 212 && b > 212 && (maxC - minC) < 38;
+            return r > 200 && g > 200 && b > 200 && (maxC - minC) < 42;
           }
 
-          function isInteriorGapWhite(idx) {
+          function isNearWhitePixel(idx) {
             const p = idx * 4;
             if (data[p + 3] < 15) return true;
             const r = data[p], g = data[p + 1], b = data[p + 2];
             const maxC = Math.max(r, g, b);
             const minC = Math.min(r, g, b);
-            return r > 225 && g > 225 && b > 225 && (maxC - minC) < 28;
+            // 涵蓋 JPG 壓縮後略偏暖白／灰白嘅髮縫白底像素
+            return r > 195 && g > 195 && b > 195 && (maxC - minC) < 45;
           }
 
           // 1. 外圍邊界 Flood-Fill 清除外圍白底
           let head = 0, tail = 0;
-          if (a0 > 200 && r0 > 212 && g0 > 212 && b0 > 212) {
+          if (a0 > 180 && r0 > 195 && g0 > 195 && b0 > 195) {
             for (let x = 0; x < w; x++) {
               const topIdx = x;
               const botIdx = (h - 1) * w + x;
@@ -1870,13 +1971,16 @@
             }
           }
 
-          // 2. 清除頭髮之間／髮尾內側被包圍嘅封閉白色縫隙
+          // 2. 清除頭髮之間／髮尾內側白色縫隙（即使縫隙邊緣有細小缺口連通外側亦會清除）
+          // 先掃描所有未處理嘅亮白像素連通塊
+          const compVisited = new Uint8Array(totalPixels);
           for (let i = 0; i < totalPixels; i++) {
-            if (!visited[i] && isInteriorGapWhite(i)) {
+            if (!compVisited[i] && isNearWhitePixel(i)) {
               let compHead = 0, compTail = 0;
-              visited[i] = 1;
+              compVisited[i] = 1;
               queue[compTail++] = i;
               let touchesEdge = false;
+              let minX = w, maxX = 0, minY = h, maxY = 0;
 
               while (compHead < compTail) {
                 const curr = queue[compHead++];
@@ -1885,13 +1989,35 @@
                 if (cx === 0 || cx === w - 1 || cy === 0 || cy === h - 1) {
                   touchesEdge = true;
                 }
-                if (cx > 0) { const n = curr - 1; if (!visited[n] && isInteriorGapWhite(n)) { visited[n] = 1; queue[compTail++] = n; } }
-                if (cx < w - 1) { const n = curr + 1; if (!visited[n] && isInteriorGapWhite(n)) { visited[n] = 1; queue[compTail++] = n; } }
-                if (cy > 0) { const n = curr - w; if (!visited[n] && isInteriorGapWhite(n)) { visited[n] = 1; queue[compTail++] = n; } }
-                if (cy < h - 1) { const n = curr + w; if (!visited[n] && isInteriorGapWhite(n)) { visited[n] = 1; queue[compTail++] = n; } }
+                if (cx < minX) minX = cx;
+                if (cx > maxX) maxX = cx;
+                if (cy < minY) minY = cy;
+                if (cy > maxY) maxY = cy;
+
+                if (cx > 0) { const n = curr - 1; if (!compVisited[n] && isNearWhitePixel(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+                if (cx < w - 1) { const n = curr + 1; if (!compVisited[n] && isNearWhitePixel(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+                if (cy > 0) { const n = curr - w; if (!compVisited[n] && isNearWhitePixel(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+                if (cy < h - 1) { const n = curr + w; if (!compVisited[n] && isNearWhitePixel(n)) { compVisited[n] = 1; queue[compTail++] = n; } }
               }
 
-              if (!touchesEdge && compTail > 3 && compTail < totalPixels * 0.12) {
+              const spanW = maxX - minX + 1;
+              const spanH = maxY - minY + 1;
+              const centerX = (minX + maxX) * 0.5;
+              const centerY = (minY + maxY) * 0.5;
+
+              // 情況 A：完全封閉嘅白色縫隙（唔掂外邊界，且細於畫面 15%）
+              const isEnclosedHairGap = !touchesEdge && compTail >= 3 && compTail < totalPixels * 0.15;
+
+              // 情況 B：喺角色中段髮尾內側（y 佔畫面 35%~85%、x 喺左右髮尾區、寬度狹長 < 22% 畫面寬、高度 > 18px），即使底部/側邊有細縫連通都清除
+              const inHairTailBand = centerY > h * 0.35 && centerY < h * 0.86;
+              const isHairSidePocket =
+                inHairTailBand &&
+                spanW < w * 0.22 &&
+                spanH > 18 &&
+                compTail < totalPixels * 0.06 &&
+                ((centerX > w * 0.15 && centerX < w * 0.44) || (centerX > w * 0.56 && centerX < w * 0.85));
+
+              if (isEnclosedHairGap || isHairSidePocket) {
                 for (let k = 0; k < compTail; k++) {
                   const pxIdx = queue[k];
                   transparentMask[pxIdx] = 1;
