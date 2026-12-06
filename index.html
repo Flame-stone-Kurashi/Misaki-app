@@ -1817,66 +1817,103 @@
           const data = imgData.data;
 
           const r0 = data[0], g0 = data[1], b0 = data[2], a0 = data[3];
-          if (a0 > 200 && r0 > 220 && g0 > 220 && b0 > 220) {
-            const visited = new Uint8Array(w * h);
-            const queue = new Int32Array(w * h);
-            let head = 0, tail = 0;
+          const totalPixels = w * h;
+          const visited = new Uint8Array(totalPixels);
+          const transparentMask = new Uint8Array(totalPixels);
+          const queue = new Int32Array(totalPixels);
 
-            function isBgWhite(idx) {
-              const p = idx * 4;
-              const r = data[p], g = data[p + 1], b = data[p + 2];
-              const maxC = Math.max(r, g, b);
-              const minC = Math.min(r, g, b);
-              return r > 215 && g > 215 && b > 215 && (maxC - minC) < 35;
-            }
+          function isOuterWhiteBg(idx) {
+            const p = idx * 4;
+            if (data[p + 3] < 15) return true;
+            const r = data[p], g = data[p + 1], b = data[p + 2];
+            const maxC = Math.max(r, g, b);
+            const minC = Math.min(r, g, b);
+            return r > 212 && g > 212 && b > 212 && (maxC - minC) < 38;
+          }
 
+          function isInteriorGapWhite(idx) {
+            const p = idx * 4;
+            if (data[p + 3] < 15) return true;
+            const r = data[p], g = data[p + 1], b = data[p + 2];
+            const maxC = Math.max(r, g, b);
+            const minC = Math.min(r, g, b);
+            return r > 225 && g > 225 && b > 225 && (maxC - minC) < 28;
+          }
+
+          // 1. 外圍邊界 Flood-Fill 清除外圍白底
+          let head = 0, tail = 0;
+          if (a0 > 200 && r0 > 212 && g0 > 212 && b0 > 212) {
             for (let x = 0; x < w; x++) {
-              if (isBgWhite(x)) { visited[x] = 1; queue[tail++] = x; }
+              const topIdx = x;
+              const botIdx = (h - 1) * w + x;
+              if (!visited[topIdx] && isOuterWhiteBg(topIdx)) { visited[topIdx] = 1; queue[tail++] = topIdx; }
+              if (!visited[botIdx] && isOuterWhiteBg(botIdx)) { visited[botIdx] = 1; queue[tail++] = botIdx; }
             }
-            for (let y = 1; y < h - 2; y++) {
+            for (let y = 1; y < h - 1; y++) {
               const leftIdx = y * w;
               const rightIdx = y * w + (w - 1);
-              if (!visited[leftIdx] && isBgWhite(leftIdx)) { visited[leftIdx] = 1; queue[tail++] = leftIdx; }
-              if (!visited[rightIdx] && isBgWhite(rightIdx)) { visited[rightIdx] = 1; queue[tail++] = rightIdx; }
+              if (!visited[leftIdx] && isOuterWhiteBg(leftIdx)) { visited[leftIdx] = 1; queue[tail++] = leftIdx; }
+              if (!visited[rightIdx] && isOuterWhiteBg(rightIdx)) { visited[rightIdx] = 1; queue[tail++] = rightIdx; }
             }
 
             while (head < tail) {
               const curr = queue[head++];
+              transparentMask[curr] = 1;
               data[curr * 4 + 3] = 0;
               const cx = curr % w;
               const cy = (curr - cx) / w;
 
-              if (cx > 0) {
-                const n = curr - 1;
-                if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
-              }
-              if (cx < w - 1) {
-                const n = curr + 1;
-                if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
-              }
-              if (cy > 0) {
-                const n = curr - w;
-                if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
-              }
-              if (cy < h - 1) {
-                const n = curr + w;
-                if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
-              }
+              if (cx > 0) { const n = curr - 1; if (!visited[n] && isOuterWhiteBg(n)) { visited[n] = 1; queue[tail++] = n; } }
+              if (cx < w - 1) { const n = curr + 1; if (!visited[n] && isOuterWhiteBg(n)) { visited[n] = 1; queue[tail++] = n; } }
+              if (cy > 0) { const n = curr - w; if (!visited[n] && isOuterWhiteBg(n)) { visited[n] = 1; queue[tail++] = n; } }
+              if (cy < h - 1) { const n = curr + w; if (!visited[n] && isOuterWhiteBg(n)) { visited[n] = 1; queue[tail++] = n; } }
             }
+          }
 
-            for (let y = 1; y < h - 1; y++) {
-              for (let x = 1; x < w - 1; x++) {
-                const idx = y * w + x;
-                if (!visited[idx]) {
-                  if (visited[idx - 1] || visited[idx + 1] || visited[idx - w] || visited[idx + w]) {
-                    data[idx * 4 + 3] = Math.min(data[idx * 4 + 3], 130);
-                  }
+          // 2. 清除頭髮之間／髮尾內側被包圍嘅封閉白色縫隙
+          for (let i = 0; i < totalPixels; i++) {
+            if (!visited[i] && isInteriorGapWhite(i)) {
+              let compHead = 0, compTail = 0;
+              visited[i] = 1;
+              queue[compTail++] = i;
+              let touchesEdge = false;
+
+              while (compHead < compTail) {
+                const curr = queue[compHead++];
+                const cx = curr % w;
+                const cy = (curr - cx) / w;
+                if (cx === 0 || cx === w - 1 || cy === 0 || cy === h - 1) {
+                  touchesEdge = true;
+                }
+                if (cx > 0) { const n = curr - 1; if (!visited[n] && isInteriorGapWhite(n)) { visited[n] = 1; queue[compTail++] = n; } }
+                if (cx < w - 1) { const n = curr + 1; if (!visited[n] && isInteriorGapWhite(n)) { visited[n] = 1; queue[compTail++] = n; } }
+                if (cy > 0) { const n = curr - w; if (!visited[n] && isInteriorGapWhite(n)) { visited[n] = 1; queue[compTail++] = n; } }
+                if (cy < h - 1) { const n = curr + w; if (!visited[n] && isInteriorGapWhite(n)) { visited[n] = 1; queue[compTail++] = n; } }
+              }
+
+              if (!touchesEdge && compTail > 3 && compTail < totalPixels * 0.12) {
+                for (let k = 0; k < compTail; k++) {
+                  const pxIdx = queue[k];
+                  transparentMask[pxIdx] = 1;
+                  data[pxIdx * 4 + 3] = 0;
                 }
               }
             }
-
-            ctx.putImageData(imgData, 0, 0);
           }
+
+          // 3. 邊緣柔化處理，減少白邊殘留
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              if (!transparentMask[idx]) {
+                if (transparentMask[idx - 1] || transparentMask[idx + 1] || transparentMask[idx - w] || transparentMask[idx + w]) {
+                  data[idx * 4 + 3] = Math.min(data[idx * 4 + 3], 120);
+                }
+              }
+            }
+          }
+
+          ctx.putImageData(imgData, 0, 0);
 
           const pngUrl = c.toDataURL('image/png');
           sprites[spriteKey] = pngUrl;
