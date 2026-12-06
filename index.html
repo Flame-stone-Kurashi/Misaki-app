@@ -1681,10 +1681,104 @@
       }
     } catch (e) {}
 
-    function cleanEnclosedWhiteGapsFromSrc(srcUrl, cb) {
-      // 不再挖空角色內部任何白色區塊，完整保留白色上衣與服飾細節
-      if (cb) cb(srcUrl);
+    function isHslBrightLowSat(data, idx) {
+      const p = idx * 4;
+      if (data[p + 3] < 15) return true;
+      const r = data[p] / 255, g = data[p + 1] / 255, b = data[p + 2] / 255;
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      const l = (maxC + minC) * 0.5;
+      if (l <= 0.68) return false;
+      const d = maxC - minC;
+      const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+      return s < 0.22;
     }
+
+    function cleanEnclosedWhiteGapsFromSrc(srcUrl, cb) {
+      if (!srcUrl || srcUrl.startsWith('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAB4AAAAQ4')) {
+        if (cb) cb(srcUrl);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const w = img.width;
+        const h = img.height;
+        if (!w || !h) { if (cb) cb(srcUrl); return; }
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const totalPixels = w * h;
+        const compVisited = new Uint8Array(totalPixels);
+        const newClearedMask = new Uint8Array(totalPixels);
+        const queue = new Int32Array(totalPixels);
+
+        let changed = false;
+        for (let i = 0; i < totalPixels; i++) {
+          if (!compVisited[i] && data[i * 4 + 3] > 20 && isHslBrightLowSat(data, i)) {
+            let compHead = 0, compTail = 0;
+            compVisited[i] = 1;
+            queue[compTail++] = i;
+            let touchesEdge = false;
+
+            while (compHead < compTail) {
+              const curr = queue[compHead++];
+              const cx = curr % w;
+              const cy = (curr - cx) / w;
+              if (cx === 0 || cx === w - 1 || cy === 0 || cy === h - 1) touchesEdge = true;
+              if (cx > 0) { const n = curr - 1; if (!compVisited[n] && data[n * 4 + 3] > 20 && isHslBrightLowSat(data, n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+              if (cx < w - 1) { const n = curr + 1; if (!compVisited[n] && data[n * 4 + 3] > 20 && isHslBrightLowSat(data, n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+              if (cy > 0) { const n = curr - w; if (!compVisited[n] && data[n * 4 + 3] > 20 && isHslBrightLowSat(data, n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+              if (cy < h - 1) { const n = curr + w; if (!compVisited[n] && data[n * 4 + 3] > 20 && isHslBrightLowSat(data, n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+            }
+
+            if (!touchesEdge && compTail >= 3 && compTail < totalPixels * 0.08) {
+              changed = true;
+              for (let k = 0; k < compTail; k++) {
+                const pxIdx = queue[k];
+                newClearedMask[pxIdx] = 1;
+                data[pxIdx * 4 + 3] = 0;
+              }
+            }
+          }
+        }
+
+        if (changed) {
+          // 1px 邊緣收縮（erosion）吃掉白邊
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              if (!newClearedMask[idx] && data[idx * 4 + 3] > 0) {
+                if (newClearedMask[idx - 1] || newClearedMask[idx + 1] || newClearedMask[idx - w] || newClearedMask[idx + w]) {
+                  data[idx * 4 + 3] = 0;
+                }
+              }
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+          if (cb) cb(c.toDataURL('image/png'));
+        } else {
+          if (cb) cb(srcUrl);
+        }
+      };
+      img.src = srcUrl;
+    }
+
+    // 啟動時自動清理已載入立繪左右髮尾內側嘅封閉白色月牙縫隙（唔觸及底部白色毛衣）
+    Object.keys(SPRITE_STORAGE_KEYS).forEach(k => {
+      if (sprites[k]) {
+        cleanEnclosedWhiteGapsFromSrc(sprites[k], (cleanedUrl) => {
+          if (cleanedUrl && cleanedUrl !== sprites[k]) {
+            sprites[k] = cleanedUrl;
+            try { localStorage.setItem(SPRITE_STORAGE_KEYS[k], cleanedUrl); } catch (e) {}
+            renderLayers();
+          }
+        });
+      }
+    });
 
     function getBaseSprite() {
       if (currentEmotion !== 'neutral' && sprites[currentEmotion]) {
@@ -1842,39 +1936,20 @@
           const transparentMask = new Uint8Array(totalPixels);
           const queue = new Int32Array(totalPixels);
 
-          function isOuterWhiteBg(idx) {
-            const p = idx * 4;
-            if (data[p + 3] < 15) return true;
-            const r = data[p], g = data[p + 1], b = data[p + 2];
-            const maxC = Math.max(r, g, b);
-            const minC = Math.min(r, g, b);
-            return r > 200 && g > 200 && b > 200 && (maxC - minC) < 42;
-          }
-
-          function isNearWhitePixel(idx) {
-            const p = idx * 4;
-            if (data[p + 3] < 15) return true;
-            const r = data[p], g = data[p + 1], b = data[p + 2];
-            const maxC = Math.max(r, g, b);
-            const minC = Math.min(r, g, b);
-            // 涵蓋 JPG 壓縮後略偏暖白／灰白嘅髮縫白底像素
-            return r > 195 && g > 195 && b > 195 && (maxC - minC) < 45;
-          }
-
-          // 1. 外圍邊界 Flood-Fill 清除外圍白底
+          // 1. 外圍邊界 Flood-Fill 清除外圍白底（HSL 亮度 L > 68% 且飽和度 S < 22%）
           let head = 0, tail = 0;
-          if (a0 > 180 && r0 > 195 && g0 > 195 && b0 > 195) {
+          if (a0 > 180 && isHslBrightLowSat(data, 0)) {
             for (let x = 0; x < w; x++) {
               const topIdx = x;
               const botIdx = (h - 1) * w + x;
-              if (!visited[topIdx] && isOuterWhiteBg(topIdx)) { visited[topIdx] = 1; queue[tail++] = topIdx; }
-              if (!visited[botIdx] && isOuterWhiteBg(botIdx)) { visited[botIdx] = 1; queue[tail++] = botIdx; }
+              if (!visited[topIdx] && isHslBrightLowSat(data, topIdx)) { visited[topIdx] = 1; queue[tail++] = topIdx; }
+              if (!visited[botIdx] && isHslBrightLowSat(data, botIdx)) { visited[botIdx] = 1; queue[tail++] = botIdx; }
             }
             for (let y = 1; y < h - 1; y++) {
               const leftIdx = y * w;
               const rightIdx = y * w + (w - 1);
-              if (!visited[leftIdx] && isOuterWhiteBg(leftIdx)) { visited[leftIdx] = 1; queue[tail++] = leftIdx; }
-              if (!visited[rightIdx] && isOuterWhiteBg(rightIdx)) { visited[rightIdx] = 1; queue[tail++] = rightIdx; }
+              if (!visited[leftIdx] && isHslBrightLowSat(data, leftIdx)) { visited[leftIdx] = 1; queue[tail++] = leftIdx; }
+              if (!visited[rightIdx] && isHslBrightLowSat(data, rightIdx)) { visited[rightIdx] = 1; queue[tail++] = rightIdx; }
             }
 
             while (head < tail) {
@@ -1884,14 +1959,56 @@
               const cx = curr % w;
               const cy = (curr - cx) / w;
 
-              if (cx > 0) { const n = curr - 1; if (!visited[n] && isOuterWhiteBg(n)) { visited[n] = 1; queue[tail++] = n; } }
-              if (cx < w - 1) { const n = curr + 1; if (!visited[n] && isOuterWhiteBg(n)) { visited[n] = 1; queue[tail++] = n; } }
-              if (cy > 0) { const n = curr - w; if (!visited[n] && isOuterWhiteBg(n)) { visited[n] = 1; queue[tail++] = n; } }
-              if (cy < h - 1) { const n = curr + w; if (!visited[n] && isOuterWhiteBg(n)) { visited[n] = 1; queue[tail++] = n; } }
+              if (cx > 0) { const n = curr - 1; if (!visited[n] && isHslBrightLowSat(data, n)) { visited[n] = 1; queue[tail++] = n; } }
+              if (cx < w - 1) { const n = curr + 1; if (!visited[n] && isHslBrightLowSat(data, n)) { visited[n] = 1; queue[tail++] = n; } }
+              if (cy > 0) { const n = curr - w; if (!visited[n] && isHslBrightLowSat(data, n)) { visited[n] = 1; queue[tail++] = n; } }
+              if (cy < h - 1) { const n = curr + w; if (!visited[n] && isHslBrightLowSat(data, n)) { visited[n] = 1; queue[tail++] = n; } }
             }
           }
 
-          // 只清除最外圍邊界連通的外圍白底，完全保留角色內部所有白色衣服／上衣區域
+          // 2. 精準清除被頭髮／臉頰完全包圍嘅封閉白色空隙（HSL L > 68%, S < 22%），不傷底部觸邊白色上衣
+          const compVisited = new Uint8Array(totalPixels);
+          for (let i = 0; i < totalPixels; i++) {
+            if (!compVisited[i] && data[i * 4 + 3] > 20 && isHslBrightLowSat(data, i)) {
+              let compHead = 0, compTail = 0;
+              compVisited[i] = 1;
+              queue[compTail++] = i;
+              let touchesEdge = false;
+
+              while (compHead < compTail) {
+                const curr = queue[compHead++];
+                const cx = curr % w;
+                const cy = (curr - cx) / w;
+                if (cx === 0 || cx === w - 1 || cy === 0 || cy === h - 1) {
+                  touchesEdge = true;
+                }
+                if (cx > 0) { const n = curr - 1; if (!compVisited[n] && data[n * 4 + 3] > 20 && isHslBrightLowSat(data, n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+                if (cx < w - 1) { const n = curr + 1; if (!compVisited[n] && data[n * 4 + 3] > 20 && isHslBrightLowSat(data, n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+                if (cy > 0) { const n = curr - w; if (!compVisited[n] && data[n * 4 + 3] > 20 && isHslBrightLowSat(data, n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+                if (cy < h - 1) { const n = curr + w; if (!compVisited[n] && data[n * 4 + 3] > 20 && isHslBrightLowSat(data, n)) { compVisited[n] = 1; queue[compTail++] = n; } }
+              }
+
+              if (!touchesEdge && compTail >= 3 && compTail < totalPixels * 0.08) {
+                for (let k = 0; k < compTail; k++) {
+                  const pxIdx = queue[k];
+                  transparentMask[pxIdx] = 1;
+                  data[pxIdx * 4 + 3] = 0;
+                }
+              }
+            }
+          }
+
+          // 3. 1px 邊緣收縮（erosion）吃掉白邊
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              if (!transparentMask[idx] && data[idx * 4 + 3] > 0) {
+                if (transparentMask[idx - 1] || transparentMask[idx + 1] || transparentMask[idx - w] || transparentMask[idx + w]) {
+                  data[idx * 4 + 3] = 0;
+                }
+              }
+            }
+          }
 
           ctx.putImageData(imgData, 0, 0);
 
