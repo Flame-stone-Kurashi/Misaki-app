@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content" />
   <meta name="color-scheme" content="dark" />
   <title>美咲 Misaki · 日系文字互動學習</title>
   <style>
@@ -19,6 +19,7 @@
       --blue: #3b82f6;
       --text-main: #f8fafc;
       --text-sub: #cbd5e1;
+      --dock-height: 58px;
     }
 
     * {
@@ -46,6 +47,7 @@
       margin: 0 auto;
       background-color: var(--bg-app);
       position: relative;
+      padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom, 0px));
     }
 
     .top-toolbar {
@@ -249,8 +251,8 @@
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      padding: 10px 10px 4px 10px;
-      gap: 8px;
+      padding: 8px 10px 10px 10px;
+      gap: 7px;
     }
 
     .vn-dialogue-box {
@@ -259,11 +261,11 @@
       border: 1.5px solid var(--vn-border);
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
       border-radius: 14px;
-      padding: 18px 13px 12px 13px;
-      margin-top: 8px;
+      padding: 15px 12px 10px 12px;
+      margin-top: 6px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
       cursor: pointer;
     }
 
@@ -296,10 +298,10 @@
     }
 
     .vn-text {
-      font-size: 14.5px;
-      line-height: 1.55;
+      font-size: 14px;
+      line-height: 1.48;
       color: #f8fafc;
-      min-height: 22px;
+      min-height: 20px;
     }
 
     .vn-cursor {
@@ -319,10 +321,10 @@
       background: rgba(9, 12, 20, 0.85);
       border: 1px solid rgba(251, 191, 36, 0.3);
       border-radius: 10px;
-      padding: 9px 10px;
+      padding: 8px 9px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       cursor: default;
     }
 
@@ -346,22 +348,22 @@
     .b-cn { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; }
 
     .jp-main {
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 700;
       color: #ffffff;
-      line-height: 1.38;
-    }
-
-    .jp-ro {
-      font-size: 13px;
-      color: #fcd34d;
       line-height: 1.35;
     }
 
-    .jp-cn {
+    .jp-ro {
       font-size: 12.5px;
+      color: #fcd34d;
+      line-height: 1.32;
+    }
+
+    .jp-cn {
+      font-size: 12px;
       color: #cbd5e1;
-      line-height: 1.4;
+      line-height: 1.38;
     }
 
     .voice-row {
@@ -373,8 +375,8 @@
 
     .v-btn {
       border-radius: 8px;
-      padding: 6px 4px;
-      font-size: 11.5px;
+      padding: 5px 4px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
@@ -393,8 +395,7 @@
     .vn-choices {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding-bottom: 6px;
+      gap: 5px;
     }
 
     .choice-item {
@@ -404,9 +405,9 @@
       border: 1px solid rgba(244, 114, 182, 0.32);
       border-left: 3px solid var(--pink);
       color: #f1f5f9;
-      padding: 8px 12px;
+      padding: 7px 11px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -425,15 +426,22 @@
       font-weight: 700;
     }
 
+    /* 固定貼底輸入欄：無需下移頁面即可直接看到，彈出鍵盤時貼住鍵盤上方 */
     .bottom-dock {
-      flex: 0 0 auto;
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 760px;
       background-color: #131826;
-      border-top: 1px solid rgba(255, 255, 255, 0.09);
-      padding: 8px 10px 12px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) 10px;
       display: flex;
       align-items: center;
       gap: 6px;
-      z-index: 20;
+      z-index: 40;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.45);
     }
 
     .mic-btn {
@@ -461,6 +469,16 @@
       color: #ffffff;
       font-size: 13.5px;
       outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .text-input::-webkit-search-decoration,
+    .text-input::-webkit-search-cancel-button,
+    .text-input::-webkit-search-results-button,
+    .text-input::-webkit-search-results-decoration {
+      -webkit-appearance: none;
+      display: none;
     }
 
     .text-input:focus {
@@ -744,30 +762,35 @@
           </div>
         </div>
 
-        <div class="vn-text" id="followupLineText" style="color:#e2e8f0;font-size:13.5px;"></div>
+        <div class="vn-text" id="followupLineText" style="color:#e2e8f0;font-size:13px;"></div>
       </section>
 
       <section class="vn-choices" id="choicesContainer"></section>
     </main>
-
-    <!-- 底部自由輸入欄 -->
-    <footer class="bottom-dock">
-      <button class="mic-btn" id="micBtn" type="button">🎙️ 講廣東話</button>
-      <input
-        class="text-input"
-        id="textInput"
-        type="text"
-        placeholder="或直接輸入廣東話／日文自由對話..."
-        autocomplete="off"
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-        enterkeyhint="send"
-        data-form-type="other"
-      />
-      <button class="send-btn" id="sendBtn" type="button">送出</button>
-    </footer>
   </div>
+
+  <!-- 底部固定自由輸入欄（使用 search 語義避免觸發瀏覽器密碼/信用卡/定位自動填入欄） -->
+  <footer class="bottom-dock" id="bottomDock" role="search">
+    <button class="mic-btn" id="micBtn" type="button">🎙️ 講廣東話</button>
+    <input
+      class="text-input"
+      id="textInput"
+      name="misaki_chat_query"
+      type="search"
+      role="searchbox"
+      inputmode="text"
+      placeholder="或直接輸入廣東話／日文自由對話..."
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="send"
+      data-lpignore="true"
+      data-1p-ignore="true"
+      data-form-type="other"
+    />
+    <button class="send-btn" id="sendBtn" type="button">送出</button>
+  </footer>
 
   <div class="toast" id="toast"></div>
 
@@ -867,7 +890,6 @@
         <button type="button" id="closeSettingsBtn" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
       </div>
 
-      <!-- 場景切換與素材管理（放返入齒輪設定頁） -->
       <div class="setting-card">
         <div style="font-size:13px;font-weight:700;color:#93c5fd;">🏞️ 場景與立繪素材管理</div>
         <div style="display:flex;gap:8px;">
@@ -876,7 +898,6 @@
         </div>
       </div>
 
-      <!-- 朗讀模式：雙語朗讀只限開啟 AI 聲時使用 -->
       <div class="setting-card">
         <div style="font-size:13px;font-weight:700;color:#fde68a;">🎯 朗讀模式</div>
         <select class="voice-select" id="aiScopeSelect">
@@ -950,6 +971,32 @@
     const setupBanner = document.getElementById('setupBanner');
     const emotionBadge = document.getElementById('emotionBadge');
 
+    // 鍵盤彈出時只將底部輸入欄貼住鍵盤上方，不推擠成個畫面上移
+    const bottomDock = document.getElementById('bottomDock');
+    const textInputEl = document.getElementById('textInput');
+    function syncDockWithViewport() {
+      if (!window.visualViewport) return;
+      const vv = window.visualViewport;
+      const keyboardHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      bottomDock.style.bottom = keyboardHeight > 0 ? `${keyboardHeight}px` : '0px';
+      if (keyboardHeight > 0 && document.activeElement === textInputEl) {
+        window.scrollTo(0, 0);
+      }
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncDockWithViewport);
+      window.visualViewport.addEventListener('scroll', syncDockWithViewport);
+    }
+    textInputEl.addEventListener('focus', () => {
+      requestAnimationFrame(() => {
+        window.scrollTo(0, 0);
+        syncDockWithViewport();
+      });
+    });
+    textInputEl.addEventListener('blur', () => {
+      bottomDock.style.bottom = '0px';
+    });
+
     const SPRITE_STORAGE_KEYS = {
       closed: 'vn_char_closed',
       open: 'vn_char_open',
@@ -1003,7 +1050,7 @@
       ctx.fillText('美咲立繪位置', 180, 255);
       ctx.font = '14px sans-serif';
       ctx.fillStyle = '#cbd5e1';
-      ctx.fillText('請按「🖼️ 管理素材／表情」載入', 180, 285);
+      ctx.fillText('請按「⚙️ → 管理素材／表情」載入', 180, 285);
       return c.toDataURL('image/png');
     }
 
@@ -1562,7 +1609,6 @@
 
     let autoReadEnabled = true;
     let useAiVoice = false;
-    // 'pure_jp'（廣東話純文字＋只讀日文） 或 'bilingual_ai'（雙語朗讀，僅限開啟 AI 聲）
     let aiScope = 'pure_jp';
     let fishApiKey = '';
     let fishModel = 's3-pro-free';
@@ -1589,7 +1635,6 @@
       selectedJpVoiceURI = localStorage.getItem('misaki_jp_voice') || '';
     } catch (e) {}
 
-    // 雙語朗讀僅限開啟 AI 聲時使用：若未開 AI 聲，自動回到純日文模式
     function enforceScopeRule() {
       if (!useAiVoice && aiScope === 'bilingual_ai') {
         aiScope = 'pure_jp';
@@ -1874,7 +1919,7 @@
         }
         const utter = new SpeechSynthesisUtterance(text);
         utter.rate = rate;
-        utter.pitch = 1.22;
+        utter.pitch = 1.12;
         if (langType === 'ja') {
           utter.lang = 'ja-JP';
           const v = allVoices.find(item => item.voiceURI === selectedJpVoiceURI);
@@ -1935,7 +1980,6 @@
       const sid = speechSessionId;
       enforceScopeRule();
 
-      // 雙語朗讀僅限開啟 AI 聲時使用；否則固定只讀日文
       if (useAiVoice && fishApiKey.trim() && aiScope === 'bilingual_ai') {
         const jpPromise = fetchFishSingle(data.japanese_demo, 0.85, sid).catch(() => null);
         setSpeakingUI('speaking', '講緊廣東話...');
@@ -1960,7 +2004,6 @@
         return;
       }
 
-      // 預設／純日文模式：廣東話純文字，只讀日文
       await speakWithAiSingle(data.japanese_demo, 'ja', 0.85, sid);
       if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
     }
@@ -1998,16 +2041,15 @@
       }
     });
 
-    const textInput = document.getElementById('textInput');
     document.getElementById('sendBtn').addEventListener('click', () => {
-      handlePlayerAction(textInput.value);
-      textInput.value = '';
+      handlePlayerAction(textInputEl.value);
+      textInputEl.value = '';
     });
-    textInput.addEventListener('keydown', (e) => {
+    textInputEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        handlePlayerAction(textInput.value);
-        textInput.value = '';
+        handlePlayerAction(textInputEl.value);
+        textInputEl.value = '';
       }
     });
 
@@ -2016,7 +2058,7 @@
     micBtn.addEventListener('click', () => {
       if (!SpeechRec || window.location.protocol === 'file:') {
         showToast('請直接用手機鍵盤語音輸入或打字～');
-        textInput.focus();
+        textInputEl.focus();
         return;
       }
       try {
