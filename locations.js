@@ -2,6 +2,116 @@
 // 場景、地點清單、劇情劇本與詞彙彈幕辭典（目前已收錄 10 個日本旅遊與生活場景，每個場景均配有專屬開場對白）
 
 window.MISAKI_VOCAB_DICT = {
+  '世界市集': {
+    speakText: 'ワールドバザール',
+    units: [
+      ['ワー', 'wā'], ['ル', 'ru'], ['ド', 'do'],
+      ['バ', 'ba'], ['ザー', 'zā'], ['ル', 'ru']
+    ],
+    desc: '世界市集（World Bazaar），東京迪士尼樂園入口處嘅復古玻璃拱頂商店街，兩旁有好多商店同餐廳。'
+  },
+  '城堡': {
+    speakText: 'お城',
+    units: [
+      ['お', 'o'], ['城', 'shiro'], ['（', ''],
+      ['お', 'o'], ['しろ', 'shiro'],
+      ['）', '']
+    ],
+    desc: '城堡（城＝しろ，前面加「お」更禮貌／親切），行過世界市集抬頭就見到。'
+  },
+  '玻璃拱頂': {
+    speakText: 'ガラス屋根',
+    units: [
+      ['ガ', 'ga'], ['ラ', 'ra'], ['ス', 'su'],
+      ['屋根', 'yane'], ['（', ''],
+      ['や', 'ya'], ['ね', 'ne'],
+      ['）', '']
+    ],
+    desc: '玻璃屋頂／玻璃拱頂（ガラス＝玻璃／Glass；屋根＝屋頂）。'
+  },
+  '遊樂設施': {
+    speakText: 'アトラクション',
+    units: [
+      ['ア', 'a'], ['ト', 'to'], ['ラ', 'ra'], ['ク', 'ku'], ['ショ', 'sho'], ['ン', 'n']
+    ],
+    desc: '遊樂設施／機動遊戲（Attraction），樂園內問排隊時間或位置時最常用。'
+  },
+  '藥妝店': {
+    speakText: 'ドラッグストア',
+    units: [
+      ['ド', 'do'], ['ラ', 'ra'], ['ッ', ''], ['グ', 'ggu'],
+      ['ス', 'su'], ['ト', 'to'], ['ア', 'a']
+    ],
+    desc: '日本藥妝店（Drugstore），售賣常備藥、眼藥水、護膚品、化妝品同零食日用品。'
+  },
+  '退稅': {
+    speakText: '免税手続き',
+    units: [
+      ['免税', 'menzei'],
+      ['手', 'te'], ['続', 'tsu'], ['き', 'ki'], ['（', ''],
+      ['め', 'me'], ['ん', 'n'], ['ぜ', 'ze'], ['い', 'i'],
+      ['て', 'te'], ['つ', 'tsu'], ['づ', 'zu'], ['き', 'ki'],
+      ['）', '']
+    ],
+    desc: '辦理免稅／退稅手續（手続き＝手續），結帳時出示護照正本即可。'
+  },
+  '導師': {
+    speakText: '先生',
+    units: [
+      ['先生', 'sensei'], ['（', ''],
+      ['せ', 'se'], ['ん', 'n'], ['せ', 'se'], ['い', 'i'],
+      ['）', '']
+    ],
+    desc: '老師／導師（Sensei），手作工坊或體驗課堂稱呼教導你嘅師傅或導師非常自然。'
+  },
+  '酒店': {
+    speakText: 'ホテル',
+    units: [
+      ['ホ', 'ho'], ['テ', 'te'], ['ル', 'ru']
+    ],
+    desc: '酒店／飯店（Hotel）。'
+  },
+  '前台': {
+    speakText: 'フロント',
+    units: [
+      ['フ', 'fu'], ['ロ', 'ro'], ['ン', 'n'], ['ト', 'to']
+    ],
+    desc: '酒店前台／接待處（Front desk），辦理入住、寄存行李或問房務都喺呢度。'
+  },
+  '行李': {
+    speakText: '荷物',
+    units: [
+      ['荷物', 'nimotsu'], ['（', ''],
+      ['に', 'ni'], ['も', 'mo'], ['つ', 'tsu'],
+      ['）', '']
+    ],
+    desc: '行李／物品（荷物＝にもつ），搭車、入住酒店寄存行李時必用。'
+  },
+  '串燒': {
+    speakText: '焼き鳥',
+    units: [
+      ['焼', 'ya'], ['き', 'ki'], ['鳥', 'tori'], ['（', ''],
+      ['や', 'ya'], ['き', 'ki'], ['と', 'to'], ['り', 'ri'],
+      ['）', '']
+    ],
+    desc: '日式烤雞肉串／串燒，分鹽燒（塩／shio）同醬燒（タレ／tare）。'
+  },
+  '收銀台': {
+    speakText: 'レジ',
+    units: [
+      ['レ', 're'], ['ジ', 'ji']
+    ],
+    desc: '收銀台／收銀機（Register 簡稱），便利店、藥妝店或商場結帳都叫 レジ。'
+  },
+  '埋單': {
+    speakText: 'お会計',
+    units: [
+      ['お', 'o'], ['会計', 'kaikei'], ['（', ''],
+      ['お', 'o'], ['か', 'ka'], ['い', 'i'], ['け', 'ke'], ['い', 'i'],
+      ['）', '']
+    ],
+    desc: '結帳／埋單（お会計＝おかいけい），餐廳或居酒屋食完想埋單時講。'
+  },
   '熱咖啡': {
     speakText: 'ホットコーヒー',
     units: [
@@ -334,6 +444,7 @@ window.MISAKI_LOCATIONS = [
         ['ど', 'do'], ['んな', 'nna'],
         ['一日', 'ichinichi'], ['だ', 'da'], ['った', 'tta'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「中目黑」＝ 中目黒（Nakameguro）；「熱咖啡」＝ ホットコーヒー（hotto kōhī）；「咖啡店」＝ カフェ（kafe）。',
       cantonese_meaning: '「今日過得點樣呀？」（今日＝今日；どんな＝點樣嘅；一日＝一日）',
       cantonese_followup: '你想喺中目黑邊行邊傾，去藥妝店掃貨退稅，定係去東京迪士尼世界市集？',
       choices: [
@@ -370,6 +481,7 @@ window.MISAKI_LOCATIONS = [
         ['のん', 'non'], ['び', 'bi'], ['り', 'ri'],
         ['し', 'shi'], ['て', 'te'], ['る', 'ru'], ['よ', 'yo'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「咖啡店」＝ カフェ（kafe）；「熱咖啡」＝ ホットコーヒー（hotto kōhī）；「焙茶蛋糕」＝ ほうじ茶ケーキ（hōjicha kēki）。',
       cantonese_meaning: '「今日喺咖啡店悠閒咁休息緊呀。」（のんびりする＝悠閒放鬆）',
       cantonese_followup: '喺咖啡店坐住，你想傾下便利店新出嘅焙茶蛋糕，定係去體驗和菓子手作？',
       choices: [
@@ -407,6 +519,7 @@ window.MISAKI_LOCATIONS = [
         ['乗', 'no'], ['り', 'ri'], ['場', 'ba'], ['は', 'wa'],
         ['ど', 'do'], ['こ', 'ko'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「車票」＝ 切符（kippu）；「巴士」＝ バス（basu）；「乘車處」＝ 乗り場（noriba）。',
       cantonese_meaning: '「請問機場利木津巴士嘅乘車處喺邊度呀？」（空港＝機場；乗り場＝乘車處）',
       cantonese_followup: '你而家想問埋去東京站嘅車票喺邊買，定係直接去酒店辦理入住？',
       choices: [
@@ -444,6 +557,7 @@ window.MISAKI_LOCATIONS = [
         ['東口', 'higashiguchi'], ['は', 'wa'],
         ['ど', 'do'], ['ち', 'chi'], ['ら', 'ra'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「池袋」＝ 池袋（Ikebukuro）；「東口」＝ 東口（higashiguchi）；「十字路口」＝ 交差点（kōsaten）。',
       cantonese_meaning: '「唔好意思，請問池袋站嘅東口喺邊個方向呀？」（東口＝東出口；どちら＝哪邊／禮貌問方向）',
       cantonese_followup: '喺池袋街頭，你想再問行過去要幾多分鐘，定係問十字路口點轉？',
       choices: [
@@ -481,6 +595,7 @@ window.MISAKI_LOCATIONS = [
         ['予約', 'yoyaku'], ['し', 'shi'], ['た', 'ta'],
         ['梁', 'Ryō'], ['で', 'de'], ['す', 'su'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「酒店」＝ ホテル（hoteru）；「前台」＝ フロント（furonto）；「行李」＝ 荷物（nimotsu）。',
       cantonese_meaning: '「唔該我想辦理入住。我係有預約嘅梁先生。」（チェックイン＝Check-in；予約した＝已預約的）',
       cantonese_followup: '喺酒店前台，你想問寄存行李、要求安靜非吸煙房，定係問 Wi-Fi 密碼？',
       choices: [
@@ -519,6 +634,7 @@ window.MISAKI_LOCATIONS = [
         ['盛り合わせ', 'moriawase'], ['を', 'o'],
         ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「居酒屋」＝ 居酒屋（izakaya）；「串燒」＝ 焼き鳥（yakitori）；「埋單」＝ お会計（okaikei）。',
       cantonese_meaning: '「請問有咩推介呀？唔該畀一份串燒拼盤我。」（おすすめ＝推介；盛り合わせ＝拼盤）',
       cantonese_followup: '喺居酒屋，你想再問邊款最受歡迎、講忌口走蔥，定係練習埋單？',
       choices: [
@@ -556,6 +672,7 @@ window.MISAKI_LOCATIONS = [
         ['Suica', 'Suica'], ['で', 'de'],
         ['払', 'hara'], ['い', 'i'], ['ま', 'ma'], ['す', 'su'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「便利店」＝ コンビニ（konbini）；「收銀台」＝ レジ（reji）；「膠袋」＝ レジ袋（rejibukuro）；「交通卡」＝ 交通系ICカード（kōtsūkei IC kādo）。',
       cantonese_meaning: '「唔使膠袋喇。我用 Suica（交通卡）畀錢。」（レジ袋＝膠袋；いりません＝不需要；払います＝支付）',
       cantonese_followup: '喺便利店，你想請店員幫個便當叮熱，定係再練埋用交通系 IC 卡付款？',
       choices: [
@@ -593,6 +710,7 @@ window.MISAKI_LOCATIONS = [
         ['手続き', 'tetsuzuki'], ['を', 'o'],
         ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「藥妝店」＝ ドラッグストア（doraggusutoa）；「眼藥水」＝ 目薬（megusuri）；「護照」＝ パスポート（pasupōto）；「退稅」＝ 免税手続き（menzei tetsuzuki）。',
       cantonese_meaning: '「唔好意思，唔該幫我辦理免稅手續。」（免税＝免稅；手続き＝手續）',
       cantonese_followup: '喺藥妝店，你想問眼藥水放喺邊個貨架，定係問呢款商品仲有冇存貨？',
       choices: [
@@ -632,6 +750,7 @@ window.MISAKI_LOCATIONS = [
         ['待ち時間', 'machijikan'], ['は', 'wa'],
         ['何分', 'nanpun'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「世界市集」＝ ワールドバザール（wārudo bazāru）；「玻璃拱頂」＝ ガラス屋根（garasu yane）；「城堡」＝ お城（oshiro）；「遊樂設施」＝ アトラクション（atorakushon）；「排隊時間」＝ 待ち時間（machijikan）。',
       cantonese_meaning: '「唔好意思，請問而家呢個遊樂設施嘅排隊時間係幾多分鐘呀？」（アトラクション＝遊樂設施；待ち時間＝排隊時間）',
       cantonese_followup: '喺世界市集呢度，你想問今日花車巡遊幾點開始，定係請工作人員幫我哋影合照？',
       choices: [
@@ -671,6 +790,7 @@ window.MISAKI_LOCATIONS = [
         ['教', 'oshi'], ['え', 'e'], ['て', 'te'],
         ['い', 'i'], ['た', 'ta'], ['だ', 'da'], ['け', 'ke'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「和菓子」＝ 和菓子（wagashi）；「手作體驗」＝ 手作り体験（tedzukuri taiken）；「導師」＝ 先生（sensei）；「下一步」＝ 次の手順（tsugi no tejun）。',
       cantonese_meaning: '「唔好意思，可唔可以再教多我一次下一步嘅做法呀？」（手順＝步驟；教えていただけますか＝可以教我嗎）',
       cantonese_followup: '喺和菓子工坊，你想讚嘆整好嘅成品好靚，定係向導師道謝並問可唔可以影相？',
       choices: [
@@ -695,6 +815,7 @@ window.MISAKI_EPISODES = [
         ['散歩', 'sanpo'], ['し', 'shi'], ['な', 'na'], ['が', 'ga'], ['ら', 'ra'],
         ['話', 'hana'], ['そう', 'sō'], ['よ', 'yo'], ['！', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「世界市集」＝ ワールドバザール（wārudo bazāru）；「玻璃拱頂」＝ ガラス屋根（garasu yane）；「城堡」＝ お城（oshiro）；「遊樂設施」＝ アトラクション（atorakushon）；「排隊時間」＝ 待ち時間（machijikan）。',
       cantonese_meaning: '「一齊散下步邊行邊傾啦！」（散歩＝散步；〜ながら＝一邊〜一邊〜）',
       cantonese_followup: '你想去藥妝店掃貨退稅，定係去東京迪士尼世界市集行下？',
       choices: [
@@ -718,6 +839,7 @@ window.MISAKI_EPISODES = [
         ['手続き', 'tetsuzuki'], ['を', 'o'],
         ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「藥妝店」＝ ドラッグストア（doraggusutoa）；「眼藥水」＝ 目薬（megusuri）；「護照」＝ パスポート（pasupōto）；「退稅」＝ 免税手続き（menzei tetsuzuki）。',
       cantonese_meaning: '「唔好意思，唔該幫我辦理免稅手續。」（免税＝免稅；手続き＝手續）',
       cantonese_followup: '記得準備定護照正本畀店員掃描！想唔想順便練埋問眼藥水喺邊個貨架？',
       choices: [
@@ -740,6 +862,7 @@ window.MISAKI_EPISODES = [
         ['売り場', 'uriba'], ['は', 'wa'],
         ['ど', 'do'], ['こ', 'ko'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「藥妝店」＝ ドラッグストア（doraggusutoa）；「眼藥水」＝ 目薬（megusuri）；「護照」＝ パスポート（pasupōto）；「退稅」＝ 免税手続き（menzei tetsuzuki）。',
       cantonese_meaning: '「唔好意思，請問眼藥水嘅專櫃／貨架喺邊度呀？」（目薬＝眼藥水；売り場＝售賣區）',
       cantonese_followup: '將「目薬」換成「日焼け止め（防曬）」或者「マスク（口罩）」都一樣啱用！',
       choices: [
@@ -763,6 +886,7 @@ window.MISAKI_EPISODES = [
         ['よ', 'yo'], ['ろ', 'ro'], ['し', 'shi'], ['く', 'ku'],
         ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「世界市集」＝ ワールドバザール（wārudo bazāru）；「玻璃拱頂」＝ ガラス屋根（garasu yane）；「城堡」＝ お城（oshiro）；「遊樂設施」＝ アトラクション（atorakushon）；「排隊時間」＝ 待ち時間（machijikan）。',
       cantonese_meaning: '「好，呢本係我嘅護照。麻煩晒你。」（パスポート＝護照）',
       cantonese_followup: '買完藥妝戰利品，聽日不如一齊去東京迪士尼樂園玩成日！',
       choices: [
@@ -786,6 +910,7 @@ window.MISAKI_EPISODES = [
         ['在庫', 'zaiko'], ['は', 'wa'],
         ['あ', 'a'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「世界市集」＝ ワールドバザール（wārudo bazāru）；「玻璃拱頂」＝ ガラス屋根（garasu yane）；「城堡」＝ お城（oshiro）；「遊樂設施」＝ アトラクション（atorakushon）；「排隊時間」＝ 待ち時間（machijikan）。',
       cantonese_meaning: '「唔好意思，請問呢款仲有冇新嘅存貨呀？」（在庫＝存貨／庫存）',
       cantonese_followup: '學識「在庫（zaiko）」，以後幫家人朋友掃貨就唔怕買唔齊！',
       choices: [
@@ -811,6 +936,7 @@ window.MISAKI_EPISODES = [
         ['待ち時間', 'machijikan'], ['は', 'wa'],
         ['何分', 'nanpun'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「世界市集」＝ ワールドバザール（wārudo bazāru）；「玻璃拱頂」＝ ガラス屋根（garasu yane）；「城堡」＝ お城（oshiro）；「遊樂設施」＝ アトラクション（atorakushon）；「排隊時間」＝ 待ち時間（machijikan）。',
       cantonese_meaning: '「唔好意思，請問而家呢個遊樂設施嘅排隊時間係幾多分鐘呀？」（アトラクション＝遊樂設施；待ち時間＝排隊時間）',
       cantonese_followup: '世界市集兩邊仲有好多精品店同氣球，想唔想再問埋巡遊表演幾點開始？',
       choices: [
@@ -834,6 +960,7 @@ window.MISAKI_EPISODES = [
         ['何時', 'nanji'], ['か', 'ka'], ['ら', 'ra'],
         ['入', 'hai'], ['れ', 're'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「世界市集」＝ ワールドバザール（wārudo bazāru）；「玻璃拱頂」＝ ガラス屋根（garasu yane）；「城堡」＝ お城（oshiro）；「遊樂設施」＝ アトラクション（atorakushon）；「排隊時間」＝ 待ち時間（machijikan）。',
       cantonese_meaning: '「請問門票喺邊度買呀？幾點開始可以入場呀？」（チケット＝門票；入れますか＝可以進入嗎）',
       cantonese_followup: '日本主題樂園通常提早開閘，早啲到世界市集影相最靚！',
       choices: [
@@ -856,6 +983,7 @@ window.MISAKI_EPISODES = [
         ['何時', 'nanji'], ['か', 'ka'], ['ら', 'ra'],
         ['始', 'haji'], ['ま', 'ma'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「世界市集」＝ ワールドバザール（wārudo bazāru）；「玻璃拱頂」＝ ガラス屋根（garasu yane）；「城堡」＝ お城（oshiro）；「遊樂設施」＝ アトラクション（atorakushon）；「排隊時間」＝ 待ち時間（machijikan）。',
       cantonese_meaning: '「請問今日嘅巡遊表演幾點開始呀？」（パレード＝巡遊；始まります＝開始）',
       cantonese_followup: '睇完巡遊影埋靚相，下午仲可以去體驗日式手作工坊！',
       choices: [
@@ -878,6 +1006,7 @@ window.MISAKI_EPISODES = [
         ['撮', 'to'], ['って', 'tte'],
         ['も', 'mo'], ['ら', 'ra'], ['え', 'e'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「世界市集」＝ ワールドバザール（wārudo bazāru）；「玻璃拱頂」＝ ガラス屋根（garasu yane）；「城堡」＝ お城（oshiro）；「遊樂設施」＝ アトラクション（atorakushon）；「排隊時間」＝ 待ち時間（machijikan）。',
       cantonese_meaning: '「唔好意思，可唔可以幫我哋影張相呀？」（写真を撮る＝影相）',
       cantonese_followup: '日本樂園工作人員影相超有儀式感，仲會幫你嗌口號！',
       choices: [
@@ -903,6 +1032,7 @@ window.MISAKI_EPISODES = [
         ['教', 'oshi'], ['え', 'e'], ['て', 'te'],
         ['い', 'i'], ['た', 'ta'], ['だ', 'da'], ['け', 'ke'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「和菓子」＝ 和菓子（wagashi）；「手作體驗」＝ 手作り体験（tedzukuri taiken）；「導師」＝ 先生（sensei）；「下一步」＝ 次の手順（tsugi no tejun）。',
       cantonese_meaning: '「唔好意思，可唔可以再教多我一次下一步嘅做法呀？」（手順＝步驟；教えていただけますか＝可以教我嗎）',
       cantonese_followup: '用「教えていただけますか」向師傅請教非常敬重有禮，師傅一定會好開心細心教你！',
       choices: [
@@ -925,6 +1055,7 @@ window.MISAKI_EPISODES = [
         ['合', 'a'], ['って', 'tte'],
         ['い', 'i'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「和菓子」＝ 和菓子（wagashi）；「手作體驗」＝ 手作り体験（tedzukuri taiken）；「導師」＝ 先生（sensei）；「下一步」＝ 次の手順（tsugi no tejun）。',
       cantonese_meaning: '「請問好似咁樣整啱唔啱呀？」（こんな感じ＝這種感覺／這樣子；合っていますか＝對嗎）',
       cantonese_followup: '呢句「合っていますか？」無論學整手作、填表格定確認地址都超級萬用！',
       choices: [
@@ -948,6 +1079,7 @@ window.MISAKI_EPISODES = [
         ['で', 'de'], ['き', 'ki'], ['た', 'ta'], ['！', ''],
         ['楽', 'tano'], ['し', 'shi'], ['い', 'i'], ['ね', 'ne'], ['！', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「和菓子」＝ 和菓子（wagashi）；「手作體驗」＝ 手作り体験（tedzukuri taiken）；「導師」＝ 先生（sensei）；「下一步」＝ 次の手順（tsugi no tejun）。',
       cantonese_meaning: '「哇，整得好靚呀！好好玩呢！」（綺麗にできた＝做得好漂亮；楽しい＝開心／好玩）',
       cantonese_followup: '臨走前記得向師傅講聲多謝同影張合照留念！',
       choices: [
@@ -974,6 +1106,7 @@ window.MISAKI_EPISODES = [
         ['撮', 'to'], ['って', 'tte'], ['も', 'mo'],
         ['い', 'i'], ['い', 'i'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「世界市集」＝ ワールドバザール（wārudo bazāru）；「玻璃拱頂」＝ ガラス屋根（garasu yane）；「城堡」＝ お城（oshiro）；「遊樂設施」＝ アトラクション（atorakushon）；「排隊時間」＝ 待ち時間（machijikan）。',
       cantonese_meaning: '「多謝你咁細心教我哋。請問可唔可以影張相呀？」（丁寧に＝細心／禮貌地；〜てもいいですか＝可以〜嗎）',
       cantonese_followup: '已經集齊 10 個精彩日本場景喇！你今日表現好犀利呀！',
       choices: [
@@ -996,6 +1129,7 @@ window.MISAKI_EPISODES = [
         ['東口', 'higashiguchi'], ['は', 'wa'],
         ['ど', 'do'], ['ち', 'chi'], ['ら', 'ra'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「池袋」＝ 池袋（Ikebukuro）；「東口」＝ 東口（higashiguchi）；「十字路口」＝ 交差点（kōsaten）。',
       cantonese_meaning: '「唔好意思，請問池袋站嘅東口喺邊個方向呀？」（東口＝東出口；どちら＝哪邊／禮貌問方向）',
       cantonese_followup: '用「どちら」代替「どこ」問方向會更加斯文得體！想再練埋問行幾耐定係問地標方向？',
       choices: [
@@ -1018,6 +1152,7 @@ window.MISAKI_EPISODES = [
         ['何分', 'nanpun'], ['ぐ', 'gu'], ['ら', 'ra'], ['い', 'i'],
         ['か', 'ka'], ['か', 'ka'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「池袋」＝ 池袋（Ikebukuro）；「東口」＝ 東口（higashiguchi）；「十字路口」＝ 交差点（kōsaten）。',
       cantonese_meaning: '「由呢度行過去大概要幾多分鐘呀？」（歩いて＝步行；何分ぐらい＝大約幾分鐘）',
       cantonese_followup: '如果對方答「五分ぐらいです（大約五分鐘）」，即係好近好快到喇！',
       choices: [
@@ -1041,6 +1176,7 @@ window.MISAKI_EPISODES = [
         ['曲', 'ma'], ['が', 'ga'], ['れ', 're'], ['ば', 'ba'],
         ['い', 'i'], ['い', 'i'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「藥妝店」＝ ドラッグストア（doraggusutoa）；「眼藥水」＝ 目薬（megusuri）；「護照」＝ パスポート（pasupōto）；「退稅」＝ 免税手続き（menzei tetsuzuki）。',
       cantonese_meaning: '「係咪喺下一個十字路口轉右就到呀？」（交差点＝十字路口；右に曲がる＝向右轉）',
       cantonese_followup: '轉左就將「右（migi）」換成「左（hidari）」，直行就係「まっすぐ（massugu）」！',
       choices: [
@@ -1063,6 +1199,7 @@ window.MISAKI_EPISODES = [
         ['予約', 'yoyaku'], ['し', 'shi'], ['た', 'ta'],
         ['梁', 'Ryō'], ['で', 'de'], ['す', 'su'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「酒店」＝ ホテル（hoteru）；「前台」＝ フロント（furonto）；「行李」＝ 荷物（nimotsu）。',
       cantonese_meaning: '「唔該我想辦理入住。我係有預約嘅梁先生。」（チェックイン＝Check-in；予約した＝已預約的）',
       cantonese_followup: '辦入住時仲可以順便練習寄存行李，或者要求遠離電梯嘅安靜房間！',
       choices: [
@@ -1086,6 +1223,7 @@ window.MISAKI_EPISODES = [
         ['預', 'azu'], ['か', 'ka'], ['って', 'tte'],
         ['も', 'mo'], ['ら', 'ra'], ['え', 'e'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「酒店」＝ ホテル（hoteru）；「前台」＝ フロント（furonto）；「行李」＝ 荷物（nimotsu）。',
       cantonese_meaning: '「雖然未到入住時間，可唔可以幫我寄存行李呀？」（荷物＝行李；預かってもらえますか＝可以幫我保管嗎）',
       cantonese_followup: '日本酒店一般都會畀一張行李牌你，返嚟拎房時交返張牌就得。',
       choices: [
@@ -1110,6 +1248,7 @@ window.MISAKI_EPISODES = [
         ['禁煙', 'kin’en'], ['ルー', 'rū'], ['ム', 'mu'],
         ['が', 'ga'], ['い', 'i'], ['い', 'i'], ['で', 'de'], ['す', 'su'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「酒店」＝ ホテル（hoteru）；「前台」＝ フロント（furonto）；「行李」＝ 荷物（nimotsu）。',
       cantonese_meaning: '「我希望要遠離電梯、安靜嘅非吸煙房間。」（離れた＝遠離的；禁煙ルーム＝非吸煙房）',
       cantonese_followup: '如果同小朋友一齊住，仲可以加句「子供用の歯ブラシはありますか？（有冇小童牙刷？）」！',
       choices: [
@@ -1132,6 +1271,7 @@ window.MISAKI_EPISODES = [
         ['パ', 'pa'], ['ス', 'su'], ['ワー', 'wā'], ['ド', 'do'],
         ['は', 'wa'], ['何', 'nan'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「酒店」＝ ホテル（hoteru）；「前台」＝ フロント（furonto）；「行李」＝ 荷物（nimotsu）。',
       cantonese_meaning: '「請問房間嘅 Wi-Fi 密碼係咩呀？」（部屋＝房間；パスワード＝Password）',
       cantonese_followup: '搞掂晒酒店手續，肚餓未呀？不如一齊去居酒屋搵好嘢食！',
       choices: [
@@ -1155,6 +1295,7 @@ window.MISAKI_EPISODES = [
         ['盛り合わせ', 'moriawase'], ['を', 'o'],
         ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「居酒屋」＝ 居酒屋（izakaya）；「串燒」＝ 焼き鳥（yakitori）；「埋單」＝ お会計（okaikei）。',
       cantonese_meaning: '「請問有咩推介呀？唔該畀一份串燒拼盤我。」（おすすめ＝推介；盛り合わせ＝拼盤）',
       cantonese_followup: '第一次入居酒屋唔知點揀，叫「焼き鳥の盛り合わせ」就最穩陣！',
       choices: [
@@ -1176,6 +1317,7 @@ window.MISAKI_EPISODES = [
         ['一番', 'ichiban'], ['人気', 'ninki'], ['は', 'wa'],
         ['ど', 'do'], ['れ', 're'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「居酒屋」＝ 居酒屋（izakaya）；「串燒」＝ 焼き鳥（yakitori）；「埋單」＝ お会計（okaikei）。',
       cantonese_meaning: '「請問呢間店最受歡迎（第一人氣）係邊款呀？」（一番人気＝最受歡迎；どれ＝哪一個）',
       cantonese_followup: '呢句無論喺居酒屋、拉麵店定甜品鋪都一樣啱用！',
       choices: [
@@ -1197,6 +1339,7 @@ window.MISAKI_EPISODES = [
         ['ネ', 'ne'], ['ギ', 'gi'], ['抜', 'nu'], ['き', 'ki'], ['で', 'de'],
         ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「酒店」＝ ホテル（hoteru）；「前台」＝ フロント（furonto）；「行李」＝ 荷物（nimotsu）。',
       cantonese_meaning: '「唔好意思，唔該幫我走蔥（不加蔥）。」（ネギ抜き＝不加蔥）',
       cantonese_followup: '想唔辣就可以講「辛くないのでお願いします（唔該要唔辣嘅）」！',
       choices: [
@@ -1218,6 +1361,7 @@ window.MISAKI_EPISODES = [
         ['お', 'o'], ['会計', 'kaikei'], ['を', 'o'],
         ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「酒店」＝ ホテル（hoteru）；「前台」＝ フロント（furonto）；「行李」＝ 荷物（nimotsu）。',
       cantonese_meaning: '「唔好意思，唔該埋單。」（お会計＝結帳／埋單）',
       cantonese_followup: '有時店員會遞個牌仔畀你行去收銀處埋單，有時就喺座位直接收款。',
       choices: [
@@ -1240,6 +1384,7 @@ window.MISAKI_EPISODES = [
         ['Suica', 'Suica'], ['で', 'de'],
         ['払', 'hara'], ['い', 'i'], ['ま', 'ma'], ['す', 'su'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「便利店」＝ コンビニ（konbini）；「收銀台」＝ レジ（reji）；「膠袋」＝ レジ袋（rejibukuro）；「交通卡」＝ 交通系ICカード（kōtsūkei IC kādo）。',
       cantonese_meaning: '「唔使膠袋喇。我用 Suica（交通卡）畀錢。」（レジ袋＝膠袋；いりません＝不需要；払います＝支付）',
       cantonese_followup: '日本便利店收銀機旁邊通常有個讀卡器，講完「Suicaで」再自己喺螢幕揀交通系IC拍卡就得！',
       choices: [
@@ -1262,6 +1407,7 @@ window.MISAKI_EPISODES = [
         ['あ', 'a'], ['り', 'ri'], ['が', 'ga'], ['と', 'to'], ['う', 'u'],
         ['ご', 'go'], ['ざ', 'za'], ['い', 'i'], ['ま', 'ma'], ['す', 'su'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「便利店」＝ コンビニ（konbini）；「收銀台」＝ レジ（reji）；「膠袋」＝ レジ袋（rejibukuro）；「交通卡」＝ 交通系ICカード（kōtsūkei IC kādo）。',
       cantonese_meaning: '「唔緊要，唔使喇，多謝。」（大丈夫です＝唔使客氣／沒問題）',
       cantonese_followup: '如果想買個大膠袋裝嘢，就講「大きい袋を一枚ください（唔該畀一個大袋我）」！',
       choices: [
@@ -1282,6 +1428,7 @@ window.MISAKI_EPISODES = [
         ['交通系', 'kōtsūkei'], ['IC', 'IC'], ['カー', 'kā'], ['ド', 'do'],
         ['で', 'de'], ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「酒店」＝ ホテル（hoteru）；「前台」＝ フロント（furonto）；「行李」＝ 荷物（nimotsu）。',
       cantonese_meaning: '「唔該用交通系 IC 卡付款。」（交通系ICカード＝交通電子卡）',
       cantonese_followup: '學識呢句，去到關西（ICOCA）定東京（Suica）都通用，唔怕講錯卡名！',
       choices: [
@@ -1304,6 +1451,7 @@ window.MISAKI_EPISODES = [
         ['乗', 'no'], ['り', 'ri'], ['場', 'ba'], ['は', 'wa'],
         ['ど', 'do'], ['こ', 'ko'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「酒店」＝ ホテル（hoteru）；「前台」＝ フロント（furonto）；「行李」＝ 荷物（nimotsu）。',
       cantonese_meaning: '「請問機場利木津巴士嘅乘車處喺邊度呀？」（空港＝機場；乗り場＝乘車處）',
       cantonese_followup: '你平時去東京落機之後，鍾意搭 Skyliner、N’EX 定係利木津巴士出市區？',
       choices: [
@@ -1324,6 +1472,7 @@ window.MISAKI_EPISODES = [
         ['切符', 'kippu'], ['を', 'o'],
         ['二枚', 'nimai'], ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「酒店」＝ ホテル（hoteru）；「前台」＝ フロント（furonto）；「行李」＝ 荷物（nimotsu）。',
       cantonese_meaning: '「唔該畀兩張去東京站嘅車票我。」（切符＝車票；二枚＝兩張）',
       cantonese_followup: '學識呢句，以後喺機場櫃台買飛就唔使怕雞同鴨講喇！',
       choices: [
@@ -1345,6 +1494,7 @@ window.MISAKI_EPISODES = [
         ['のん', 'non'], ['び', 'bi'], ['り', 'ri'],
         ['し', 'shi'], ['て', 'te'], ['る', 'ru'], ['よ', 'yo'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「和菓子」＝ 和菓子（wagashi）；「手作體驗」＝ 手作り体験（tedzukuri taiken）；「導師」＝ 先生（sensei）；「下一步」＝ 次の手順（tsugi no tejun）。',
       cantonese_meaning: '「今日喺咖啡店悠閒咁休息緊呀。」（のんびりする＝悠閒放鬆）',
       cantonese_followup: '你平時放假鍾意留喺屋企抖下，定係鍾意周圍搵咖啡店坐？',
       choices: [
@@ -1366,6 +1516,7 @@ window.MISAKI_EPISODES = [
         ['仕事帰り', 'shigoto-gaeri'], ['に', 'ni'],
         ['買', 'ka'], ['い', 'i'], ['た', 'ta'], ['い', 'i'], ['な', 'na'], ['！', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「藥妝店」＝ ドラッグストア（doraggusutoa）；「眼藥水」＝ 目薬（megusuri）；「護照」＝ パスポート（pasupōto）；「退稅」＝ 免税手続き（menzei tetsuzuki）。',
       cantonese_meaning: '「好想放工順路買便利店新出嘅蛋糕呀！」（新作＝新品；仕事帰り＝放工回家路上）',
       cantonese_followup: '如果香港便利店出呢類限定甜品，你會唔會即刻落街買嚟試？',
       choices: [
@@ -1386,6 +1537,7 @@ window.MISAKI_EPISODES = [
         ['本当', 'hontō'], ['に', 'ni'],
         ['怒', 'oko'], ['った', 'tta'], ['よ', 'yo'], ['！', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「世界市集」＝ ワールドバザール（wārudo bazāru）；「玻璃拱頂」＝ ガラス屋根（garasu yane）；「城堡」＝ お城（oshiro）；「遊樂設施」＝ アトラクション（atorakushon）；「排隊時間」＝ 待ち時間（machijikan）。',
       cantonese_meaning: '「真是的，我真係嬲㗎喇！」（本当に＝真的；怒った＝生氣了）',
       cantonese_followup: '講笑啫～你平時同朋友開玩笑嘅時候會唔會咁樣激對方？',
       choices: [
@@ -1407,6 +1559,7 @@ window.MISAKI_EPISODES = [
         ['び', 'bi'], ['っく', 'kku'], ['り', 'ri'],
         ['し', 'shi'], ['た', 'ta'], ['！', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「酒店」＝ ホテル（hoteru）；「前台」＝ フロント（furonto）；「行李」＝ 荷物（nimotsu）。',
       cantonese_meaning: '「吓，真係㗎？嚇親我一跳呀！」（びっくりした＝嚇一跳／好驚訝）',
       cantonese_followup: '呢句「びっくりした」喺日本日常對話超級常用，你試下跟住讀一次？',
       choices: [
@@ -1427,6 +1580,7 @@ window.MISAKI_EPISODES = [
         ['どう', 'dō'], ['や', 'ya'], ['って', 'tte'],
         ['行', 'i'], ['き', 'ki'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「池袋」＝ 池袋（Ikebukuro）；「東口」＝ 東口（higashiguchi）；「十字路口」＝ 交差点（kōsaten）。',
       cantonese_meaning: '「請問去車站要點樣行呀？」（駅＝車站；どうやって＝點樣）',
       cantonese_followup: '你之前去東京或者大阪自由行，有冇試過喺大站入面蕩失路？',
       choices: [
@@ -1447,6 +1601,7 @@ window.MISAKI_EPISODES = [
         ['一', 'hito'], ['つ', 'tsu'],
         ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「和菓子」＝ 和菓子（wagashi）；「手作體驗」＝ 手作り体験（tedzukuri taiken）；「導師」＝ 先生（sensei）；「下一步」＝ 次の手順（tsugi no tejun）。',
       cantonese_meaning: '「唔該畀一碗白飯我。」（一つ＝一個／一份；ください＝請給我）',
       cantonese_followup: '你平時去日本旅行，最鍾意食拉麵定係燒肉多啲呀？',
       choices: [
@@ -1467,6 +1622,7 @@ window.MISAKI_EPISODES = [
         ['温', 'atata'], ['め', 'me'], ['て', 'te'],
         ['も', 'mo'], ['ら', 'ra'], ['え', 'e'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
+      cantonese_vocab_lesson: '【事物日文教學】「藥妝店」＝ ドラッグストア（doraggusutoa）；「眼藥水」＝ 目薬（megusuri）；「護照」＝ パスポート（pasupōto）；「退稅」＝ 免税手続き（menzei tetsuzuki）。',
       cantonese_meaning: '「可唔可以幫我叮熱佢呀？」（温める＝加熱；もらえますか＝可以幫我做嗎）',
       cantonese_followup: '你去日本便利店夜晚宵夜最愛買邊款炸雞或者飯糰？',
       choices: [
