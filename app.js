@@ -671,20 +671,20 @@
     const finalThreeOpts = [];
     candidateOpts.concat(fallbackThree).forEach(opt => {
       const key = `${opt.label}|${opt.prompt}`;
-      if (!seenKeys.has(key) && finalThreeOpts.length < 3) {
+      if (!seenKeys.has(key) && finalThreeOpts.length < 4) {
         seenKeys.add(key);
         finalThreeOpts.push(opt);
       }
     });
 
-    finalThreeOpts.forEach(opt => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'choice-item';
-      btn.innerHTML = `<span>▶ ${opt.label}</span><span class="choice-arrow">選擇</span>`;
-      btn.addEventListener('click', () => handlePlayerAction(opt.prompt));
-      choicesContainer.appendChild(btn);
-    });
+    currentDialogueOptions = finalThreeOpts;
+
+    const sayBtn = document.createElement('button');
+    sayBtn.type = 'button';
+    sayBtn.className = 'choice-item';
+    sayBtn.innerHTML = `<span>▶ 💬 我想說...</span><span class="choice-arrow">對白清單</span>`;
+    sayBtn.addEventListener('click', () => openDialoguePickerDanmaku());
+    choicesContainer.appendChild(sayBtn);
 
     clearInterval(typingTimer);
     isTyping = true;
@@ -709,6 +709,39 @@
       playFullTurn(data);
     }
   }
+
+  let currentDialogueOptions = [];
+  const dialoguePickerBackdrop = document.getElementById('dialoguePickerBackdrop');
+  const dialoguePickerList = document.getElementById('dialoguePickerList');
+
+  function openDialoguePickerDanmaku() {
+    dialoguePickerList.innerHTML = '';
+    currentDialogueOptions.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'scene-option-btn';
+      btn.style.borderColor = 'rgba(244, 114, 182, 0.42)';
+      btn.innerHTML = `
+        <div style="padding-right:8px;">${opt.label}</div>
+        <span class="scene-option-badge" style="background:rgba(244,114,182,0.2);color:#fbcfe8;">選擇 ▶</span>
+      `;
+      btn.addEventListener('click', () => {
+        dialoguePickerBackdrop.classList.remove('open');
+        handlePlayerAction(opt.prompt);
+      });
+      dialoguePickerList.appendChild(btn);
+    });
+    dialoguePickerBackdrop.classList.add('open');
+  }
+
+  document.getElementById('closeDialoguePickerBtn').addEventListener('click', () => {
+    dialoguePickerBackdrop.classList.remove('open');
+  });
+  dialoguePickerBackdrop.addEventListener('click', (e) => {
+    if (e.target === dialoguePickerBackdrop) {
+      dialoguePickerBackdrop.classList.remove('open');
+    }
+  });
 
   const scenePickerBackdrop = document.getElementById('scenePickerBackdrop');
   const scenePickerList = document.getElementById('scenePickerList');
