@@ -218,17 +218,17 @@
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
-    BUILTIN_BG_PATHS[loc.scene] = `./assets/bg_${loc.scene}.jpg`;
+    BUILTIN_BG_PATHS[loc.scene] = `./bg_${loc.scene}.jpg`;
   });
 
   const BUILTIN_SPRITE_PATHS = {
-    closed: './assets/char_closed.png',
-    open: './assets/char_open.png',
-    happy: './assets/char_happy.png',
-    sad: './assets/char_sad.png',
-    angry: './assets/char_angry.png',
-    expectant: './assets/char_expectant.png',
-    surprised: './assets/char_surprised.png'
+    closed: './char_closed.png',
+    open: './char_open.png',
+    happy: './char_happy.png',
+    sad: './char_sad.png',
+    angry: './char_angry.png',
+    expectant: './char_expectant.png',
+    surprised: './char_surprised.png'
   };
 
   function probeBuiltinAssets() {
@@ -239,7 +239,6 @@
           if (!bgDataMap[loc.scene]) {
             bgDataMap[loc.scene] = BUILTIN_BG_PATHS[loc.scene];
             renderLayers();
-  probeBuiltinAssets();
           }
         };
         testImg.src = BUILTIN_BG_PATHS[loc.scene];
