@@ -508,7 +508,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '我哋而家喺成田機場入境與交通櫃台！剛落機要買車票去市區，或者問巴士乘車處喺邊，可以咁樣講：',
+      cantonese_chat: '又嚟到機場入境與交通櫃台演練喇！無論係問巴士乘車處、買去市區嘅車票，定係確認 JR 路線，我哋隨時都可以喺呢度練一次：',
       japanese_demo: '空港リムジンバスの乗り場はどこですか？',
       romaji: 'Kūkō rimujin basu no noriba wa doko desu ka?',
       kana_units: [
@@ -582,7 +582,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'happy',
-      cantonese_chat: '我哋而家喺酒店大堂前台！準備辦理入住、寄存行李或者要求安靜房間時，可以咁樣講：',
+      cantonese_chat: '又嚟到酒店大堂前台演練喇！無論係辦理入住、寄存行李，定係想要求遠離電梯嘅安靜房間，我哋隨時都可以喺度練一次：',
       japanese_demo: 'チェックインをお願いします。予約した梁です。',
       romaji: 'Chekkuin o onegai shimasu. Yoyaku shita Ryō desu.',
       kana_units: [
@@ -806,7 +806,7 @@ window.MISAKI_LOCATIONS = [
       { label: '👛 唔見咗銀包，去警崗（交番）報告遺失物', prompt: '求助遺失銀包' },
       { label: '💊 唔舒服想買感冒藥／止痛藥，問藥房喺邊', prompt: '求助尋找藥房' },
       { label: '📱 手機無電又連唔到網，借充電器或問 Wi-Fi', prompt: '求助手機充電' },
-      { label: '🛫 旅程尾聲，準備出發去成田機場離境', prompt: '前往機場離境道別' }
+      { label: '🛫 旅程尾聲，準備出發去成田機場離境', prompt: '前往機場離境與免稅店' }
     ],
     openingTurn: {
       emotion: 'surprised',
@@ -904,26 +904,26 @@ window.MISAKI_LOCATIONS = [
   },
   {
     scene: 12,
-    id: 'airport_departure_farewell',
+    id: 'airport_departure_duty_free',
     icon: '✈️',
-    title: '機場離境、免稅店與道別',
+    title: '機場離境與免稅店',
     tagText: '📍 成田機場離境大堂 · 免稅購物區',
-    slotTitle: '場景 12：機場離境、免稅店與道別',
+    slotTitle: '場景 12：機場離境與免稅店',
     slotSub: '點擊選取 16:9 橫圖（機場離境大堂與免稅店場景圖）',
-    pickerSub: '辦理登機寄艙、免稅店買最後手信、同美咲道別',
-    prompt: '前往機場離境道別',
+    pickerSub: '辦理登機寄艙、免稅店買手信、查詢登機閘口',
+    prompt: '前往機場離境與免稅店',
     defaultColors: ['#1e3252', '#0d1729'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（機場離境、免稅店與道別）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（機場離境與免稅店）',
     fullWidthSlot: false,
     defaultChoices: [
       { label: '🧳 喺航空公司櫃台寄艙行李同確認登機閘口', prompt: '機場離境寄艙' },
-      { label: '🎁 入到免稅店買最後衝刺手信禮盒', prompt: '機場免稅店手信' },
-      { label: '🌸 臨上機前同美咲道別，約定下次再見', prompt: '機場同美咲道別' },
-      { label: '🌸 返去東京中目黑街角重新開始旅程', prompt: '前往東京中目黑街角' }
+      { label: '🎁 入到免稅店買手信禮盒同問可唔可以手提', prompt: '機場免稅店手信' },
+      { label: '🚪 問職員登機閘口係幾號', prompt: '前往機場離境與免稅店' },
+      { label: '🌸 返去東京中目黑街角行下', prompt: '前往東京中目黑街角' }
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '話咁快就到旅程最後一日，我哋嚟到成田機場離境大堂喇！辦好寄艙行李之後，想問登機閘口喺邊可以咁問：',
+      cantonese_chat: '你帶我嚟，係咪想我教定你到時要坐飛機走嗰陣，識得用日文同職員溝通呢？例如想問登機閘口係幾號，可以咁問：',
       japanese_demo: 'すみません、搭乗口は何番ですか？',
       romaji: 'Sumimasen, tōjōguchi wa nanban desu ka?',
       kana_units: [
@@ -932,11 +932,11 @@ window.MISAKI_LOCATIONS = [
         ['何番', 'nanban'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '「唔好意思，請問登機閘口係幾號呀？」（搭乗口＝登機口；何番＝幾號）',
-      cantonese_followup: '過完安檢仲有時間，你想去免稅店掃最後手信，定係同美咲好好道別？',
+      cantonese_followup: '喺機場離境同免稅店呢度，你想練寄艙貼易碎標籤，定係去免稅店問手信可唔可以手提上機？',
       choices: [
-        { label: '🧳 問寄艙行李重量限制同易碎貼紙', prompt: '機場離境寄艙' },
+        { label: '🧳 問寄艙行李貼易碎標籤', prompt: '機場離境寄艙' },
         { label: '🎁 去免稅店買手信禮盒同問可唔可以手提上機', prompt: '機場免稅店手信' },
-        { label: '🌸 臨登機前同美咲講聲多謝同道別', prompt: '機場同美咲道別' }
+        { label: '🚪 再練一次問登機閘口係幾號', prompt: '前往機場離境與免稅店' }
       ]
     }
   }
@@ -1780,7 +1780,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '好彩好快就搵返！唔見嘢真係嚇一跳，好在學識點用日文溝通。',
       choices: [
         { label: '💊 順便學埋唔舒服點樣搵藥房買藥', prompt: '求助尋找藥房' },
-        { label: '🛫 平安無事，出發去機場準備離境', prompt: '前往機場離境道別' }
+        { label: '🛫 平安無事，出發去機場準備離境', prompt: '前往機場離境與免稅店' }
       ]
     }
   },
@@ -1803,7 +1803,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '去到藥房仲可以同藥劑師講「風邪薬をください（唔該畀盒感冒藥我）」！',
       choices: [
         { label: '📱 手機無電，問職員可唔可以借充電器', prompt: '求助手機充電' },
-        { label: '🛫 休息好喇，出發去成田機場離境', prompt: '前往機場離境道別' }
+        { label: '🛫 休息好喇，出發去成田機場離境', prompt: '前往機場離境與免稅店' }
       ]
     }
   },
@@ -1826,17 +1826,17 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '日本好多便利店同車站都有 ChargeSPOT 共享充電器租借機，問呢句即刻搵到！',
       choices: [
         { label: '👛 練習唔見銀包去警崗報失講法', prompt: '求助遺失銀包' },
-        { label: '🛫 準備出發去成田機場離境與道別', prompt: '前往機場離境道別' }
+        { label: '🛫 準備出發去成田機場離境與道別', prompt: '前往機場離境與免稅店' }
       ]
     }
   },
-  // 場景 12：機場離境、免稅店與道別
+  // 場景 12：機場離境與免稅店
   {
-    keys: ['離境', '道別', '免稅店', '手信', '搭乗口', '登機閘口', '前往機場離境道別'],
+    keys: ['離境', '免稅店', '手信', '搭乗口', '登機閘口', '前往機場離境與免稅店'],
     scene: 12,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '我哋返到成田機場離境大堂喇！辦完登機手續拿到登機證，想確認登機閘口位置，可以問職員：',
+      cantonese_chat: '你帶我嚟，係咪想我教定你到時要坐飛機走嗰陣，識得用日文同職員溝通呢？例如想問登機閘口係幾號，可以咁問：',
       japanese_demo: 'すみません、搭乗口は何番ですか？',
       romaji: 'Sumimasen, tōjōguchi wa nanban desu ka?',
       kana_units: [
@@ -1845,11 +1845,10 @@ window.MISAKI_EPISODES = [
         ['何番', 'nanban'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '「唔好意思，請問登機閘口係幾號呀？」（搭乗口＝登機閘口；何番＝幾號）',
-      cantonese_followup: '距離登機仲有一段時間，你想去免稅店掃最後手信，定係同美咲影相道別？',
+      cantonese_followup: '喺機場離境同免稅店呢度，你想練寄艙貼易碎標籤，定係去免稅店問手信可唔可以手提上機？',
       choices: [
         { label: '🧳 辦理寄艙行李並請職員貼易碎標籤', prompt: '機場離境寄艙' },
-        { label: '🎁 入免稅店買手信禮盒同問可唔可以手提', prompt: '機場免稅店手信' },
-        { label: '🌸 臨登機前同美咲道別，約定下次再見', prompt: '機場同美咲道別' }
+        { label: '🎁 入免稅店買手信禮盒同問可唔可以手提', prompt: '機場免稅店手信' }
       ]
     }
   },
@@ -1858,7 +1857,7 @@ window.MISAKI_EPISODES = [
     scene: 12,
     data: {
       emotion: 'happy',
-      cantonese_chat: '買咗好多戰利品入喼，喺櫃台辦理寄艙行李時想請職員貼易碎物品貼紙，可以講：',
+      cantonese_chat: '喺航空公司櫃台辦理寄艙行李時，想請職員幫手貼易碎物品貼紙，可以咁樣講：',
       japanese_demo: '割れ物が入っているので、シールを貼ってください。',
       romaji: 'Waremono ga haitte iru node, shīru o hatte kudasai.',
       kana_units: [
@@ -1869,10 +1868,10 @@ window.MISAKI_EPISODES = [
         ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
       ],
       cantonese_meaning: '「因為入面裝住易碎物品，唔該幫我貼張貼紙。」（割れ物＝易碎品；貼ってください＝請貼上）',
-      cantonese_followup: '寄艙行李搞掂晒，輕鬆入禁區逛機場免稅店啦！',
+      cantonese_followup: '練熟呢句寄艙講法，之後再去免稅店練問手信可唔可以手提上機！',
       choices: [
-        { label: '🎁 去免稅店買最後手信禮盒', prompt: '機場免稅店手信' },
-        { label: '🌸 臨上機前同美咲好好道別', prompt: '機場同美咲道別' }
+        { label: '🎁 去免稅店買手信禮盒同問可唔可以手提', prompt: '機場免稅店手信' },
+        { label: '🚪 再練一次問登機閘口係幾號', prompt: '前往機場離境與免稅店' }
       ]
     }
   },
@@ -1881,7 +1880,7 @@ window.MISAKI_EPISODES = [
     scene: 12,
     data: {
       emotion: 'happy',
-      cantonese_chat: '機場免稅店擺滿東京香蕉、白色戀人同抹茶點心！想問店員可唔可以拎上機，可以問：',
+      cantonese_chat: '喺機場免稅店揀好手信禮盒之後，想問店員可唔可以手提帶上機，可以咁問：',
       japanese_demo: 'このお土産は機内に持ち込めますか？',
       romaji: 'Kono omiyage wa kinai ni mochikomemasu ka?',
       kana_units: [
@@ -1893,33 +1892,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「請問呢份手信可唔可以手提帶入機艙呀？」（お土産＝手信；機内に持ち込む＝帶入機艙）',
       cantonese_followup: '喺免稅店買嘅手信通常會用專用密封袋裝好，可以直接手提登機！',
       choices: [
-        { label: '🌸 買完手信，臨登機前同美咲道別', prompt: '機場同美咲道別' },
-        { label: '🧳 確認登機閘口位置', prompt: '前往機場離境道別' }
-      ]
-    }
-  },
-  {
-    keys: ['機場同美咲道別', '同美咲道別', '下次再見', '再見'],
-    scene: 12,
-    data: {
-      emotion: 'happy',
-      cantonese_chat: '今次同你一齊行勻東京 12 個場景真係好開心呀！多謝你陪我練日文，臨上機前我哋約定下次再見啦：',
-      japanese_demo: '本当に楽しかったよ！また日本に来てね、気をつけて！',
-      romaji: 'Hontō ni tanoshikatta yo! Mata Nihon ni kite ne, ki o tsukete!',
-      kana_units: [
-        ['本当', 'hontō'], ['に', 'ni'],
-        ['楽', 'tano'], ['し', 'shi'], ['か', 'ka'], ['った', 'tta'], ['よ', 'yo'], ['！', ''],
-        ['ま', 'ma'], ['た', 'ta'],
-        ['日本', 'Nihon'], ['に', 'ni'],
-        ['来', 'ki'], ['て', 'te'], ['ね', 'ne'], ['、', ''],
-        ['気', 'ki'], ['を', 'o'],
-        ['つ', 'tsu'], ['け', 'ke'], ['て', 'te'], ['！', '']
-      ],
-      cantonese_meaning: '「真係玩得好開心呀！下次再嚟日本玩啦，一路順風！」（また来てね＝下次再來喔；気をつけて＝小心／一路順風）',
-      cantonese_followup: '全部 12 個日本旅遊場景已經圓滿解鎖！你想隨時揀任何一個地點繼續練習，定係自由同我傾計？',
-      choices: [
-        { label: '🌸 返去東京中目黑街角重新漫步', prompt: '前往東京中目黑街角' },
-        { label: '🏰 再去東京迪士尼樂園世界市集玩', prompt: '前往主題樂園遊玩' }
+        { label: '🧳 練埋寄艙行李貼易碎標籤', prompt: '機場離境寄艙' },
+        { label: '🚪 再練一次問登機閘口係幾號', prompt: '前往機場離境與免稅店' }
       ]
     }
   }
