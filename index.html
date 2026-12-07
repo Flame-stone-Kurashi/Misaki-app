@@ -160,9 +160,9 @@
     }
 
     .vn-stage {
-      flex: 1 1 auto;
-      min-height: 145px;
-      max-height: 33dvh;
+      flex: 0 0 30dvh;
+      min-height: 150px;
+      max-height: 260px;
       width: 100%;
       position: relative;
       background: linear-gradient(135deg, #1e2638 0%, #121724 100%);
@@ -258,17 +258,19 @@
     }
 
     .vn-lower {
-      flex: 0 0 auto;
+      flex: 1 1 auto;
+      min-height: 0;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       padding: 6px 10px 8px 10px;
       gap: 6px;
     }
 
     .vn-dialogue-box {
       position: relative;
-      flex: 0 0 278px;
-      height: 278px;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow: visible;
       background: var(--vn-box);
       border: 1.5px solid var(--vn-border);
