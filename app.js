@@ -651,7 +651,18 @@
     setEmotion(data.emotion || 'neutral');
 
     appendAlignedUnits(jpAlignedContainer, data.kana_units, data.japanese_demo, data.romaji);
-    jpMeaning.textContent = data.cantonese_meaning;
+    jpMeaning.innerHTML = formatInteractiveText(data.cantonese_meaning || '');
+    const vocabLessonRow = document.getElementById('jpVocabLessonRow');
+    const vocabLessonEl = document.getElementById('jpVocabLesson');
+    if (vocabLessonRow && vocabLessonEl) {
+      if (data.cantonese_vocab_lesson) {
+        vocabLessonEl.innerHTML = formatInteractiveText(data.cantonese_vocab_lesson);
+        vocabLessonRow.style.display = 'flex';
+      } else {
+        vocabLessonEl.textContent = '';
+        vocabLessonRow.style.display = 'none';
+      }
+    }
 
     choicesContainer.innerHTML = '';
 
