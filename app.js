@@ -216,6 +216,50 @@
   };
   let currentEmotion = 'neutral';
 
+  const BUILTIN_BG_PATHS = {};
+  LOCATIONS.forEach(loc => {
+    BUILTIN_BG_PATHS[loc.scene] = `./assets/bg_${loc.scene}.jpg`;
+  });
+
+  const BUILTIN_SPRITE_PATHS = {
+    closed: './assets/char_closed.png',
+    open: './assets/char_open.png',
+    happy: './assets/char_happy.png',
+    sad: './assets/char_sad.png',
+    angry: './assets/char_angry.png',
+    expectant: './assets/char_expectant.png',
+    surprised: './assets/char_surprised.png'
+  };
+
+  function probeBuiltinAssets() {
+    LOCATIONS.forEach(loc => {
+      if (!bgDataMap[loc.scene]) {
+        const testImg = new Image();
+        testImg.onload = () => {
+          if (!bgDataMap[loc.scene]) {
+            bgDataMap[loc.scene] = BUILTIN_BG_PATHS[loc.scene];
+            renderLayers();
+  probeBuiltinAssets();
+          }
+        };
+        testImg.src = BUILTIN_BG_PATHS[loc.scene];
+      }
+    });
+
+    Object.keys(BUILTIN_SPRITE_PATHS).forEach(k => {
+      if (!sprites[k]) {
+        const testSp = new Image();
+        testSp.onload = () => {
+          if (!sprites[k]) {
+            sprites[k] = BUILTIN_SPRITE_PATHS[k];
+            renderLayers();
+          }
+        };
+        testSp.src = BUILTIN_SPRITE_PATHS[k];
+      }
+    });
+  }
+
   const validSceneNums = LOCATIONS.map(l => l.scene);
   const SPRITE_CACHE_VER = 'v15_original_outer_bg_only';
   try {
@@ -296,14 +340,12 @@
     }
   }
 
-  // 動態建立素材庫內的背景格子與快速切換按鈕
+  // 動態建立素材庫內的背景格子
   const assetBgGrid = document.getElementById('assetBgGrid');
-  const assetSceneSwitchRow = document.getElementById('assetSceneSwitchRow');
   const bgFileInput = document.getElementById('bgFileInput');
 
   function buildAssetSceneSlots() {
     assetBgGrid.innerHTML = '';
-    assetSceneSwitchRow.innerHTML = '';
 
     LOCATIONS.forEach(loc => {
       const slot = document.createElement('div');
@@ -335,13 +377,6 @@
         bgFileInput.click();
       });
       assetBgGrid.appendChild(slot);
-
-      const swBtn = document.createElement('button');
-      swBtn.type = 'button';
-      swBtn.className = 'm-btn m-sec';
-      swBtn.textContent = `切換場景 ${loc.scene}`;
-      swBtn.addEventListener('click', () => switchScene(loc.scene));
-      assetSceneSwitchRow.appendChild(swBtn);
     });
   }
 
