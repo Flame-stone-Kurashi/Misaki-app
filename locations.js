@@ -26,6 +26,33 @@ window.MISAKI_VOCAB_DICT = {
     ],
     desc: '東京目黑區著名文青街區，沿目黑川有好多精品咖啡店同雜貨小店。'
   },
+  '池袋': {
+    speakText: '池袋',
+    units: [
+      ['池袋', 'Ikebukuro'], ['（', ''],
+      ['い', 'i'], ['け', 'ke'], ['ぶ', 'bu'], ['く', 'ku'], ['ろ', 'ro'],
+      ['）', '']
+    ],
+    desc: '東京三大副都心之一，分東口（Sunshine City、動漫街）同西口（百貨與美食街），大站出口好多。'
+  },
+  '東口': {
+    speakText: '東口',
+    units: [
+      ['東口', 'higashiguchi'], ['（', ''],
+      ['ひ', 'hi'], ['が', 'ga'], ['し', 'shi'], ['ぐ', 'gu'], ['ち', 'chi'],
+      ['）', '']
+    ],
+    desc: '車站東出口（東＝ひがし；口＝ぐち，連濁讀作 guchi）。池袋東口通往 Sunshine City 同動漫百貨。'
+  },
+  '十字路口': {
+    speakText: '交差点',
+    units: [
+      ['交差点', 'kōsaten'], ['（', ''],
+      ['こ', 'ko'], ['う', 'u'], ['さ', 'sa'], ['てん', 'ten'],
+      ['）', '']
+    ],
+    desc: '十字路口（こうさてん），日本問路指方向時最常聽到嘅地標名詞。'
+  },
   '便利店': {
     speakText: 'コンビニ',
     units: [
@@ -129,7 +156,7 @@ window.MISAKI_VOCAB_DICT = {
   }
 };
 
-// 目前已建立的 3 個場景設定（保持與原有 vn_bg_1 / vn_bg_2 / vn_bg_3 儲存鍵相容）
+// 目前已建立的 4 個場景設定（保持與原有 vn_bg_1 ~ vn_bg_4 儲存鍵相容）
 window.MISAKI_LOCATIONS = [
   {
     scene: 1,
@@ -139,14 +166,14 @@ window.MISAKI_LOCATIONS = [
     tagText: '📍 東京中目黑街角',
     slotTitle: '場景 1：東京街頭',
     slotSub: '點擊選取 16:9 橫圖',
-    pickerSub: '街頭漫步、問路、便利店話題',
+    pickerSub: '街頭漫步、輕鬆聊天、便利店話題',
     prompt: '前往東京中目黑街角',
     defaultColors: ['#283655', '#1a2236'],
     defaultCanvasTitle: '16:9 橫向背景圖層（東京街頭）',
     fullWidthSlot: false,
     defaultChoices: [
       { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-      { label: '😢 練習蕩失路問車站點行', prompt: '東京搭車問路' },
+      { label: '🧭 轉去池袋街頭練習問出口同指路', prompt: '前往池袋街頭問路' },
       { label: '😠 試下講笑話激下美咲', prompt: '整蠱你' }
     ]
   },
@@ -181,11 +208,30 @@ window.MISAKI_LOCATIONS = [
     prompt: '機場入境與交通櫃台',
     defaultColors: ['#1e3a5f', '#0f1f38'],
     defaultCanvasTitle: '16:9 橫向背景圖層（成田機場入境與交通櫃台）',
-    fullWidthSlot: true,
+    fullWidthSlot: false,
     defaultChoices: [
       { label: '🎫 問職員 JR 同巴士售票處喺邊', prompt: '機場買車票' },
       { label: '😊 練習便利店買飯糰叮熱對話', prompt: '便利店購物' },
-      { label: '😢 練習蕩失路問車站點行', prompt: '東京搭車問路' }
+      { label: '🧭 去池袋街頭練習問路與出口方向', prompt: '前往池袋街頭問路' }
+    ]
+  },
+  {
+    scene: 4,
+    id: 'ikebukuro_street_directions',
+    icon: '🧭',
+    title: '東京街頭與問路（池袋）',
+    tagText: '📍 東京街頭與問路（池袋）',
+    slotTitle: '場景 4：東京街頭與問路（池袋）',
+    slotSub: '點擊選取 16:9 橫圖（池袋街頭問路場景圖）',
+    pickerSub: '搵池袋東口、問步行時間、十字路口指路',
+    prompt: '前往池袋街頭問路',
+    defaultColors: ['#2c3e50', '#16222f'],
+    defaultCanvasTitle: '16:9 橫向背景圖層（東京街頭與問路・池袋）',
+    fullWidthSlot: false,
+    defaultChoices: [
+      { label: '🚶 問路人去池袋東口要行幾耐', prompt: '池袋問步行時間' },
+      { label: '🏢 問 Sunshine City 喺邊個方向', prompt: '池袋問地標方向' },
+      { label: '😢 蕩失路問最近地鐵入口喺邊', prompt: '東京搭車問路' }
     ]
   }
 ];
@@ -205,10 +251,77 @@ window.MISAKI_EPISODES = [
         ['話', 'hana'], ['そう', 'sō'], ['よ', 'yo'], ['！', '']
       ],
       cantonese_meaning: '「一齊散下步邊行邊傾啦！」（散歩＝散步；〜ながら＝一邊〜一邊〜）',
-      cantonese_followup: '你想問下便利店新出嘅甜品，定係練習喺街頭問車站點行？',
+      cantonese_followup: '你想問下便利店新出嘅甜品，定係去池袋街頭練習問路？',
       choices: [
         { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-        { label: '😢 練習蕩失路問車站點行', prompt: '東京搭車問路' }
+        { label: '🧭 轉去池袋街頭練習問出口同指路', prompt: '前往池袋街頭問路' }
+      ]
+    }
+  },
+  {
+    keys: ['池袋', '問路', '東口', '方向', '十字路口'],
+    scene: 4,
+    data: {
+      emotion: 'expectant',
+      cantonese_chat: '我哋嚟到池袋街頭喇！池袋大站分東口同西口，好易行錯方向，想問路人池袋站東口喺邊，可以有禮貌咁講：',
+      japanese_demo: 'すみません、池袋駅の東口はどちらですか？',
+      romaji: 'Sumimasen, Ikebukuro-eki no higashiguchi wa dochira desu ka?',
+      kana_units: [
+        ['す', 'su'], ['み', 'mi'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
+        ['池袋駅', 'Ikebukuro-eki'], ['の', 'no'],
+        ['東口', 'higashiguchi'], ['は', 'wa'],
+        ['ど', 'do'], ['ち', 'chi'], ['ら', 'ra'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
+      ],
+      cantonese_meaning: '「唔好意思，請問池袋站嘅東口喺邊個方向呀？」（東口＝東出口；どちら＝哪邊／禮貌問方向）',
+      cantonese_followup: '用「どちら」代替「どこ」問方向會更加斯文得體！想再練埋問行幾耐定係問地標方向？',
+      choices: [
+        { label: '🚶 問路人行過去大概需要幾多分鐘', prompt: '池袋問步行時間' },
+        { label: '🏢 問 Sunshine City 喺十字路口邊面', prompt: '池袋問地標方向' }
+      ]
+    }
+  },
+  {
+    keys: ['池袋問步行時間', '行幾耐', '幾多分鐘', '步行'],
+    scene: 4,
+    data: {
+      emotion: 'happy',
+      cantonese_chat: '問完方向之後，最實用就係確認行過去要幾耐，免得行過龍：',
+      japanese_demo: 'ここから歩いて何分ぐらいかかりますか？',
+      romaji: 'Koko kara aruite nanpun gurai kakarimasu ka?',
+      kana_units: [
+        ['こ', 'ko'], ['こ', 'ko'], ['か', 'ka'], ['ら', 'ra'],
+        ['歩', 'aru'], ['い', 'i'], ['て', 'te'],
+        ['何分', 'nanpun'], ['ぐ', 'gu'], ['ら', 'ra'], ['い', 'i'],
+        ['か', 'ka'], ['か', 'ka'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
+      ],
+      cantonese_meaning: '「由呢度行過去大概要幾多分鐘呀？」（歩いて＝步行；何分ぐらい＝大約幾分鐘）',
+      cantonese_followup: '如果對方答「五分ぐらいです（大約五分鐘）」，即係好近好快到喇！',
+      choices: [
+        { label: '🏢 問 Sunshine City 喺十字路口邊面', prompt: '池袋問地標方向' },
+        { label: '🧭 再練一次問池袋站東口喺邊', prompt: '前往池袋街頭問路' }
+      ]
+    }
+  },
+  {
+    keys: ['池袋問地標方向', 'Sunshine', '地標'],
+    scene: 4,
+    data: {
+      emotion: 'happy',
+      cantonese_chat: '喺池袋東口行出大馬路，想確認前面個十字路口係咪轉右，可以指住前面問：',
+      japanese_demo: '次の交差点を右に曲がればいいですか？',
+      romaji: 'Tsugi no kōsaten o migi ni magareba ii desu ka?',
+      kana_units: [
+        ['次', 'tsugi'], ['の', 'no'],
+        ['交差点', 'kōsaten'], ['を', 'o'],
+        ['右', 'migi'], ['に', 'ni'],
+        ['曲', 'ma'], ['が', 'ga'], ['れ', 're'], ['ば', 'ba'],
+        ['い', 'i'], ['い', 'i'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
+      ],
+      cantonese_meaning: '「係咪喺下一個十字路口轉右就到呀？」（交差点＝十字路口；右に曲がる＝向右轉）',
+      cantonese_followup: '轉左就將「右（migi）」換成「左（hidari）」，直行就係「まっすぐ（massugu）」！',
+      choices: [
+        { label: '🚶 問行過去大概要幾多分鐘', prompt: '池袋問步行時間' },
+        { label: '☕ 行到攰，轉去咖啡店坐低休息', prompt: '轉去咖啡店' }
       ]
     }
   },
@@ -338,7 +451,7 @@ window.MISAKI_EPISODES = [
     }
   },
   {
-    keys: ['搭車', '問路', '車站', '地鐵', '唔開心', '蕩失路'],
+    keys: ['搭車', '車站', '地鐵', '唔開心', '蕩失路'],
     data: {
       emotion: 'sad',
       cantonese_chat: '嗚⋯⋯東京新宿同渋谷車站出口多到好似迷宮咁，蕩失路嗰陣就要問路人去車站點行：',
@@ -392,7 +505,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '你去日本便利店夜晚宵夜最愛買邊款炸雞或者飯糰？',
       choices: [
         { label: '✨ 傾下便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-        { label: '😢 學下東京地鐵站問路', prompt: '東京搭車問路' }
+        { label: '🧭 去池袋街頭練習問出口同指路', prompt: '前往池袋街頭問路' }
       ]
     }
   }
@@ -423,7 +536,7 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['で', 'de'], ['い', 'i'], ['い', 'i'], ['よ', 'yo'], ['。', '']
     ],
     cantonese_meaning: '「唔好勉強自己，慢慢嚟就得㗎喇。」（無理しないで＝唔好勉強；ゆっくり＝慢慢）',
-    cantonese_followup: '想唔想試下轉去咖啡店場景，定係繼續喺街頭傾落去？'
+    cantonese_followup: '想唔想試下轉去池袋街頭練習問路，定係繼續喺呢度傾落去？'
   }
 ];
 
@@ -438,9 +551,9 @@ window.MISAKI_OPENING_TURN = {
     ['一日', 'ichinichi'], ['だ', 'da'], ['った', 'tta'], ['？', '']
   ],
   cantonese_meaning: '「今日過得點樣呀？」（今日＝今日；どんな＝點樣嘅；一日＝一日）',
-  cantonese_followup: '你想喺呢度邊行邊傾，定係一齊入去前面間咖啡店坐低？',
+  cantonese_followup: '你想喺呢度邊行邊傾，定係去池袋街頭練習問路？',
   choices: [
     { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-    { label: '😢 練習蕩失路問車站點行', prompt: '東京搭車問路' }
+    { label: '🧭 轉去池袋街頭練習問出口同指路', prompt: '前往池袋街頭問路' }
   ]
 };
