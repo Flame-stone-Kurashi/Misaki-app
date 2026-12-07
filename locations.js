@@ -1,5 +1,5 @@
 // locations.js
-// 場景、地點清單、劇情劇本與詞彙彈幕辭典（目前已收錄 10 個日本旅遊與生活場景，每個場景均配有專屬開場對白）
+// 場景、地點清單、劇情劇本與詞彙彈幕辭典（已完整收錄全部 12 個日本旅遊與生活場景，每個場景均配有專屬開場對白）
 
 window.MISAKI_VOCAB_DICT = {
   '世界市集': {
@@ -411,83 +411,83 @@ window.MISAKI_VOCAB_DICT = {
       ['）', '']
     ],
     desc: '火車站／地鐵站，問路時最常用嘅核心單字。'
+  },
+  '銀包': {
+    speakText: '財布',
+    units: [
+      ['財布', 'saifu'], ['（', ''],
+      ['さ', 'sa'], ['い', 'i'], ['ふ', 'fu'],
+      ['）', '']
+    ],
+    desc: '銀包／錢包（さいふ），去警署或失物認領處報失時最常用。'
+  },
+  '遺失物': {
+    speakText: '忘れ物',
+    units: [
+      ['忘', 'wasu'], ['れ', 're'], ['物', 'mono'], ['（', ''],
+      ['わ', 'wa'], ['す', 'su'], ['れ', 're'], ['も', 'mo'], ['の', 'no'],
+      ['）', '']
+    ],
+    desc: '遺失物／漏低嘅物品（忘れる＝忘記；物＝物品）。'
+  },
+  '警署': {
+    speakText: '交番',
+    units: [
+      ['交番', 'kōban'], ['（', ''],
+      ['こ', 'ko'], ['う', 'u'], ['ば', 'ba'], ['ん', 'n'],
+      ['）', '']
+    ],
+    desc: '日本街頭常見嘅小型派出所／警崗（交番），蕩失路或唔見嘢都可以入去求助。'
+  },
+  '藥房': {
+    speakText: '薬局',
+    units: [
+      ['薬局', 'yakkyoku'], ['（', ''],
+      ['や', 'ya'], ['っ', ''], ['きょ', 'kyo'], ['く', 'ku'],
+      ['）', '']
+    ],
+    desc: '藥房／藥局（やっきょく），買感冒藥、止痛藥或腸胃藥嘅地方。'
+  },
+  '登機閘口': {
+    speakText: '搭乗口',
+    units: [
+      ['搭乗口', 'tōjōguchi'], ['（', ''],
+      ['と', 'to'], ['う', 'u'], ['じょ', 'jo'], ['う', 'u'], ['ぐ', 'gu'], ['ち', 'chi'],
+      ['）', '']
+    ],
+    desc: '機場登機閘口（搭乗＝登機；口＝出口／閘口）。'
+  },
+  '手信': {
+    speakText: 'お土産',
+    units: [
+      ['お', 'o'], ['土産', 'miyage'], ['（', ''],
+      ['お', 'o'], ['み', 'mi'], ['や', 'ya'], ['げ', 'ge'],
+      ['）', '']
+    ],
+    desc: '伴手禮／手信（おみやげ），機場免稅店買禮盒送人時必用。'
+  },
+  '免稅店': {
+    speakText: '免税店',
+    units: [
+      ['免税店', 'menzeiten'], ['（', ''],
+      ['め', 'me'], ['ん', 'n'], ['ぜ', 'ze'], ['い', 'i'], ['て', 'te'], ['ん', 'n'],
+      ['）', '']
+    ],
+    desc: '機場或市區免稅商店（免税＝免稅；店＝商店）。'
+  },
+  '寄艙行李': {
+    speakText: '預け荷物',
+    units: [
+      ['預', 'azu'], ['け', 'ke'], ['荷物', 'nimotsu'], ['（', ''],
+      ['あ', 'a'], ['ず', 'zu'], ['け', 'ke'], ['に', 'ni'], ['も', 'mo'], ['つ', 'tsu'],
+      ['）', '']
+    ],
+    desc: '航空公司托運／寄艙行李（預ける＝托付；荷物＝行李）。'
   }
 };
 
-// 目前已建立的 10 個場景設定（每個場景自帶 openingTurn，Reload 時會自動對齊目前場景）
+// 全部 12 個場景設定（每個場景自帶 openingTurn，Reload 時會自動對齊目前場景）
 window.MISAKI_LOCATIONS = [
-  {
-    scene: 1,
-    id: 'tokyo_street',
-    icon: '🌸',
-    title: '東京中目黑街角',
-    tagText: '📍 東京中目黑街角',
-    slotTitle: '場景 1：東京街頭',
-    slotSub: '點擊選取 16:9 橫圖',
-    pickerSub: '街頭漫步、輕鬆聊天、便利店話題',
-    prompt: '前往東京中目黑街角',
-    defaultColors: ['#283655', '#1a2236'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（東京街頭）',
-    fullWidthSlot: false,
-    defaultChoices: [
-      { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-      { label: '💊 去藥妝店掃貨同辦理免稅手續', prompt: '前往藥妝店購物退稅' },
-      { label: '🏰 去東京迪士尼樂園世界市集遊玩', prompt: '前往主題樂園遊玩' }
-    ],
-    openingTurn: {
-      emotion: 'happy',
-      cantonese_chat: '哈囉！我哋而家喺中目黑街角，我啱啱買咗杯熱咖啡，隨時可以陪你輕鬆練日文，今日過得點樣呀？',
-      japanese_demo: '今日はどんな一日だった？',
-      romaji: 'Kyō wa donna ichinichi datta?',
-      kana_units: [
-        ['今日', 'kyō'], ['は', 'wa'],
-        ['ど', 'do'], ['んな', 'nna'],
-        ['一日', 'ichinichi'], ['だ', 'da'], ['った', 'tta'], ['？', '']
-      ],
-      cantonese_meaning: '「今日過得點樣呀？」（今日＝今日；どんな＝點樣嘅；一日＝一日）',
-      cantonese_followup: '你想喺中目黑邊行邊傾，去藥妝店掃貨退稅，定係去東京迪士尼世界市集？',
-      choices: [
-        { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-        { label: '💊 去藥妝店掃貨同辦理免稅手續', prompt: '前往藥妝店購物退稅' }
-      ]
-    }
-  },
-  {
-    scene: 2,
-    id: 'cafe_indoor',
-    icon: '☕',
-    title: '東京木系咖啡店',
-    tagText: '📍 東京木系咖啡店',
-    slotTitle: '場景 2：咖啡店室內',
-    slotSub: '點擊選取 16:9 橫圖',
-    pickerSub: '悠閒歎咖啡、甜品閒聊、輕鬆對話',
-    prompt: '轉去咖啡店',
-    defaultColors: ['#4a3525', '#241a14'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（東京咖啡店）',
-    fullWidthSlot: false,
-    defaultChoices: [
-      { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-      { label: '🍡 下午去日式和菓子手作工坊體驗', prompt: '前往手作工坊體驗' },
-      { label: '🏮 夜晚肚餓，轉去居酒屋點串燒', prompt: '前往居酒屋點菜' }
-    ],
-    openingTurn: {
-      emotion: 'happy',
-      cantonese_chat: '我哋而家坐喺東京木系咖啡店入面！呢度環境好舒服，啱晒坐低飲杯熱咖啡慢慢練日文：',
-      japanese_demo: '今日はカフェでのんびりしてるよ。',
-      romaji: 'Kyō wa kafe de nonbiri shite ru yo.',
-      kana_units: [
-        ['今日', 'kyō'], ['は', 'wa'], ['カ', 'ka'], ['フェ', 'fe'], ['で', 'de'],
-        ['のん', 'non'], ['び', 'bi'], ['り', 'ri'],
-        ['し', 'shi'], ['て', 'te'], ['る', 'ru'], ['よ', 'yo'], ['。', '']
-      ],
-      cantonese_meaning: '「今日喺咖啡店悠閒咁休息緊呀。」（のんびりする＝悠閒放鬆）',
-      cantonese_followup: '喺咖啡店坐住，你想傾下便利店新出嘅焙茶蛋糕，定係去體驗和菓子手作？',
-      choices: [
-        { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-        { label: '🍡 下午去日式和菓子手作工坊體驗', prompt: '前往手作工坊體驗' }
-      ]
-    }
-  },
   {
     scene: 3,
     id: 'narita_arrival_transit',
@@ -786,6 +786,157 @@ window.MISAKI_LOCATIONS = [
       choices: [
         { label: '✨ 讚嘆自己同 Misaki 整嘅和菓子好靚', prompt: '手作讚嘆成品' },
         { label: '🍵 多謝導師耐心指導並問可唔可以影相', prompt: '手作感謝與拍照' }
+      ]
+    }
+  },
+  {
+    scene: 11,
+    id: 'emergency_help',
+    icon: '🆘',
+    title: '突發狀況／求助與遺失物',
+    tagText: '📍 街頭警崗（交番）與求助服務處',
+    slotTitle: '場景 11：突發狀況／求助與遺失物',
+    slotSub: '點擊選取 16:9 橫圖（日本街頭交番警崗場景圖）',
+    pickerSub: '唔見銀包或手機報失、唔舒服搵藥房、緊急求助',
+    prompt: '前往突發狀況求助',
+    defaultColors: ['#3b2438', '#1d101b'],
+    defaultCanvasTitle: '16:9 橫向背景圖層（突發狀況／求助與遺失物）',
+    fullWidthSlot: false,
+    defaultChoices: [
+      { label: '👛 唔見咗銀包，去警崗（交番）報告遺失物', prompt: '求助遺失銀包' },
+      { label: '💊 唔舒服想買感冒藥／止痛藥，問藥房喺邊', prompt: '求助尋找藥房' },
+      { label: '📱 手機無電又連唔到網，借充電器或問 Wi-Fi', prompt: '求助手機充電' },
+      { label: '🛫 旅程尾聲，準備出發去成田機場離境', prompt: '前往機場離境道別' }
+    ],
+    openingTurn: {
+      emotion: 'surprised',
+      cantonese_chat: '哎呀！旅行途中萬一唔見咗銀包、手機或者身體唔舒服，千祈唔好慌張，去附近警崗（交番）或服務台可以咁樣求助：',
+      japanese_demo: 'すみません、財布を落としてしまいました。助けてください。',
+      romaji: 'Sumimasen, saifu o otoshite shimaimashita. Tasukete kudasai.',
+      kana_units: [
+        ['す', 'su'], ['み', 'mi'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
+        ['財布', 'saifu'], ['を', 'o'],
+        ['落', 'oto'], ['と', 'to'], ['し', 'shi'], ['て', 'te'],
+        ['し', 'shi'], ['ま', 'ma'], ['い', 'i'], ['ま', 'ma'], ['し', 'shi'], ['た', 'ta'], ['。', ''],
+        ['助', 'tasu'], ['け', 'ke'], ['て', 'te'],
+        ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
+      ],
+      cantonese_meaning: '「唔好意思，我唔見（跌）咗銀包。唔該幫幫我。」（財布＝銀包；落としてしまいました＝不小心弄丟了；助けてください＝請幫幫我）',
+      cantonese_followup: '喺突發狀況下，你想練習點樣描述遺失物特徵、搵藥房買藥，定係借手機充電？',
+      choices: [
+        { label: '👛 描述遺失物顏色同唔見嘅地點', prompt: '求助遺失銀包' },
+        { label: '💊 唔舒服想買感冒藥，問附近藥房喺邊', prompt: '求助尋找藥房' },
+        { label: '📱 手機無電，問職員可唔可以借充電器', prompt: '求助手機充電' }
+      ]
+    }
+  },
+  {
+    scene: 1,
+    id: 'tokyo_street',
+    icon: '🌸',
+    title: '東京中目黑街角',
+    tagText: '📍 東京中目黑街角',
+    slotTitle: '場景 1：東京街頭',
+    slotSub: '點擊選取 16:9 橫圖',
+    pickerSub: '街頭漫步、輕鬆聊天、便利店話題',
+    prompt: '前往東京中目黑街角',
+    defaultColors: ['#283655', '#1a2236'],
+    defaultCanvasTitle: '16:9 橫向背景圖層（東京街頭）',
+    fullWidthSlot: false,
+    defaultChoices: [
+      { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
+      { label: '💊 去藥妝店掃貨同辦理免稅手續', prompt: '前往藥妝店購物退稅' },
+      { label: '🏰 去東京迪士尼樂園世界市集遊玩', prompt: '前往主題樂園遊玩' }
+    ],
+    openingTurn: {
+      emotion: 'happy',
+      cantonese_chat: '哈囉！我哋而家喺中目黑街角，我啱啱買咗杯熱咖啡，隨時可以陪你輕鬆練日文，今日過得點樣呀？',
+      japanese_demo: '今日はどんな一日だった？',
+      romaji: 'Kyō wa donna ichinichi datta?',
+      kana_units: [
+        ['今日', 'kyō'], ['は', 'wa'],
+        ['ど', 'do'], ['んな', 'nna'],
+        ['一日', 'ichinichi'], ['だ', 'da'], ['った', 'tta'], ['？', '']
+      ],
+      cantonese_meaning: '「今日過得點樣呀？」（今日＝今日；どんな＝點樣嘅；一日＝一日）',
+      cantonese_followup: '你想喺中目黑邊行邊傾，去藥妝店掃貨退稅，定係去東京迪士尼世界市集？',
+      choices: [
+        { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
+        { label: '💊 去藥妝店掃貨同辦理免稅手續', prompt: '前往藥妝店購物退稅' }
+      ]
+    }
+  },
+  {
+    scene: 2,
+    id: 'cafe_indoor',
+    icon: '☕',
+    title: '東京木系咖啡店',
+    tagText: '📍 東京木系咖啡店',
+    slotTitle: '場景 2：咖啡店室內',
+    slotSub: '點擊選取 16:9 橫圖',
+    pickerSub: '悠閒歎咖啡、甜品閒聊、輕鬆對話',
+    prompt: '轉去咖啡店',
+    defaultColors: ['#4a3525', '#241a14'],
+    defaultCanvasTitle: '16:9 橫向背景圖層（東京咖啡店）',
+    fullWidthSlot: false,
+    defaultChoices: [
+      { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
+      { label: '🍡 下午去日式和菓子手作工坊體驗', prompt: '前往手作工坊體驗' },
+      { label: '🏮 夜晚肚餓，轉去居酒屋點串燒', prompt: '前往居酒屋點菜' }
+    ],
+    openingTurn: {
+      emotion: 'happy',
+      cantonese_chat: '我哋而家坐喺東京木系咖啡店入面！呢度環境好舒服，啱晒坐低飲杯熱咖啡慢慢練日文：',
+      japanese_demo: '今日はカフェでのんびりしてるよ。',
+      romaji: 'Kyō wa kafe de nonbiri shite ru yo.',
+      kana_units: [
+        ['今日', 'kyō'], ['は', 'wa'], ['カ', 'ka'], ['フェ', 'fe'], ['で', 'de'],
+        ['のん', 'non'], ['び', 'bi'], ['り', 'ri'],
+        ['し', 'shi'], ['て', 'te'], ['る', 'ru'], ['よ', 'yo'], ['。', '']
+      ],
+      cantonese_meaning: '「今日喺咖啡店悠閒咁休息緊呀。」（のんびりする＝悠閒放鬆）',
+      cantonese_followup: '喺咖啡店坐住，你想傾下便利店新出嘅焙茶蛋糕，定係去體驗和菓子手作？',
+      choices: [
+        { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
+        { label: '🍡 下午去日式和菓子手作工坊體驗', prompt: '前往手作工坊體驗' }
+      ]
+    }
+  },
+  {
+    scene: 12,
+    id: 'airport_departure_farewell',
+    icon: '✈️',
+    title: '機場離境、免稅店與道別',
+    tagText: '📍 成田機場離境大堂 · 免稅購物區',
+    slotTitle: '場景 12：機場離境、免稅店與道別',
+    slotSub: '點擊選取 16:9 橫圖（機場離境大堂與免稅店場景圖）',
+    pickerSub: '辦理登機寄艙、免稅店買最後手信、同美咲道別',
+    prompt: '前往機場離境道別',
+    defaultColors: ['#1e3252', '#0d1729'],
+    defaultCanvasTitle: '16:9 橫向背景圖層（機場離境、免稅店與道別）',
+    fullWidthSlot: false,
+    defaultChoices: [
+      { label: '🧳 喺航空公司櫃台寄艙行李同確認登機閘口', prompt: '機場離境寄艙' },
+      { label: '🎁 入到免稅店買最後衝刺手信禮盒', prompt: '機場免稅店手信' },
+      { label: '🌸 臨上機前同美咲道別，約定下次再見', prompt: '機場同美咲道別' },
+      { label: '🌸 返去東京中目黑街角重新開始旅程', prompt: '前往東京中目黑街角' }
+    ],
+    openingTurn: {
+      emotion: 'expectant',
+      cantonese_chat: '話咁快就到旅程最後一日，我哋嚟到成田機場離境大堂喇！辦好寄艙行李之後，想問登機閘口喺邊可以咁問：',
+      japanese_demo: 'すみません、搭乗口は何番ですか？',
+      romaji: 'Sumimasen, tōjōguchi wa nanban desu ka?',
+      kana_units: [
+        ['す', 'su'], ['み', 'mi'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
+        ['搭乗口', 'tōjōguchi'], ['は', 'wa'],
+        ['何番', 'nanban'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
+      ],
+      cantonese_meaning: '「唔好意思，請問登機閘口係幾號呀？」（搭乗口＝登機口；何番＝幾號）',
+      cantonese_followup: '過完安檢仲有時間，你想去免稅店掃最後手信，定係同美咲好好道別？',
+      choices: [
+        { label: '🧳 問寄艙行李重量限制同易碎貼紙', prompt: '機場離境寄艙' },
+        { label: '🎁 去免稅店買手信禮盒同問可唔可以手提上機', prompt: '機場免稅店手信' },
+        { label: '🌸 臨登機前同美咲講聲多謝同道別', prompt: '機場同美咲道別' }
       ]
     }
   }
@@ -1582,6 +1733,193 @@ window.MISAKI_EPISODES = [
       choices: [
         { label: '💳 講明唔使膠袋＋用 Suica 付款', prompt: '前往便利店購物結帳' },
         { label: '💊 去藥妝店掃貨同辦理免稅手續', prompt: '前往藥妝店購物退稅' }
+      ]
+    }
+  },
+  // 場景 11：突發狀況／求助與遺失物
+  {
+    keys: ['突發狀況', '求助', '遺失物', '交番', '警崗', '前往突發狀況求助'],
+    scene: 11,
+    data: {
+      emotion: 'surprised',
+      cantonese_chat: '我哋嚟到街頭警崗（交番）前面喇！萬一喺電車或者商場漏低咗隨身物品，可以向警察或職員講：',
+      japanese_demo: 'すみません、電車の中に忘れ物をしました。',
+      romaji: 'Sumimasen, densha no naka ni wasuremono o shimashita.',
+      kana_units: [
+        ['す', 'su'], ['み', 'mi'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
+        ['電車', 'densha'], ['の', 'no'], ['中', 'naka'], ['に', 'ni'],
+        ['忘れ物', 'wasuremono'], ['を', 'o'],
+        ['し', 'shi'], ['ま', 'ma'], ['し', 'shi'], ['た', 'ta'], ['。', '']
+      ],
+      cantonese_meaning: '「唔好意思，我喺電車入面漏低咗嘢（遺失物）。」（電車の中＝電車裡面；忘れ物＝遺失物）',
+      cantonese_followup: '日本車站同警崗嘅失物認領系統好完善，接著要清楚講出件物品嘅顏色同特徵！',
+      choices: [
+        { label: '👛 描述唔見咗黑色銀包，入面有護照同卡', prompt: '求助遺失銀包' },
+        { label: '💊 唔舒服想買感冒藥，問藥房喺邊', prompt: '求助尋找藥房' },
+        { label: '📱 手機無電，問職員可唔可以借充電器', prompt: '求助手機充電' }
+      ]
+    }
+  },
+  {
+    keys: ['求助遺失銀包', '銀包', '報失', '黑'],
+    scene: 11,
+    data: {
+      emotion: 'sad',
+      cantonese_chat: '警察會問你件遺失物係咩顏色同款式，你可以指住示意圖冷靜咁答：',
+      japanese_demo: '黒い革の財布です。パスポートも入っています。',
+      romaji: 'Kuroi kawa no saifu desu. Pasupōto mo haitte imasu.',
+      kana_units: [
+        ['黒', 'kuro'], ['い', 'i'],
+        ['革', 'kawa'], ['の', 'no'],
+        ['財布', 'saifu'], ['で', 'de'], ['す', 'su'], ['。', ''],
+        ['パ', 'pa'], ['ス', 'su'], ['ポー', 'pō'], ['ト', 'to'], ['も', 'mo'],
+        ['入', 'hai'], ['って', 'tte'],
+        ['い', 'i'], ['ま', 'ma'], ['す', 'su'], ['。', '']
+      ],
+      cantonese_meaning: '「係黑色皮製嘅銀包。入面仲裝住護照。」（黒い＝黑色的；革＝皮革；入っています＝裝在裡面）',
+      cantonese_followup: '好彩好快就搵返！唔見嘢真係嚇一跳，好在學識點用日文溝通。',
+      choices: [
+        { label: '💊 順便學埋唔舒服點樣搵藥房買藥', prompt: '求助尋找藥房' },
+        { label: '🛫 平安無事，出發去機場準備離境', prompt: '前往機場離境道別' }
+      ]
+    }
+  },
+  {
+    keys: ['求助尋找藥房', '藥房', '唔舒服', '感冒藥'],
+    scene: 11,
+    data: {
+      emotion: 'expectant',
+      cantonese_chat: '如果旅途中突然頭痛、喉嚨痛或者唔舒服，想搵最近嘅藥房買藥，可以問路人：',
+      japanese_demo: '具合が悪いです。近くに薬局はありますか？',
+      romaji: 'Guai ga warui desu. Chikaku ni yakkyoku wa arimasu ka?',
+      kana_units: [
+        ['具合', 'guai'], ['が', 'ga'],
+        ['悪', 'waru'], ['い', 'i'], ['で', 'de'], ['す', 'su'], ['。', ''],
+        ['近', 'chika'], ['く', 'ku'], ['に', 'ni'],
+        ['薬局', 'yakkyoku'], ['は', 'wa'],
+        ['あ', 'a'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
+      ],
+      cantonese_meaning: '「我身體唔舒服。請問附近有冇藥房呀？」（具合が悪い＝身體不適；薬局＝藥房）',
+      cantonese_followup: '去到藥房仲可以同藥劑師講「風邪薬をください（唔該畀盒感冒藥我）」！',
+      choices: [
+        { label: '📱 手機無電，問職員可唔可以借充電器', prompt: '求助手機充電' },
+        { label: '🛫 休息好喇，出發去成田機場離境', prompt: '前往機場離境道別' }
+      ]
+    }
+  },
+  {
+    keys: ['求助手機充電', '充電', '無電', '電池'],
+    scene: 11,
+    data: {
+      emotion: 'neutral',
+      cantonese_chat: '影相影到手機無晒電又搵唔到路，去便利店或咖啡店服務台可以問：',
+      japanese_demo: 'すみません、スマホを充電できる場所はありますか？',
+      romaji: 'Sumimasen, sumaho o jūden dekiru basho wa arimasu ka?',
+      kana_units: [
+        ['す', 'su'], ['み', 'mi'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
+        ['ス', 'su'], ['マ', 'ma'], ['ホ', 'ho'], ['を', 'o'],
+        ['充電', 'jūden'], ['で', 'de'], ['き', 'ki'], ['る', 'ru'],
+        ['場所', 'basho'], ['は', 'wa'],
+        ['あ', 'a'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
+      ],
+      cantonese_meaning: '「唔好意思，請問有冇可以幫手機充電嘅地方呀？」（スマホ＝智能手機；充電できる＝可以充電）',
+      cantonese_followup: '日本好多便利店同車站都有 ChargeSPOT 共享充電器租借機，問呢句即刻搵到！',
+      choices: [
+        { label: '👛 練習唔見銀包去警崗報失講法', prompt: '求助遺失銀包' },
+        { label: '🛫 準備出發去成田機場離境與道別', prompt: '前往機場離境道別' }
+      ]
+    }
+  },
+  // 場景 12：機場離境、免稅店與道別
+  {
+    keys: ['離境', '道別', '免稅店', '手信', '搭乗口', '登機閘口', '前往機場離境道別'],
+    scene: 12,
+    data: {
+      emotion: 'expectant',
+      cantonese_chat: '我哋返到成田機場離境大堂喇！辦完登機手續拿到登機證，想確認登機閘口位置，可以問職員：',
+      japanese_demo: 'すみません、搭乗口は何番ですか？',
+      romaji: 'Sumimasen, tōjōguchi wa nanban desu ka?',
+      kana_units: [
+        ['す', 'su'], ['み', 'mi'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
+        ['搭乗口', 'tōjōguchi'], ['は', 'wa'],
+        ['何番', 'nanban'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
+      ],
+      cantonese_meaning: '「唔好意思，請問登機閘口係幾號呀？」（搭乗口＝登機閘口；何番＝幾號）',
+      cantonese_followup: '距離登機仲有一段時間，你想去免稅店掃最後手信，定係同美咲影相道別？',
+      choices: [
+        { label: '🧳 辦理寄艙行李並請職員貼易碎標籤', prompt: '機場離境寄艙' },
+        { label: '🎁 入免稅店買手信禮盒同問可唔可以手提', prompt: '機場免稅店手信' },
+        { label: '🌸 臨登機前同美咲道別，約定下次再見', prompt: '機場同美咲道別' }
+      ]
+    }
+  },
+  {
+    keys: ['機場離境寄艙', '寄艙', '易碎', '托運'],
+    scene: 12,
+    data: {
+      emotion: 'happy',
+      cantonese_chat: '買咗好多戰利品入喼，喺櫃台辦理寄艙行李時想請職員貼易碎物品貼紙，可以講：',
+      japanese_demo: '割れ物が入っているので、シールを貼ってください。',
+      romaji: 'Waremono ga haitte iru node, shīru o hatte kudasai.',
+      kana_units: [
+        ['割', 'wa'], ['れ', 're'], ['物', 'mono'], ['が', 'ga'],
+        ['入', 'hai'], ['って', 'tte'], ['い', 'i'], ['る', 'ru'], ['の', 'no'], ['で', 'de'], ['、', ''],
+        ['シー', 'shī'], ['ル', 'ru'], ['を', 'o'],
+        ['貼', 'ha'], ['って', 'tte'],
+        ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
+      ],
+      cantonese_meaning: '「因為入面裝住易碎物品，唔該幫我貼張貼紙。」（割れ物＝易碎品；貼ってください＝請貼上）',
+      cantonese_followup: '寄艙行李搞掂晒，輕鬆入禁區逛機場免稅店啦！',
+      choices: [
+        { label: '🎁 去免稅店買最後手信禮盒', prompt: '機場免稅店手信' },
+        { label: '🌸 臨上機前同美咲好好道別', prompt: '機場同美咲道別' }
+      ]
+    }
+  },
+  {
+    keys: ['機場免稅店手信', '免稅店手信', '買手信', '禮盒'],
+    scene: 12,
+    data: {
+      emotion: 'happy',
+      cantonese_chat: '機場免稅店擺滿東京香蕉、白色戀人同抹茶點心！想問店員可唔可以拎上機，可以問：',
+      japanese_demo: 'このお土産は機内に持ち込めますか？',
+      romaji: 'Kono omiyage wa kinai ni mochikomemasu ka?',
+      kana_units: [
+        ['こ', 'ko'], ['の', 'no'],
+        ['お土産', 'omiyage'], ['は', 'wa'],
+        ['機内', 'kinai'], ['に', 'ni'],
+        ['持', 'mo'], ['ち', 'chi'], ['込', 'ko'], ['め', 'me'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
+      ],
+      cantonese_meaning: '「請問呢份手信可唔可以手提帶入機艙呀？」（お土産＝手信；機内に持ち込む＝帶入機艙）',
+      cantonese_followup: '喺免稅店買嘅手信通常會用專用密封袋裝好，可以直接手提登機！',
+      choices: [
+        { label: '🌸 買完手信，臨登機前同美咲道別', prompt: '機場同美咲道別' },
+        { label: '🧳 確認登機閘口位置', prompt: '前往機場離境道別' }
+      ]
+    }
+  },
+  {
+    keys: ['機場同美咲道別', '同美咲道別', '下次再見', '再見'],
+    scene: 12,
+    data: {
+      emotion: 'happy',
+      cantonese_chat: '今次同你一齊行勻東京 12 個場景真係好開心呀！多謝你陪我練日文，臨上機前我哋約定下次再見啦：',
+      japanese_demo: '本当に楽しかったよ！また日本に来てね、気をつけて！',
+      romaji: 'Hontō ni tanoshikatta yo! Mata Nihon ni kite ne, ki o tsukete!',
+      kana_units: [
+        ['本当', 'hontō'], ['に', 'ni'],
+        ['楽', 'tano'], ['し', 'shi'], ['か', 'ka'], ['った', 'tta'], ['よ', 'yo'], ['！', ''],
+        ['ま', 'ma'], ['た', 'ta'],
+        ['日本', 'Nihon'], ['に', 'ni'],
+        ['来', 'ki'], ['て', 'te'], ['ね', 'ne'], ['、', ''],
+        ['気', 'ki'], ['を', 'o'],
+        ['つ', 'tsu'], ['け', 'ke'], ['て', 'te'], ['！', '']
+      ],
+      cantonese_meaning: '「真係玩得好開心呀！下次再嚟日本玩啦，一路順風！」（また来てね＝下次再來喔；気をつけて＝小心／一路順風）',
+      cantonese_followup: '全部 12 個日本旅遊場景已經圓滿解鎖！你想隨時揀任何一個地點繼續練習，定係自由同我傾計？',
+      choices: [
+        { label: '🌸 返去東京中目黑街角重新漫步', prompt: '前往東京中目黑街角' },
+        { label: '🏰 再去東京迪士尼樂園世界市集玩', prompt: '前往主題樂園遊玩' }
       ]
     }
   }
