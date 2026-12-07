@@ -1,5 +1,5 @@
 // locations.js
-// 場景、地點清單、劇情劇本與詞彙彈幕辭典（日後擴充至 12 個場景只需在此新增物件）
+// 場景、地點清單、劇情劇本與詞彙彈幕辭典（目前已收錄 7 個日本旅遊與生活場景）
 
 window.MISAKI_VOCAB_DICT = {
   '熱咖啡': {
@@ -52,6 +52,75 @@ window.MISAKI_VOCAB_DICT = {
       ['）', '']
     ],
     desc: '十字路口（こうさてん），日本問路指方向時最常聽到嘅地標名詞。'
+  },
+  '辦理入住': {
+    speakText: 'チェックイン',
+    units: [
+      ['チェ', 'che'], ['ック', 'kku'], ['イ', 'i'], ['ン', 'n']
+    ],
+    desc: '酒店 Check-in（チェックイン），辦理退房則係 チェックアウト (chekkuauto)。'
+  },
+  '寄存行李': {
+    speakText: '荷物を預ける',
+    units: [
+      ['荷物', 'nimotsu'], ['を', 'o'],
+      ['預', 'azu'], ['け', 'ke'], ['る', 'ru'], ['（', ''],
+      ['に', 'ni'], ['も', 'mo'], ['つ', 'tsu'], ['を', 'o'],
+      ['あ', 'a'], ['ず', 'zu'], ['け', 'ke'], ['る', 'ru'],
+      ['）', '']
+    ],
+    desc: '寄存行李（荷物＝行李；預ける＝寄放／交託）。未到入住時間前放低行李必用。'
+  },
+  '安靜房間': {
+    speakText: '静かな部屋',
+    units: [
+      ['静', 'shizu'], ['か', 'ka'], ['な', 'na'],
+      ['部屋', 'heya'], ['（', ''],
+      ['し', 'shi'], ['ず', 'zu'], ['か', 'ka'], ['な', 'na'],
+      ['へ', 'he'], ['や', 'ya'],
+      ['）', '']
+    ],
+    desc: '安靜嘅房間（静かな＝安靜的；部屋＝房間），想遠離電梯或馬路嘈音時可以主動提出。'
+  },
+  '串燒拼盤': {
+    speakText: '焼き鳥の盛り合わせ',
+    units: [
+      ['焼き鳥', 'yakitori'], ['の', 'no'],
+      ['盛', 'mo'], ['り', 'ri'], ['合', 'a'], ['わ', 'wa'], ['せ', 'se']
+    ],
+    desc: '日式串燒拼盤（焼き鳥＝烤雞肉串；盛り合わせ＝拼盤／綜合拼盤）。'
+  },
+  '餐牌': {
+    speakText: 'メニュー',
+    units: [
+      ['メ', 'me'], ['ニュー', 'nyū']
+    ],
+    desc: '餐牌／菜單（Menu），想睇中文或英文餐牌可以問「英語のメニューはありますか？」。'
+  },
+  '不加蔥': {
+    speakText: 'ネギ抜き',
+    units: [
+      ['ネ', 'ne'], ['ギ', 'gi'], ['抜', 'nu'], ['き', 'ki'], ['（', ''],
+      ['ね', 'ne'], ['ぎ', 'gi'], ['ぬ', 'nu'], ['き', 'ki'],
+      ['）', '']
+    ],
+    desc: '走蔥／不加蔥（「〜抜き」接喺食材後面表示走某樣配料，例如 ワサビ抜き＝走芥末）。'
+  },
+  '膠袋': {
+    speakText: 'レジ袋',
+    units: [
+      ['レ', 're'], ['ジ', 'ji'], ['袋', 'bukuro'], ['（', ''],
+      ['れ', 're'], ['じ', 'ji'], ['ぶ', 'bu'], ['く', 'ku'], ['ろ', 'ro'],
+      ['）', '']
+    ],
+    desc: '收銀處購物膠袋（レジ＝收銀機；袋＝袋子），日本便利店膠袋需額外收費，店員通常會問要唔要。'
+  },
+  '交通卡': {
+    speakText: '交通系ICカード',
+    units: [
+      ['交通系', 'kōtsūkei'], ['IC', 'IC'], ['カー', 'kā'], ['ド', 'do']
+    ],
+    desc: '日本交通電子支付卡統稱，包括 Suica（西瓜卡）、PASMO、ICOCA 等，便利店結帳通用。'
   },
   '便利店': {
     speakText: 'コンビニ',
@@ -156,7 +225,7 @@ window.MISAKI_VOCAB_DICT = {
   }
 };
 
-// 目前已建立的 4 個場景設定（保持與原有 vn_bg_1 ~ vn_bg_4 儲存鍵相容）
+// 目前已建立的 7 個場景設定（保持與原有 vn_bg_1 ~ vn_bg_7 儲存鍵相容）
 window.MISAKI_LOCATIONS = [
   {
     scene: 1,
@@ -174,7 +243,7 @@ window.MISAKI_LOCATIONS = [
     defaultChoices: [
       { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
       { label: '🧭 轉去池袋街頭練習問出口同指路', prompt: '前往池袋街頭問路' },
-      { label: '😠 試下講笑話激下美咲', prompt: '整蠱你' }
+      { label: '🏨 返酒店前台辦理入住同寄存行李', prompt: '前往酒店前台辦理入住' }
     ]
   },
   {
@@ -192,7 +261,7 @@ window.MISAKI_LOCATIONS = [
     fullWidthSlot: false,
     defaultChoices: [
       { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-      { label: '😠 講笑話話唔幫佢買單整蠱佢', prompt: '整蠱你' },
+      { label: '🏮 夜晚肚餓，轉去居酒屋點串燒', prompt: '前往居酒屋點菜' },
       { label: '😄 練習去餐廳點一碗白飯', prompt: '餐廳點餐練習' }
     ]
   },
@@ -211,7 +280,7 @@ window.MISAKI_LOCATIONS = [
     fullWidthSlot: false,
     defaultChoices: [
       { label: '🎫 問職員 JR 同巴士售票處喺邊', prompt: '機場買車票' },
-      { label: '😊 練習便利店買飯糰叮熱對話', prompt: '便利店購物' },
+      { label: '🏨 到達市區，去酒店前台辦理入住', prompt: '前往酒店前台辦理入住' },
       { label: '🧭 去池袋街頭練習問路與出口方向', prompt: '前往池袋街頭問路' }
     ]
   },
@@ -231,7 +300,64 @@ window.MISAKI_LOCATIONS = [
     defaultChoices: [
       { label: '🚶 問路人去池袋東口要行幾耐', prompt: '池袋問步行時間' },
       { label: '🏢 問 Sunshine City 喺邊個方向', prompt: '池袋問地標方向' },
-      { label: '😢 蕩失路問最近地鐵入口喺邊', prompt: '東京搭車問路' }
+      { label: '🏪 順路入便利店買宵夜同結帳', prompt: '前往便利店購物結帳' }
+    ]
+  },
+  {
+    scene: 5,
+    id: 'hotel_checkin',
+    icon: '🏨',
+    title: '酒店前台 Check-in 與客房設施',
+    tagText: '📍 酒店前台 Check-in 與客房設施',
+    slotTitle: '場景 5：酒店前台 Check-in 與客房設施',
+    slotSub: '點擊選取 16:9 橫圖（酒店大堂前台場景圖）',
+    pickerSub: '辦理入住、寄存行李、要求安靜房間與 Wi-Fi',
+    prompt: '前往酒店前台辦理入住',
+    defaultColors: ['#3b2f2f', '#1c1616'],
+    defaultCanvasTitle: '16:9 橫向背景圖層（酒店前台 Check-in）',
+    fullWidthSlot: false,
+    defaultChoices: [
+      { label: '🧳 問前台未夠鐘可唔可以寄存行李', prompt: '酒店寄存行李' },
+      { label: '🤫 要求遠離電梯嘅安靜非吸煙房', prompt: '酒店安靜房間需求' },
+      { label: '📶 問房內 Wi-Fi 密碼同早餐時間', prompt: '酒店客房設施查詢' }
+    ]
+  },
+  {
+    scene: 6,
+    id: 'izakaya_ordering',
+    icon: '🏮',
+    title: '居酒屋／餐廳點菜與口味溝通',
+    tagText: '📍 居酒屋／餐廳點菜與口味溝通',
+    slotTitle: '場景 6：居酒屋／餐廳點菜與口味溝通',
+    slotSub: '點擊選取 16:9 橫圖（日式居酒屋吧台場景圖）',
+    pickerSub: '睇餐牌問推介、點串燒飲品、講忌口不加蔥',
+    prompt: '前往居酒屋點菜',
+    defaultColors: ['#4a2518', '#22100a'],
+    defaultCanvasTitle: '16:9 橫向背景圖層（居酒屋／餐廳點菜）',
+    fullWidthSlot: false,
+    defaultChoices: [
+      { label: '🍢 問店員有咩招牌推介串燒', prompt: '居酒屋問推介' },
+      { label: '🧅 同店員講唔食蔥／走芥末', prompt: '居酒屋講忌口' },
+      { label: '🧾 食飽埋單，練習結帳講法', prompt: '居酒屋埋單' }
+    ]
+  },
+  {
+    scene: 7,
+    id: 'convenience_store_checkout',
+    icon: '🏪',
+    title: '便利店購物與結帳',
+    tagText: '📍 便利店購物與結帳',
+    slotTitle: '場景 7：便利店購物與結帳',
+    slotSub: '點擊選取 16:9 橫圖（日本便利店貨架與收銀台場景圖）',
+    pickerSub: '加熱便當、要唔要膠袋、用交通卡 IC 付款',
+    prompt: '前往便利店購物結帳',
+    defaultColors: ['#1b3b36', '#0e201d'],
+    defaultCanvasTitle: '16:9 橫向背景圖層（便利店購物與結帳）',
+    fullWidthSlot: true,
+    defaultChoices: [
+      { label: '🍱 請店員幫個便當叮熱', prompt: '便利店購物' },
+      { label: '🛍️ 回應店員唔使膠袋（自備環保袋）', prompt: '便利店唔要膠袋' },
+      { label: '💳 講明用 Suica / 交通卡 IC 付款', prompt: '便利店IC卡付款' }
     ]
   }
 ];
@@ -251,9 +377,9 @@ window.MISAKI_EPISODES = [
         ['話', 'hana'], ['そう', 'sō'], ['よ', 'yo'], ['！', '']
       ],
       cantonese_meaning: '「一齊散下步邊行邊傾啦！」（散歩＝散步；〜ながら＝一邊〜一邊〜）',
-      cantonese_followup: '你想問下便利店新出嘅甜品，定係去池袋街頭練習問路？',
+      cantonese_followup: '你想去酒店前台練習辦理入住，定係去池袋街頭練習問路？',
       choices: [
-        { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
+        { label: '🏨 去酒店前台辦理入住同寄存行李', prompt: '前往酒店前台辦理入住' },
         { label: '🧭 轉去池袋街頭練習問出口同指路', prompt: '前往池袋街頭問路' }
       ]
     }
@@ -325,6 +451,250 @@ window.MISAKI_EPISODES = [
       ]
     }
   },
+  // 場景 5：酒店前台 Check-in 與客房設施
+  {
+    keys: ['酒店', '辦理入住', 'Check-in', '前台'],
+    scene: 5,
+    data: {
+      emotion: 'happy',
+      cantonese_chat: '我哋到達酒店大堂前台喇！遞上護照同預訂資料時，同職員講呢句就可以順利辦理入住：',
+      japanese_demo: 'チェックインをお願いします。予約した梁です。',
+      romaji: 'Chekkuin o onegai shimasu. Yoyaku shita Ryō desu.',
+      kana_units: [
+        ['チェ', 'che'], ['ック', 'kku'], ['イ', 'i'], ['ン', 'n'], ['を', 'o'],
+        ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', ''],
+        ['予約', 'yoyaku'], ['し', 'shi'], ['た', 'ta'],
+        ['梁', 'Ryō'], ['で', 'de'], ['す', 'su'], ['。', '']
+      ],
+      cantonese_meaning: '「唔該我想辦理入住。我係有預約嘅梁先生。」（チェックイン＝Check-in；予約した＝已預約的）',
+      cantonese_followup: '辦入住時仲可以順便練習寄存行李，或者要求遠離電梯嘅安靜房間！',
+      choices: [
+        { label: '🧳 問前台未夠鐘可唔可以寄存行李', prompt: '酒店寄存行李' },
+        { label: '🤫 要求遠離電梯嘅安靜非吸煙房', prompt: '酒店安靜房間需求' }
+      ]
+    }
+  },
+  {
+    keys: ['酒店寄存行李', '寄存行李', '行李'],
+    scene: 5,
+    data: {
+      emotion: 'expectant',
+      cantonese_chat: '如果朝早落機未到下午三點入住時間，想先放低行李出去行街，可以同前台講：',
+      japanese_demo: 'チェックイン前ですが、荷物を預かってもらえますか？',
+      romaji: 'Chekkuin mae desu ga, nimotsu o azukatte moraemasu ka?',
+      kana_units: [
+        ['チェ', 'che'], ['ック', 'kku'], ['イ', 'i'], ['ン', 'n'],
+        ['前', 'mae'], ['で', 'de'], ['す', 'su'], ['が', 'ga'], ['、', ''],
+        ['荷物', 'nimotsu'], ['を', 'o'],
+        ['預', 'azu'], ['か', 'ka'], ['って', 'tte'],
+        ['も', 'mo'], ['ら', 'ra'], ['え', 'e'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
+      ],
+      cantonese_meaning: '「雖然未到入住時間，可唔可以幫我寄存行李呀？」（荷物＝行李；預かってもらえますか＝可以幫我保管嗎）',
+      cantonese_followup: '日本酒店一般都會畀一張行李牌你，返嚟拎房時交返張牌就得。',
+      choices: [
+        { label: '🤫 要求遠離電梯嘅安靜非吸煙房', prompt: '酒店安靜房間需求' },
+        { label: '📶 問房內 Wi-Fi 密碼同早餐時間', prompt: '酒店客房設施查詢' }
+      ]
+    }
+  },
+  {
+    keys: ['酒店安靜房間需求', '安靜房間', '非吸煙', '電梯'],
+    scene: 5,
+    data: {
+      emotion: 'neutral',
+      cantonese_chat: '想瞓得好啲，希望酒店安排遠離電梯同埋安靜嘅非吸煙房，可以咁樣禮貌提出：',
+      japanese_demo: 'エレベーターから離れた静かな禁煙ルームがいいです。',
+      romaji: 'Erebētā kara hanareta shizuka na kin’en rūmu ga ii desu.',
+      kana_units: [
+        ['エ', 'e'], ['レ', 're'], ['ベー', 'bē'], ['ター', 'tā'],
+        ['か', 'ka'], ['ら', 'ra'],
+        ['離', 'hana'], ['れ', 're'], ['た', 'ta'],
+        ['静', 'shizu'], ['か', 'ka'], ['な', 'na'],
+        ['禁煙', 'kin’en'], ['ルー', 'rū'], ['ム', 'mu'],
+        ['が', 'ga'], ['い', 'i'], ['い', 'i'], ['で', 'de'], ['す', 'su'], ['。', '']
+      ],
+      cantonese_meaning: '「我希望要遠離電梯、安靜嘅非吸煙房間。」（離れた＝遠離的；禁煙ルーム＝非吸煙房）',
+      cantonese_followup: '如果同小朋友一齊住，仲可以加句「子供用の歯ブラシはありますか？（有冇小童牙刷？）」！',
+      choices: [
+        { label: '📶 問房內 Wi-Fi 密碼同早餐時間', prompt: '酒店客房設施查詢' },
+        { label: '🏮 安頓好行李，夜晚去居酒屋食飯', prompt: '前往居酒屋點菜' }
+      ]
+    }
+  },
+  {
+    keys: ['酒店客房設施查詢', 'Wi-Fi', '密碼', '早餐'],
+    scene: 5,
+    data: {
+      emotion: 'happy',
+      cantonese_chat: '拎房卡之前想確認下房入面嘅 Wi-Fi 密碼，直接指住房卡套問：',
+      japanese_demo: '部屋のWi-Fiのパスワードは何ですか？',
+      romaji: 'Heya no Waifai no pasuwādo wa nan desu ka?',
+      kana_units: [
+        ['部屋', 'heya'], ['の', 'no'],
+        ['Wi-Fi', 'Waifai'], ['の', 'no'],
+        ['パ', 'pa'], ['ス', 'su'], ['ワー', 'wā'], ['ド', 'do'],
+        ['は', 'wa'], ['何', 'nan'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
+      ],
+      cantonese_meaning: '「請問房間嘅 Wi-Fi 密碼係咩呀？」（部屋＝房間；パスワード＝Password）',
+      cantonese_followup: '搞掂晒酒店手續，肚餓未呀？不如一齊去居酒屋搵好嘢食！',
+      choices: [
+        { label: '🏮 轉去居酒屋練習點串燒同問推介', prompt: '前往居酒屋點菜' },
+        { label: '🏪 落樓下便利店買宵夜同飲品', prompt: '前往便利店購物結帳' }
+      ]
+    }
+  },
+  // 場景 6：居酒屋／餐廳點菜與口味溝通
+  {
+    keys: ['居酒屋', '點菜', '串燒'],
+    scene: 6,
+    data: {
+      emotion: 'expectant',
+      cantonese_chat: '我哋入到嚟充滿氣氛嘅居酒屋喇！坐低睇餐牌前，想問店員有咩招牌推介，可以咁講：',
+      japanese_demo: 'おすすめは何ですか？焼き鳥の盛り合わせをください。',
+      romaji: 'Osusume wa nan desu ka? Yakitori no moriawase o kudasai.',
+      kana_units: [
+        ['お', 'o'], ['す', 'su'], ['す', 'su'], ['め', 'me'],
+        ['は', 'wa'], ['何', 'nan'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', ''],
+        ['焼き鳥', 'yakitori'], ['の', 'no'],
+        ['盛り合わせ', 'moriawase'], ['を', 'o'],
+        ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
+      ],
+      cantonese_meaning: '「請問有咩推介呀？唔該畀一份串燒拼盤我。」（おすすめ＝推介；盛り合わせ＝拼盤）',
+      cantonese_followup: '第一次入居酒屋唔知點揀，叫「焼き鳥の盛り合わせ」就最穩陣！',
+      choices: [
+        { label: '🧅 同店員講唔食蔥／走芥末（口味忌口）', prompt: '居酒屋講忌口' },
+        { label: '🧾 食飽埋單，練習結帳講法', prompt: '居酒屋埋單' }
+      ]
+    }
+  },
+  {
+    keys: ['居酒屋問推介', '推介'],
+    scene: 6,
+    data: {
+      emotion: 'happy',
+      cantonese_chat: '如果想問清楚呢間鋪頭邊款料理最受歡迎，仲可以咁問：',
+      japanese_demo: 'このお店の一番人気はどれですか？',
+      romaji: 'Kono omise no ichiban ninki wa dore desu ka?',
+      kana_units: [
+        ['こ', 'ko'], ['の', 'no'], ['お', 'o'], ['店', 'mise'], ['の', 'no'],
+        ['一番', 'ichiban'], ['人気', 'ninki'], ['は', 'wa'],
+        ['ど', 'do'], ['れ', 're'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
+      ],
+      cantonese_meaning: '「請問呢間店最受歡迎（第一人氣）係邊款呀？」（一番人気＝最受歡迎；どれ＝哪一個）',
+      cantonese_followup: '呢句無論喺居酒屋、拉麵店定甜品鋪都一樣啱用！',
+      choices: [
+        { label: '🧅 同店員講唔食蔥／走芥末', prompt: '居酒屋講忌口' },
+        { label: '🧾 食飽埋單，練習結帳講法', prompt: '居酒屋埋單' }
+      ]
+    }
+  },
+  {
+    keys: ['居酒屋講忌口', '忌口', '不加蔥', '走蔥', '辣'],
+    scene: 6,
+    data: {
+      emotion: 'neutral',
+      cantonese_chat: '如果唔食蔥、唔食芥末或者唔想太辣，落單時只要講「〜抜きでお願いします」就得：',
+      japanese_demo: 'すみません、ネギ抜きでお願いします。',
+      romaji: 'Sumimasen, negi nuki de onegai shimasu.',
+      kana_units: [
+        ['す', 'su'], ['み', 'mi'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
+        ['ネ', 'ne'], ['ギ', 'gi'], ['抜', 'nu'], ['き', 'ki'], ['で', 'de'],
+        ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
+      ],
+      cantonese_meaning: '「唔好意思，唔該幫我走蔥（不加蔥）。」（ネギ抜き＝不加蔥）',
+      cantonese_followup: '想唔辣就可以講「辛くないのでお願いします（唔該要唔辣嘅）」！',
+      choices: [
+        { label: '🧾 食飽埋單，練習結帳講法', prompt: '居酒屋埋單' },
+        { label: '🏪 返酒店前順路去便利店買飲品', prompt: '前往便利店購物結帳' }
+      ]
+    }
+  },
+  {
+    keys: ['居酒屋埋單', '埋單', '結帳'],
+    scene: 6,
+    data: {
+      emotion: 'happy',
+      cantonese_chat: '食飽飲足準備埋單，望住店員舉一舉手同佢講呢句就得：',
+      japanese_demo: 'すみません、お会計をお願いします。',
+      romaji: 'Sumimasen, okaikei o onegai shimasu.',
+      kana_units: [
+        ['す', 'su'], ['み', 'mi'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
+        ['お', 'o'], ['会計', 'kaikei'], ['を', 'o'],
+        ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
+      ],
+      cantonese_meaning: '「唔好意思，唔該埋單。」（お会計＝結帳／埋單）',
+      cantonese_followup: '有時店員會遞個牌仔畀你行去收銀處埋單，有時就喺座位直接收款。',
+      choices: [
+        { label: '🏪 順路去便利店買甜品同水', prompt: '前往便利店購物結帳' },
+        { label: '🏨 返酒店休息啦', prompt: '前往酒店前台辦理入住' }
+      ]
+    }
+  },
+  // 場景 7：便利店購物與結帳
+  {
+    keys: ['前往便利店購物結帳', '便利店購物結帳', '便利店結帳'],
+    scene: 7,
+    data: {
+      emotion: 'happy',
+      cantonese_chat: '我哋入到便利店揀好飯糰、便當同綠茶去收銀台喇！店員通常會問要唔要膠袋同埋點付款：',
+      japanese_demo: 'レジ袋はいりません。Suicaで払います。',
+      romaji: 'Rejibukuro wa irimasen. Suica de haraimasu.',
+      kana_units: [
+        ['レ', 're'], ['ジ', 'ji'], ['袋', 'bukuro'], ['は', 'wa'],
+        ['い', 'i'], ['り', 'ri'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['。', ''],
+        ['Suica', 'Suica'], ['で', 'de'],
+        ['払', 'hara'], ['い', 'i'], ['ま', 'ma'], ['す', 'su'], ['。', '']
+      ],
+      cantonese_meaning: '「唔使膠袋喇。我用 Suica（交通卡）畀錢。」（レジ袋＝膠袋；いりません＝不需要；払います＝支付）',
+      cantonese_followup: '日本便利店收銀機旁邊通常有個讀卡器，講完「Suicaで」再自己喺螢幕揀交通系IC拍卡就得！',
+      choices: [
+        { label: '🍱 請店員幫個便當叮熱', prompt: '便利店購物' },
+        { label: '🛍️ 淨係講「唔使膠袋，多謝」', prompt: '便利店唔要膠袋' }
+      ]
+    }
+  },
+  {
+    keys: ['便利店唔要膠袋', '唔要膠袋', '唔使膠袋', '膠袋'],
+    scene: 7,
+    data: {
+      emotion: 'happy',
+      cantonese_chat: '當店員問「レジ袋はご利用ですか？（需要膠袋嗎？）」，微笑搖頭講呢句最自然：',
+      japanese_demo: '大丈夫です、いりません。ありがとうございます。',
+      romaji: 'Daijōbu desu, irimasen. Arigatō gozaimasu.',
+      kana_units: [
+        ['大丈夫', 'daijōbu'], ['で', 'de'], ['す', 'su'], ['、', ''],
+        ['い', 'i'], ['り', 'ri'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['。', ''],
+        ['あ', 'a'], ['り', 'ri'], ['が', 'ga'], ['と', 'to'], ['う', 'u'],
+        ['ご', 'go'], ['ざ', 'za'], ['い', 'i'], ['ま', 'ma'], ['す', 'su'], ['。', '']
+      ],
+      cantonese_meaning: '「唔緊要，唔使喇，多謝。」（大丈夫です＝唔使客氣／沒問題）',
+      cantonese_followup: '如果想買個大膠袋裝嘢，就講「大きい袋を一枚ください（唔該畀一個大袋我）」！',
+      choices: [
+        { label: '💳 講明用交通卡 IC 付款', prompt: '便利店IC卡付款' },
+        { label: '🍱 請店員幫個便當叮熱', prompt: '便利店購物' }
+      ]
+    }
+  },
+  {
+    keys: ['便利店IC卡付款', 'IC卡', '交通卡', 'Suica'],
+    scene: 7,
+    data: {
+      emotion: 'expectant',
+      cantonese_chat: '無論用 Suica、PASMO 定 ICOCA 拍卡，都可以直接用呢句同店員講：',
+      japanese_demo: '交通系ICカードでお願いします。',
+      romaji: 'Kōtsūkei IC kādo de onegai shimasu.',
+      kana_units: [
+        ['交通系', 'kōtsūkei'], ['IC', 'IC'], ['カー', 'kā'], ['ド', 'do'],
+        ['で', 'de'], ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
+      ],
+      cantonese_meaning: '「唔該用交通系 IC 卡付款。」（交通系ICカード＝交通電子卡）',
+      cantonese_followup: '學識呢句，去到關西（ICOCA）定東京（Suica）都通用，唔怕講錯卡名！',
+      choices: [
+        { label: '🍱 請店員幫個便當叮熱', prompt: '便利店購物' },
+        { label: '🏨 買完宵夜返酒店休息啦', prompt: '前往酒店前台辦理入住' }
+      ]
+    }
+  },
   {
     keys: ['機場', '入境', '交通櫃台', '成田', '去機場'],
     scene: 3,
@@ -343,7 +713,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '你平時去東京落機之後，鍾意搭 Skyliner、N’EX 定係利木津巴士出市區？',
       choices: [
         { label: '🎫 問職員去東京站嘅車票喺邊買', prompt: '機場買車票' },
-        { label: '😊 練習機場便利店買飯糰叮熱對話', prompt: '便利店購物' }
+        { label: '🏨 到達市區，去酒店前台辦理入住', prompt: '前往酒店前台辦理入住' }
       ]
     }
   },
@@ -363,7 +733,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '學識呢句，以後喺機場櫃台買飛就唔使怕雞同鴨講喇！',
       choices: [
         { label: '🚌 再問下利木津巴士乘車處喺邊', prompt: '機場入境與交通櫃台' },
-        { label: '😊 練習便利店買飯糰叮熱對話', prompt: '便利店購物' }
+        { label: '🏨 去酒店前台辦理入住', prompt: '前往酒店前台辦理入住' }
       ]
     }
   },
@@ -384,7 +754,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '你平時放假鍾意留喺屋企抖下，定係鍾意周圍搵咖啡店坐？',
       choices: [
         { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-        { label: '😠 講笑話話唔幫佢買單整蠱佢', prompt: '整蠱你' }
+        { label: '🏮 夜晚肚餓，轉去居酒屋點串燒', prompt: '前往居酒屋點菜' }
       ]
     }
   },
@@ -404,7 +774,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「好想放工順路買便利店新出嘅蛋糕呀！」（新作＝新品；仕事帰り＝放工回家路上）',
       cantonese_followup: '如果香港便利店出呢類限定甜品，你會唔會即刻落街買嚟試？',
       choices: [
-        { label: '😲 同佢講你已經買晒最後兩件', prompt: '好驚訝' },
+        { label: '🏪 立即入便利店買宵夜同結帳', prompt: '前往便利店購物結帳' },
         { label: '😄 練習去餐廳點一碗白飯', prompt: '餐廳點餐練習' }
       ]
     }
@@ -425,7 +795,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '講笑啫～你平時同朋友開玩笑嘅時候會唔會咁樣激對方？',
       choices: [
         { label: '😲 講個令佢大吃一驚嘅小秘密', prompt: '好驚訝' },
-        { label: '😊 返去正經練習餐廳點餐', prompt: '餐廳點餐練習' }
+        { label: '🏮 去居酒屋請佢食串燒賠罪', prompt: '前往居酒屋點菜' }
       ]
     }
   },
@@ -446,7 +816,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '呢句「びっくりした」喺日本日常對話超級常用，你試下跟住讀一次？',
       choices: [
         { label: '✨ 傾下便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-        { label: '😄 練習餐廳點餐句子', prompt: '餐廳點餐練習' }
+        { label: '🏨 去酒店前台練習辦理入住', prompt: '前往酒店前台辦理入住' }
       ]
     }
   },
@@ -465,8 +835,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「請問去車站要點樣行呀？」（駅＝車站；どうやって＝點樣）',
       cantonese_followup: '你之前去東京或者大阪自由行，有冇試過喺大站入面蕩失路？',
       choices: [
-        { label: '✨ 傾下便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-        { label: '😊 練習便利店加熱便當對話', prompt: '便利店購物' }
+        { label: '🧭 去池袋街頭練習問出口方向', prompt: '前往池袋街頭問路' },
+        { label: '🏪 順路去便利店買飲品休息', prompt: '前往便利店購物結帳' }
       ]
     }
   },
@@ -485,13 +855,14 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「唔該畀一碗白飯我。」（一つ＝一個／一份；ください＝請給我）',
       cantonese_followup: '你平時去日本旅行，最鍾意食拉麵定係燒肉多啲呀？',
       choices: [
-        { label: '✨ 傾下便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
+        { label: '🏮 去居酒屋問招牌推介串燒', prompt: '前往居酒屋點菜' },
         { label: '😠 試下講笑話激下美咲', prompt: '整蠱你' }
       ]
     }
   },
   {
     keys: ['便利店', '購物', '叮熱'],
+    scene: 7,
     data: {
       emotion: 'neutral',
       cantonese_chat: '日本便利店買便當時，想請店員幫你叮熱佢，可以直接同佢講呢句：',
@@ -504,7 +875,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「可唔可以幫我叮熱佢呀？」（温める＝加熱；もらえますか＝可以幫我做嗎）',
       cantonese_followup: '你去日本便利店夜晚宵夜最愛買邊款炸雞或者飯糰？',
       choices: [
-        { label: '✨ 傾下便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
+        { label: '💳 講明唔使膠袋＋用 Suica 付款', prompt: '前往便利店購物結帳' },
         { label: '🧭 去池袋街頭練習問出口同指路', prompt: '前往池袋街頭問路' }
       ]
     }
@@ -536,7 +907,7 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['で', 'de'], ['い', 'i'], ['い', 'i'], ['よ', 'yo'], ['。', '']
     ],
     cantonese_meaning: '「唔好勉強自己，慢慢嚟就得㗎喇。」（無理しないで＝唔好勉強；ゆっくり＝慢慢）',
-    cantonese_followup: '想唔想試下轉去池袋街頭練習問路，定係繼續喺呢度傾落去？'
+    cantonese_followup: '想唔想試下轉去酒店前台、居酒屋或者便利店場景練對話？'
   }
 ];
 
@@ -551,9 +922,9 @@ window.MISAKI_OPENING_TURN = {
     ['一日', 'ichinichi'], ['だ', 'da'], ['った', 'tta'], ['？', '']
   ],
   cantonese_meaning: '「今日過得點樣呀？」（今日＝今日；どんな＝點樣嘅；一日＝一日）',
-  cantonese_followup: '你想喺呢度邊行邊傾，定係去池袋街頭練習問路？',
+  cantonese_followup: '你想去酒店前台辦理入住、去居酒屋食串燒，定係去便利店買宵夜？',
   choices: [
-    { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-    { label: '🧭 轉去池袋街頭練習問出口同指路', prompt: '前往池袋街頭問路' }
+    { label: '🏨 去酒店前台辦理入住同寄存行李', prompt: '前往酒店前台辦理入住' },
+    { label: '🏮 去居酒屋點串燒同問招牌推介', prompt: '前往居酒屋點菜' }
   ]
 };
