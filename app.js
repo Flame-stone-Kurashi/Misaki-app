@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.0.2';
-  const ASSET_VER_QUERY = 'v=1.0.2';
+  const APP_VERSION = '版本 1.0.4';
+  const ASSET_VER_QUERY = 'v=1.0.4';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -241,8 +241,33 @@
         testImg.onload = () => {
           if (!bgDataMap[loc.scene]) {
             bgDataMap[loc.scene] = BUILTIN_BG_PATHS[loc.scene];
+            if (loc.scene === activeBgIndex) {
+              currentDisplayedBgSrc = BUILTIN_BG_PATHS[loc.scene];
+              bgImgA.src = BUILTIN_BG_PATHS[loc.scene];
+              bgImgA.classList.add('active');
+              bgImgB.classList.remove('active');
+              activeBgEl = bgImgA;
+            }
             renderLayers();
           }
+        };
+        testImg.onerror = () => {
+          const pngPath = `./bg_${loc.scene}.png?${ASSET_VER_QUERY}`;
+          const testPng = new Image();
+          testPng.onload = () => {
+            if (!bgDataMap[loc.scene]) {
+              bgDataMap[loc.scene] = pngPath;
+              if (loc.scene === activeBgIndex) {
+                currentDisplayedBgSrc = pngPath;
+                bgImgA.src = pngPath;
+                bgImgA.classList.add('active');
+                bgImgB.classList.remove('active');
+                activeBgEl = bgImgA;
+              }
+              renderLayers();
+            }
+          };
+          testPng.src = pngPath;
         };
         testImg.src = BUILTIN_BG_PATHS[loc.scene];
       }
