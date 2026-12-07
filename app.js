@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.0.5';
-  const ASSET_VER_QUERY = 'v=1.0.5';
+  const APP_VERSION = '版本 1.0.6';
+  const ASSET_VER_QUERY = 'v=1.0.6';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1493,7 +1493,7 @@
 
     if (sceneSwitchDelayPending) {
       sceneSwitchDelayPending = false;
-      setSpeakingUI('loading', '場景轉換中（2秒後開聲）...');
+      setSpeakingUI('loading', '場景轉換中...');
       await new Promise(resolve => setTimeout(resolve, 2000));
       if (sid !== speechSessionId || !autoReadEnabled) return;
     }
