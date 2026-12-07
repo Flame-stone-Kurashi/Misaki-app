@@ -1337,7 +1337,7 @@ window.MISAKI_EPISODES = [
     }
   },
   {
-    keys: ['前往便利店購物結帳', '便利店購物結帳', '便利店結帳'],
+    keys: ['便利店購物', '前往便利店購物結帳', '便利店購物結帳', '便利店結帳'],
     scene: 7,
     data: {
       emotion: 'happy',

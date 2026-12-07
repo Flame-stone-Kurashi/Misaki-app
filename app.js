@@ -752,7 +752,27 @@
     if (!text) return;
 
     sceneSwitchDelayPending = false;
-    const matched = vnEpisodes.find(ep => ep.keys.some(k => text.includes(k)));
+    // 優先精準比對完整 prompt / key，其次先比對較長嘅關鍵字（例如「藥妝店搵商品」先於「藥妝」）
+    let matched = vnEpisodes.find(ep => ep.keys.some(k => text === k));
+    if (!matched) {
+      const candidates = [];
+      vnEpisodes.forEach(ep => {
+        ep.keys.forEach(k => {
+          if (text.includes(k) || k.includes(text)) {
+            candidates.push({ ep, keyLen: k.length });
+          }
+        });
+      });
+      candidates.sort((a, b) => {
+        if (b.keyLen !== a.keyLen) return b.keyLen - a.keyLen;
+        const aCur = a.ep.scene === activeBgIndex ? 1 : 0;
+        const bCur = b.ep.scene === activeBgIndex ? 1 : 0;
+        return bCur - aCur;
+      });
+      if (candidates.length) {
+        matched = candidates[0].ep;
+      }
+    }
     const targetScene = forcedScene || (matched && matched.scene);
     if (targetScene && targetScene !== activeBgIndex) {
       switchScene(targetScene);
