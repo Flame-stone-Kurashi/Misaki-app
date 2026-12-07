@@ -1613,8 +1613,10 @@
     if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
   });
 
-  // 啟動開局示範回合
-  if (openingTurn) {
-    presentVnTurn(openingTurn, false);
+  // 啟動開局／Reload 同步：依目前儲存嘅場景（activeBgIndex）載入對應對白，不自動播聲
+  const activeLocInit = getLocationByScene(activeBgIndex);
+  const initialTurn = (activeLocInit && activeLocInit.openingTurn) || openingTurn;
+  if (initialTurn) {
+    presentVnTurn(initialTurn, false);
   }
 })();
