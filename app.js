@@ -216,19 +216,22 @@
   };
   let currentEmotion = 'neutral';
 
+  const APP_VERSION = '版本 1.0.2';
+  const ASSET_VER_QUERY = 'v=1.0.2';
+
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
-    BUILTIN_BG_PATHS[loc.scene] = `./bg_${loc.scene}.jpg`;
+    BUILTIN_BG_PATHS[loc.scene] = `./bg_${loc.scene}.jpg?${ASSET_VER_QUERY}`;
   });
 
   const BUILTIN_SPRITE_PATHS = {
-    closed: './char_closed.png',
-    open: './char_open.png',
-    happy: './char_happy.png',
-    sad: './char_sad.png',
-    angry: './char_angry.png',
-    expectant: './char_expectant.png',
-    surprised: './char_surprised.png'
+    closed: `./char_closed.png?${ASSET_VER_QUERY}`,
+    open: `./char_open.png?${ASSET_VER_QUERY}`,
+    happy: `./char_happy.png?${ASSET_VER_QUERY}`,
+    sad: `./char_sad.png?${ASSET_VER_QUERY}`,
+    angry: `./char_angry.png?${ASSET_VER_QUERY}`,
+    expectant: `./char_expectant.png?${ASSET_VER_QUERY}`,
+    surprised: `./char_surprised.png?${ASSET_VER_QUERY}`
   };
 
   function probeBuiltinAssets() {
