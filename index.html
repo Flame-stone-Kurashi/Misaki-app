@@ -267,20 +267,27 @@
 
     .vn-dialogue-box {
       position: relative;
-      flex: 0 0 248px;
-      height: 248px;
-      overflow-y: auto;
+      flex: 0 0 256px;
+      height: 256px;
+      overflow: visible;
       background: var(--vn-box);
       border: 1.5px solid var(--vn-border);
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
       border-radius: 14px;
-      padding: 13px 11px 8px 11px;
-      margin-top: 6px;
+      padding: 14px 12px 9px 12px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .vn-dialogue-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 4px;
-      cursor: pointer;
+      gap: 6px;
     }
 
     .vn-nameplate {
@@ -312,10 +319,10 @@
     }
 
     .vn-text {
-      font-size: 13.5px;
-      line-height: 1.42;
+      font-size: 14px;
+      line-height: 1.52;
       color: #f8fafc;
-      min-height: 18px;
+      min-height: 20px;
     }
 
     .vocab-term {
@@ -505,26 +512,26 @@
       background: rgba(9, 12, 20, 0.88);
       border: 1px solid rgba(251, 191, 36, 0.32);
       border-radius: 10px;
-      padding: 5px 8px;
+      padding: 9px 10px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 7px;
       cursor: default;
     }
 
     .jp-line {
       display: flex;
       align-items: flex-start;
-      gap: 6px;
+      gap: 7px;
     }
 
     .badge {
       flex: 0 0 auto;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 1.5px 5px;
+      padding: 2px 6px;
       border-radius: 4px;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .b-jp { background: rgba(244, 114, 182, 0.22); color: #f9a8d4; }
@@ -534,8 +541,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
-      gap: 2px 3px;
-      line-height: 1.05;
+      gap: 5px 4px;
+      line-height: 1.25;
     }
 
     .kana-unit {
@@ -544,60 +551,58 @@
       align-items: center;
       justify-content: flex-end;
       background: rgba(255, 255, 255, 0.04);
-      border-radius: 4px;
-      padding: 1px 3px 1.5px 3px;
-      min-width: 18px;
+      border-radius: 5px;
+      padding: 2px 4px 3px 4px;
+      min-width: 20px;
     }
 
     .kana-unit.punct {
       background: transparent;
-      padding: 1px 1px 1.5px 1px;
-      min-width: 7px;
+      padding: 2px 1px 3px 1px;
+      min-width: 8px;
     }
 
     .kana-char {
-      font-size: 14.5px;
+      font-size: 16px;
       font-weight: 700;
       color: #ffffff;
-      line-height: 1.08;
+      line-height: 1.2;
       white-space: nowrap;
     }
 
     .kana-ro {
-      font-size: 9.5px;
+      font-size: 10.5px;
       font-weight: 600;
       color: #fcd34d;
-      line-height: 1.02;
-      margin-top: 1px;
+      line-height: 1.15;
+      margin-top: 2px;
       white-space: nowrap;
-      letter-spacing: 0.1px;
+      letter-spacing: 0.2px;
     }
 
     .jp-cn {
-      font-size: 11.5px;
+      font-size: 12px;
       color: #cbd5e1;
-      line-height: 1.28;
+      line-height: 1.38;
     }
 
     .voice-row {
       display: grid;
       grid-template-columns: 1fr 1fr 1.1fr 1.45fr;
-      gap: 4px;
-      margin-top: 1px;
+      gap: 5px;
+      margin-top: 2px;
     }
 
     .v-btn {
-      border-radius: 7px;
-      padding: 3px 3px;
-      height: 24px;
-      font-size: 10.5px;
+      border-radius: 8px;
+      padding: 6px 3px;
+      font-size: 11px;
       font-weight: 600;
-      line-height: 1;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       border: 1px solid transparent;
       white-space: nowrap;
     }
@@ -1005,26 +1010,28 @@
       <section class="vn-dialogue-box" id="dialogueBox" title="點擊可即時完成文字顯示；點擊虛線詞彙可睇日文彈幕">
         <div class="vn-nameplate">🌸 美咲 Misaki</div>
         <div class="vn-emotion-badge" id="emotionBadge">😊 微笑</div>
-        <div class="vn-text"><span id="chatLineText"></span><span class="vn-cursor">▼</span></div>
+        <div class="vn-dialogue-scroll">
+          <div class="vn-text"><span id="chatLineText"></span><span class="vn-cursor">▼</span></div>
 
-        <div class="jp-card" id="jpCardBox">
-          <div class="jp-line">
-            <span class="badge b-jp">五十音</span>
-            <div class="jp-aligned-wrap" id="jpAlignedContainer"></div>
+          <div class="jp-card" id="jpCardBox">
+            <div class="jp-line">
+              <span class="badge b-jp">五十音</span>
+              <div class="jp-aligned-wrap" id="jpAlignedContainer"></div>
+            </div>
+            <div class="jp-line">
+              <span class="badge b-cn">意思</span>
+              <span class="jp-cn" id="jpMeaning"></span>
+            </div>
+            <div class="voice-row">
+              <button type="button" class="v-btn v-norm" id="btnReplayNorm">🔊 重播</button>
+              <button type="button" class="v-btn v-slow" id="btnReplaySlow">🐢 慢速</button>
+              <button type="button" class="v-btn v-ultra" id="btnReplayUltra">🐌 超慢速</button>
+              <button type="button" class="v-btn v-all" id="btnReplayAll">▶️ 雙語重聽（AI）</button>
+            </div>
           </div>
-          <div class="jp-line">
-            <span class="badge b-cn">意思</span>
-            <span class="jp-cn" id="jpMeaning"></span>
-          </div>
-          <div class="voice-row">
-            <button type="button" class="v-btn v-norm" id="btnReplayNorm">🔊 重播</button>
-            <button type="button" class="v-btn v-slow" id="btnReplaySlow">🐢 慢速</button>
-            <button type="button" class="v-btn v-ultra" id="btnReplayUltra">🐌 超慢速</button>
-            <button type="button" class="v-btn v-all" id="btnReplayAll">▶️ 雙語重聽（AI）</button>
-          </div>
+
+          <div class="vn-text" id="followupLineText" style="color:#e2e8f0;font-size:13px;"></div>
         </div>
-
-        <div class="vn-text" id="followupLineText" style="color:#e2e8f0;font-size:13px;"></div>
       </section>
 
       <section class="vn-choices" id="choicesContainer"></section>
