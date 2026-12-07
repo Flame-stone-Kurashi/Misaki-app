@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.0.4';
-  const ASSET_VER_QUERY = 'v=1.0.4';
+  const APP_VERSION = '版本 1.0.5';
+  const ASSET_VER_QUERY = 'v=1.0.5';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -233,59 +233,6 @@
     expectant: `./char_expectant.png?${ASSET_VER_QUERY}`,
     surprised: `./char_surprised.png?${ASSET_VER_QUERY}`
   };
-
-  function probeBuiltinAssets() {
-    LOCATIONS.forEach(loc => {
-      if (!bgDataMap[loc.scene]) {
-        const testImg = new Image();
-        testImg.onload = () => {
-          if (!bgDataMap[loc.scene]) {
-            bgDataMap[loc.scene] = BUILTIN_BG_PATHS[loc.scene];
-            if (loc.scene === activeBgIndex) {
-              currentDisplayedBgSrc = BUILTIN_BG_PATHS[loc.scene];
-              bgImgA.src = BUILTIN_BG_PATHS[loc.scene];
-              bgImgA.classList.add('active');
-              bgImgB.classList.remove('active');
-              activeBgEl = bgImgA;
-            }
-            renderLayers();
-          }
-        };
-        testImg.onerror = () => {
-          const pngPath = `./bg_${loc.scene}.png?${ASSET_VER_QUERY}`;
-          const testPng = new Image();
-          testPng.onload = () => {
-            if (!bgDataMap[loc.scene]) {
-              bgDataMap[loc.scene] = pngPath;
-              if (loc.scene === activeBgIndex) {
-                currentDisplayedBgSrc = pngPath;
-                bgImgA.src = pngPath;
-                bgImgA.classList.add('active');
-                bgImgB.classList.remove('active');
-                activeBgEl = bgImgA;
-              }
-              renderLayers();
-            }
-          };
-          testPng.src = pngPath;
-        };
-        testImg.src = BUILTIN_BG_PATHS[loc.scene];
-      }
-    });
-
-    Object.keys(BUILTIN_SPRITE_PATHS).forEach(k => {
-      if (!sprites[k]) {
-        const testSp = new Image();
-        testSp.onload = () => {
-          if (!sprites[k]) {
-            sprites[k] = BUILTIN_SPRITE_PATHS[k];
-            renderLayers();
-          }
-        };
-        testSp.src = BUILTIN_SPRITE_PATHS[k];
-      }
-    });
-  }
 
   const validSceneNums = LOCATIONS.map(l => l.scene);
   const SPRITE_CACHE_VER = 'v15_original_outer_bg_only';
@@ -309,6 +256,47 @@
       });
     }
   } catch (e) {}
+
+  // 若本機無自訂覆蓋圖，直接指向根目錄內置圖片（第 0 毫秒即時載入顯示）
+  LOCATIONS.forEach(loc => {
+    if (!bgDataMap[loc.scene]) {
+      bgDataMap[loc.scene] = BUILTIN_BG_PATHS[loc.scene];
+    }
+  });
+  Object.keys(BUILTIN_SPRITE_PATHS).forEach(k => {
+    if (!sprites[k]) {
+      sprites[k] = BUILTIN_SPRITE_PATHS[k];
+    }
+  });
+
+  // 圖片載入失敗回退保護（若根目錄某張圖不存在，自動回退預設佔位圖）
+  [bgImgA, bgImgB].forEach(bgEl => {
+    bgEl.addEventListener('error', () => {
+      const curSrc = bgEl.getAttribute('src') || '';
+      if (curSrc.includes('.jpg')) {
+        bgEl.src = curSrc.replace('.jpg', '.png');
+      } else if (!curSrc.startsWith('data:')) {
+        bgDataMap[activeBgIndex] = '';
+        bgEl.src = defaultBgCache[activeBgIndex];
+        setupBanner.style.display = 'inline-block';
+      }
+    });
+  });
+
+  charImg.addEventListener('error', () => {
+    const curSrc = charImg.getAttribute('src') || '';
+    if (!curSrc.startsWith('data:')) {
+      if (currentEmotion !== 'neutral' && sprites.closed && curSrc !== sprites.closed) {
+        charImg.src = sprites.closed;
+      } else {
+        Object.keys(BUILTIN_SPRITE_PATHS).forEach(k => {
+          if (sprites[k] === curSrc) sprites[k] = '';
+        });
+        charImg.src = defaultChar;
+        setupBanner.style.display = 'inline-block';
+      }
+    }
+  });
 
   function getLocationByScene(sceneNum) {
     return LOCATIONS.find(l => l.scene === sceneNum) || LOCATIONS[0];
