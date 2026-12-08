@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.0.8';
-  const ASSET_VER_QUERY = 'v=1.0.8';
+  const APP_VERSION = '版本 1.0.10';
+  const ASSET_VER_QUERY = 'v=1.0.10';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -573,11 +573,15 @@
   document.getElementById('closeAssetBtn').addEventListener('click', () => assetModal.classList.remove('open'));
   document.getElementById('doneAssetBtn').addEventListener('click', () => assetModal.classList.remove('open'));
 
-  document.getElementById('settingsSwitchSceneBtn').addEventListener('click', () => switchScene());
-  document.getElementById('settingsOpenAssetBtn').addEventListener('click', () => {
-    settingsModal.classList.remove('open');
-    assetModal.classList.add('open');
-  });
+  const settingsSwitchSceneBtn = document.getElementById('settingsSwitchSceneBtn');
+  if (settingsSwitchSceneBtn) settingsSwitchSceneBtn.addEventListener('click', () => switchScene());
+  const settingsOpenAssetBtn = document.getElementById('settingsOpenAssetBtn');
+  if (settingsOpenAssetBtn) {
+    settingsOpenAssetBtn.addEventListener('click', () => {
+      settingsModal.classList.remove('open');
+      assetModal.classList.add('open');
+    });
+  }
 
   document.querySelectorAll('[data-sprite-key]').forEach(slot => {
     slot.addEventListener('click', (e) => {

@@ -1,5 +1,5 @@
 // locations.js
-// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 1.0.8：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
+// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 1.0.10：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
 
 window.MISAKI_VOCAB_DICT = {
   '世界市集': {
@@ -610,7 +610,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '又嚟到機場交通櫃台演練喇！無論係問巴士乘車處、買去市區嘅車票，定係確認 JR 路線，我哋隨時都可以喺呢度練一次：',
+      cantonese_chat: '企喺機場交通櫃台前面，無論係問巴士乘車處、買去市區嘅車票，定係確認 JR 路線，都可以喺呢度練習：',
       japanese_demo: '空港リムジンバスの乗り場はどこですか？',
       romaji: 'Kūkō rimujin basu no noriba wa doko desu ka?',
       kana_units: [
@@ -653,7 +653,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '我哋而家喺東京街頭（池袋）！池袋站出口多又容易行錯邊，想問路人東口喺邊個方向，可以有禮貌咁問：',
+      cantonese_chat: '池袋街頭人來人往好熱鬧，大站出口多又容易行錯邊，想向路人問清楚東口喺邊個方向，可以咁講：',
       japanese_demo: 'すみません、池袋駅の東口はどちらですか？',
       romaji: 'Sumimasen, Ikebukuro-eki no higashiguchi wa dochira desu ka?',
       kana_units: [
@@ -696,7 +696,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'happy',
-      cantonese_chat: '又嚟到酒店大堂前台演練喇！無論係辦理入住、寄存行李，定係想要求遠離電梯嘅安靜房間同 Wi-Fi，我哋隨時都可以喺呢度練一次：',
+      cantonese_chat: '喺酒店大堂前台呢度，無論係辦理入住、寄存行李，定係想要求遠離電梯嘅安靜房間同 Wi-Fi，都可以隨時演練：',
       japanese_demo: 'チェックインをお願いします。予約した梁です。',
       romaji: 'Chekkuin o onegai shimasu. Yoyaku shita Ryō desu.',
       kana_units: [
@@ -739,7 +739,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '我哋而家喺居酒屋入面！燈籠同烤串燒香氣好有氣氛，想睇餐牌問有咩推介同點串燒飲品，可以咁講：',
+      cantonese_chat: '居酒屋入面燈籠映住炭火串燒香氣好有氣氛，睇餐牌想問店員有咩招牌推介同點串燒飲品，可以咁講：',
       japanese_demo: 'おすすめは何ですか？焼き鳥の盛り合わせをください。',
       romaji: 'Osusume wa nan desu ka? Yakitori no moriawase o kudasai.',
       kana_units: [
@@ -783,7 +783,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'happy',
-      cantonese_chat: '我哋而家喺便利店收銀台前面！揀好飯糰、便當同飲品準備結帳，可以咁樣講唔使膠袋同用 Suica 畀錢：',
+      cantonese_chat: '喺便利店收銀台前面準備結帳，店員通常會問要唔要膠袋同埋點付款，可以咁樣回應：',
       japanese_demo: 'レジ袋はいりません。Suicaで払います。',
       romaji: 'Rejibukuro wa irimasen. Suica de haraimasu.',
       kana_units: [
@@ -826,7 +826,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '我哋入到嚟超熱鬧嘅日本藥妝店喇！貨架擺滿眼藥水同護膚品，想直接問店員眼藥水專櫃喺邊，可以咁問：',
+      cantonese_chat: '日本藥妝店貨架擺滿各式眼藥水同護膚品，想快啲搵到心水商品專櫃，可以直接問店員：',
       japanese_demo: 'すみません、目薬の売り場はどこですか？',
       romaji: 'Sumimasen, megusuri no uriba wa doko desu ka?',
       kana_units: [
@@ -869,7 +869,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'excited',
-      cantonese_chat: '我哋而家喺東京迪士尼樂園嘅世界市集！望住前面座城堡好開心呀，想問熱門設施要排幾耐可以咁問：',
+      cantonese_chat: '置身東京迪士尼樂園嘅世界市集，望住前面座城堡好有氣氛，想問職員熱門設施要排幾耐可以咁問：',
       japanese_demo: 'すみません、今このアトラクションの待ち時間は何分ですか？',
       romaji: 'Sumimasen, ima kono atorakushon no machijikan wa nanpun desu ka?',
       kana_units: [
@@ -959,7 +959,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'surprised',
-      cantonese_chat: '哎呀！旅行途中萬一唔見咗銀包、手機或者身體唔舒服，千祈唔好慌張，去街頭警崗（交番）可以咁樣求助：',
+      cantonese_chat: '喺街頭警崗(交番)前面，萬一旅途中唔見咗銀包、手機或者身體唔舒服，千祈唔好慌張，可以咁樣求助：',
       japanese_demo: 'すみません、財布を落としてしまいました。助けてください。',
       romaji: 'Sumimasen, saifu o otoshite shimaimashita. Tasukete kudasai.',
       kana_units: [
@@ -1004,7 +1004,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'happy',
-      cantonese_chat: '哈囉！我哋而家喺東京街頭（目黑川）散步，隨時可以陪你輕鬆練日文，今日過得點樣呀？',
+      cantonese_chat: '沿住目黑川河岸吹住微風好舒服，隨時都可以陪你輕鬆練日文，今日過得點樣呀？',
       japanese_demo: '今日はどんな一日だった？',
       romaji: 'Kyō wa donna ichinichi datta?',
       kana_units: [
@@ -1046,7 +1046,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'happy',
-      cantonese_chat: '我哋而家坐喺木系咖啡店入面！呢度環境好舒服，啱晒坐低飲杯熱咖啡同食甜品慢慢練日文：',
+      cantonese_chat: '木系咖啡店入面飄住陣陣烘焙咖啡香，環境好舒服，啱晒坐低慢慢練日文：',
       japanese_demo: '今日はカフェでのんびりしてるよ。',
       romaji: 'Kyō wa kafe de nonbiri shite ru yo.',
       kana_units: [
@@ -1088,7 +1088,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '我哋嚟到機場離境大堂喇！想辦理登機手續或者問登機閘口係幾號，可以咁問：',
+      cantonese_chat: '喺機場離境大堂呢度，無論係辦理登機寄艙定係查詢登機閘口係幾號，都可以預先練熟點同職員溝通：',
       japanese_demo: 'すみません、搭乗口は何番ですか？',
       romaji: 'Sumimasen, tōjōguchi wa nanban desu ka?',
       kana_units: [
@@ -1114,7 +1114,7 @@ window.MISAKI_EPISODES = [
     scene: 1,
     data: {
       emotion: 'happy',
-      cantonese_chat: '我哋返到東京街頭（目黑川）喇！微風吹過好舒服，行街嗰陣隨時可以咁樣輕鬆傾計：',
+      cantonese_chat: '沿住目黑川河岸吹住微風好舒服，行街嗰陣隨時可以咁樣輕鬆傾計：',
       japanese_demo: 'ちょっと散歩しながら話そうよ！',
       romaji: 'Chotto sanpo shinagara hanasō yo!',
       kana_units: [
@@ -1247,7 +1247,7 @@ window.MISAKI_EPISODES = [
     scene: 2,
     data: {
       emotion: 'happy',
-      cantonese_chat: '好開心呀！我哋入到嚟呢間木系咖啡店喇，今日就喺咖啡店悠閒咁休息下啦：',
+      cantonese_chat: '木系咖啡店入面飄住陣陣烘焙咖啡香，今日就喺度悠閒咁休息下啦：',
       japanese_demo: '今日はカフェでのんびりしてるよ。',
       romaji: 'Kyō wa kafe de nonbiri shite ru yo.',
       kana_units: [
@@ -1424,7 +1424,7 @@ window.MISAKI_EPISODES = [
     scene: 3,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '我哋嚟到機場交通櫃台喇！剛落機要買車票去市區，或者問職員巴士同 JR 櫃台喺邊，可以禮貌咁講：',
+      cantonese_chat: '企喺機場交通櫃台前面，想問職員去市區嘅利木津巴士或者 JR 櫃台喺邊，可以有禮貌咁講：',
       japanese_demo: '空港リムジンバスの乗り場はどこですか？',
       romaji: 'Kūkō rimujin basu no noriba wa doko desu ka?',
       kana_units: [
@@ -1597,7 +1597,7 @@ window.MISAKI_EPISODES = [
     scene: 4,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '我哋嚟到東京街頭（池袋）喇！池袋大站分東口同西口，好易行錯方向，想問路人池袋站東口喺邊，可以有禮貌咁講：',
+      cantonese_chat: '池袋街頭人來人往好熱鬧，大站出口多又容易行錯邊，想向路人問清楚東口喺邊個方向，可以咁講：',
       japanese_demo: 'すみません、池袋駅の東口はどちらですか？',
       romaji: 'Sumimasen, Ikebukuro-eki no higashiguchi wa dochira desu ka?',
       kana_units: [
@@ -1777,7 +1777,7 @@ window.MISAKI_EPISODES = [
     scene: 5,
     data: {
       emotion: 'happy',
-      cantonese_chat: '我哋到達酒店大堂前台喇！遞上護照同預訂資料時，同職員講呢句就可以順利辦理入住：',
+      cantonese_chat: '喺酒店大堂前台櫃位前，遞上護照同預訂確認資料時，同職員講呢句就可以順利辦理入住：',
       japanese_demo: 'チェックインをお願いします。予約した梁です。',
       romaji: 'Chekkuin o onegai shimasu. Yoyaku shita Ryō desu.',
       kana_units: [
@@ -1981,7 +1981,7 @@ window.MISAKI_EPISODES = [
     scene: 6,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '我哋入到嚟充滿氣氛嘅居酒屋喇！坐低睇餐牌前，想問店員有咩招牌推介同點串燒飲品，可以咁講：',
+      cantonese_chat: '居酒屋入面燈籠映住炭火串燒香氣好有氣氛，睇餐牌想問店員有咩招牌推介同點串燒飲品，可以咁講：',
       japanese_demo: 'おすすめは何ですか？焼き鳥の盛り合わせをください。',
       romaji: 'Osusume wa nan desu ka? Yakitori no moriawase o kudasai.',
       kana_units: [
@@ -2175,7 +2175,7 @@ window.MISAKI_EPISODES = [
     scene: 7,
     data: {
       emotion: 'happy',
-      cantonese_chat: '我哋入到便利店揀好飯糰、便當同綠茶去收銀台喇！店員通常會問要唔要膠袋同埋點付款：',
+      cantonese_chat: '喺便利店收銀台前面準備結帳，店員通常會問要唔要膠袋同埋點付款，可以咁樣回應：',
       japanese_demo: 'レジ袋はいりません。Suicaで払います。',
       romaji: 'Rejibukuro wa irimasen. Suica de haraimasu.',
       kana_units: [
@@ -2371,7 +2371,7 @@ window.MISAKI_EPISODES = [
     scene: 8,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '我哋入到嚟超熱鬧嘅日本藥妝店喇！想直接搵眼藥水專櫃放喺邊個貨架，可以畀手機圖片店員睇再問：',
+      cantonese_chat: '日本藥妝店貨架擺滿各式眼藥水同護膚品，想快啲搵到心水商品專櫃，可以直接問店員：',
       japanese_demo: 'すみません、目薬の売り場はどこですか？',
       romaji: 'Sumimasen, megusuri no uriba wa doko desu ka?',
       kana_units: [
@@ -2576,7 +2576,7 @@ window.MISAKI_EPISODES = [
     scene: 9,
     data: {
       emotion: 'excited',
-      cantonese_chat: '哇！我哋行入主題樂園（迪士尼）嘅世界市集喇，抬頭望穿玻璃拱頂就見到前面座城堡！想問職員熱門設施要排幾耐，可以興奮咁問：',
+      cantonese_chat: '置身東京迪士尼樂園嘅世界市集，望住前面座城堡好有氣氛，想問職員熱門設施要排幾耐可以咁問：',
       japanese_demo: 'すみません、今このアトラクションの待ち時間は何分ですか？',
       romaji: 'Sumimasen, ima kono atorakushon no machijikan wa nanpun desu ka?',
       kana_units: [
@@ -2777,7 +2777,7 @@ window.MISAKI_EPISODES = [
     scene: 10,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '我哋嚟到手作工坊喇！聽導師講解步驟完，想請教下一步點樣整，可以禮貌咁問：',
+      cantonese_chat: '坐喺手作工坊嘅木桌前，檯面擺齊工具同材料，想請教導師下一步點樣整可以禮貌咁問：',
       japanese_demo: 'すみません、次の手順をもう一度教えていただけますか？',
       romaji: 'Sumimasen, tsugi no tejun o mō ichido oshiete itadakemasu ka?',
       kana_units: [
@@ -2986,7 +2986,7 @@ window.MISAKI_EPISODES = [
     scene: 11,
     data: {
       emotion: 'surprised',
-      cantonese_chat: '我哋嚟到街頭警崗(交番)前面喇！萬一喺電車或者商場漏低咗隨身物品，可以向警察或職員講：',
+      cantonese_chat: '喺街頭警崗(交番)前面，萬一喺電車或者商場漏低咗隨身物品，可以向警察講：',
       japanese_demo: 'すみません、電車の中に忘れ物をしました。',
       romaji: 'Sumimasen, densha no naka ni wasuremono o shimashita.',
       kana_units: [
@@ -3171,7 +3171,7 @@ window.MISAKI_EPISODES = [
     scene: 12,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '你帶我嚟，係咪想我教定你到時要坐飛機走嗰陣，識得用日文同職員溝通呢？例如想問登機閘口係幾號，可以咁問：',
+      cantonese_chat: '喺機場離境大堂呢度，無論係辦理登機寄艙定係查詢登機閘口係幾號，都可以預先練熟點同職員溝通：',
       japanese_demo: 'すみません、搭乗口は何番ですか？',
       romaji: 'Sumimasen, tōjōguchi wa nanban desu ka?',
       kana_units: [
