@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.1.2';
-  const ASSET_VER_QUERY = 'v=1.1.2';
+  const APP_VERSION = '版本 1.1.3';
+  const ASSET_VER_QUERY = 'v=1.1.3';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2045,7 +2045,7 @@
           body: JSON.stringify({
             model,
             temperature: 0.7,
-            max_tokens: 650,
+            max_tokens: 1500,
             ...(isGroq ? {} : { reasoning: { effort: 'none' } }),
             messages: [
               { role: 'system', content: systemPrompt },
@@ -2065,14 +2065,18 @@
       if (!rawText) throw new Error('模型回傳空白內容');
       const cleaned = rawText
         .replace(/<think>[\s\S]*?<\/think>/gi, '')
-        .replace(/^```json\s*/i, '')
-        .replace(/```$/i, '')
+        .replace(/<think>[\s\S]*$/gi, '')
+        .replace(/```json\s*/gi, '')
+        .replace(/```/g, '')
         .trim();
       const firstBrace = cleaned.indexOf('{');
       const lastBrace = cleaned.lastIndexOf('}');
-      const jsonSlice = (firstBrace !== -1 && lastBrace > firstBrace)
+      let jsonSlice = (firstBrace !== -1 && lastBrace > firstBrace)
         ? cleaned.slice(firstBrace, lastBrace + 1)
         : cleaned;
+
+      // 修復模型常見的尾部多餘逗號
+      jsonSlice = jsonSlice.replace(/,\s*([}\]])/g, '$1');
 
       let parsed;
       try {
