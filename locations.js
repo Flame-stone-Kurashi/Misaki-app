@@ -1,5 +1,5 @@
 // locations.js
-// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 1.2.8：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
+// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 1.2.9：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
 
 window.MISAKI_VOCAB_DICT = {
   '世界市集': {
@@ -3430,6 +3430,116 @@ window.MISAKI_EPISODES = [
 
 window.MISAKI_FREE_CHAT_POOL = [
   {
+    tags: ['你好', '哈囉', 'hello', 'hi', '早安', '早晨', '晚安', '唔該'],
+    emotion: 'happy',
+    cantonese_chat: '哈囉！好開心見到你呀～今日精神點呀？想同我一齊練邊句日文？',
+    japanese_demo: '今日も一緒に楽しもうね！',
+    romaji: 'Kyō mo issho ni tanoshimō ne!',
+    kana_units: [
+      ['今日', 'kyō'], ['も', 'mo'], ['一緒', 'issho'], ['に', 'ni'],
+      ['楽', 'tano'], ['し', 'shi'], ['も', 'mo'], ['う', 'u'], ['ね', 'ne'], ['！', '']
+    ],
+    cantonese_meaning: '「今日都一齊開開心心咁玩啦！」',
+    cantonese_followup: '你可以撳下面「我想說...」揀情境，或者直接打廣東話同我傾計！'
+  },
+  {
+    tags: ['餓', '食', '飯', '拉麵', '壽司', '燒肉', '餐廳', '美食', '肚餓'],
+    emotion: 'expectant',
+    cantonese_chat: '講起食嘢我都即刻有啲肚餓添！去日本搵食之前可以咁樣問推介：',
+    japanese_demo: 'おすすめの料理は何ですか？',
+    romaji: 'Osusume no ryōri wa nan desu ka?',
+    kana_units: [
+      ['お', 'o'], ['す', 'su'], ['す', 'su'], ['め', 'me'], ['の', 'no'],
+      ['料理', 'ryōri'], ['は', 'wa'], ['何', 'nan'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
+    ],
+    cantonese_meaning: '「有咩招牌推介菜式呀？」（おすすめ＝推介；料理＝菜式）',
+    cantonese_followup: '你去日本最想食拉麵、壽司定係居酒屋串燒？'
+  },
+  {
+    tags: ['買', '平', '貴', '錢', '幾錢', '價格', '免稅', '退稅', '藥妝', '手信'],
+    emotion: 'happy',
+    cantonese_chat: '去日本行街掃貨最緊要識問價錢同免稅！埋單前可以咁樣問店員：',
+    japanese_demo: 'これは免税になりますか？',
+    romaji: 'Kore wa menzei ni narimasu ka?',
+    kana_units: [
+      ['こ', 'ko'], ['れ', 're'], ['は', 'wa'], ['免税', 'menzei'],
+      ['に', 'ni'], ['な', 'na'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
+    ],
+    cantonese_meaning: '「呢件可唔可以做免稅呀？」（免税＝免稅）',
+    cantonese_followup: '你平時去日本最鍾意買藥妝、零食定係精品？'
+  },
+  {
+    tags: ['路', '點去', '車站', '地鐵', '新幹線', '迷路', '機場', '方向', '邊度'],
+    emotion: 'expectant',
+    cantonese_chat: '喺東京或者大阪搵路唔使驚，有禮貌咁問路人通常都好樂意幫手㗎：',
+    japanese_demo: '駅までどうやって行きますか？',
+    romaji: 'Eki made dō yatte ikimasu ka?',
+    kana_units: [
+      ['駅', 'eki'], ['ま', 'ma'], ['で', 'de'], ['ど', 'do'], ['う', 'u'],
+      ['や', 'ya'], ['っ', ''], ['て', 'tte'],
+      ['行', 'i'], ['き', 'ki'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
+    ],
+    cantonese_meaning: '「請問去車站要點樣行呀？」（どうやって＝點樣）',
+    cantonese_followup: '需要我帶你去「東京街頭（池袋）」或者「街頭警崗(交番)」實戰練下嗎？'
+  },
+  {
+    tags: ['攰', '累', '辛苦', '瞓', '休息', '忙', '壓力', '煩'],
+    emotion: 'sad',
+    cantonese_chat: '辛苦晒你喇～忙完一日最緊要俾自己抖下氣，唔好太大壓力呀：',
+    japanese_demo: 'お疲れ様、ゆっくり休んでね。',
+    romaji: 'Otsukaresama, yukkuri yasunde ne.',
+    kana_units: [
+      ['お', 'o'], ['疲', 'tsuka'], ['れ', 're'], ['様', 'sama'], ['、', ''],
+      ['ゆ', 'yu'], ['っく', 'kku'], ['り', 'ri'],
+      ['休', 'yasu'], ['ん', 'n'], ['で', 'de'], ['ね', 'ne'], ['。', '']
+    ],
+    cantonese_meaning: '「辛苦晒喇，好好休息下啦。」（お疲れ様＝辛苦晒）',
+    cantonese_followup: '今晚早啲休息，聽日我再陪你輕鬆練兩句日文好唔好？'
+  },
+  {
+    tags: ['天氣', '凍', '熱', '落雨', '好天', '櫻花', '風景', '靚'],
+    emotion: 'happy',
+    cantonese_chat: '出門旅行遇到好天氣真係成個人都開心晒！可以咁樣讚句風景靚：',
+    japanese_demo: 'すごく綺麗な景色だね！',
+    romaji: 'Sugoku kirei na keshiki da ne!',
+    kana_units: [
+      ['す', 'su'], ['ご', 'go'], ['く', 'ku'], ['綺麗', 'kirei'], ['な', 'na'],
+      ['景色', 'keshiki'], ['だ', 'da'], ['ね', 'ne'], ['！', '']
+    ],
+    cantonese_meaning: '「真係好靚嘅風景呀！」（すごく＝非常；景色＝風景）',
+    cantonese_followup: '你想唔想去「東京街頭（目黑川）」散下步睇風景？'
+  },
+  {
+    tags: ['討厭', '嬲', '衰', '笨', '傻', '唔理你', '激氣'],
+    emotion: 'angry',
+    cantonese_chat: '哼！做乜無端端咁講呀，我會真係嬲㗎喎～快啲講句好聽嘅氹返我：',
+    japanese_demo: 'もう、ひどいなぁ！プンプン！',
+    romaji: 'Mō, hidoi nā! Punpun!',
+    kana_units: [
+      ['も', 'mo'], ['う', 'u'], ['、', ''],
+      ['ひ', 'hi'], ['ど', 'do'], ['い', 'i'], ['な', 'na'], ['ぁ', 'a'], ['！', ''],
+      ['プ', 'pu'], ['ン', 'n'], ['プ', 'pu'], ['ン', 'n'], ['！', '']
+    ],
+    cantonese_meaning: '「真是嘅，好過分呀！嬲嬲豬！」（ひどい＝過分／衰）',
+    cantonese_followup: '講笑定認真㗎？快啲同我講句「ごめんね（對唔住）」啦！'
+  },
+  {
+    tags: ['多謝', '謝謝', '感激', '幫手', '幫到'],
+    emotion: 'happy',
+    cantonese_chat: '唔使客氣呀！幫到你學日文我先至最開心，隨時搵我傾計都得：',
+    japanese_demo: 'どういたしまして、いつでも頼ってね！',
+    romaji: 'Dō itashimashite, itsudemo tayotte ne!',
+    kana_units: [
+      ['ど', 'do'], ['う', 'u'], ['い', 'i'], ['た', 'ta'], ['し', 'shi'],
+      ['ま', 'ma'], ['し', 'shi'], ['て', 'te'], ['、', ''],
+      ['い', 'i'], ['つ', 'tsu'], ['で', 'de'], ['も', 'mo'],
+      ['頼', 'tayo'], ['っ', ''], ['て', 'tte'], ['ね', 'ne'], ['！', '']
+    ],
+    cantonese_meaning: '「唔使客氣，隨時都可以靠我呀！」',
+    cantonese_followup: '仲有冇邊句旅遊日文想即刻學埋？'
+  },
+  {
+    tags: [],
     emotion: 'happy',
     cantonese_chat: '哈哈，聽你咁講我超級明白呀！平時同朋友傾計好有同感就會咁講：',
     japanese_demo: 'それ、めっちゃわかるよ！',
@@ -3443,6 +3553,7 @@ window.MISAKI_FREE_CHAT_POOL = [
     cantonese_followup: '你平時睇日劇或者動漫嘅時候，有冇聽過呢個口頭禪？'
   },
   {
+    tags: [],
     emotion: 'expectant',
     cantonese_chat: '原來係咁！唔好勉強自己，每日慢慢嚟練一句實用日文就得㗎喇：',
     japanese_demo: '無理しないで、ゆっくりでいいよ。',

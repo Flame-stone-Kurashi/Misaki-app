@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.2.8';
-  const ASSET_VER_QUERY = 'v=1.2.8';
+  const APP_VERSION = '版本 1.2.9';
+  const ASSET_VER_QUERY = 'v=1.2.9';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -869,8 +869,14 @@
     if (matched) {
       nextData = matched.data;
     } else if (freeChatPool.length) {
-      nextData = freeChatPool[freeIdx % freeChatPool.length];
-      freeIdx++;
+      const lowerText = text.toLowerCase();
+      const tagHit = freeChatPool.find(item => Array.isArray(item.tags) && item.tags.some(t => lowerText.includes(t.toLowerCase())));
+      if (tagHit) {
+        nextData = tagHit;
+      } else {
+        nextData = freeChatPool[freeIdx % freeChatPool.length];
+        freeIdx++;
+      }
     }
     if (nextData) {
       presentVnTurn(nextData, true);
@@ -2488,13 +2494,13 @@
 
         const extraParams = isNvidia
           ? {
-              max_tokens: 240,
+              max_tokens: 800,
               chat_template_kwargs: { enable_thinking: false }
             }
           : isDeepSeek
-            ? { max_tokens: 240 }
+            ? { max_tokens: 600 }
             : {
-                max_tokens: 240,
+                max_tokens: 600,
                 reasoning: { effort: 'none' }
               };
 
