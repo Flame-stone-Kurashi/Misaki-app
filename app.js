@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.1.0';
-  const ASSET_VER_QUERY = 'v=1.1.0';
+  const APP_VERSION = '版本 1.1.1';
+  const ASSET_VER_QUERY = 'v=1.1.1';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1583,7 +1583,7 @@
             }
           } catch (err) {
             setSpeakingUI('idle', '待機中');
-            showToast(`${pLabel} 回應逾時或失敗，已改用本地回覆`);
+            showToast(formatLlmErrorMessage(pLabel, err));
           }
         }
         handleSpokenJapaneseInput(transcript);
@@ -1748,6 +1748,8 @@
   const groqModelInput = document.getElementById('groqModelInput');
   const geminiApiKeyInput = document.getElementById('geminiApiKeyInput');
   const geminiModelInput = document.getElementById('geminiModelInput');
+  const testLlmConnBtn = document.getElementById('testLlmConnBtn');
+  const llmDiagStatus = document.getElementById('llmDiagStatus');
 
   let useLlmChat = false;
   let llmProvider = 'openrouter';
@@ -1868,20 +1870,68 @@
     });
   }
 
+  function formatLlmErrorMessage(pLabel, err) {
+    if (!err) return `${pLabel} 未知錯誤，已改用本地劇本`;
+    if (err.name === 'AbortError') {
+      return `⏳ ${pLabel} 超過 22 秒未回應（逾時），已改用本地劇本`;
+    }
+    const rawMsg = String(err.message || err);
+    const shortMsg = rawMsg.length > 75 ? rawMsg.slice(0, 75) + '...' : rawMsg;
+    return `⚠️ ${pLabel} 失敗：${shortMsg}`;
+  }
+
+  if (testLlmConnBtn) {
+    testLlmConnBtn.addEventListener('click', async () => {
+      syncLlmInputsToState();
+      saveLlmStateToStorage();
+      updateLlmSwitchUI();
+      const pLabel = getLlmProviderLabel(llmProvider);
+      if (!hasValidLlmCredentials(llmProvider)) {
+        showToast(`請先填寫 ${pLabel} API Key`);
+        if (llmDiagStatus) {
+          llmDiagStatus.style.color = '#fca5a5';
+          llmDiagStatus.textContent = '未填寫 API Key';
+        }
+        return;
+      }
+      if (llmDiagStatus) {
+        llmDiagStatus.style.color = '#fde68a';
+        llmDiagStatus.textContent = `測試 ${pLabel} 中...`;
+      }
+      try {
+        const resTurn = await requestLlmMisakiTurn('你好，測試連線！', 'text', true);
+        if (resTurn) {
+          if (llmDiagStatus) {
+            llmDiagStatus.style.color = '#6ee7b7';
+            llmDiagStatus.textContent = `✅ ${pLabel} 連線成功！`;
+          }
+          showToast(`✅ ${pLabel} 測試成功：${resTurn.japanese_demo}`);
+        }
+      } catch (err) {
+        const errText = formatLlmErrorMessage(pLabel, err);
+        if (llmDiagStatus) {
+          llmDiagStatus.style.color = '#fca5a5';
+          llmDiagStatus.textContent = String(err.message || '連線失敗');
+        }
+        showToast(errText);
+      }
+    });
+  }
+
   function buildMisakiLlmSystemPrompt() {
     const curLoc = getLocationByScene(activeBgIndex);
     const locTitle = (curLoc && curLoc.title) || '東京街頭（目黑川）';
-    const vocabSample = Object.keys(VOCAB_DICT).slice(0, 35).join('、');
+    const vocabSample = Object.keys(VOCAB_DICT).slice(0, 30).join('、');
     return [
       '你是「美咲 Misaki」，一位親切、活潑、懂廣東話的日本旅遊與日文對話學習夥伴。',
       `目前場景：第 ${activeBgIndex} 幕「${locTitle}」。`,
-      '請只輸出純 JSON（不要用 ```json 包裹，也不要加額外說明文字），格式必須完全符合：',
+      '請只輸出純 JSON（不要用 ```json 包裹，不要輸出思考過程，也不要加額外說明文字），格式必須完全符合：',
       '{"emotion":"happy","cantonese_chat":"...","japanese_demo":"...","romaji":"...","kana_units":[["日文片段","romaji片段"]],"cantonese_meaning":"...","cantonese_followup":"..."}',
       '規則：',
       '1. emotion 只能是 neutral、happy、sad、angry、expectant、surprised 之一。',
       '2. cantonese_chat 與 cantonese_followup 使用自然香港廣東話口語，可自然融入詞彙如：' + vocabSample,
       '3. kana_units 必須將 japanese_demo 拆成逐個假名／漢字／標點單元，每個元素為 [日文, 羅馬字]，標點羅馬字留空字串 ""。',
-      '4. 若用戶用中文問點講或聊日常，先親切回應，再提供自然實用的日文句子作示範。'
+      '4. 若用戶用中文問點講或聊日常，先親切回應，再提供簡短自然的日文句子作示範。'
     ].join('\n');
   }
 
@@ -1910,11 +1960,24 @@
     };
   }
 
-  async function requestLlmMisakiTurn(userMessage, inputMode = 'text') {
+  async function extractApiErrorDetail(res) {
+    let detail = '';
+    try {
+      const errJson = await res.json();
+      detail = (errJson && errJson.error && errJson.error.message) || errJson.message || '';
+    } catch (e) {
+      try {
+        detail = (await res.text()).slice(0, 80);
+      } catch (e2) {}
+    }
+    return detail ? `HTTP ${res.status} (${detail})` : `HTTP ${res.status}`;
+  }
+
+  async function requestLlmMisakiTurn(userMessage, inputMode = 'text', isDryTest = false) {
     if (!hasValidLlmCredentials(llmProvider)) return null;
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 11000);
+    const timeoutId = setTimeout(() => controller.abort(), 22000);
     const systemPrompt = buildMisakiLlmSystemPrompt();
     const modePrefix = inputMode === 'voice_jp'
       ? '[用戶剛用日文語音說出] '
@@ -1926,7 +1989,7 @@
       if (llmProvider === 'gemini') {
         const key = geminiApiKey.trim();
         const model = (geminiModel || 'gemini-4-neon').trim();
-        const recentTurns = llmChatHistory.slice(-8).map(m => ({
+        const recentTurns = isDryTest ? [] : llmChatHistory.slice(-6).map(m => ({
           role: m.role === 'assistant' ? 'model' : 'user',
           parts: [{ text: m.text }]
         }));
@@ -1939,12 +2002,14 @@
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: [...recentTurns, { role: 'user', parts: [{ text: modePrefix + userMessage }] }],
             generationConfig: {
-              temperature: 0.75,
+              temperature: 0.7,
               responseMimeType: 'application/json'
             }
           })
         });
-        if (!res.ok) throw new Error(`GEMINI_HTTP_${res.status}`);
+        if (!res.ok) {
+          throw new Error(await extractApiErrorDetail(res));
+        }
         const json = await res.json();
         rawText = (json && json.candidates && json.candidates[0] && json.candidates[0].content &&
           json.candidates[0].content.parts && json.candidates[0].content.parts[0] &&
@@ -1964,10 +2029,11 @@
           'Content-Type': 'application/json'
         };
         if (!isGroq) {
+          headers['HTTP-Referer'] = window.location.origin || 'https://flame-stone-kurashi.github.io';
           headers['X-Title'] = 'Misaki Japanese App';
         }
 
-        const recentMessages = llmChatHistory.slice(-8).map(m => ({
+        const recentMessages = isDryTest ? [] : llmChatHistory.slice(-6).map(m => ({
           role: m.role === 'assistant' ? 'assistant' : 'user',
           content: m.text
         }));
@@ -1978,7 +2044,7 @@
           signal: controller.signal,
           body: JSON.stringify({
             model,
-            temperature: 0.75,
+            temperature: 0.7,
             messages: [
               { role: 'system', content: systemPrompt },
               ...recentMessages,
@@ -1986,13 +2052,15 @@
             ]
           })
         });
-        if (!res.ok) throw new Error(`${llmProvider.toUpperCase()}_HTTP_${res.status}`);
+        if (!res.ok) {
+          throw new Error(await extractApiErrorDetail(res));
+        }
         const json = await res.json();
         rawText = (json && json.choices && json.choices[0] && json.choices[0].message &&
           json.choices[0].message.content) || '';
       }
 
-      if (!rawText) throw new Error('LLM_EMPTY_TEXT');
+      if (!rawText) throw new Error('模型回傳空白內容');
       const cleaned = rawText
         .replace(/<think>[\s\S]*?<\/think>/gi, '')
         .replace(/^```json\s*/i, '')
@@ -2004,15 +2072,22 @@
         ? cleaned.slice(firstBrace, lastBrace + 1)
         : cleaned;
 
-      const parsed = JSON.parse(jsonSlice);
+      let parsed;
+      try {
+        parsed = JSON.parse(jsonSlice);
+      } catch (parseErr) {
+        throw new Error('回傳非標準 JSON 格式');
+      }
       const normalized = normalizeLlmTurn(parsed);
-      if (!normalized) throw new Error('LLM_SCHEMA_MISMATCH');
+      if (!normalized) throw new Error('回傳缺少必要對白欄位');
 
-      llmChatHistory.push({ role: 'user', text: userMessage });
-      llmChatHistory.push({
-        role: 'assistant',
-        text: `${normalized.cantonese_chat} / ${normalized.japanese_demo}`
-      });
+      if (!isDryTest) {
+        llmChatHistory.push({ role: 'user', text: userMessage });
+        llmChatHistory.push({
+          role: 'assistant',
+          text: `${normalized.cantonese_chat} / ${normalized.japanese_demo}`
+        });
+      }
       return normalized;
     } finally {
       clearTimeout(timeoutId);
@@ -2027,14 +2102,14 @@
       const pLabel = getLlmProviderLabel(llmProvider);
       setSpeakingUI('loading', `${pLabel} 思考中...`);
       try {
-        const aiTurn = await requestLlmMisakiTurn(text, 'text');
+        const aiTurn = await requestLlmMisakiTurn(text, 'text', false);
         if (aiTurn) {
           presentVnTurn(aiTurn, true);
           return;
         }
       } catch (err) {
         setSpeakingUI('idle', '待機中');
-        showToast(`${pLabel} 回應逾時或失敗，已改用本地劇本回覆`);
+        showToast(formatLlmErrorMessage(pLabel, err));
       }
     }
     handlePlayerAction(text);
