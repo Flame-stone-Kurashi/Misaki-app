@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.2.2';
-  const ASSET_VER_QUERY = 'v=1.2.2';
+  const APP_VERSION = '版本 1.2.3';
+  const ASSET_VER_QUERY = 'v=1.2.3';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2197,6 +2197,61 @@
     return detail ? `HTTP ${res.status} (${detail})` : `HTTP ${res.status}`;
   }
 
+  function hasJapaneseKana(str) {
+    return /[\u3040-\u309F\u30A0-\u30FF]/.test(String(str || ''));
+  }
+
+  function splitUnlabeledReply(cleanedText) {
+    // 支援模型省略標籤時以 "/" 或換行分隔的格式，例如：
+    // "廣東話回應 / 日文句子 / 意思 / 跟進問題"
+    let segments = cleanedText
+      .split(/\s*\/\s*|\n+/)
+      .map(s => s.replace(/^(EMOTION|CHAT|JP|MEANING|FOLLOWUP)\s*[:：]\s*/i, '').trim())
+      .filter(s => s && !/^(neutral|happy|sad|angry|expectant|surprised)$/i.test(s));
+
+    if (!segments.length) return null;
+
+    let jpIdx = segments.findIndex(s => hasJapaneseKana(s));
+    let chat = '';
+    let jp = '';
+    let meaning = '';
+    let followup = '';
+
+    if (jpIdx !== -1) {
+      jp = segments[jpIdx];
+      if (jpIdx > 0) {
+        chat = segments.slice(0, jpIdx).join(' ');
+      } else {
+        chat = '好呀，呢句日文可以咁樣講：';
+      }
+      const afterJp = segments.slice(jpIdx + 1);
+      if (afterJp.length === 1) {
+        if (/[？?]$/.test(afterJp[0])) {
+          followup = afterJp[0];
+        } else {
+          meaning = afterJp[0];
+        }
+      } else if (afterJp.length >= 2) {
+        meaning = afterJp[0];
+        followup = afterJp.slice(1).join(' ');
+      }
+    } else {
+      // 若模型完全未寫日文假名，仍保留廣東話回覆，避免整句報錯回退
+      chat = segments[0];
+      jp = 'そうですね！';
+      meaning = segments[1] || '係呀！';
+      followup = segments[2] || '';
+    }
+
+    return {
+      emotion: 'happy',
+      cantonese_chat: chat,
+      japanese_demo: jp,
+      cantonese_meaning: meaning,
+      cantonese_followup: followup
+    };
+  }
+
   function parseMisakiRawOutput(rawText) {
     const cleaned = String(rawText || '')
       .replace(/<think>[\s\S]*?<\/think>/gi, '')
@@ -2230,6 +2285,10 @@
           parsed = JSON.parse(jsonSlice);
         } catch (e) {}
       }
+      // 第三層智能語言分流兜底：處理模型省略英文標籤、直接用 "/" 或換行輸出
+      if (!parsed && cleaned) {
+        parsed = splitUnlabeledReply(cleaned);
+      }
     }
     return { cleaned, normalized: normalizeLlmTurn(parsed) };
   }
@@ -2252,10 +2311,21 @@
       setEmotion(emo);
     }
 
-    const chatText = getPartialTag('CHAT');
-    const jpText = getPartialTag('JP');
-    const meaningText = getPartialTag('MEANING');
-    const followupText = getPartialTag('FOLLOWUP');
+    let chatText = getPartialTag('CHAT');
+    let jpText = getPartialTag('JP');
+    let meaningText = getPartialTag('MEANING');
+    let followupText = getPartialTag('FOLLOWUP');
+
+    // 若模型未寫標籤，從無標籤串流片段即時分流預覽
+    if (!chatText && !jpText) {
+      const fallbackPreview = splitUnlabeledReply(cleaned);
+      if (fallbackPreview) {
+        chatText = fallbackPreview.cantonese_chat;
+        jpText = fallbackPreview.japanese_demo === 'そうですね！' ? '' : fallbackPreview.japanese_demo;
+        meaningText = fallbackPreview.cantonese_meaning;
+        followupText = fallbackPreview.cantonese_followup;
+      }
+    }
 
     if (chatText) {
       vnDialogueEl.textContent = chatText + (jpText ? ' ▾' : ' ▍');
