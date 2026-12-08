@@ -1333,20 +1333,52 @@
       <div class="setting-card">
         <div class="toggle-row">
           <div>
-            <div style="font-size:13px;font-weight:700;color:#93c5fd;">✨ Gemini AI 自由對話（本機測試）</div>
-            <div style="font-size:11px;color:#94a3b8;">輸入／講日文時由 Gemini 動態回覆；失敗自動回退本地劇本</div>
+            <div style="font-size:13px;font-weight:700;color:#93c5fd;">✨ AI 自由對話引擎（本機測試）</div>
+            <div style="font-size:11px;color:#94a3b8;">支援 OpenRouter / Groq（香港直連）及 Gemini；失敗自動回退本地劇本</div>
           </div>
-          <button type="button" class="switch-pill" id="modalGeminiSwitchBtn">已關閉</button>
+          <button type="button" class="switch-pill" id="modalLlmSwitchBtn">已關閉</button>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11.5px;color:#cbd5e1;">Gemini API Key（僅存於本機瀏覽器）</label>
-          <input type="password" class="setting-input" id="geminiApiKeyInput" placeholder="貼上 Gemini API Key..." autocomplete="off" />
+          <label style="font-size:11.5px;color:#cbd5e1;">對話模型供應商</label>
+          <select class="voice-select" id="llmProviderSelect">
+            <option value="openrouter">🌐 OpenRouter（香港直連 · 推薦廣東話/日文）</option>
+            <option value="groq">⚡ Groq（香港直連 · 極速回應）</option>
+            <option value="gemini">💎 Google Gemini（需支援地區或代理）</option>
+          </select>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11.5px;color:#cbd5e1;">Gemini 模型代號</label>
-          <input type="text" class="setting-input" id="geminiModelInput" placeholder="例如 gemini-4-neon 或 gemini-4-hydrogen" autocomplete="off" />
+        <div class="provider-fields" id="openrouterLlmFields">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:11.5px;color:#cbd5e1;">OpenRouter API Key（僅存於本機瀏覽器）</label>
+            <input type="password" class="setting-input" id="openrouterApiKeyInput" placeholder="貼上 sk-or-v1-... API Key" autocomplete="off" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:11.5px;color:#cbd5e1;">OpenRouter 模型代號</label>
+            <input type="text" class="setting-input" id="openrouterModelInput" placeholder="例如 qwen/qwen3-32b 或 deepseek/deepseek-chat-v3-0324" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="provider-fields" id="groqLlmFields" style="display:none;">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:11.5px;color:#cbd5e1;">Groq API Key（僅存於本機瀏覽器）</label>
+            <input type="password" class="setting-input" id="groqApiKeyInput" placeholder="貼上 gsk_... API Key" autocomplete="off" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:11.5px;color:#cbd5e1;">Groq 模型代號</label>
+            <input type="text" class="setting-input" id="groqModelInput" placeholder="例如 qwen/qwen3-32b 或 llama-3.3-70b-versatile" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="provider-fields" id="geminiLlmFields" style="display:none;">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:11.5px;color:#cbd5e1;">Gemini API Key（僅存於本機瀏覽器）</label>
+            <input type="password" class="setting-input" id="geminiApiKeyInput" placeholder="貼上 Gemini API Key..." autocomplete="off" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:11.5px;color:#cbd5e1;">Gemini 模型代號</label>
+            <input type="text" class="setting-input" id="geminiModelInput" placeholder="例如 gemini-4-neon 或 gemini-4-hydrogen" autocomplete="off" />
+          </div>
         </div>
       </div>
 

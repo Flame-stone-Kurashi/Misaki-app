@@ -1572,17 +1572,18 @@
       recognition.onresult = async (e) => {
         receivedResult = true;
         const transcript = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
-        if (transcript.trim() && useGeminiChat && geminiApiKey.trim()) {
-          setSpeakingUI('loading', 'Gemini 聆聽理解中...');
+        if (transcript.trim() && useLlmChat && hasValidLlmCredentials()) {
+          const pLabel = getLlmProviderLabel();
+          setSpeakingUI('loading', `${pLabel} 聆聽理解中...`);
           try {
-            const aiTurn = await requestGeminiMisakiTurn(transcript.trim(), 'voice_jp');
+            const aiTurn = await requestLlmMisakiTurn(transcript.trim(), 'voice_jp');
             if (aiTurn) {
               presentVnTurn(aiTurn, true);
               return;
             }
           } catch (err) {
             setSpeakingUI('idle', '待機中');
-            showToast('Gemini 回應逾時或失敗，已改用本地回覆');
+            showToast(`${pLabel} 回應逾時或失敗，已改用本地回覆`);
           }
         }
         handleSpokenJapaneseInput(transcript);
@@ -1735,71 +1736,139 @@
     if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
   });
 
-  const modalGeminiSwitchBtn = document.getElementById('modalGeminiSwitchBtn');
+  const modalLlmSwitchBtn = document.getElementById('modalLlmSwitchBtn');
+  const llmProviderSelect = document.getElementById('llmProviderSelect');
+  const openrouterLlmFields = document.getElementById('openrouterLlmFields');
+  const groqLlmFields = document.getElementById('groqLlmFields');
+  const geminiLlmFields = document.getElementById('geminiLlmFields');
+
+  const openrouterApiKeyInput = document.getElementById('openrouterApiKeyInput');
+  const openrouterModelInput = document.getElementById('openrouterModelInput');
+  const groqApiKeyInput = document.getElementById('groqApiKeyInput');
+  const groqModelInput = document.getElementById('groqModelInput');
   const geminiApiKeyInput = document.getElementById('geminiApiKeyInput');
   const geminiModelInput = document.getElementById('geminiModelInput');
 
-  let useGeminiChat = false;
+  let useLlmChat = false;
+  let llmProvider = 'openrouter';
+  let openrouterApiKey = '';
+  let openrouterModel = 'qwen/qwen3-32b';
+  let groqApiKey = '';
+  let groqModel = 'qwen/qwen3-32b';
   let geminiApiKey = '';
   let geminiModel = 'gemini-4-neon';
-  const geminiChatHistory = [];
+  const llmChatHistory = [];
 
   try {
-    useGeminiChat = localStorage.getItem('misaki_use_gemini_chat') === 'true';
+    useLlmChat = localStorage.getItem('misaki_use_llm_chat') === 'true';
+    const savedLlmProv = localStorage.getItem('misaki_llm_provider') || 'openrouter';
+    llmProvider = ['openrouter', 'groq', 'gemini'].includes(savedLlmProv) ? savedLlmProv : 'openrouter';
+
+    openrouterApiKey = localStorage.getItem('misaki_openrouter_api_key') || '';
+    openrouterModel = localStorage.getItem('misaki_openrouter_model') || 'qwen/qwen3-32b';
+    groqApiKey = localStorage.getItem('misaki_groq_api_key') || '';
+    groqModel = localStorage.getItem('misaki_groq_model') || 'qwen/qwen3-32b';
     geminiApiKey = localStorage.getItem('misaki_gemini_api_key') || '';
     geminiModel = localStorage.getItem('misaki_gemini_model') || 'gemini-4-neon';
   } catch (e) {}
 
+  if (llmProviderSelect) llmProviderSelect.value = llmProvider;
+  if (openrouterApiKeyInput) openrouterApiKeyInput.value = openrouterApiKey;
+  if (openrouterModelInput) openrouterModelInput.value = openrouterModel;
+  if (groqApiKeyInput) groqApiKeyInput.value = groqApiKey;
+  if (groqModelInput) groqModelInput.value = groqModel;
   if (geminiApiKeyInput) geminiApiKeyInput.value = geminiApiKey;
   if (geminiModelInput) geminiModelInput.value = geminiModel;
 
-  function updateGeminiSwitchUI() {
-    if (!modalGeminiSwitchBtn) return;
-    if (useGeminiChat && geminiApiKey.trim()) {
-      modalGeminiSwitchBtn.classList.add('enabled');
-      modalGeminiSwitchBtn.textContent = '已開啟';
+  function getLlmProviderLabel(prov = llmProvider) {
+    if (prov === 'groq') return 'Groq';
+    if (prov === 'gemini') return 'Gemini';
+    return 'OpenRouter';
+  }
+
+  function hasValidLlmCredentials(prov = llmProvider) {
+    if (prov === 'openrouter') return Boolean(openrouterApiKey.trim());
+    if (prov === 'groq') return Boolean(groqApiKey.trim());
+    if (prov === 'gemini') return Boolean(geminiApiKey.trim());
+    return false;
+  }
+
+  function renderLlmProviderFields(prov = (llmProviderSelect ? llmProviderSelect.value : llmProvider)) {
+    if (openrouterLlmFields) openrouterLlmFields.style.display = prov === 'openrouter' ? 'flex' : 'none';
+    if (groqLlmFields) groqLlmFields.style.display = prov === 'groq' ? 'flex' : 'none';
+    if (geminiLlmFields) geminiLlmFields.style.display = prov === 'gemini' ? 'flex' : 'none';
+  }
+
+  function syncLlmInputsToState() {
+    if (llmProviderSelect) llmProvider = llmProviderSelect.value;
+    openrouterApiKey = (openrouterApiKeyInput && openrouterApiKeyInput.value.trim()) || '';
+    openrouterModel = (openrouterModelInput && openrouterModelInput.value.trim()) || 'qwen/qwen3-32b';
+    groqApiKey = (groqApiKeyInput && groqApiKeyInput.value.trim()) || '';
+    groqModel = (groqModelInput && groqModelInput.value.trim()) || 'qwen/qwen3-32b';
+    geminiApiKey = (geminiApiKeyInput && geminiApiKeyInput.value.trim()) || '';
+    geminiModel = (geminiModelInput && geminiModelInput.value.trim()) || 'gemini-4-neon';
+  }
+
+  function saveLlmStateToStorage() {
+    try {
+      localStorage.setItem('misaki_use_llm_chat', String(useLlmChat));
+      localStorage.setItem('misaki_llm_provider', llmProvider);
+      localStorage.setItem('misaki_openrouter_api_key', openrouterApiKey);
+      localStorage.setItem('misaki_openrouter_model', openrouterModel);
+      localStorage.setItem('misaki_groq_api_key', groqApiKey);
+      localStorage.setItem('misaki_groq_model', groqModel);
+      localStorage.setItem('misaki_gemini_api_key', geminiApiKey);
+      localStorage.setItem('misaki_gemini_model', geminiModel);
+    } catch (e) {}
+  }
+
+  function updateLlmSwitchUI() {
+    renderLlmProviderFields(llmProviderSelect ? llmProviderSelect.value : llmProvider);
+    if (!modalLlmSwitchBtn) return;
+    if (useLlmChat && hasValidLlmCredentials(llmProvider)) {
+      modalLlmSwitchBtn.classList.add('enabled');
+      modalLlmSwitchBtn.textContent = `已開啟（${getLlmProviderLabel(llmProvider)}）`;
     } else {
-      modalGeminiSwitchBtn.classList.remove('enabled');
-      modalGeminiSwitchBtn.textContent = '已關閉';
+      modalLlmSwitchBtn.classList.remove('enabled');
+      modalLlmSwitchBtn.textContent = '已關閉';
     }
   }
-  updateGeminiSwitchUI();
+  updateLlmSwitchUI();
 
-  if (modalGeminiSwitchBtn) {
-    modalGeminiSwitchBtn.addEventListener('click', () => {
-      geminiApiKey = (geminiApiKeyInput && geminiApiKeyInput.value.trim()) || '';
-      geminiModel = (geminiModelInput && geminiModelInput.value.trim()) || 'gemini-4-neon';
-      if (!useGeminiChat && !geminiApiKey) {
-        showToast('請先填妥 Gemini API Key 再開啟自由對話～');
+  if (llmProviderSelect) {
+    llmProviderSelect.addEventListener('change', () => {
+      renderLlmProviderFields(llmProviderSelect.value);
+    });
+  }
+
+  if (modalLlmSwitchBtn) {
+    modalLlmSwitchBtn.addEventListener('click', () => {
+      syncLlmInputsToState();
+      const pLabel = getLlmProviderLabel(llmProvider);
+      if (!useLlmChat && !hasValidLlmCredentials(llmProvider)) {
+        showToast(`請先填妥 ${pLabel} API Key 再開啟自由對話～`);
         return;
       }
-      useGeminiChat = !useGeminiChat;
-      try {
-        localStorage.setItem('misaki_use_gemini_chat', String(useGeminiChat));
-        localStorage.setItem('misaki_gemini_api_key', geminiApiKey);
-        localStorage.setItem('misaki_gemini_model', geminiModel);
-      } catch (e) {}
-      updateGeminiSwitchUI();
-      showToast(useGeminiChat ? '已開啟 Gemini 自由對話 ✨' : '已關閉 Gemini 自由對話');
+      useLlmChat = !useLlmChat;
+      saveLlmStateToStorage();
+      updateLlmSwitchUI();
+      showToast(useLlmChat ? `已開啟 ${pLabel} 自由對話 ✨` : '已關閉 AI 自由對話');
     });
   }
 
   const prevSaveVoiceBtn = document.getElementById('saveVoiceBtn');
   if (prevSaveVoiceBtn) {
     prevSaveVoiceBtn.addEventListener('click', () => {
-      geminiApiKey = (geminiApiKeyInput && geminiApiKeyInput.value.trim()) || '';
-      geminiModel = (geminiModelInput && geminiModelInput.value.trim()) || 'gemini-4-neon';
-      if (useGeminiChat && !geminiApiKey) useGeminiChat = false;
-      try {
-        localStorage.setItem('misaki_use_gemini_chat', String(useGeminiChat));
-        localStorage.setItem('misaki_gemini_api_key', geminiApiKey);
-        localStorage.setItem('misaki_gemini_model', geminiModel);
-      } catch (e) {}
-      updateGeminiSwitchUI();
+      syncLlmInputsToState();
+      if (useLlmChat && !hasValidLlmCredentials(llmProvider)) {
+        useLlmChat = false;
+      }
+      saveLlmStateToStorage();
+      updateLlmSwitchUI();
     });
   }
 
-  function buildMisakiGeminiSystemPrompt() {
+  function buildMisakiLlmSystemPrompt() {
     const curLoc = getLocationByScene(activeBgIndex);
     const locTitle = (curLoc && curLoc.title) || '東京街頭（目黑川）';
     const vocabSample = Object.keys(VOCAB_DICT).slice(0, 35).join('、');
@@ -1816,7 +1885,7 @@
     ].join('\n');
   }
 
-  function normalizeGeminiTurn(rawObj) {
+  function normalizeLlmTurn(rawObj) {
     if (!rawObj || typeof rawObj !== 'object') return null;
     const jp = String(rawObj.japanese_demo || '').trim();
     const chat = String(rawObj.cantonese_chat || '').trim();
@@ -1841,62 +1910,107 @@
     };
   }
 
-  async function requestGeminiMisakiTurn(userMessage, inputMode = 'text') {
-    const key = geminiApiKey.trim();
-    const model = (geminiModel || 'gemini-4-neon').trim();
-    if (!key) return null;
+  async function requestLlmMisakiTurn(userMessage, inputMode = 'text') {
+    if (!hasValidLlmCredentials(llmProvider)) return null;
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 9000);
-
-    const recentTurns = geminiChatHistory.slice(-8).map(m => ({
-      role: m.role,
-      parts: [{ text: m.text }]
-    }));
-
+    const timeoutId = setTimeout(() => controller.abort(), 11000);
+    const systemPrompt = buildMisakiLlmSystemPrompt();
     const modePrefix = inputMode === 'voice_jp'
       ? '[用戶剛用日文語音說出] '
       : '[用戶輸入訊息] ';
 
-    const contents = [
-      ...recentTurns,
-      { role: 'user', parts: [{ text: modePrefix + userMessage }] }
-    ];
-
     try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: buildMisakiGeminiSystemPrompt() }] },
-          contents,
-          generationConfig: {
+      let rawText = '';
+
+      if (llmProvider === 'gemini') {
+        const key = geminiApiKey.trim();
+        const model = (geminiModel || 'gemini-4-neon').trim();
+        const recentTurns = llmChatHistory.slice(-8).map(m => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.text }]
+        }));
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [...recentTurns, { role: 'user', parts: [{ text: modePrefix + userMessage }] }],
+            generationConfig: {
+              temperature: 0.75,
+              responseMimeType: 'application/json'
+            }
+          })
+        });
+        if (!res.ok) throw new Error(`GEMINI_HTTP_${res.status}`);
+        const json = await res.json();
+        rawText = (json && json.candidates && json.candidates[0] && json.candidates[0].content &&
+          json.candidates[0].content.parts && json.candidates[0].content.parts[0] &&
+          json.candidates[0].content.parts[0].text) || '';
+      } else {
+        const isGroq = llmProvider === 'groq';
+        const endpoint = isGroq
+          ? 'https://api.groq.com/openai/v1/chat/completions'
+          : 'https://openrouter.ai/api/v1/chat/completions';
+        const key = isGroq ? groqApiKey.trim() : openrouterApiKey.trim();
+        const model = isGroq
+          ? (groqModel || 'qwen/qwen3-32b').trim()
+          : (openrouterModel || 'qwen/qwen3-32b').trim();
+
+        const headers = {
+          'Authorization': `Bearer ${key}`,
+          'Content-Type': 'application/json'
+        };
+        if (!isGroq) {
+          headers['X-Title'] = 'Misaki Japanese App';
+        }
+
+        const recentMessages = llmChatHistory.slice(-8).map(m => ({
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          content: m.text
+        }));
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          signal: controller.signal,
+          body: JSON.stringify({
+            model,
             temperature: 0.75,
-            responseMimeType: 'application/json'
-          }
-        })
-      });
-      if (!res.ok) throw new Error(`GEMINI_HTTP_${res.status}`);
-      const json = await res.json();
-      const rawText = json &&
-        json.candidates &&
-        json.candidates[0] &&
-        json.candidates[0].content &&
-        json.candidates[0].content.parts &&
-        json.candidates[0].content.parts[0] &&
-        json.candidates[0].content.parts[0].text;
+            messages: [
+              { role: 'system', content: systemPrompt },
+              ...recentMessages,
+              { role: 'user', content: modePrefix + userMessage }
+            ]
+          })
+        });
+        if (!res.ok) throw new Error(`${llmProvider.toUpperCase()}_HTTP_${res.status}`);
+        const json = await res.json();
+        rawText = (json && json.choices && json.choices[0] && json.choices[0].message &&
+          json.choices[0].message.content) || '';
+      }
 
-      if (!rawText) throw new Error('GEMINI_EMPTY_TEXT');
-      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-      const parsed = JSON.parse(cleaned);
-      const normalized = normalizeGeminiTurn(parsed);
-      if (!normalized) throw new Error('GEMINI_SCHEMA_MISMATCH');
+      if (!rawText) throw new Error('LLM_EMPTY_TEXT');
+      const cleaned = rawText
+        .replace(/<think>[\s\S]*?<\/think>/gi, '')
+        .replace(/^```json\s*/i, '')
+        .replace(/```$/i, '')
+        .trim();
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      const jsonSlice = (firstBrace !== -1 && lastBrace > firstBrace)
+        ? cleaned.slice(firstBrace, lastBrace + 1)
+        : cleaned;
 
-      geminiChatHistory.push({ role: 'user', text: userMessage });
-      geminiChatHistory.push({
-        role: 'model',
+      const parsed = JSON.parse(jsonSlice);
+      const normalized = normalizeLlmTurn(parsed);
+      if (!normalized) throw new Error('LLM_SCHEMA_MISMATCH');
+
+      llmChatHistory.push({ role: 'user', text: userMessage });
+      llmChatHistory.push({
+        role: 'assistant',
         text: `${normalized.cantonese_chat} / ${normalized.japanese_demo}`
       });
       return normalized;
@@ -1909,17 +2023,18 @@
     const text = (rawText || '').trim();
     if (!text) return;
 
-    if (useGeminiChat && geminiApiKey.trim()) {
-      setSpeakingUI('loading', 'Gemini 思考中...');
+    if (useLlmChat && hasValidLlmCredentials(llmProvider)) {
+      const pLabel = getLlmProviderLabel(llmProvider);
+      setSpeakingUI('loading', `${pLabel} 思考中...`);
       try {
-        const aiTurn = await requestGeminiMisakiTurn(text, 'text');
+        const aiTurn = await requestLlmMisakiTurn(text, 'text');
         if (aiTurn) {
           presentVnTurn(aiTurn, true);
           return;
         }
       } catch (err) {
         setSpeakingUI('idle', '待機中');
-        showToast('Gemini 回應逾時或失敗，已改用本地劇本回覆');
+        showToast(`${pLabel} 回應逾時或失敗，已改用本地劇本回覆`);
       }
     }
     handlePlayerAction(text);
