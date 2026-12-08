@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.0.7';
-  const ASSET_VER_QUERY = 'v=1.0.7';
+  const APP_VERSION = '版本 1.0.8';
+  const ASSET_VER_QUERY = 'v=1.0.8';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -721,7 +721,7 @@
     const finalThreeOpts = [];
     candidateOpts.concat(fallbackThree).forEach(opt => {
       const key = `${opt.label}|${opt.prompt}`;
-      if (!seenKeys.has(key) && finalThreeOpts.length < 4) {
+      if (!seenKeys.has(key) && finalThreeOpts.length < 12) {
         seenKeys.add(key);
         finalThreeOpts.push(opt);
       }
@@ -835,22 +835,22 @@
     if (!text) return;
 
     sceneSwitchDelayPending = false;
-    // 優先精準比對完整 prompt / key，其次先比對較長嘅關鍵字（例如「藥妝店搵商品」先於「藥妝」）
-    let matched = vnEpisodes.find(ep => ep.keys.some(k => text === k));
+    // 優先精準比對完整 prompt / key（同場景最優先），其次先比對較長嘅關鍵字
+    const exactMatches = vnEpisodes.filter(ep => ep.keys.some(k => text === k));
+    let matched = exactMatches.find(ep => ep.scene === activeBgIndex) || exactMatches[0];
     if (!matched) {
       const candidates = [];
       vnEpisodes.forEach(ep => {
         ep.keys.forEach(k => {
           if (text.includes(k) || k.includes(text)) {
-            candidates.push({ ep, keyLen: k.length });
+            const isSameScene = ep.scene === activeBgIndex ? 1 : 0;
+            candidates.push({ ep, keyLen: k.length, isSameScene });
           }
         });
       });
       candidates.sort((a, b) => {
-        if (b.keyLen !== a.keyLen) return b.keyLen - a.keyLen;
-        const aCur = a.ep.scene === activeBgIndex ? 1 : 0;
-        const bCur = b.ep.scene === activeBgIndex ? 1 : 0;
-        return bCur - aCur;
+        if (b.isSameScene !== a.isSameScene) return b.isSameScene - a.isSameScene;
+        return b.keyLen - a.keyLen;
       });
       if (candidates.length) {
         matched = candidates[0].ep;
