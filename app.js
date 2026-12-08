@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.2.7';
-  const ASSET_VER_QUERY = 'v=1.2.7';
+  const APP_VERSION = '版本 1.2.8';
+  const ASSET_VER_QUERY = 'v=1.2.8';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1761,7 +1761,7 @@
   let useLlmChat = false;
   let llmProvider = 'nvidia';
   let nvidiaApiKey = '';
-  let nvidiaModel = 'moonshotai/kimi-k3.1-pro';
+  let nvidiaModel = 'z-ai/glm-5.3-flash';
   let nvidiaProxyUrl = '';
   let openrouterApiKey = '';
   let openrouterModel = 'google/gemma-4-26b-a4b-it:free';
@@ -1777,7 +1777,7 @@
     llmProvider = ['nvidia', 'openrouter', 'deepseek', 'gemini'].includes(savedLlmProv) ? savedLlmProv : 'nvidia';
 
     nvidiaApiKey = localStorage.getItem('misaki_nvidia_api_key') || '';
-    nvidiaModel = localStorage.getItem('misaki_nvidia_model') || 'moonshotai/kimi-k3.1-pro';
+    nvidiaModel = localStorage.getItem('misaki_nvidia_model') || 'z-ai/glm-5.3-flash';
     nvidiaProxyUrl = localStorage.getItem('misaki_nvidia_proxy_url') || '';
     openrouterApiKey = localStorage.getItem('misaki_openrouter_api_key') || '';
     openrouterModel = localStorage.getItem('misaki_openrouter_model') || 'google/gemma-4-26b-a4b-it:free';
@@ -1823,7 +1823,7 @@
   function syncLlmInputsToState() {
     if (llmProviderSelect) llmProvider = llmProviderSelect.value;
     nvidiaApiKey = (nvidiaApiKeyInput && nvidiaApiKeyInput.value.trim()) || '';
-    nvidiaModel = (nvidiaModelInput && nvidiaModelInput.value.trim()) || 'moonshotai/kimi-k3.1-pro';
+    nvidiaModel = (nvidiaModelInput && nvidiaModelInput.value.trim()) || 'z-ai/glm-5.3-flash';
     nvidiaProxyUrl = (nvidiaProxyUrlInput && nvidiaProxyUrlInput.value.trim()) || '';
     openrouterApiKey = (openrouterApiKeyInput && openrouterApiKeyInput.value.trim()) || '';
     openrouterModel = (openrouterModelInput && openrouterModelInput.value.trim()) || 'google/gemma-4-26b-a4b-it:free';
@@ -2466,7 +2466,7 @@
             ? deepseekApiKey.trim()
             : openrouterApiKey.trim();
         const model = isNvidia
-          ? (nvidiaModel || 'deepseek-ai/deepseek-v4-flash').trim()
+          ? (nvidiaModel || 'z-ai/glm-5.3-flash').trim()
           : isDeepSeek
             ? (deepseekModel || 'deepseek-flash').trim()
             : (openrouterModel || 'google/gemma-4-26b-a4b-it:free').trim();
@@ -2486,6 +2486,18 @@
           content: m.text
         }));
 
+        const extraParams = isNvidia
+          ? {
+              max_tokens: 240,
+              chat_template_kwargs: { enable_thinking: false }
+            }
+          : isDeepSeek
+            ? { max_tokens: 240 }
+            : {
+                max_tokens: 240,
+                reasoning: { effort: 'none' }
+              };
+
         const res = await fetch(endpoint, {
           method: 'POST',
           headers,
@@ -2494,7 +2506,7 @@
             model,
             temperature: 0.7,
             stream: true,
-            ...((isNvidia || isDeepSeek) ? {} : { reasoning: { effort: 'none' } }),
+            ...extraParams,
             messages: [
               { role: 'system', content: systemPrompt },
               ...recentMessages,
