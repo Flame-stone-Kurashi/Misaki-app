@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.1.3';
-  const ASSET_VER_QUERY = 'v=1.1.3';
+  const APP_VERSION = '版本 1.1.4';
+  const ASSET_VER_QUERY = 'v=1.1.4';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1574,15 +1574,18 @@
         const transcript = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
         if (transcript.trim() && useLlmChat && hasValidLlmCredentials()) {
           const pLabel = getLlmProviderLabel();
-          setSpeakingUI('loading', `${pLabel} 聆聽理解中...`);
           try {
-            const aiTurn = await requestLlmMisakiTurn(transcript.trim(), 'voice_jp');
+            const aiTurn = await requestLlmMisakiTurn(transcript.trim(), 'voice_jp', false, `${pLabel} 聆聽理解中`);
             if (aiTurn) {
               presentVnTurn(aiTurn, true);
               return;
             }
           } catch (err) {
             setSpeakingUI('idle', '待機中');
+            if (err && err.name === 'AbortError') {
+              showToast(`⏹ 已手動停止 ${pLabel} 回應`);
+              return;
+            }
             showToast(formatLlmErrorMessage(pLabel, err));
           }
         }
@@ -1870,10 +1873,74 @@
     });
   }
 
+  const stopLlmHudBtn = document.getElementById('stopLlmHudBtn');
+  const stopLlmModalBtn = document.getElementById('stopLlmModalBtn');
+  let activeLlmAbortCtrl = null;
+  let llmElapsedTimer = null;
+  let llmStartTimeMs = 0;
+
+  function setLlmStopButtonsVisible(visible) {
+    if (stopLlmHudBtn) stopLlmHudBtn.style.display = visible ? 'inline-flex' : 'none';
+    if (stopLlmModalBtn) stopLlmModalBtn.style.display = visible ? 'inline-flex' : 'none';
+  }
+
+  function startLlmWaitTracker(baseLabel, isDryTest = false) {
+    stopLlmWaitTracker();
+    llmStartTimeMs = Date.now();
+    setLlmStopButtonsVisible(true);
+    const updateTick = () => {
+      const sec = ((Date.now() - llmStartTimeMs) / 1000).toFixed(1);
+      if (isDryTest) {
+        if (llmDiagStatus) {
+          llmDiagStatus.style.color = '#fde68a';
+          llmDiagStatus.textContent = `${baseLabel} (${sec}s)`;
+        }
+      } else {
+        setSpeakingUI('loading', `${baseLabel} (${sec}s)`);
+      }
+    };
+    updateTick();
+    llmElapsedTimer = setInterval(updateTick, 100);
+  }
+
+  function stopLlmWaitTracker() {
+    if (llmElapsedTimer) {
+      clearInterval(llmElapsedTimer);
+      llmElapsedTimer = null;
+    }
+    setLlmStopButtonsVisible(false);
+  }
+
+  function cancelActiveLlmRequest() {
+    if (activeLlmAbortCtrl) {
+      try { activeLlmAbortCtrl.abort(); } catch (e) {}
+      activeLlmAbortCtrl = null;
+    }
+    stopLlmWaitTracker();
+  }
+
+  if (stopLlmHudBtn) {
+    stopLlmHudBtn.addEventListener('click', () => {
+      cancelActiveLlmRequest();
+      setSpeakingUI('idle', '待機中');
+      showToast('⏹ 已手動停止 AI 回應');
+    });
+  }
+  if (stopLlmModalBtn) {
+    stopLlmModalBtn.addEventListener('click', () => {
+      cancelActiveLlmRequest();
+      if (llmDiagStatus) {
+        llmDiagStatus.style.color = '#fca5a5';
+        llmDiagStatus.textContent = '⏹ 已手動停止';
+      }
+      showToast('⏹ 已手動停止測試連線');
+    });
+  }
+
   function formatLlmErrorMessage(pLabel, err) {
     if (!err) return `${pLabel} 未知錯誤，已改用本地劇本`;
     if (err.name === 'AbortError') {
-      return `⏳ ${pLabel} 超過 22 秒未回應（逾時），已改用本地劇本`;
+      return `⏹ 已手動停止 ${pLabel} 回應`;
     }
     const rawMsg = String(err.message || err);
     const shortMsg = rawMsg.length > 75 ? rawMsg.slice(0, 75) + '...' : rawMsg;
@@ -1894,20 +1961,19 @@
         }
         return;
       }
-      if (llmDiagStatus) {
-        llmDiagStatus.style.color = '#fde68a';
-        llmDiagStatus.textContent = `測試 ${pLabel} 中...`;
-      }
+      const startTick = Date.now();
       try {
-        const resTurn = await requestLlmMisakiTurn('你好，測試連線！', 'text', true);
+        const resTurn = await requestLlmMisakiTurn('你好，測試連線！', 'text', true, `測試 ${pLabel}`);
+        const totalSec = ((Date.now() - startTick) / 1000).toFixed(1);
         if (resTurn) {
           if (llmDiagStatus) {
             llmDiagStatus.style.color = '#6ee7b7';
-            llmDiagStatus.textContent = `✅ ${pLabel} 連線成功！`;
+            llmDiagStatus.textContent = `✅ 成功 (${totalSec}s)`;
           }
-          showToast(`✅ ${pLabel} 測試成功：${resTurn.japanese_demo}`);
+          showToast(`✅ ${pLabel} 測試成功 (${totalSec}s)：${resTurn.japanese_demo}`);
         }
       } catch (err) {
+        if (err && err.name === 'AbortError') return;
         const errText = formatLlmErrorMessage(pLabel, err);
         if (llmDiagStatus) {
           llmDiagStatus.style.color = '#fca5a5';
@@ -1973,11 +2039,14 @@
     return detail ? `HTTP ${res.status} (${detail})` : `HTTP ${res.status}`;
   }
 
-  async function requestLlmMisakiTurn(userMessage, inputMode = 'text', isDryTest = false) {
+  async function requestLlmMisakiTurn(userMessage, inputMode = 'text', isDryTest = false, waitLabel = '') {
     if (!hasValidLlmCredentials(llmProvider)) return null;
 
+    cancelActiveLlmRequest();
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 22000);
+    activeLlmAbortCtrl = controller;
+    const pLabel = getLlmProviderLabel(llmProvider);
+    startLlmWaitTracker(waitLabel || `${pLabel} 思考中`, isDryTest);
     const systemPrompt = buildMisakiLlmSystemPrompt();
     const modePrefix = inputMode === 'voice_jp'
       ? '[用戶剛用日文語音說出] '
@@ -2096,7 +2165,10 @@
       }
       return normalized;
     } finally {
-      clearTimeout(timeoutId);
+      if (activeLlmAbortCtrl === controller) {
+        activeLlmAbortCtrl = null;
+      }
+      stopLlmWaitTracker();
     }
   }
 
@@ -2106,15 +2178,17 @@
 
     if (useLlmChat && hasValidLlmCredentials(llmProvider)) {
       const pLabel = getLlmProviderLabel(llmProvider);
-      setSpeakingUI('loading', `${pLabel} 思考中...`);
       try {
-        const aiTurn = await requestLlmMisakiTurn(text, 'text', false);
+        const aiTurn = await requestLlmMisakiTurn(text, 'text', false, `${pLabel} 思考中`);
         if (aiTurn) {
           presentVnTurn(aiTurn, true);
           return;
         }
       } catch (err) {
         setSpeakingUI('idle', '待機中');
+        if (err && err.name === 'AbortError') {
+          return;
+        }
         showToast(formatLlmErrorMessage(pLabel, err));
       }
     }
