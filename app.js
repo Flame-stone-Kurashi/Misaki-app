@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.2.6';
-  const ASSET_VER_QUERY = 'v=1.2.6';
+  const APP_VERSION = '版本 1.2.7';
+  const ASSET_VER_QUERY = 'v=1.2.7';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1748,6 +1748,7 @@
 
   const nvidiaApiKeyInput = document.getElementById('nvidiaApiKeyInput');
   const nvidiaModelInput = document.getElementById('nvidiaModelInput');
+  const nvidiaProxyUrlInput = document.getElementById('nvidiaProxyUrlInput');
   const openrouterApiKeyInput = document.getElementById('openrouterApiKeyInput');
   const openrouterModelInput = document.getElementById('openrouterModelInput');
   const deepseekApiKeyInput = document.getElementById('deepseekApiKeyInput');
@@ -1760,7 +1761,8 @@
   let useLlmChat = false;
   let llmProvider = 'nvidia';
   let nvidiaApiKey = '';
-  let nvidiaModel = 'deepseek-ai/deepseek-v4-flash';
+  let nvidiaModel = 'moonshotai/kimi-k3.1-pro';
+  let nvidiaProxyUrl = '';
   let openrouterApiKey = '';
   let openrouterModel = 'google/gemma-4-26b-a4b-it:free';
   let deepseekApiKey = '';
@@ -1775,7 +1777,8 @@
     llmProvider = ['nvidia', 'openrouter', 'deepseek', 'gemini'].includes(savedLlmProv) ? savedLlmProv : 'nvidia';
 
     nvidiaApiKey = localStorage.getItem('misaki_nvidia_api_key') || '';
-    nvidiaModel = localStorage.getItem('misaki_nvidia_model') || 'deepseek-ai/deepseek-v4-flash';
+    nvidiaModel = localStorage.getItem('misaki_nvidia_model') || 'moonshotai/kimi-k3.1-pro';
+    nvidiaProxyUrl = localStorage.getItem('misaki_nvidia_proxy_url') || '';
     openrouterApiKey = localStorage.getItem('misaki_openrouter_api_key') || '';
     openrouterModel = localStorage.getItem('misaki_openrouter_model') || 'google/gemma-4-26b-a4b-it:free';
     deepseekApiKey = localStorage.getItem('misaki_deepseek_api_key') || localStorage.getItem('misaki_groq_api_key') || '';
@@ -1787,6 +1790,7 @@
   if (llmProviderSelect) llmProviderSelect.value = llmProvider;
   if (nvidiaApiKeyInput) nvidiaApiKeyInput.value = nvidiaApiKey;
   if (nvidiaModelInput) nvidiaModelInput.value = nvidiaModel;
+  if (nvidiaProxyUrlInput) nvidiaProxyUrlInput.value = nvidiaProxyUrl;
   if (openrouterApiKeyInput) openrouterApiKeyInput.value = openrouterApiKey;
   if (openrouterModelInput) openrouterModelInput.value = openrouterModel;
   if (deepseekApiKeyInput) deepseekApiKeyInput.value = deepseekApiKey;
@@ -1819,7 +1823,8 @@
   function syncLlmInputsToState() {
     if (llmProviderSelect) llmProvider = llmProviderSelect.value;
     nvidiaApiKey = (nvidiaApiKeyInput && nvidiaApiKeyInput.value.trim()) || '';
-    nvidiaModel = (nvidiaModelInput && nvidiaModelInput.value.trim()) || 'deepseek-ai/deepseek-v4-flash';
+    nvidiaModel = (nvidiaModelInput && nvidiaModelInput.value.trim()) || 'moonshotai/kimi-k3.1-pro';
+    nvidiaProxyUrl = (nvidiaProxyUrlInput && nvidiaProxyUrlInput.value.trim()) || '';
     openrouterApiKey = (openrouterApiKeyInput && openrouterApiKeyInput.value.trim()) || '';
     openrouterModel = (openrouterModelInput && openrouterModelInput.value.trim()) || 'google/gemma-4-26b-a4b-it:free';
     deepseekApiKey = (deepseekApiKeyInput && deepseekApiKeyInput.value.trim()) || '';
@@ -1834,6 +1839,7 @@
       localStorage.setItem('misaki_llm_provider', llmProvider);
       localStorage.setItem('misaki_nvidia_api_key', nvidiaApiKey);
       localStorage.setItem('misaki_nvidia_model', nvidiaModel);
+      localStorage.setItem('misaki_nvidia_proxy_url', nvidiaProxyUrl);
       localStorage.setItem('misaki_openrouter_api_key', openrouterApiKey);
       localStorage.setItem('misaki_openrouter_model', openrouterModel);
       localStorage.setItem('misaki_deepseek_api_key', deepseekApiKey);
@@ -2445,8 +2451,12 @@
       } else {
         const isNvidia = llmProvider === 'nvidia';
         const isDeepSeek = llmProvider === 'deepseek';
+        const cleanProxy = (nvidiaProxyUrl || '').trim().replace(/\/+$/, '');
+        const nvidiaTargetUrl = cleanProxy
+          ? (cleanProxy.endsWith('/chat/completions') ? cleanProxy : `${cleanProxy}/v1/chat/completions`)
+          : 'https://integrate.api.nvidia.com/v1/chat/completions';
         const endpoint = isNvidia
-          ? 'https://integrate.api.nvidia.com/v1/chat/completions'
+          ? nvidiaTargetUrl
           : isDeepSeek
             ? 'https://api.deepseek.com/chat/completions'
             : 'https://openrouter.ai/api/v1/chat/completions';
