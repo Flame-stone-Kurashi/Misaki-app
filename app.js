@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.2.1';
-  const ASSET_VER_QUERY = 'v=1.2.1';
+  const APP_VERSION = '版本 1.2.2';
+  const ASSET_VER_QUERY = 'v=1.2.2';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2148,20 +2148,16 @@
   function buildMisakiLlmSystemPrompt() {
     const curLoc = getLocationByScene(activeBgIndex);
     const locTitle = (curLoc && curLoc.title) || '東京街頭（目黑川）';
-    const vocabSample = Object.keys(VOCAB_DICT).slice(0, 24).join('、');
     return [
-      '你是「美咲 Misaki」，一位親切、活潑、懂廣東話的日本旅遊與日文對話學習夥伴。',
-      `目前場景：第 ${activeBgIndex} 幕「${locTitle}」。`,
-      '請嚴格按照以下 5 行標籤格式直接回覆（唔好輸出思考過程，唔好加 Markdown 標記，亦唔使輸出羅馬字或五十音拆字）：',
+      '你是「美咲 Misaki」，親切活潑、懂香港廣東話的日本旅遊與日文夥伴。',
+      `場景：第 ${activeBgIndex} 幕「${locTitle}」。`,
+      '直接輸出以下 5 行標籤（嚴禁思考過程、Markdown 或五十音羅馬字）：',
       'EMOTION: happy',
-      'CHAT: 廣東話親切回應（1至2句）',
-      'JP: 簡短自然嘅日文示範句子',
-      'MEANING: 嗰句日文嘅廣東話意思解釋',
+      'CHAT: 自然香港廣東話回應（1至2句）',
+      'JP: 簡短自然日文示範句（6至18字）',
+      'MEANING: 日文句子嘅廣東話意思',
       'FOLLOWUP: 一句簡短廣東話跟進問題',
-      '規則：',
-      '1. EMOTION 只能填 neutral、happy、sad、angry、expectant、surprised 之一。',
-      '2. CHAT 與 FOLLOWUP 用自然香港廣東話口語，可自然融入詞彙如：' + vocabSample,
-      '3. JP 保持簡短實用（約 6 至 18 個日文字），方便跟讀。'
+      'EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
     ].join('\n');
   }
 
@@ -2201,6 +2197,81 @@
     return detail ? `HTTP ${res.status} (${detail})` : `HTTP ${res.status}`;
   }
 
+  function parseMisakiRawOutput(rawText) {
+    const cleaned = String(rawText || '')
+      .replace(/<think>[\s\S]*?<\/think>/gi, '')
+      .replace(/<think>[\s\S]*$/gi, '')
+      .replace(/```[a-z]*\s*/gi, '')
+      .replace(/```/g, '')
+      .trim();
+
+    let parsed = null;
+    const getTagVal = (tag) => {
+      const re = new RegExp('(?:^|\n)\s*' + tag + '\s*[:：]\s*(.+)', 'i');
+      const m = cleaned.match(re);
+      return m ? m[1].trim() : '';
+    };
+    const tagChat = getTagVal('CHAT');
+    const tagJp = getTagVal('JP');
+    if (tagChat && tagJp) {
+      parsed = {
+        emotion: getTagVal('EMOTION') || 'happy',
+        cantonese_chat: tagChat,
+        japanese_demo: tagJp,
+        cantonese_meaning: getTagVal('MEANING'),
+        cantonese_followup: getTagVal('FOLLOWUP')
+      };
+    } else {
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        const jsonSlice = cleaned.slice(firstBrace, lastBrace + 1).replace(/,\s*([}\]])/g, '$1');
+        try {
+          parsed = JSON.parse(jsonSlice);
+        } catch (e) {}
+      }
+    }
+    return { cleaned, normalized: normalizeLlmTurn(parsed) };
+  }
+
+  function renderStreamingPreview(partialRaw) {
+    const cleaned = String(partialRaw || '')
+      .replace(/<think>[\s\S]*?<\/think>/gi, '')
+      .replace(/<think>[\s\S]*$/gi, '')
+      .trim();
+    if (!cleaned) return;
+
+    const getPartialTag = (tag) => {
+      const re = new RegExp('(?:^|\n)\s*' + tag + '\s*[:：]\s*([^\n]*)', 'i');
+      const m = cleaned.match(re);
+      return m ? m[1].trim() : '';
+    };
+
+    const emo = getPartialTag('EMOTION');
+    if (emo && ['neutral', 'happy', 'sad', 'angry', 'expectant', 'surprised'].includes(emo)) {
+      setEmotion(emo);
+    }
+
+    const chatText = getPartialTag('CHAT');
+    const jpText = getPartialTag('JP');
+    const meaningText = getPartialTag('MEANING');
+    const followupText = getPartialTag('FOLLOWUP');
+
+    if (chatText) {
+      vnDialogueEl.textContent = chatText + (jpText ? ' ▾' : ' ▍');
+    }
+    if (jpText) {
+      const localPreview = buildLocalKanaUnits(jpText);
+      renderKanaUnits(localPreview.units, jpText);
+    }
+    if (meaningText) {
+      vnMeaningEl.textContent = meaningText;
+    }
+    if (followupText) {
+      vnPromptEl.innerHTML = linkifyVocab(followupText);
+    }
+  }
+
   async function requestLlmMisakiTurn(userMessage, inputMode = 'text', isDryTest = false, waitLabel = '') {
     if (!hasValidLlmCredentials(llmProvider)) return null;
 
@@ -2211,8 +2282,18 @@
     startLlmWaitTracker(waitLabel || `${pLabel} 思考中`, isDryTest);
     const systemPrompt = buildMisakiLlmSystemPrompt();
     const modePrefix = inputMode === 'voice_jp'
-      ? '[用戶剛用日文語音說出] '
-      : '[用戶輸入訊息] ';
+      ? '[用戶日文語音] '
+      : '[用戶訊息] ';
+
+    let streamVisualStarted = false;
+    const prepareStreamCanvas = () => {
+      if (isDryTest || streamVisualStarted) return;
+      streamVisualStarted = true;
+      vnDialogueEl.textContent = '… ▍';
+      kanaRowEl.innerHTML = '';
+      vnMeaningEl.textContent = '';
+      vnPromptEl.textContent = '';
+    };
 
     try {
       let rawText = '';
@@ -2220,11 +2301,12 @@
       if (llmProvider === 'gemini') {
         const key = geminiApiKey.trim();
         const model = (geminiModel || 'gemini-4-neon').trim();
-        const recentTurns = isDryTest ? [] : llmChatHistory.slice(-6).map(m => ({
+        // 縮減為最近 2 輪（4 條訊息），加快首字回應
+        const recentTurns = isDryTest ? [] : llmChatHistory.slice(-4).map(m => ({
           role: m.role === 'assistant' ? 'model' : 'user',
           parts: [{ text: m.text }]
         }));
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -2232,19 +2314,49 @@
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: [...recentTurns, { role: 'user', parts: [{ text: modePrefix + userMessage }] }],
-            generationConfig: {
-              temperature: 0.7,
-              responseMimeType: 'application/json'
-            }
+            generationConfig: { temperature: 0.7 }
           })
         });
         if (!res.ok) {
           throw new Error(await extractApiErrorDetail(res));
         }
-        const json = await res.json();
-        rawText = (json && json.candidates && json.candidates[0] && json.candidates[0].content &&
-          json.candidates[0].content.parts && json.candidates[0].content.parts[0] &&
-          json.candidates[0].content.parts[0].text) || '';
+
+        if (res.body && typeof res.body.getReader === 'function') {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let sseBuf = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            sseBuf += decoder.decode(value, { stream: true });
+            const lines = sseBuf.split('\n');
+            sseBuf = lines.pop() || '';
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith('data:')) continue;
+              const dataStr = trimmed.slice(5).trim();
+              if (!dataStr || dataStr === '[DONE]') continue;
+              try {
+                const chunkJson = JSON.parse(dataStr);
+                const delta = (chunkJson && chunkJson.candidates && chunkJson.candidates[0] &&
+                  chunkJson.candidates[0].content && chunkJson.candidates[0].content.parts &&
+                  chunkJson.candidates[0].content.parts[0] && chunkJson.candidates[0].content.parts[0].text) || '';
+                if (delta) {
+                  rawText += delta;
+                  if (!isDryTest) {
+                    prepareStreamCanvas();
+                    renderStreamingPreview(rawText);
+                  }
+                }
+              } catch (e) {}
+            }
+          }
+        } else {
+          const json = await res.json();
+          rawText = (json && json.candidates && json.candidates[0] && json.candidates[0].content &&
+            json.candidates[0].content.parts && json.candidates[0].content.parts[0] &&
+            json.candidates[0].content.parts[0].text) || '';
+        }
       } else {
         const isGroq = llmProvider === 'groq';
         const endpoint = isGroq
@@ -2264,7 +2376,8 @@
           headers['X-Title'] = 'Misaki Japanese App';
         }
 
-        const recentMessages = isDryTest ? [] : llmChatHistory.slice(-6).map(m => ({
+        // 縮減為最近 2 輪（4 條訊息），降低免費節點首字延遲
+        const recentMessages = isDryTest ? [] : llmChatHistory.slice(-4).map(m => ({
           role: m.role === 'assistant' ? 'assistant' : 'user',
           content: m.text
         }));
@@ -2276,6 +2389,8 @@
           body: JSON.stringify({
             model,
             temperature: 0.7,
+            stream: true,
+            ...(isGroq ? {} : { reasoning: { effort: 'none' } }),
             messages: [
               { role: 'system', content: systemPrompt },
               ...recentMessages,
@@ -2286,49 +2401,46 @@
         if (!res.ok) {
           throw new Error(await extractApiErrorDetail(res));
         }
-        const json = await res.json();
-        rawText = (json && json.choices && json.choices[0] && json.choices[0].message &&
-          json.choices[0].message.content) || '';
-      }
 
-      if (!rawText) throw new Error('模型回傳空白內容');
-      const cleaned = rawText
-        .replace(/<think>[\s\S]*?<\/think>/gi, '')
-        .replace(/<think>[\s\S]*$/gi, '')
-        .replace(/```[a-z]*\s*/gi, '')
-        .replace(/```/g, '')
-        .trim();
-
-      let parsed = null;
-      // 1. 優先解析純文字標籤行（EMOTION / CHAT / JP / MEANING / FOLLOWUP），完全唔受引號或括號影響
-      const getTagVal = (tag) => {
-        const re = new RegExp('(?:^|\n)\s*' + tag + '\s*[:：]\s*(.+)', 'i');
-        const m = cleaned.match(re);
-        return m ? m[1].trim() : '';
-      };
-      const tagChat = getTagVal('CHAT');
-      const tagJp = getTagVal('JP');
-      if (tagChat && tagJp) {
-        parsed = {
-          emotion: getTagVal('EMOTION') || 'happy',
-          cantonese_chat: tagChat,
-          japanese_demo: tagJp,
-          cantonese_meaning: getTagVal('MEANING'),
-          cantonese_followup: getTagVal('FOLLOWUP')
-        };
-      } else {
-        // 2. 後備兼容 JSON 物件格式
-        const firstBrace = cleaned.indexOf('{');
-        const lastBrace = cleaned.lastIndexOf('}');
-        if (firstBrace !== -1 && lastBrace > firstBrace) {
-          const jsonSlice = cleaned.slice(firstBrace, lastBrace + 1).replace(/,\s*([}\]])/g, '$1');
-          try {
-            parsed = JSON.parse(jsonSlice);
-          } catch (e) {}
+        if (res.body && typeof res.body.getReader === 'function') {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let sseBuf = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            sseBuf += decoder.decode(value, { stream: true });
+            const lines = sseBuf.split('\n');
+            sseBuf = lines.pop() || '';
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith('data:')) continue;
+              const dataStr = trimmed.slice(5).trim();
+              if (!dataStr || dataStr === '[DONE]') continue;
+              try {
+                const chunkJson = JSON.parse(dataStr);
+                const choice = chunkJson && chunkJson.choices && chunkJson.choices[0];
+                const delta = (choice && choice.delta && choice.delta.content) ||
+                  (choice && choice.message && choice.message.content) || '';
+                if (delta) {
+                  rawText += delta;
+                  if (!isDryTest) {
+                    prepareStreamCanvas();
+                    renderStreamingPreview(rawText);
+                  }
+                }
+              } catch (e) {}
+            }
+          }
+        } else {
+          const json = await res.json();
+          rawText = (json && json.choices && json.choices[0] && json.choices[0].message &&
+            json.choices[0].message.content) || '';
         }
       }
 
-      const normalized = normalizeLlmTurn(parsed);
+      if (!rawText) throw new Error('模型回傳空白內容');
+      const { cleaned, normalized } = parseMisakiRawOutput(rawText);
       if (!normalized) {
         const preview = cleaned.replace(/\s+/g, ' ').slice(0, 45);
         throw new Error(`無法識別回覆格式 (${preview || '空白'})`);
