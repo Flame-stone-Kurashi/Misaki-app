@@ -1007,7 +1007,7 @@
           <button class="quota-pill" id="hudQuotaBtn" type="button" title="顯示本機累計用量統計（非官網實時同步），點擊開啟設定">📊 本機統計</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.2.4</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.2.5</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1335,7 +1335,7 @@
         <div class="toggle-row">
           <div>
             <div style="font-size:13px;font-weight:700;color:#93c5fd;">✨ AI 自由對話引擎（本機測試）</div>
-            <div style="font-size:11px;color:#94a3b8;">支援 OpenRouter / Groq（香港直連）及 Gemini；等候無自動逾時中斷，可隨時手動停止</div>
+            <div style="font-size:11px;color:#94a3b8;">支援 DeepSeek / OpenRouter（香港免 VPN 直連）及 Gemini；等候無自動逾時中斷，可隨時手動停止</div>
           </div>
           <button type="button" class="switch-pill" id="modalLlmSwitchBtn">已關閉</button>
         </div>
@@ -1344,7 +1344,7 @@
           <label style="font-size:11.5px;color:#cbd5e1;">對話模型供應商</label>
           <select class="voice-select" id="llmProviderSelect">
             <option value="openrouter">🌐 OpenRouter（香港直連 · 推薦廣東話/日文）</option>
-            <option value="groq">⚡ Groq（香港直連 · 極速回應）</option>
+            <option value="deepseek">🐋 DeepSeek（香港直連・極速地道廣東話）</option>
             <option value="gemini">💎 Google Gemini（需支援地區或代理）</option>
           </select>
         </div>
@@ -1363,11 +1363,11 @@
         <div class="provider-fields" id="groqLlmFields" style="display:none;">
           <div style="display:flex;flex-direction:column;gap:4px;">
             <label style="font-size:11.5px;color:#cbd5e1;">Groq API Key（僅存於本機瀏覽器）</label>
-            <input type="password" class="setting-input" id="groqApiKeyInput" placeholder="貼上 gsk_... API Key" autocomplete="off" />
+            <input type="password" class="setting-input" id="deepseekApiKeyInput" placeholder="貼上 gsk_... API Key" autocomplete="off" />
           </div>
           <div style="display:flex;flex-direction:column;gap:4px;">
-            <label style="font-size:11.5px;color:#cbd5e1;">Groq 模型代號</label>
-            <input type="text" class="setting-input" id="groqModelInput" placeholder="例如 qwen/qwen3-32b 或 llama-3.3-70b-versatile" autocomplete="off" />
+            <label style="font-size:11.5px;color:#cbd5e1;">DeepSeek 模型代號</label>
+            <input type="text" class="setting-input" id="deepseekModelInput" placeholder="例如 qwen/qwen3-32b 或 llama-3.3-70b-versatile" autocomplete="off" />
           </div>
         </div>
 
@@ -1411,7 +1411,7 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./locations.js?v=1.2.4"></script>
-  <script src="./app.js?v=1.2.4"></script>
+  <script src="./locations.js?v=1.2.5"></script>
+  <script src="./app.js?v=1.2.5"></script>
 </body>
 </html>

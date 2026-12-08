@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.2.4';
-  const ASSET_VER_QUERY = 'v=1.2.4';
+  const APP_VERSION = '版本 1.2.5';
+  const ASSET_VER_QUERY = 'v=1.2.5';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1747,8 +1747,8 @@
 
   const openrouterApiKeyInput = document.getElementById('openrouterApiKeyInput');
   const openrouterModelInput = document.getElementById('openrouterModelInput');
-  const groqApiKeyInput = document.getElementById('groqApiKeyInput');
-  const groqModelInput = document.getElementById('groqModelInput');
+  const deepseekApiKeyInput = document.getElementById('deepseekApiKeyInput');
+  const deepseekModelInput = document.getElementById('deepseekModelInput');
   const geminiApiKeyInput = document.getElementById('geminiApiKeyInput');
   const geminiModelInput = document.getElementById('geminiModelInput');
   const testLlmConnBtn = document.getElementById('testLlmConnBtn');
@@ -1758,8 +1758,8 @@
   let llmProvider = 'openrouter';
   let openrouterApiKey = '';
   let openrouterModel = 'qwen/qwen3-32b';
-  let groqApiKey = '';
-  let groqModel = 'qwen/qwen3-32b';
+  let deepseekApiKey = '';
+  let deepseekModel = 'qwen/qwen3-32b';
   let geminiApiKey = '';
   let geminiModel = 'gemini-4-neon';
   const llmChatHistory = [];
@@ -1770,9 +1770,9 @@
     llmProvider = ['openrouter', 'groq', 'gemini'].includes(savedLlmProv) ? savedLlmProv : 'openrouter';
 
     openrouterApiKey = localStorage.getItem('misaki_openrouter_api_key') || '';
-    openrouterModel = localStorage.getItem('misaki_openrouter_model') || 'qwen/qwen3-32b';
-    groqApiKey = localStorage.getItem('misaki_groq_api_key') || '';
-    groqModel = localStorage.getItem('misaki_groq_model') || 'qwen/qwen3-32b';
+    openrouterModel = localStorage.getItem('misaki_openrouter_model') || 'deepseek-flash';
+    deepseekApiKey = localStorage.getItem('misaki_groq_api_key') || '';
+    deepseekModel = localStorage.getItem('misaki_groq_model') || 'deepseek-flash';
     geminiApiKey = localStorage.getItem('misaki_gemini_api_key') || '';
     geminiModel = localStorage.getItem('misaki_gemini_model') || 'gemini-4-neon';
   } catch (e) {}
@@ -1780,36 +1780,36 @@
   if (llmProviderSelect) llmProviderSelect.value = llmProvider;
   if (openrouterApiKeyInput) openrouterApiKeyInput.value = openrouterApiKey;
   if (openrouterModelInput) openrouterModelInput.value = openrouterModel;
-  if (groqApiKeyInput) groqApiKeyInput.value = groqApiKey;
-  if (groqModelInput) groqModelInput.value = groqModel;
+  if (deepseekApiKeyInput) deepseekApiKeyInput.value = deepseekApiKey;
+  if (deepseekModelInput) deepseekModelInput.value = deepseekModel;
   if (geminiApiKeyInput) geminiApiKeyInput.value = geminiApiKey;
   if (geminiModelInput) geminiModelInput.value = geminiModel;
 
   function getLlmProviderLabel(prov = llmProvider) {
-    if (prov === 'groq') return 'Groq';
+    if (prov === 'deepseek') return 'DeepSeek';
     if (prov === 'gemini') return 'Gemini';
     return 'OpenRouter';
   }
 
   function hasValidLlmCredentials(prov = llmProvider) {
     if (prov === 'openrouter') return Boolean(openrouterApiKey.trim());
-    if (prov === 'groq') return Boolean(groqApiKey.trim());
+    if (prov === 'deepseek') return Boolean(deepseekApiKey.trim());
     if (prov === 'gemini') return Boolean(geminiApiKey.trim());
     return false;
   }
 
   function renderLlmProviderFields(prov = (llmProviderSelect ? llmProviderSelect.value : llmProvider)) {
     if (openrouterLlmFields) openrouterLlmFields.style.display = prov === 'openrouter' ? 'flex' : 'none';
-    if (groqLlmFields) groqLlmFields.style.display = prov === 'groq' ? 'flex' : 'none';
+    if (groqLlmFields) groqLlmFields.style.display = prov === 'deepseek' ? 'flex' : 'none';
     if (geminiLlmFields) geminiLlmFields.style.display = prov === 'gemini' ? 'flex' : 'none';
   }
 
   function syncLlmInputsToState() {
     if (llmProviderSelect) llmProvider = llmProviderSelect.value;
     openrouterApiKey = (openrouterApiKeyInput && openrouterApiKeyInput.value.trim()) || '';
-    openrouterModel = (openrouterModelInput && openrouterModelInput.value.trim()) || 'qwen/qwen3-32b';
-    groqApiKey = (groqApiKeyInput && groqApiKeyInput.value.trim()) || '';
-    groqModel = (groqModelInput && groqModelInput.value.trim()) || 'qwen/qwen3-32b';
+    openrouterModel = (openrouterModelInput && openrouterModelInput.value.trim()) || 'deepseek-flash';
+    deepseekApiKey = (deepseekApiKeyInput && deepseekApiKeyInput.value.trim()) || '';
+    deepseekModel = (deepseekModelInput && deepseekModelInput.value.trim()) || 'deepseek-flash';
     geminiApiKey = (geminiApiKeyInput && geminiApiKeyInput.value.trim()) || '';
     geminiModel = (geminiModelInput && geminiModelInput.value.trim()) || 'gemini-4-neon';
   }
@@ -1820,8 +1820,8 @@
       localStorage.setItem('misaki_llm_provider', llmProvider);
       localStorage.setItem('misaki_openrouter_api_key', openrouterApiKey);
       localStorage.setItem('misaki_openrouter_model', openrouterModel);
-      localStorage.setItem('misaki_groq_api_key', groqApiKey);
-      localStorage.setItem('misaki_groq_model', groqModel);
+      localStorage.setItem('misaki_groq_api_key', deepseekApiKey);
+      localStorage.setItem('misaki_groq_model', deepseekModel);
       localStorage.setItem('misaki_gemini_api_key', geminiApiKey);
       localStorage.setItem('misaki_gemini_model', geminiModel);
     } catch (e) {}
@@ -2427,14 +2427,14 @@
             json.candidates[0].content.parts[0].text) || '';
         }
       } else {
-        const isGroq = llmProvider === 'groq';
+        const isDeepSeek = llmProvider === 'deepseek';
         const endpoint = isGroq
-          ? 'https://api.groq.com/openai/v1/chat/completions'
+          ? 'https://api.deepseek.com/chat/completions'
           : 'https://openrouter.ai/api/v1/chat/completions';
-        const key = isGroq ? groqApiKey.trim() : openrouterApiKey.trim();
+        const key = isDeepSeek ? deepseekApiKey.trim() : openrouterApiKey.trim();
         const model = isGroq
-          ? (groqModel || 'qwen/qwen3-32b').trim()
-          : (openrouterModel || 'qwen/qwen3-32b').trim();
+          ? (deepseekModel || 'deepseek-flash').trim()
+          : (openrouterModel || 'nvidia/nemotron-3.5-super-vl:free').trim();
 
         const headers = {
           'Authorization': `Bearer ${key}`,
@@ -2459,7 +2459,7 @@
             model,
             temperature: 0.7,
             stream: true,
-            ...(isGroq ? {} : { reasoning: { effort: 'none' } }),
+            ...(isDeepSeek ? {} : { reasoning: { effort: 'none' } }),
             messages: [
               { role: 'system', content: systemPrompt },
               ...recentMessages,
