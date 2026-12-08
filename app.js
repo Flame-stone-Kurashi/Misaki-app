@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.1.5';
-  const ASSET_VER_QUERY = 'v=1.1.5';
+  const APP_VERSION = '版本 1.2.0';
+  const ASSET_VER_QUERY = 'v=1.2.0';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1984,45 +1984,203 @@
     });
   }
 
+  // 內置本地五十音／片假名／漢字詞彙庫對齊引擎（0ms 即時切分，無需依賴 AI 輸出雙層陣列）
+  const LOCAL_KANA_MAP = {
+    'きゃ':'kya','きゅ':'kyu','きょ':'kyo','しゃ':'sha','しゅ':'shu','しょ':'sho',
+    'ちゃ':'cha','ちゅ':'chu','ちょ':'cho','にゃ':'nya','にゅ':'nyu','にょ':'nyo',
+    'ひゃ':'hya','ひゅ':'hyu','ひょ':'hyo','みゃ':'mya','みゅ':'myu','みょ':'myo',
+    'りゃ':'rya','りゅ':'ryu','りょ':'ryo','ぎゃ':'gya','ぎゅ':'gyu','ぎょ':'gyo',
+    'じゃ':'ja','じゅ':'ju','じょ':'jo','びゃ':'bya','びゅ':'byu','びょ':'byo',
+    'ぴゃ':'pya','ぴゅ':'pyu','ぴょ':'pyo',
+    'キャ':'kya','キュ':'kyu','キョ':'kyo','シャ':'sha','シュ':'shu','ショ':'sho',
+    'チャ':'cha','チュ':'chu','チョ':'cho','ニャ':'nya','ニュ':'nyu','ニョ':'nyo',
+    'ヒャ':'hya','ヒュ':'hyu','ヒョ':'hyo','ミャ':'mya','ミュ':'myu','ミョ':'myo',
+    'リャ':'rya','リュ':'ryu','リョ':'ryo','ギャ':'gya','ギュ':'gyu','ギョ':'gyo',
+    'ジャ':'ja','ジュ':'ju','ジョ':'jo','ビャ':'bya','ビュ':'byu','ビョ':'byo',
+    'ピャ':'pya','ピュ':'pyu','ピョ':'pyo',
+    'ファ':'fa','フィ':'fi','フェ':'fe','フォ':'fo','ティ':'ti','ディ':'di',
+    'ウェ':'we','ウォ':'wo','ヴァ':'va','ヴィ':'vi','ヴ':'vu','ヴェ':'ve','ヴォ':'vo',
+    'あ':'a','い':'i','う':'u','え':'e','お':'o',
+    'か':'ka','き':'ki','く':'ku','け':'ke','こ':'ko',
+    'さ':'sa','し':'shi','す':'su','せ':'se','そ':'so',
+    'た':'ta','ち':'chi','つ':'tsu','て':'te','と':'to',
+    'な':'na','に':'ni','ぬ':'nu','ね':'ne','の':'no',
+    'は':'ha','ひ':'hi','ふ':'fu','へ':'he','ほ':'ho',
+    'ま':'ma','み':'mi','む':'mu','め':'me','も':'mo',
+    'や':'ya','ゆ':'yu','よ':'yo',
+    'ら':'ra','り':'ri','る':'ru','れ':'re','ろ':'ro',
+    'わ':'wa','を':'o','ん':'n',
+    'が':'ga','ぎ':'gi','ぐ':'gu','げ':'ge','ご':'go',
+    'ざ':'za','じ':'ji','ず':'zu','ぜ':'ze','ぞ':'zo',
+    'だ':'da','ぢ':'ji','づ':'zu','で':'de','ど':'do',
+    'ば':'ba','び':'bi','ぶ':'bu','べ':'be','ぼ':'bo',
+    'ぱ':'pa','ぴ':'pi','ぷ':'pu','ぺ':'pe','ぽ':'po',
+    'ぁ':'a','ぃ':'i','ぅ':'u','ぇ':'e','ぉ':'o','ゃ':'ya','ゅ':'yu','ょ':'yo',
+    'ア':'a','イ':'i','ウ':'u','エ':'e','オ':'o',
+    'カ':'ka','キ':'ki','ク':'ku','ケ':'ke','コ':'ko',
+    'サ':'sa','シ':'shi','ス':'su','セ':'se','ソ':'so',
+    'タ':'ta','チ':'chi','ツ':'tsu','テ':'te','ト':'to',
+    'ナ':'na','ニ':'ni','ヌ':'nu','ネ':'ne','ノ':'no',
+    'ハ':'ha','ヒ':'hi','フ':'fu','ヘ':'he','ホ':'ho',
+    'マ':'ma','ミ':'mi','ム':'mu','メ':'me','モ':'mo',
+    'ヤ':'ya','ユ':'yu','ヨ':'yo',
+    'ラ':'ra','リ':'ri','ル':'ru','レ':'re','ロ':'ro',
+    'ワ':'wa','ヲ':'o','ン':'n',
+    'ガ':'ga','ギ':'gi','グ':'gu','ゲ':'ge','ゴ':'go',
+    'ザ':'za','ジ':'ji','ズ':'zu','ゼ':'ze','ゾ':'zo',
+    'ダ':'da','ヂ':'ji','ヅ':'zu','デ':'de','ド':'do',
+    'バ':'ba','ビ':'bi','ブ':'bu','ベ':'be','ボ':'bo',
+    'パ':'pa','ピ':'pi','プ':'pu','ペ':'pe','ポ':'po',
+    'ァ':'a','ィ':'i','ゥ':'u','ェ':'e','ォ':'o','ャ':'ya','ュ':'yu','ョ':'yo'
+  };
+
+  // 整合 VOCAB_DICT 內的日文詞條與 MISAKI_KANJI_ROMAJI_LEXICON，建立最長優先匹配表
+  const COMBINED_JP_LEXICON = (() => {
+    const map = {};
+    const extra = window.MISAKI_KANJI_ROMAJI_LEXICON || {};
+    Object.keys(extra).forEach(k => { map[k] = extra[k]; });
+    Object.values(VOCAB_DICT).forEach(entry => {
+      if (entry && entry.speakText && Array.isArray(entry.units)) {
+        const cleanUnits = entry.units.filter(u => u && u[0] && u[0] !== '（' && u[0] !== '）');
+        // 僅取括號前嘅漢字／片假名主詞（避免把注音假名重複算入）
+        const parenIdx = entry.units.findIndex(u => u && u[0] === '（');
+        const headUnits = parenIdx > 0 ? entry.units.slice(0, parenIdx) : cleanUnits;
+        if (headUnits.length) {
+          map[entry.speakText] = headUnits;
+        }
+      }
+    });
+    const keys = Object.keys(map).sort((a, b) => b.length - a.length);
+    return { map, keys };
+  })();
+
+  function buildLocalKanaUnits(jpText) {
+    const text = String(jpText || '').trim();
+    if (!text) return { units: [], romaji: '' };
+    const units = [];
+    let i = 0;
+
+    while (i < text.length) {
+      const rest = text.slice(i);
+
+      // 1. 優先匹配本地日文漢字／詞彙庫
+      let matchedWord = '';
+      for (let k = 0; k < COMBINED_JP_LEXICON.keys.length; k++) {
+        const w = COMBINED_JP_LEXICON.keys[k];
+        if (rest.startsWith(w)) {
+          matchedWord = w;
+          break;
+        }
+      }
+      if (matchedWord) {
+        const wordUnits = COMBINED_JP_LEXICON.map[matchedWord];
+        wordUnits.forEach(([jpPart, roPart]) => {
+          units.push([jpPart, roPart || '']);
+        });
+        i += matchedWord.length;
+        continue;
+      }
+
+      // 2. 處理促音（っ / ッ）：雙寫下一個假名嘅子音
+      const ch = text[i];
+      if ((ch === 'っ' || ch === 'ッ') && i + 1 < text.length) {
+        const nextTwo = text.slice(i + 1, i + 3);
+        const nextOne = text[i + 1];
+        const nextRo = LOCAL_KANA_MAP[nextTwo] || LOCAL_KANA_MAP[nextOne] || '';
+        const firstConsonant = nextRo && /^[bcdfghjklmnpqrstvwxyz]/i.test(nextRo)
+          ? nextRo[0].toLowerCase()
+          : '';
+        units.push([ch, firstConsonant]);
+        i += 1;
+        continue;
+      }
+
+      // 3. 處理長音符號（ー）：延長上一個母音
+      if (ch === 'ー') {
+        const prevRo = units.length ? units[units.length - 1][1] : '';
+        const lastVowel = prevRo ? prevRo[prevRo.length - 1] : '';
+        units.push([ch, /[aeiou]/i.test(lastVowel) ? lastVowel : '']);
+        i += 1;
+        continue;
+      }
+
+      // 4. 雙字拗音（きゃ、しゃ、チョ 等）
+      if (i + 1 < text.length) {
+        const pair = text.slice(i, i + 2);
+        if (LOCAL_KANA_MAP[pair]) {
+          units.push([pair, LOCAL_KANA_MAP[pair]]);
+          i += 2;
+          continue;
+        }
+      }
+
+      // 5. 單字五十音
+      if (LOCAL_KANA_MAP[ch]) {
+        units.push([ch, LOCAL_KANA_MAP[ch]]);
+        i += 1;
+        continue;
+      }
+
+      // 6. 標點符號或未收錄漢字／英數（直接保留顯示，不影響發音與渲染）
+      const isPunctOrSpace = /^[、。！？・「」『』（）(),.!?\s]+$/.test(ch);
+      units.push([ch, isPunctOrSpace ? '' : (/^[A-Za-z0-9]+$/.test(ch) ? ch : '')]);
+      i += 1;
+    }
+
+    // 組合自然羅馬字句子
+    const romajiParts = [];
+    units.forEach(([jpPart, roPart]) => {
+      if (!roPart) {
+        if (/^[、。！？!?]$/.test(jpPart) && romajiParts.length) {
+          romajiParts[romajiParts.length - 1] += jpPart;
+        }
+      } else {
+        romajiParts.push(roPart);
+      }
+    });
+
+    return {
+      units,
+      romaji: romajiParts.join(' ')
+    };
+  }
+
   function buildMisakiLlmSystemPrompt() {
     const curLoc = getLocationByScene(activeBgIndex);
     const locTitle = (curLoc && curLoc.title) || '東京街頭（目黑川）';
-    const vocabSample = Object.keys(VOCAB_DICT).slice(0, 30).join('、');
+    const vocabSample = Object.keys(VOCAB_DICT).slice(0, 24).join('、');
     return [
       '你是「美咲 Misaki」，一位親切、活潑、懂廣東話的日本旅遊與日文對話學習夥伴。',
       `目前場景：第 ${activeBgIndex} 幕「${locTitle}」。`,
-      '請只輸出純 JSON（不要用 ```json 包裹，不要輸出思考過程，也不要加額外說明文字），格式必須完全符合：',
-      '{"emotion":"happy","cantonese_chat":"...","japanese_demo":"...","romaji":"...","kana_units":[["日文片段","romaji片段"]],"cantonese_meaning":"...","cantonese_followup":"..."}',
+      '請只輸出一個精簡純 JSON 物件（不要輸出思考過程，不要加 Markdown 標記，唔使輸出五十音拆字或羅馬字）：',
+      '{"emotion":"happy","cantonese_chat":"廣東話回應（1至2句）","japanese_demo":"簡短自然日文句子","cantonese_meaning":"日文句子的廣東話意思","cantonese_followup":"簡短廣東話跟進問題"}',
       '規則：',
-      '1. emotion 只能是 neutral、happy、sad、angry、expectant、surprised 之一。',
-      '2. cantonese_chat 與 cantonese_followup 使用自然香港廣東話口語，可自然融入詞彙如：' + vocabSample,
-      '3. kana_units 必須將 japanese_demo 拆成逐個假名／漢字／標點單元，每個元素為 [日文, 羅馬字]，標點羅馬字留空字串 ""。',
-      '4. 若用戶用中文問點講或聊日常，先親切回應，再提供簡短自然的日文句子作示範。'
+      '1. emotion 只能係 neutral、happy、sad、angry、expectant、surprised 之一。',
+      '2. cantonese_chat 與 cantonese_followup 用自然香港廣東話口語，可自然融入詞彙如：' + vocabSample,
+      '3. japanese_demo 保持簡短實用（約 6 至 18 個日文字），方便跟讀。'
     ].join('\n');
   }
 
   function normalizeLlmTurn(rawObj) {
     if (!rawObj || typeof rawObj !== 'object') return null;
-    const jp = String(rawObj.japanese_demo || '').trim();
-    const chat = String(rawObj.cantonese_chat || '').trim();
+    const jp = String(rawObj.japanese_demo || rawObj.jp || '').trim();
+    const chat = String(rawObj.cantonese_chat || rawObj.chat || '').trim();
     if (!jp || !chat) return null;
 
     const validEmotions = ['neutral', 'happy', 'sad', 'angry', 'expectant', 'surprised'];
     const emotion = validEmotions.includes(rawObj.emotion) ? rawObj.emotion : 'happy';
-    const units = Array.isArray(rawObj.kana_units)
-      ? rawObj.kana_units
-          .filter(u => Array.isArray(u) && u.length >= 1)
-          .map(u => [String(u[0]), u[1] ? String(u[1]) : ''])
-      : [];
+
+    // 永遠由本地引擎 0ms 生成標準對齊的 kana_units 與 romaji
+    const localAligned = buildLocalKanaUnits(jp);
 
     return {
       emotion,
       cantonese_chat: chat,
       japanese_demo: jp,
-      romaji: String(rawObj.romaji || '').trim(),
-      kana_units: units,
-      cantonese_meaning: String(rawObj.cantonese_meaning || '').trim(),
-      cantonese_followup: String(rawObj.cantonese_followup || '').trim()
+      romaji: localAligned.romaji,
+      kana_units: localAligned.units,
+      cantonese_meaning: String(rawObj.cantonese_meaning || rawObj.meaning || '').trim(),
+      cantonese_followup: String(rawObj.cantonese_followup || rawObj.followup || '').trim()
     };
   }
 
