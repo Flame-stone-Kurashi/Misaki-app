@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.2.0';
-  const ASSET_VER_QUERY = 'v=1.2.0';
+  const APP_VERSION = '版本 1.2.1';
+  const ASSET_VER_QUERY = 'v=1.2.1';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2152,12 +2152,16 @@
     return [
       '你是「美咲 Misaki」，一位親切、活潑、懂廣東話的日本旅遊與日文對話學習夥伴。',
       `目前場景：第 ${activeBgIndex} 幕「${locTitle}」。`,
-      '請只輸出一個精簡純 JSON 物件（不要輸出思考過程，不要加 Markdown 標記，唔使輸出五十音拆字或羅馬字）：',
-      '{"emotion":"happy","cantonese_chat":"廣東話回應（1至2句）","japanese_demo":"簡短自然日文句子","cantonese_meaning":"日文句子的廣東話意思","cantonese_followup":"簡短廣東話跟進問題"}',
+      '請嚴格按照以下 5 行標籤格式直接回覆（唔好輸出思考過程，唔好加 Markdown 標記，亦唔使輸出羅馬字或五十音拆字）：',
+      'EMOTION: happy',
+      'CHAT: 廣東話親切回應（1至2句）',
+      'JP: 簡短自然嘅日文示範句子',
+      'MEANING: 嗰句日文嘅廣東話意思解釋',
+      'FOLLOWUP: 一句簡短廣東話跟進問題',
       '規則：',
-      '1. emotion 只能係 neutral、happy、sad、angry、expectant、surprised 之一。',
-      '2. cantonese_chat 與 cantonese_followup 用自然香港廣東話口語，可自然融入詞彙如：' + vocabSample,
-      '3. japanese_demo 保持簡短實用（約 6 至 18 個日文字），方便跟讀。'
+      '1. EMOTION 只能填 neutral、happy、sad、angry、expectant、surprised 之一。',
+      '2. CHAT 與 FOLLOWUP 用自然香港廣東話口語，可自然融入詞彙如：' + vocabSample,
+      '3. JP 保持簡短實用（約 6 至 18 個日文字），方便跟讀。'
     ].join('\n');
   }
 
@@ -2291,26 +2295,44 @@
       const cleaned = rawText
         .replace(/<think>[\s\S]*?<\/think>/gi, '')
         .replace(/<think>[\s\S]*$/gi, '')
-        .replace(/```json\s*/gi, '')
+        .replace(/```[a-z]*\s*/gi, '')
         .replace(/```/g, '')
         .trim();
-      const firstBrace = cleaned.indexOf('{');
-      const lastBrace = cleaned.lastIndexOf('}');
-      let jsonSlice = (firstBrace !== -1 && lastBrace > firstBrace)
-        ? cleaned.slice(firstBrace, lastBrace + 1)
-        : cleaned;
 
-      // 修復模型常見的尾部多餘逗號
-      jsonSlice = jsonSlice.replace(/,\s*([}\]])/g, '$1');
-
-      let parsed;
-      try {
-        parsed = JSON.parse(jsonSlice);
-      } catch (parseErr) {
-        throw new Error('回傳非標準 JSON 格式');
+      let parsed = null;
+      // 1. 優先解析純文字標籤行（EMOTION / CHAT / JP / MEANING / FOLLOWUP），完全唔受引號或括號影響
+      const getTagVal = (tag) => {
+        const re = new RegExp('(?:^|\n)\s*' + tag + '\s*[:：]\s*(.+)', 'i');
+        const m = cleaned.match(re);
+        return m ? m[1].trim() : '';
+      };
+      const tagChat = getTagVal('CHAT');
+      const tagJp = getTagVal('JP');
+      if (tagChat && tagJp) {
+        parsed = {
+          emotion: getTagVal('EMOTION') || 'happy',
+          cantonese_chat: tagChat,
+          japanese_demo: tagJp,
+          cantonese_meaning: getTagVal('MEANING'),
+          cantonese_followup: getTagVal('FOLLOWUP')
+        };
+      } else {
+        // 2. 後備兼容 JSON 物件格式
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          const jsonSlice = cleaned.slice(firstBrace, lastBrace + 1).replace(/,\s*([}\]])/g, '$1');
+          try {
+            parsed = JSON.parse(jsonSlice);
+          } catch (e) {}
+        }
       }
+
       const normalized = normalizeLlmTurn(parsed);
-      if (!normalized) throw new Error('回傳缺少必要對白欄位');
+      if (!normalized) {
+        const preview = cleaned.replace(/\s+/g, ' ').slice(0, 45);
+        throw new Error(`無法識別回覆格式 (${preview || '空白'})`);
+      }
 
       if (!isDryTest) {
         llmChatHistory.push({ role: 'user', text: userMessage });
