@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.0.10';
-  const ASSET_VER_QUERY = 'v=1.0.10';
+  const APP_VERSION = '版本 1.1.0';
+  const ASSET_VER_QUERY = 'v=1.1.0';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1542,14 +1542,16 @@
   });
 
   document.getElementById('sendBtn').addEventListener('click', () => {
-    handlePlayerAction(textInputEl.value);
+    const val = textInputEl.value;
     textInputEl.value = '';
+    submitFreeUserText(val);
   });
   textInputEl.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handlePlayerAction(textInputEl.value);
+      const val = textInputEl.value;
       textInputEl.value = '';
+      submitFreeUserText(val);
     }
   });
 
@@ -1567,9 +1569,22 @@
       recognition.interimResults = false;
       let receivedResult = false;
       micBtn.textContent = '🔴 聽日文中...';
-      recognition.onresult = (e) => {
+      recognition.onresult = async (e) => {
         receivedResult = true;
         const transcript = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+        if (transcript.trim() && useGeminiChat && geminiApiKey.trim()) {
+          setSpeakingUI('loading', 'Gemini 聆聽理解中...');
+          try {
+            const aiTurn = await requestGeminiMisakiTurn(transcript.trim(), 'voice_jp');
+            if (aiTurn) {
+              presentVnTurn(aiTurn, true);
+              return;
+            }
+          } catch (err) {
+            setSpeakingUI('idle', '待機中');
+            showToast('Gemini 回應逾時或失敗，已改用本地回覆');
+          }
+        }
         handleSpokenJapaneseInput(transcript);
       };
       recognition.onerror = () => {
@@ -1719,6 +1734,196 @@
     await speakWithAiOrNative('今日も一緒に頑張ろうね！', 'ja', 0.85, sid);
     if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
   });
+
+  const modalGeminiSwitchBtn = document.getElementById('modalGeminiSwitchBtn');
+  const geminiApiKeyInput = document.getElementById('geminiApiKeyInput');
+  const geminiModelInput = document.getElementById('geminiModelInput');
+
+  let useGeminiChat = false;
+  let geminiApiKey = '';
+  let geminiModel = 'gemini-4-neon';
+  const geminiChatHistory = [];
+
+  try {
+    useGeminiChat = localStorage.getItem('misaki_use_gemini_chat') === 'true';
+    geminiApiKey = localStorage.getItem('misaki_gemini_api_key') || '';
+    geminiModel = localStorage.getItem('misaki_gemini_model') || 'gemini-4-neon';
+  } catch (e) {}
+
+  if (geminiApiKeyInput) geminiApiKeyInput.value = geminiApiKey;
+  if (geminiModelInput) geminiModelInput.value = geminiModel;
+
+  function updateGeminiSwitchUI() {
+    if (!modalGeminiSwitchBtn) return;
+    if (useGeminiChat && geminiApiKey.trim()) {
+      modalGeminiSwitchBtn.classList.add('enabled');
+      modalGeminiSwitchBtn.textContent = '已開啟';
+    } else {
+      modalGeminiSwitchBtn.classList.remove('enabled');
+      modalGeminiSwitchBtn.textContent = '已關閉';
+    }
+  }
+  updateGeminiSwitchUI();
+
+  if (modalGeminiSwitchBtn) {
+    modalGeminiSwitchBtn.addEventListener('click', () => {
+      geminiApiKey = (geminiApiKeyInput && geminiApiKeyInput.value.trim()) || '';
+      geminiModel = (geminiModelInput && geminiModelInput.value.trim()) || 'gemini-4-neon';
+      if (!useGeminiChat && !geminiApiKey) {
+        showToast('請先填妥 Gemini API Key 再開啟自由對話～');
+        return;
+      }
+      useGeminiChat = !useGeminiChat;
+      try {
+        localStorage.setItem('misaki_use_gemini_chat', String(useGeminiChat));
+        localStorage.setItem('misaki_gemini_api_key', geminiApiKey);
+        localStorage.setItem('misaki_gemini_model', geminiModel);
+      } catch (e) {}
+      updateGeminiSwitchUI();
+      showToast(useGeminiChat ? '已開啟 Gemini 自由對話 ✨' : '已關閉 Gemini 自由對話');
+    });
+  }
+
+  const prevSaveVoiceBtn = document.getElementById('saveVoiceBtn');
+  if (prevSaveVoiceBtn) {
+    prevSaveVoiceBtn.addEventListener('click', () => {
+      geminiApiKey = (geminiApiKeyInput && geminiApiKeyInput.value.trim()) || '';
+      geminiModel = (geminiModelInput && geminiModelInput.value.trim()) || 'gemini-4-neon';
+      if (useGeminiChat && !geminiApiKey) useGeminiChat = false;
+      try {
+        localStorage.setItem('misaki_use_gemini_chat', String(useGeminiChat));
+        localStorage.setItem('misaki_gemini_api_key', geminiApiKey);
+        localStorage.setItem('misaki_gemini_model', geminiModel);
+      } catch (e) {}
+      updateGeminiSwitchUI();
+    });
+  }
+
+  function buildMisakiGeminiSystemPrompt() {
+    const curLoc = getLocationByScene(activeBgIndex);
+    const locTitle = (curLoc && curLoc.title) || '東京街頭（目黑川）';
+    const vocabSample = Object.keys(VOCAB_DICT).slice(0, 35).join('、');
+    return [
+      '你是「美咲 Misaki」，一位親切、活潑、懂廣東話的日本旅遊與日文對話學習夥伴。',
+      `目前場景：第 ${activeBgIndex} 幕「${locTitle}」。`,
+      '請只輸出純 JSON（不要用 ```json 包裹，也不要加額外說明文字），格式必須完全符合：',
+      '{"emotion":"happy","cantonese_chat":"...","japanese_demo":"...","romaji":"...","kana_units":[["日文片段","romaji片段"]],"cantonese_meaning":"...","cantonese_followup":"..."}',
+      '規則：',
+      '1. emotion 只能是 neutral、happy、sad、angry、expectant、surprised 之一。',
+      '2. cantonese_chat 與 cantonese_followup 使用自然香港廣東話口語，可自然融入詞彙如：' + vocabSample,
+      '3. kana_units 必須將 japanese_demo 拆成逐個假名／漢字／標點單元，每個元素為 [日文, 羅馬字]，標點羅馬字留空字串 ""。',
+      '4. 若用戶用中文問點講或聊日常，先親切回應，再提供自然實用的日文句子作示範。'
+    ].join('\n');
+  }
+
+  function normalizeGeminiTurn(rawObj) {
+    if (!rawObj || typeof rawObj !== 'object') return null;
+    const jp = String(rawObj.japanese_demo || '').trim();
+    const chat = String(rawObj.cantonese_chat || '').trim();
+    if (!jp || !chat) return null;
+
+    const validEmotions = ['neutral', 'happy', 'sad', 'angry', 'expectant', 'surprised'];
+    const emotion = validEmotions.includes(rawObj.emotion) ? rawObj.emotion : 'happy';
+    const units = Array.isArray(rawObj.kana_units)
+      ? rawObj.kana_units
+          .filter(u => Array.isArray(u) && u.length >= 1)
+          .map(u => [String(u[0]), u[1] ? String(u[1]) : ''])
+      : [];
+
+    return {
+      emotion,
+      cantonese_chat: chat,
+      japanese_demo: jp,
+      romaji: String(rawObj.romaji || '').trim(),
+      kana_units: units,
+      cantonese_meaning: String(rawObj.cantonese_meaning || '').trim(),
+      cantonese_followup: String(rawObj.cantonese_followup || '').trim()
+    };
+  }
+
+  async function requestGeminiMisakiTurn(userMessage, inputMode = 'text') {
+    const key = geminiApiKey.trim();
+    const model = (geminiModel || 'gemini-4-neon').trim();
+    if (!key) return null;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 9000);
+
+    const recentTurns = geminiChatHistory.slice(-8).map(m => ({
+      role: m.role,
+      parts: [{ text: m.text }]
+    }));
+
+    const modePrefix = inputMode === 'voice_jp'
+      ? '[用戶剛用日文語音說出] '
+      : '[用戶輸入訊息] ';
+
+    const contents = [
+      ...recentTurns,
+      { role: 'user', parts: [{ text: modePrefix + userMessage }] }
+    ];
+
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: buildMisakiGeminiSystemPrompt() }] },
+          contents,
+          generationConfig: {
+            temperature: 0.75,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      if (!res.ok) throw new Error(`GEMINI_HTTP_${res.status}`);
+      const json = await res.json();
+      const rawText = json &&
+        json.candidates &&
+        json.candidates[0] &&
+        json.candidates[0].content &&
+        json.candidates[0].content.parts &&
+        json.candidates[0].content.parts[0] &&
+        json.candidates[0].content.parts[0].text;
+
+      if (!rawText) throw new Error('GEMINI_EMPTY_TEXT');
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      const parsed = JSON.parse(cleaned);
+      const normalized = normalizeGeminiTurn(parsed);
+      if (!normalized) throw new Error('GEMINI_SCHEMA_MISMATCH');
+
+      geminiChatHistory.push({ role: 'user', text: userMessage });
+      geminiChatHistory.push({
+        role: 'model',
+        text: `${normalized.cantonese_chat} / ${normalized.japanese_demo}`
+      });
+      return normalized;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  async function submitFreeUserText(rawText) {
+    const text = (rawText || '').trim();
+    if (!text) return;
+
+    if (useGeminiChat && geminiApiKey.trim()) {
+      setSpeakingUI('loading', 'Gemini 思考中...');
+      try {
+        const aiTurn = await requestGeminiMisakiTurn(text, 'text');
+        if (aiTurn) {
+          presentVnTurn(aiTurn, true);
+          return;
+        }
+      } catch (err) {
+        setSpeakingUI('idle', '待機中');
+        showToast('Gemini 回應逾時或失敗，已改用本地劇本回覆');
+      }
+    }
+    handlePlayerAction(text);
+  }
 
   // 啟動開局／Reload 同步：依目前儲存嘅場景（activeBgIndex）載入對應對白，不自動播聲
   const activeLocInit = getLocationByScene(activeBgIndex);
