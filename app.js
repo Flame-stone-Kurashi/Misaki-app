@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.1.1';
-  const ASSET_VER_QUERY = 'v=1.1.1';
+  const APP_VERSION = '版本 1.1.2';
+  const ASSET_VER_QUERY = 'v=1.1.2';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2045,6 +2045,8 @@
           body: JSON.stringify({
             model,
             temperature: 0.7,
+            max_tokens: 650,
+            ...(isGroq ? {} : { reasoning: { effort: 'none' } }),
             messages: [
               { role: 'system', content: systemPrompt },
               ...recentMessages,
