@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.2.5';
-  const ASSET_VER_QUERY = 'v=1.2.5';
+  const APP_VERSION = '版本 1.2.6';
+  const ASSET_VER_QUERY = 'v=1.2.6';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1741,10 +1741,13 @@
 
   const modalLlmSwitchBtn = document.getElementById('modalLlmSwitchBtn');
   const llmProviderSelect = document.getElementById('llmProviderSelect');
+  const nvidiaLlmFields = document.getElementById('nvidiaLlmFields');
   const openrouterLlmFields = document.getElementById('openrouterLlmFields');
-  const groqLlmFields = document.getElementById('groqLlmFields');
+  const deepseekLlmFields = document.getElementById('deepseekLlmFields');
   const geminiLlmFields = document.getElementById('geminiLlmFields');
 
+  const nvidiaApiKeyInput = document.getElementById('nvidiaApiKeyInput');
+  const nvidiaModelInput = document.getElementById('nvidiaModelInput');
   const openrouterApiKeyInput = document.getElementById('openrouterApiKeyInput');
   const openrouterModelInput = document.getElementById('openrouterModelInput');
   const deepseekApiKeyInput = document.getElementById('deepseekApiKeyInput');
@@ -1755,29 +1758,35 @@
   const llmDiagStatus = document.getElementById('llmDiagStatus');
 
   let useLlmChat = false;
-  let llmProvider = 'openrouter';
+  let llmProvider = 'nvidia';
+  let nvidiaApiKey = '';
+  let nvidiaModel = 'deepseek-ai/deepseek-v4-flash';
   let openrouterApiKey = '';
-  let openrouterModel = 'qwen/qwen3-32b';
+  let openrouterModel = 'google/gemma-4-26b-a4b-it:free';
   let deepseekApiKey = '';
-  let deepseekModel = 'qwen/qwen3-32b';
+  let deepseekModel = 'deepseek-flash';
   let geminiApiKey = '';
   let geminiModel = 'gemini-4-neon';
   const llmChatHistory = [];
 
   try {
     useLlmChat = localStorage.getItem('misaki_use_llm_chat') === 'true';
-    const savedLlmProv = localStorage.getItem('misaki_llm_provider') || 'openrouter';
-    llmProvider = ['openrouter', 'groq', 'gemini'].includes(savedLlmProv) ? savedLlmProv : 'openrouter';
+    const savedLlmProv = localStorage.getItem('misaki_llm_provider') || 'nvidia';
+    llmProvider = ['nvidia', 'openrouter', 'deepseek', 'gemini'].includes(savedLlmProv) ? savedLlmProv : 'nvidia';
 
+    nvidiaApiKey = localStorage.getItem('misaki_nvidia_api_key') || '';
+    nvidiaModel = localStorage.getItem('misaki_nvidia_model') || 'deepseek-ai/deepseek-v4-flash';
     openrouterApiKey = localStorage.getItem('misaki_openrouter_api_key') || '';
-    openrouterModel = localStorage.getItem('misaki_openrouter_model') || 'deepseek-flash';
-    deepseekApiKey = localStorage.getItem('misaki_groq_api_key') || '';
-    deepseekModel = localStorage.getItem('misaki_groq_model') || 'deepseek-flash';
+    openrouterModel = localStorage.getItem('misaki_openrouter_model') || 'google/gemma-4-26b-a4b-it:free';
+    deepseekApiKey = localStorage.getItem('misaki_deepseek_api_key') || localStorage.getItem('misaki_groq_api_key') || '';
+    deepseekModel = localStorage.getItem('misaki_deepseek_model') || 'deepseek-flash';
     geminiApiKey = localStorage.getItem('misaki_gemini_api_key') || '';
     geminiModel = localStorage.getItem('misaki_gemini_model') || 'gemini-4-neon';
   } catch (e) {}
 
   if (llmProviderSelect) llmProviderSelect.value = llmProvider;
+  if (nvidiaApiKeyInput) nvidiaApiKeyInput.value = nvidiaApiKey;
+  if (nvidiaModelInput) nvidiaModelInput.value = nvidiaModel;
   if (openrouterApiKeyInput) openrouterApiKeyInput.value = openrouterApiKey;
   if (openrouterModelInput) openrouterModelInput.value = openrouterModel;
   if (deepseekApiKeyInput) deepseekApiKeyInput.value = deepseekApiKey;
@@ -1786,12 +1795,14 @@
   if (geminiModelInput) geminiModelInput.value = geminiModel;
 
   function getLlmProviderLabel(prov = llmProvider) {
+    if (prov === 'nvidia') return 'NVIDIA NIM';
     if (prov === 'deepseek') return 'DeepSeek';
     if (prov === 'gemini') return 'Gemini';
     return 'OpenRouter';
   }
 
   function hasValidLlmCredentials(prov = llmProvider) {
+    if (prov === 'nvidia') return Boolean(nvidiaApiKey.trim());
     if (prov === 'openrouter') return Boolean(openrouterApiKey.trim());
     if (prov === 'deepseek') return Boolean(deepseekApiKey.trim());
     if (prov === 'gemini') return Boolean(geminiApiKey.trim());
@@ -1799,15 +1810,18 @@
   }
 
   function renderLlmProviderFields(prov = (llmProviderSelect ? llmProviderSelect.value : llmProvider)) {
+    if (nvidiaLlmFields) nvidiaLlmFields.style.display = prov === 'nvidia' ? 'flex' : 'none';
     if (openrouterLlmFields) openrouterLlmFields.style.display = prov === 'openrouter' ? 'flex' : 'none';
-    if (groqLlmFields) groqLlmFields.style.display = prov === 'deepseek' ? 'flex' : 'none';
+    if (deepseekLlmFields) deepseekLlmFields.style.display = prov === 'deepseek' ? 'flex' : 'none';
     if (geminiLlmFields) geminiLlmFields.style.display = prov === 'gemini' ? 'flex' : 'none';
   }
 
   function syncLlmInputsToState() {
     if (llmProviderSelect) llmProvider = llmProviderSelect.value;
+    nvidiaApiKey = (nvidiaApiKeyInput && nvidiaApiKeyInput.value.trim()) || '';
+    nvidiaModel = (nvidiaModelInput && nvidiaModelInput.value.trim()) || 'deepseek-ai/deepseek-v4-flash';
     openrouterApiKey = (openrouterApiKeyInput && openrouterApiKeyInput.value.trim()) || '';
-    openrouterModel = (openrouterModelInput && openrouterModelInput.value.trim()) || 'deepseek-flash';
+    openrouterModel = (openrouterModelInput && openrouterModelInput.value.trim()) || 'google/gemma-4-26b-a4b-it:free';
     deepseekApiKey = (deepseekApiKeyInput && deepseekApiKeyInput.value.trim()) || '';
     deepseekModel = (deepseekModelInput && deepseekModelInput.value.trim()) || 'deepseek-flash';
     geminiApiKey = (geminiApiKeyInput && geminiApiKeyInput.value.trim()) || '';
@@ -1818,10 +1832,12 @@
     try {
       localStorage.setItem('misaki_use_llm_chat', String(useLlmChat));
       localStorage.setItem('misaki_llm_provider', llmProvider);
+      localStorage.setItem('misaki_nvidia_api_key', nvidiaApiKey);
+      localStorage.setItem('misaki_nvidia_model', nvidiaModel);
       localStorage.setItem('misaki_openrouter_api_key', openrouterApiKey);
       localStorage.setItem('misaki_openrouter_model', openrouterModel);
-      localStorage.setItem('misaki_groq_api_key', deepseekApiKey);
-      localStorage.setItem('misaki_groq_model', deepseekModel);
+      localStorage.setItem('misaki_deepseek_api_key', deepseekApiKey);
+      localStorage.setItem('misaki_deepseek_model', deepseekModel);
       localStorage.setItem('misaki_gemini_api_key', geminiApiKey);
       localStorage.setItem('misaki_gemini_model', geminiModel);
     } catch (e) {}
@@ -2427,20 +2443,29 @@
             json.candidates[0].content.parts[0].text) || '';
         }
       } else {
+        const isNvidia = llmProvider === 'nvidia';
         const isDeepSeek = llmProvider === 'deepseek';
-        const endpoint = isGroq
-          ? 'https://api.deepseek.com/chat/completions'
-          : 'https://openrouter.ai/api/v1/chat/completions';
-        const key = isDeepSeek ? deepseekApiKey.trim() : openrouterApiKey.trim();
-        const model = isGroq
-          ? (deepseekModel || 'deepseek-flash').trim()
-          : (openrouterModel || 'nvidia/nemotron-3.5-super-vl:free').trim();
+        const endpoint = isNvidia
+          ? 'https://integrate.api.nvidia.com/v1/chat/completions'
+          : isDeepSeek
+            ? 'https://api.deepseek.com/chat/completions'
+            : 'https://openrouter.ai/api/v1/chat/completions';
+        const key = isNvidia
+          ? nvidiaApiKey.trim()
+          : isDeepSeek
+            ? deepseekApiKey.trim()
+            : openrouterApiKey.trim();
+        const model = isNvidia
+          ? (nvidiaModel || 'deepseek-ai/deepseek-v4-flash').trim()
+          : isDeepSeek
+            ? (deepseekModel || 'deepseek-flash').trim()
+            : (openrouterModel || 'google/gemma-4-26b-a4b-it:free').trim();
 
         const headers = {
           'Authorization': `Bearer ${key}`,
           'Content-Type': 'application/json'
         };
-        if (!isGroq) {
+        if (!isNvidia && !isDeepSeek) {
           headers['HTTP-Referer'] = window.location.origin || 'https://flame-stone-kurashi.github.io';
           headers['X-Title'] = 'Misaki Japanese App';
         }
@@ -2459,7 +2484,7 @@
             model,
             temperature: 0.7,
             stream: true,
-            ...(isDeepSeek ? {} : { reasoning: { effort: 'none' } }),
+            ...((isNvidia || isDeepSeek) ? {} : { reasoning: { effort: 'none' } }),
             messages: [
               { role: 'system', content: systemPrompt },
               ...recentMessages,
