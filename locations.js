@@ -492,23 +492,23 @@ window.MISAKI_LOCATIONS = [
     scene: 3,
     id: 'narita_arrival_transit',
     icon: '🛫',
-    title: '成田機場入境與交通櫃台',
-    tagText: '📍 成田機場入境與交通櫃台',
-    slotTitle: '場景 3：成田機場入境與交通櫃台',
-    slotSub: '點擊選取 16:9 橫圖（機場入境與交通櫃台場景圖）',
-    pickerSub: '機場問路、巴士及 JR 車票查詢',
-    prompt: '機場入境與交通櫃台',
+    title: '機場交通櫃台',
+    tagText: '📍 機場交通櫃台',
+    slotTitle: '場景 3：機場交通櫃台',
+    slotSub: '點擊選取 16:9 橫圖（機場交通櫃台場景圖）',
+    pickerSub: '機場問路、巴士及 JR 車票查詢……',
+    prompt: '機場買車票',
     defaultColors: ['#1e3a5f', '#0f1f38'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（成田機場入境與交通櫃台）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（機場交通櫃台）',
     fullWidthSlot: false,
     defaultChoices: [
       { label: '🎫 問職員 JR 同巴士售票處喺邊', prompt: '機場買車票' },
-      { label: '🏨 到達市區，去酒店前台辦理入住', prompt: '前往酒店前台辦理入住' },
-      { label: '🧭 去池袋街頭練習問路與出口方向', prompt: '前往池袋街頭問路' }
+      { label: '🏨 到達市區，去酒店大堂前台辦理入住', prompt: '前往酒店前台辦理入住' },
+      { label: '🧭 去東京街頭（池袋）練習問路與出口方向', prompt: '前往池袋街頭問路' }
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '又嚟到機場入境與交通櫃台演練喇！無論係問巴士乘車處、買去市區嘅車票，定係確認 JR 路線，我哋隨時都可以喺呢度練一次：',
+      cantonese_chat: '又嚟到機場交通櫃台演練喇！無論係問巴士乘車處、買去市區嘅車票，定係確認 JR 路線，我哋隨時都可以喺呢度練一次：',
       japanese_demo: '空港リムジンバスの乗り場はどこですか？',
       romaji: 'Kūkō rimujin basu no noriba wa doko desu ka?',
       kana_units: [
@@ -518,10 +518,10 @@ window.MISAKI_LOCATIONS = [
         ['ど', 'do'], ['こ', 'ko'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '「請問機場利木津巴士嘅乘車處喺邊度呀？」（空港＝機場；乗り場＝乘車處）',
-      cantonese_followup: '你而家想問埋去東京站嘅車票喺邊買，定係直接去酒店辦理入住？',
+      cantonese_followup: '你而家想問埋去東京站嘅車票喺邊買，定係直接去酒店大堂前台辦理入住？',
       choices: [
         { label: '🎫 問職員去東京站嘅車票喺邊買', prompt: '機場買車票' },
-        { label: '🏨 到達市區，去酒店前台辦理入住', prompt: '前往酒店前台辦理入住' }
+        { label: '🏨 到達市區，去酒店大堂前台辦理入住', prompt: '前往酒店前台辦理入住' }
       ]
     }
   },
@@ -529,23 +529,23 @@ window.MISAKI_LOCATIONS = [
     scene: 4,
     id: 'ikebukuro_street_directions',
     icon: '🧭',
-    title: '東京街頭與問路（池袋）',
-    tagText: '📍 東京街頭與問路（池袋）',
-    slotTitle: '場景 4：東京街頭與問路（池袋）',
+    title: '東京街頭（池袋）',
+    tagText: '📍 東京街頭（池袋）',
+    slotTitle: '場景 4：東京街頭（池袋）',
     slotSub: '點擊選取 16:9 橫圖（池袋街頭問路場景圖）',
-    pickerSub: '搵池袋東口、問步行時間、十字路口指路',
+    pickerSub: '搵池袋東口、問步行時間、十字路口指路……',
     prompt: '前往池袋街頭問路',
     defaultColors: ['#2c3e50', '#16222f'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（東京街頭與問路・池袋）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（東京街頭・池袋）',
     fullWidthSlot: false,
     defaultChoices: [
       { label: '🚶 問路人去池袋東口要行幾耐', prompt: '池袋問步行時間' },
       { label: '🏢 問 Sunshine City 喺邊個方向', prompt: '池袋問地標方向' },
-      { label: '💊 順路入池袋藥妝店買眼藥水同退稅', prompt: '前往藥妝店購物退稅' }
+      { label: '💊 順路入藥妝店買眼藥水同退稅', prompt: '前往藥妝店購物退稅' }
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '我哋而家喺池袋街頭！池袋站出口多又容易行錯邊，想問路人東口喺邊個方向，可以有禮貌咁問：',
+      cantonese_chat: '我哋而家喺東京街頭（池袋）！池袋站出口多又容易行錯邊，想問路人東口喺邊個方向，可以有禮貌咁問：',
       japanese_demo: 'すみません、池袋駅の東口はどちらですか？',
       romaji: 'Sumimasen, Ikebukuro-eki no higashiguchi wa dochira desu ka?',
       kana_units: [
@@ -566,14 +566,14 @@ window.MISAKI_LOCATIONS = [
     scene: 5,
     id: 'hotel_checkin',
     icon: '🏨',
-    title: '酒店前台 Check-in 與客房設施',
-    tagText: '📍 酒店前台 Check-in 與客房設施',
-    slotTitle: '場景 5：酒店前台 Check-in 與客房設施',
+    title: '酒店大堂前台',
+    tagText: '📍 酒店大堂前台',
+    slotTitle: '場景 5：酒店大堂前台',
     slotSub: '點擊選取 16:9 橫圖（酒店大堂前台場景圖）',
-    pickerSub: '辦理入住、寄存行李、要求安靜房間與 Wi-Fi',
+    pickerSub: '辦理入住、寄存行李、要求安靜房間與 Wi-Fi……',
     prompt: '前往酒店前台辦理入住',
     defaultColors: ['#3b2f2f', '#1c1616'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（酒店前台 Check-in）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（酒店大堂前台）',
     fullWidthSlot: false,
     defaultChoices: [
       { label: '🧳 問前台未夠鐘可唔可以寄存行李', prompt: '酒店寄存行李' },
@@ -582,7 +582,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'happy',
-      cantonese_chat: '又嚟到酒店大堂前台演練喇！無論係辦理入住、寄存行李，定係想要求遠離電梯嘅安靜房間，我哋隨時都可以喺度練一次：',
+      cantonese_chat: '又嚟到酒店大堂前台演練喇！無論係辦理入住、寄存行李，定係想要求遠離電梯嘅安靜房間同 Wi-Fi，我哋隨時都可以喺呢度練一次：',
       japanese_demo: 'チェックインをお願いします。予約した梁です。',
       romaji: 'Chekkuin o onegai shimasu. Yoyaku shita Ryō desu.',
       kana_units: [
@@ -592,7 +592,7 @@ window.MISAKI_LOCATIONS = [
         ['梁', 'Ryō'], ['で', 'de'], ['す', 'su'], ['。', '']
       ],
       cantonese_meaning: '「唔該我想辦理入住。我係有預約嘅梁先生。」（チェックイン＝Check-in；予約した＝已預約的）',
-      cantonese_followup: '喺酒店前台，你想問寄存行李、要求安靜非吸煙房，定係問 Wi-Fi 密碼？',
+      cantonese_followup: '喺酒店大堂前台，你想問寄存行李、要求安靜非吸煙房，定係問 Wi-Fi 密碼？',
       choices: [
         { label: '🧳 問前台未夠鐘可唔可以寄存行李', prompt: '酒店寄存行李' },
         { label: '🤫 要求遠離電梯嘅安靜非吸煙房', prompt: '酒店安靜房間需求' }
@@ -603,23 +603,23 @@ window.MISAKI_LOCATIONS = [
     scene: 6,
     id: 'izakaya_ordering',
     icon: '🏮',
-    title: '居酒屋／餐廳點菜與口味溝通',
-    tagText: '📍 居酒屋／餐廳點菜與口味溝通',
-    slotTitle: '場景 6：居酒屋／餐廳點菜與口味溝通',
-    slotSub: '點擊選取 16:9 橫圖（日式居酒屋吧台場景圖）',
-    pickerSub: '睇餐牌問推介、點串燒飲品、講忌口不加蔥',
+    title: '居酒屋',
+    tagText: '📍 居酒屋',
+    slotTitle: '場景 6：居酒屋',
+    slotSub: '點擊選取 16:9 橫圖（日式居酒屋場景圖）',
+    pickerSub: '睇餐牌問推介、點串燒飲品……',
     prompt: '前往居酒屋點菜',
     defaultColors: ['#4a2518', '#22100a'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（居酒屋／餐廳點菜）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（居酒屋）',
     fullWidthSlot: false,
     defaultChoices: [
       { label: '🍢 問店員有咩招牌推介串燒', prompt: '居酒屋問推介' },
-      { label: '🧅 同店員講唔食蔥／走芥末', prompt: '居酒屋講忌口' },
+      { label: '🍻 點串燒拼盤同飲品', prompt: '居酒屋點菜' },
       { label: '🧾 食飽埋單，練習結帳講法', prompt: '居酒屋埋單' }
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '我哋而家喺居酒屋入面！燈籠同烤串燒香氣好有氣氛，想問有咩推介同點串燒拼盤，可以咁講：',
+      cantonese_chat: '我哋而家喺居酒屋入面！燈籠同烤串燒香氣好有氣氛，想睇餐牌問有咩推介同點串燒飲品，可以咁講：',
       japanese_demo: 'おすすめは何ですか？焼き鳥の盛り合わせをください。',
       romaji: 'Osusume wa nan desu ka? Yakitori no moriawase o kudasai.',
       kana_units: [
@@ -630,10 +630,10 @@ window.MISAKI_LOCATIONS = [
         ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
       ],
       cantonese_meaning: '「請問有咩推介呀？唔該畀一份串燒拼盤我。」（おすすめ＝推介；盛り合わせ＝拼盤）',
-      cantonese_followup: '喺居酒屋，你想再問邊款最受歡迎、講忌口走蔥，定係練習埋單？',
+      cantonese_followup: '喺居酒屋，你想再問邊款最受歡迎，定係練習埋單？',
       choices: [
         { label: '🍢 問店員有咩招牌推介串燒', prompt: '居酒屋問推介' },
-        { label: '🧅 同店員講唔食蔥／走芥末', prompt: '居酒屋講忌口' }
+        { label: '🧾 食飽埋單，練習結帳講法', prompt: '居酒屋埋單' }
       ]
     }
   },
@@ -641,14 +641,14 @@ window.MISAKI_LOCATIONS = [
     scene: 7,
     id: 'convenience_store_checkout',
     icon: '🏪',
-    title: '便利店購物與結帳',
-    tagText: '📍 便利店購物與結帳',
-    slotTitle: '場景 7：便利店購物與結帳',
-    slotSub: '點擊選取 16:9 橫圖（日本便利店貨架與收銀台場景圖）',
-    pickerSub: '加熱便當、要唔要膠袋、用交通卡 IC 付款',
+    title: '便利店',
+    tagText: '📍 便利店',
+    slotTitle: '場景 7：便利店',
+    slotSub: '點擊選取 16:9 橫圖（日本便利店場景圖）',
+    pickerSub: '加熱便當、要唔要膠袋、用交通卡 IC 付款……',
     prompt: '前往便利店購物結帳',
     defaultColors: ['#1b3b36', '#0e201d'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（便利店購物與結帳）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（便利店）',
     fullWidthSlot: false,
     defaultChoices: [
       { label: '🍱 請店員幫個便當叮熱', prompt: '便利店購物' },
@@ -678,14 +678,14 @@ window.MISAKI_LOCATIONS = [
     scene: 8,
     id: 'drugstore_tax_free',
     icon: '💊',
-    title: '藥妝店／商場購物與退稅',
-    tagText: '📍 藥妝店／商場購物與退稅',
-    slotTitle: '場景 8：藥妝店／商場購物與退稅',
-    slotSub: '點擊選取 16:9 橫圖（日本藥妝店免稅貨架場景圖）',
-    pickerSub: '搵眼藥水與護膚品、確認存貨、辦理免稅退稅',
+    title: '藥妝店',
+    tagText: '📍 藥妝店',
+    slotTitle: '場景 8：藥妝店',
+    slotSub: '點擊選取 16:9 橫圖（日本藥妝店場景圖）',
+    pickerSub: '搵眼藥水與護膚品、確認存貨、辦理免稅退稅……',
     prompt: '前往藥妝店購物退稅',
     defaultColors: ['#4a1d36', '#230d19'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（藥妝店／商場購物與退稅）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（藥妝店）',
     fullWidthSlot: false,
     defaultChoices: [
       { label: '👁️ 問店員人氣眼藥水放喺邊個貨架', prompt: '藥妝店搵商品' },
@@ -704,7 +704,7 @@ window.MISAKI_LOCATIONS = [
         ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
       ],
       cantonese_meaning: '「唔好意思，唔該幫我辦理免稅手續。」（免税＝免稅；手続き＝手續）',
-      cantonese_followup: '喺藥妝店，你想問眼藥水放喺邊個貨架，定係問呢款商品仲有冇存貨？',
+      cantonese_followup: '喺藥妝店，你想問眼藥水同護膚品放喺邊個貨架，定係問呢款商品仲有冇存貨？',
       choices: [
         { label: '👁️ 問店員人氣眼藥水放喺邊個貨架', prompt: '藥妝店搵商品' },
         { label: '📦 問呢款面膜仲有冇新貨／存貨', prompt: '藥妝店問存貨' }
@@ -715,14 +715,14 @@ window.MISAKI_LOCATIONS = [
     scene: 9,
     id: 'theme_park_world_bazaar',
     icon: '🏰',
-    title: '景點／主題樂園購票與遊玩',
-    tagText: '📍 東京迪士尼樂園 · 世界市集',
-    slotTitle: '場景 9：景點／主題樂園購票與遊玩',
+    title: '主題樂園（迪士尼）',
+    tagText: '📍 主題樂園（迪士尼）',
+    slotTitle: '場景 9：主題樂園（迪士尼）',
     slotSub: '點擊選取 16:9 橫圖（迪士尼世界市集場景圖）',
-    pickerSub: '世界市集漫步、問設施排隊時間、巡遊表演時間',
+    pickerSub: '世界市集漫步、問設施排隊時間、巡遊表演時間……',
     prompt: '前往主題樂園遊玩',
     defaultColors: ['#1e3a6e', '#0f1e3a'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（主題樂園世界市集）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（主題樂園・迪士尼）',
     fullWidthSlot: false,
     defaultChoices: [
       { label: '⏳ 問職員熱門設施而家要排隊幾耐', prompt: '樂園問排隊時間' },
@@ -754,14 +754,14 @@ window.MISAKI_LOCATIONS = [
     scene: 10,
     id: 'craft_workshop_wagashi',
     icon: '🍡',
-    title: '手作工坊／體驗活動',
-    tagText: '📍 日式和菓子手作體驗工坊',
-    slotTitle: '場景 10：手作工坊／體驗活動',
-    slotSub: '點擊選取 16:9 橫圖（日式和菓子手作工坊場景圖）',
-    pickerSub: '聽導師講解步驟、請教塑形技巧、讚嘆成品',
+    title: '手作工坊',
+    tagText: '📍 手作工坊',
+    slotTitle: '場景 10：手作工坊',
+    slotSub: '點擊選取 16:9 橫圖（手作工坊場景圖）',
+    pickerSub: '聽導師講解步驟、請教塑形技巧、讚嘆成品……',
     prompt: '前往手作工坊體驗',
     defaultColors: ['#3d3324', '#1d1811'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（手作工坊／體驗活動）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（手作工坊）',
     fullWidthSlot: false,
     defaultChoices: [
       { label: '🙋 請教導師下一步應該點樣整', prompt: '手作問下一步' },
@@ -770,7 +770,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '我哋而家喺日式和菓子手作體驗工坊！木桌上面擺齊工具同材料，想請教導師下一步點樣整可以咁問：',
+      cantonese_chat: '我哋而家喺手作工坊入面！木桌上面擺齊工具同材料，想請教導師下一步點樣整可以咁問：',
       japanese_demo: 'すみません、次の手順をもう一度教えていただけますか？',
       romaji: 'Sumimasen, tsugi no tejun o mō ichido oshiete itadakemasu ka?',
       kana_units: [
@@ -782,7 +782,7 @@ window.MISAKI_LOCATIONS = [
         ['い', 'i'], ['た', 'ta'], ['だ', 'da'], ['け', 'ke'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '「唔好意思，可唔可以再教多我一次下一步嘅做法呀？」（手順＝步驟；教えていただけますか＝可以教我嗎）',
-      cantonese_followup: '喺和菓子工坊，你想讚嘆整好嘅成品好靚，定係向導師道謝並問可唔可以影相？',
+      cantonese_followup: '喺手作工坊，你想讚嘆整好嘅成品好靚，定係向導師道謝並問可唔可以影相？',
       choices: [
         { label: '✨ 讚嘆自己同 Misaki 整嘅和菓子好靚', prompt: '手作讚嘆成品' },
         { label: '🍵 多謝導師耐心指導並問可唔可以影相', prompt: '手作感謝與拍照' }
@@ -793,24 +793,24 @@ window.MISAKI_LOCATIONS = [
     scene: 11,
     id: 'emergency_help',
     icon: '🆘',
-    title: '突發狀況／求助與遺失物',
-    tagText: '📍 街頭警崗（交番）與求助服務處',
-    slotTitle: '場景 11：突發狀況／求助與遺失物',
+    title: '街頭警崗(交番)',
+    tagText: '📍 街頭警崗(交番)',
+    slotTitle: '場景 11：街頭警崗(交番)',
     slotSub: '點擊選取 16:9 橫圖（日本街頭交番警崗場景圖）',
-    pickerSub: '唔見銀包或手機報失、唔舒服搵藥房、緊急求助',
+    pickerSub: '唔見銀包或手機報失、唔舒服搵藥房、緊急求助……',
     prompt: '前往突發狀況求助',
     defaultColors: ['#3b2438', '#1d101b'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（突發狀況／求助與遺失物）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（街頭警崗(交番)）',
     fullWidthSlot: false,
     defaultChoices: [
       { label: '👛 唔見咗銀包，去警崗（交番）報告遺失物', prompt: '求助遺失銀包' },
       { label: '💊 唔舒服想買感冒藥／止痛藥，問藥房喺邊', prompt: '求助尋找藥房' },
       { label: '📱 手機無電又連唔到網，借充電器或問 Wi-Fi', prompt: '求助手機充電' },
-      { label: '🛫 旅程尾聲，準備出發去成田機場離境', prompt: '前往機場離境與免稅店' }
+      { label: '🛫 旅程尾聲，準備出發去機場離境大堂', prompt: '前往機場離境與免稅店' }
     ],
     openingTurn: {
       emotion: 'surprised',
-      cantonese_chat: '哎呀！旅行途中萬一唔見咗銀包、手機或者身體唔舒服，千祈唔好慌張，去附近警崗（交番）或服務台可以咁樣求助：',
+      cantonese_chat: '哎呀！旅行途中萬一唔見咗銀包、手機或者身體唔舒服，千祈唔好慌張，去街頭警崗（交番）可以咁樣求助：',
       japanese_demo: 'すみません、財布を落としてしまいました。助けてください。',
       romaji: 'Sumimasen, saifu o otoshite shimaimashita. Tasukete kudasai.',
       kana_units: [
@@ -834,23 +834,23 @@ window.MISAKI_LOCATIONS = [
     scene: 1,
     id: 'tokyo_street',
     icon: '🌸',
-    title: '東京中目黑街角',
-    tagText: '📍 東京中目黑街角',
-    slotTitle: '場景 1：東京街頭',
+    title: '東京街頭（目黑川）',
+    tagText: '📍 東京街頭（目黑川）',
+    slotTitle: '場景 1：東京街頭（目黑川）',
     slotSub: '點擊選取 16:9 橫圖',
-    pickerSub: '街頭漫步、輕鬆聊天、便利店話題',
+    pickerSub: '街頭漫步、輕鬆聊天……',
     prompt: '前往東京中目黑街角',
     defaultColors: ['#283655', '#1a2236'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（東京街頭）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（東京街頭・目黑川）',
     fullWidthSlot: false,
     defaultChoices: [
-      { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-      { label: '💊 去藥妝店掃貨同辦理免稅手續', prompt: '前往藥妝店購物退稅' },
-      { label: '🏰 去東京迪士尼樂園世界市集遊玩', prompt: '前往主題樂園遊玩' }
+      { label: '✨ 輕鬆傾下今日行程', prompt: '今日傾新聞' },
+      { label: '💊 去藥妝店買眼藥水同辦理免稅退稅', prompt: '前往藥妝店購物退稅' },
+      { label: '🏰 去主題樂園（迪士尼）世界市集遊玩', prompt: '前往主題樂園遊玩' }
     ],
     openingTurn: {
       emotion: 'happy',
-      cantonese_chat: '哈囉！我哋而家喺中目黑街角，我啱啱買咗杯熱咖啡，隨時可以陪你輕鬆練日文，今日過得點樣呀？',
+      cantonese_chat: '哈囉！我哋而家喺東京街頭（目黑川）散步，隨時可以陪你輕鬆練日文，今日過得點樣呀？',
       japanese_demo: '今日はどんな一日だった？',
       romaji: 'Kyō wa donna ichinichi datta?',
       kana_units: [
@@ -859,10 +859,10 @@ window.MISAKI_LOCATIONS = [
         ['一日', 'ichinichi'], ['だ', 'da'], ['った', 'tta'], ['？', '']
       ],
       cantonese_meaning: '「今日過得點樣呀？」（今日＝今日；どんな＝點樣嘅；一日＝一日）',
-      cantonese_followup: '你想喺中目黑邊行邊傾，去藥妝店掃貨退稅，定係去東京迪士尼世界市集？',
+      cantonese_followup: '你想喺目黑川邊行邊傾，去藥妝店買嘢退稅，定係去主題樂園（迪士尼）？',
       choices: [
-        { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-        { label: '💊 去藥妝店掃貨同辦理免稅手續', prompt: '前往藥妝店購物退稅' }
+        { label: '✨ 輕鬆傾下今日行程', prompt: '今日傾新聞' },
+        { label: '💊 去藥妝店買眼藥水同辦理免稅退稅', prompt: '前往藥妝店購物退稅' }
       ]
     }
   },
@@ -870,23 +870,23 @@ window.MISAKI_LOCATIONS = [
     scene: 2,
     id: 'cafe_indoor',
     icon: '☕',
-    title: '東京木系咖啡店',
-    tagText: '📍 東京木系咖啡店',
-    slotTitle: '場景 2：咖啡店室內',
+    title: '木系咖啡店',
+    tagText: '📍 木系咖啡店',
+    slotTitle: '場景 2：木系咖啡店',
     slotSub: '點擊選取 16:9 橫圖',
-    pickerSub: '悠閒歎咖啡、甜品閒聊、輕鬆對話',
+    pickerSub: '悠閒歎咖啡、甜品閒聊、輕鬆對話……',
     prompt: '轉去咖啡店',
     defaultColors: ['#4a3525', '#241a14'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（東京咖啡店）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（木系咖啡店）',
     fullWidthSlot: false,
     defaultChoices: [
-      { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-      { label: '🍡 下午去日式和菓子手作工坊體驗', prompt: '前往手作工坊體驗' },
+      { label: '🍰 傾下甜品同焙茶蛋糕', prompt: '今日傾新聞' },
+      { label: '🍡 下午去手作工坊體驗', prompt: '前往手作工坊體驗' },
       { label: '🏮 夜晚肚餓，轉去居酒屋點串燒', prompt: '前往居酒屋點菜' }
     ],
     openingTurn: {
       emotion: 'happy',
-      cantonese_chat: '我哋而家坐喺東京木系咖啡店入面！呢度環境好舒服，啱晒坐低飲杯熱咖啡慢慢練日文：',
+      cantonese_chat: '我哋而家坐喺木系咖啡店入面！呢度環境好舒服，啱晒坐低飲杯熱咖啡同食甜品慢慢練日文：',
       japanese_demo: '今日はカフェでのんびりしてるよ。',
       romaji: 'Kyō wa kafe de nonbiri shite ru yo.',
       kana_units: [
@@ -895,10 +895,10 @@ window.MISAKI_LOCATIONS = [
         ['し', 'shi'], ['て', 'te'], ['る', 'ru'], ['よ', 'yo'], ['。', '']
       ],
       cantonese_meaning: '「今日喺咖啡店悠閒咁休息緊呀。」（のんびりする＝悠閒放鬆）',
-      cantonese_followup: '喺咖啡店坐住，你想傾下便利店新出嘅焙茶蛋糕，定係去體驗和菓子手作？',
+      cantonese_followup: '喺木系咖啡店坐住，你想傾下甜品同焙茶蛋糕，定係去手作工坊體驗？',
       choices: [
-        { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-        { label: '🍡 下午去日式和菓子手作工坊體驗', prompt: '前往手作工坊體驗' }
+        { label: '🍰 傾下甜品同焙茶蛋糕', prompt: '今日傾新聞' },
+        { label: '🍡 下午去手作工坊體驗', prompt: '前往手作工坊體驗' }
       ]
     }
   },
@@ -906,24 +906,23 @@ window.MISAKI_LOCATIONS = [
     scene: 12,
     id: 'airport_departure_duty_free',
     icon: '✈️',
-    title: '機場離境與免稅店',
-    tagText: '📍 成田機場離境大堂 · 免稅購物區',
-    slotTitle: '場景 12：機場離境與免稅店',
-    slotSub: '點擊選取 16:9 橫圖（機場離境大堂與免稅店場景圖）',
-    pickerSub: '辦理登機寄艙、免稅店買手信、查詢登機閘口',
+    title: '機場離境大堂',
+    tagText: '📍 機場離境大堂',
+    slotTitle: '場景 12：機場離境大堂',
+    slotSub: '點擊選取 16:9 橫圖（機場離境大堂場景圖）',
+    pickerSub: '辦理登機手續、查詢登機閘口……',
     prompt: '前往機場離境與免稅店',
     defaultColors: ['#1e3252', '#0d1729'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（機場離境與免稅店）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（機場離境大堂）',
     fullWidthSlot: false,
     defaultChoices: [
-      { label: '🧳 喺航空公司櫃台寄艙行李同確認登機閘口', prompt: '機場離境寄艙' },
-      { label: '🎁 入到免稅店買手信禮盒同問可唔可以手提', prompt: '機場免稅店手信' },
+      { label: '🧳 喺航空公司櫃台辦理登機手續與寄艙', prompt: '機場離境寄艙' },
       { label: '🚪 問職員登機閘口係幾號', prompt: '前往機場離境與免稅店' },
-      { label: '🌸 返去東京中目黑街角行下', prompt: '前往東京中目黑街角' }
+      { label: '🌸 返去東京街頭（目黑川）行下', prompt: '前往東京中目黑街角' }
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '你帶我嚟，係咪想我教定你到時要坐飛機走嗰陣，識得用日文同職員溝通呢？例如想問登機閘口係幾號，可以咁問：',
+      cantonese_chat: '我哋嚟到機場離境大堂喇！想辦理登機手續或者問登機閘口係幾號，可以咁問：',
       japanese_demo: 'すみません、搭乗口は何番ですか？',
       romaji: 'Sumimasen, tōjōguchi wa nanban desu ka?',
       kana_units: [
@@ -932,10 +931,9 @@ window.MISAKI_LOCATIONS = [
         ['何番', 'nanban'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '「唔好意思，請問登機閘口係幾號呀？」（搭乗口＝登機口；何番＝幾號）',
-      cantonese_followup: '喺機場離境同免稅店呢度，你想練寄艙貼易碎標籤，定係去免稅店問手信可唔可以手提上機？',
+      cantonese_followup: '喺機場離境大堂呢度，你想練辦理登機寄艙，定係再練一次查詢登機閘口？',
       choices: [
-        { label: '🧳 問寄艙行李貼易碎標籤', prompt: '機場離境寄艙' },
-        { label: '🎁 去免稅店買手信禮盒同問可唔可以手提上機', prompt: '機場免稅店手信' },
+        { label: '🧳 辦理登機手續與寄艙行李', prompt: '機場離境寄艙' },
         { label: '🚪 再練一次問登機閘口係幾號', prompt: '前往機場離境與免稅店' }
       ]
     }
@@ -944,11 +942,11 @@ window.MISAKI_LOCATIONS = [
 
 window.MISAKI_EPISODES = [
   {
-    keys: ['前往東京中目黑街角', '中目黑街角'],
+    keys: ['前往東京中目黑街角', '中目黑街角', '目黑川'],
     scene: 1,
     data: {
       emotion: 'happy',
-      cantonese_chat: '我哋返到東京中目黑街角喇！微風吹過好舒服，行街嗰陣隨時可以咁樣輕鬆傾計：',
+      cantonese_chat: '我哋返到東京街頭（目黑川）喇！微風吹過好舒服，行街嗰陣隨時可以咁樣輕鬆傾計：',
       japanese_demo: 'ちょっと散歩しながら話そうよ！',
       romaji: 'Chotto sanpo shinagara hanasō yo!',
       kana_units: [
@@ -957,14 +955,14 @@ window.MISAKI_EPISODES = [
         ['話', 'hana'], ['そう', 'sō'], ['よ', 'yo'], ['！', '']
       ],
       cantonese_meaning: '「一齊散下步邊行邊傾啦！」（散歩＝散步；〜ながら＝一邊〜一邊〜）',
-      cantonese_followup: '你想去藥妝店掃貨退稅，定係去東京迪士尼世界市集行下？',
+      cantonese_followup: '你想去藥妝店買嘢退稅，定係去主題樂園（迪士尼）行下？',
       choices: [
-        { label: '💊 去藥妝店掃貨同辦理免稅手續', prompt: '前往藥妝店購物退稅' },
-        { label: '🏰 去東京迪士尼樂園世界市集遊玩', prompt: '前往主題樂園遊玩' }
+        { label: '💊 去藥妝店買眼藥水同辦理免稅退稅', prompt: '前往藥妝店購物退稅' },
+        { label: '🏰 去主題樂園（迪士尼）世界市集遊玩', prompt: '前往主題樂園遊玩' }
       ]
     }
   },
-  // 場景 8：藥妝店／商場購物與退稅
+  // 場景 8：藥妝店
   {
     keys: ['藥妝', '退稅', '免稅', '前往藥妝店購物退稅'],
     scene: 8,
@@ -1025,10 +1023,10 @@ window.MISAKI_EPISODES = [
         ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
       ],
       cantonese_meaning: '「好，呢本係我嘅護照。麻煩晒你。」（パスポート＝護照）',
-      cantonese_followup: '買完藥妝戰利品，聽日不如一齊去東京迪士尼樂園玩成日！',
+      cantonese_followup: '買完藥妝戰利品，聽日不如一齊去主題樂園（迪士尼）玩成日！',
       choices: [
-        { label: '🏰 出發去東京迪士尼樂園世界市集', prompt: '前往主題樂園遊玩' },
-        { label: '🏨 拎住戰利品返酒店放低先', prompt: '前往酒店前台辦理入住' }
+        { label: '🏰 出發去主題樂園（迪士尼）世界市集', prompt: '前往主題樂園遊玩' },
+        { label: '🏨 拎住戰利品返酒店大堂前台放低先', prompt: '前往酒店前台辦理入住' }
       ]
     }
   },
@@ -1051,17 +1049,17 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '學識「在庫（zaiko）」，以後幫家人朋友掃貨就唔怕買唔齊！',
       choices: [
         { label: '🛂 去收銀台辦理免稅退稅', prompt: '藥妝店辦理退稅' },
-        { label: '🏰 轉去主題樂園世界市集行下', prompt: '前往主題樂園遊玩' }
+        { label: '🏰 轉去主題樂園（迪士尼）行下', prompt: '前往主題樂園遊玩' }
       ]
     }
   },
-  // 場景 9：景點／主題樂園購票與遊玩（東京迪士尼世界市集）
+  // 場景 9：主題樂園（迪士尼）
   {
     keys: ['主題樂園', '迪士尼', '世界市集', '樂園', '前往主題樂園遊玩'],
     scene: 9,
     data: {
       emotion: 'excited',
-      cantonese_chat: '哇！我哋行入東京迪士尼樂園嘅世界市集喇，抬頭望穿玻璃拱頂就見到前面座城堡！想問職員熱門設施要排幾耐，可以興奮咁問：',
+      cantonese_chat: '哇！我哋行入主題樂園（迪士尼）嘅世界市集喇，抬頭望穿玻璃拱頂就見到前面座城堡！想問職員熱門設施要排幾耐，可以興奮咁問：',
       japanese_demo: 'すみません、今このアトラクションの待ち時間は何分ですか？',
       romaji: 'Sumimasen, ima kono atorakushon no machijikan wa nanpun desu ka?',
       kana_units: [
@@ -1118,10 +1116,10 @@ window.MISAKI_EPISODES = [
         ['始', 'haji'], ['ま', 'ma'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '「請問今日嘅巡遊表演幾點開始呀？」（パレード＝巡遊；始まります＝開始）',
-      cantonese_followup: '睇完巡遊影埋靚相，下午仲可以去體驗日式手作工坊！',
+      cantonese_followup: '睇完巡遊影埋靚相，下午仲可以去手作工坊體驗！',
       choices: [
         { label: '📸 請工作人員幫手影合照', prompt: '樂園請人影相' },
-        { label: '🍡 轉去和菓子手作工坊體驗', prompt: '前往手作工坊體驗' }
+        { label: '🍡 轉去手作工坊體驗', prompt: '前往手作工坊體驗' }
       ]
     }
   },
@@ -1142,18 +1140,18 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「唔好意思，可唔可以幫我哋影張相呀？」（写真を撮る＝影相）',
       cantonese_followup: '日本樂園工作人員影相超有儀式感，仲會幫你嗌口號！',
       choices: [
-        { label: '🍡 接著去體驗日式和菓子手作工坊', prompt: '前往手作工坊體驗' },
-        { label: '💊 離開前順路去藥妝店掃貨退稅', prompt: '前往藥妝店購物退稅' }
+        { label: '🍡 接著去手作工坊體驗', prompt: '前往手作工坊體驗' },
+        { label: '💊 離開前順路去藥妝店買嘢退稅', prompt: '前往藥妝店購物退稅' }
       ]
     }
   },
-  // 場景 10：手作工坊／體驗活動（和菓子手作體驗）
+  // 場景 10：手作工坊
   {
     keys: ['手作', '工坊', '和菓子', '體驗', '前往手作工坊體驗'],
     scene: 10,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '我哋嚟到充滿木香同日式庭院景緻嘅和菓子手作工坊喇！聽導師示範完，想請教下一步點樣整，可以禮貌咁問：',
+      cantonese_chat: '我哋嚟到手作工坊喇！聽導師講解步驟完，想請教下一步點樣整，可以禮貌咁問：',
       japanese_demo: 'すみません、次の手順をもう一度教えていただけますか？',
       romaji: 'Sumimasen, tsugi no tejun o mō ichido oshiete itadakemasu ka?',
       kana_units: [
@@ -1165,7 +1163,7 @@ window.MISAKI_EPISODES = [
         ['い', 'i'], ['た', 'ta'], ['だ', 'da'], ['け', 'ke'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '「唔好意思，可唔可以再教多我一次下一步嘅做法呀？」（手順＝步驟；教えていただけますか＝可以教我嗎）',
-      cantonese_followup: '用「教えていただけますか」向師傅請教非常敬重有禮，師傅一定會好開心細心教你！',
+      cantonese_followup: '用「教えていただけますか」向導師請教非常敬重有禮，導師一定會好開心細心教你！',
       choices: [
         { label: '✨ 讚嘆自己同 Misaki 整嘅和菓子好靚', prompt: '手作讚嘆成品' },
         { label: '🍵 多謝導師指導並問可唔可以影相留念', prompt: '手作感謝與拍照' }
@@ -1177,7 +1175,7 @@ window.MISAKI_EPISODES = [
     scene: 10,
     data: {
       emotion: 'neutral',
-      cantonese_chat: '用木棒壓花紋嗰陣唔確定力度，可以舉手問導師：',
+      cantonese_chat: '用工具壓塑形花紋嗰陣唔確定力度，可以舉手問導師：',
       japanese_demo: 'こんな感じで合っていますか？',
       romaji: 'Konna kanji de atte imasu ka?',
       kana_units: [
@@ -1199,7 +1197,7 @@ window.MISAKI_EPISODES = [
     scene: 10,
     data: {
       emotion: 'happy',
-      cantonese_chat: '哇，睇下我哋親手整出嚟嘅和菓子，色彩同花紋好似藝術品咁靚！可以開開心心講：',
+      cantonese_chat: '哇，睇下我哋親手整出嚟嘅成品，色彩同花紋好似藝術品咁靚！可以開開心心講：',
       japanese_demo: 'わあ、すごく綺麗にできた！楽しいね！',
       romaji: 'Wā, sugoku kirei ni dekita! Tanoshii ne!',
       kana_units: [
@@ -1210,7 +1208,7 @@ window.MISAKI_EPISODES = [
         ['楽', 'tano'], ['し', 'shi'], ['い', 'i'], ['ね', 'ne'], ['！', '']
       ],
       cantonese_meaning: '「哇，整得好靚呀！好好玩呢！」（綺麗にできた＝做得好漂亮；楽しい＝開心／好玩）',
-      cantonese_followup: '臨走前記得向師傅講聲多謝同影張合照留念！',
+      cantonese_followup: '臨走前記得向導師講聲多謝同影張合照留念！',
       choices: [
         { label: '🍵 多謝導師指導並問可唔可以影相', prompt: '手作感謝與拍照' },
         { label: '🏮 夜晚去居酒屋食串燒慶祝', prompt: '前往居酒屋點菜' }
@@ -1222,7 +1220,7 @@ window.MISAKI_EPISODES = [
     scene: 10,
     data: {
       emotion: 'happy',
-      cantonese_chat: '體驗結束臨走前，向師傅鞠躬講聲多謝並問可唔可以影相記錄：',
+      cantonese_chat: '體驗結束臨走前，向導師鞠躬講聲多謝並問可唔可以影相記錄：',
       japanese_demo: '丁寧に教えていただき、ありがとうございました。写真を撮ってもいいですか？',
       romaji: 'Teinei ni oshiete itadaki, arigatō gozaimashita. Shashin o totte mo ii desu ka?',
       kana_units: [
@@ -1238,8 +1236,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「多謝你咁細心教我哋。請問可唔可以影張相呀？」（丁寧に＝細心／禮貌地；〜てもいいですか＝可以〜嗎）',
       cantonese_followup: '已經集齊 10 個精彩日本場景喇！你今日表現好犀利呀！',
       choices: [
-        { label: '🏰 再去東京迪士尼世界市集行下', prompt: '前往主題樂園遊玩' },
-        { label: '💊 去藥妝店掃貨同辦理免稅手續', prompt: '前往藥妝店購物退稅' }
+        { label: '🏰 再去主題樂園（迪士尼）世界市集行下', prompt: '前往主題樂園遊玩' },
+        { label: '💊 去藥妝店買嘢同辦理免稅退稅', prompt: '前往藥妝店購物退稅' }
       ]
     }
   },
@@ -1248,7 +1246,7 @@ window.MISAKI_EPISODES = [
     scene: 4,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '我哋嚟到池袋街頭喇！池袋大站分東口同西口，好易行錯方向，想問路人池袋站東口喺邊，可以有禮貌咁講：',
+      cantonese_chat: '我哋嚟到東京街頭（池袋）喇！池袋大站分東口同西口，好易行錯方向，想問路人池袋站東口喺邊，可以有禮貌咁講：',
       japanese_demo: 'すみません、池袋駅の東口はどちらですか？',
       romaji: 'Sumimasen, Ikebukuro-eki no higashiguchi wa dochira desu ka?',
       kana_units: [
@@ -1258,7 +1256,7 @@ window.MISAKI_EPISODES = [
         ['ど', 'do'], ['ち', 'chi'], ['ら', 'ra'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '「唔好意思，請問池袋站嘅東口喺邊個方向呀？」（東口＝東出口；どちら＝哪邊／禮貌問方向）',
-      cantonese_followup: '用「どちら」代替「どこ」問方向會更加斯文得體！想再練埋問行幾耐定係問地標方向？',
+      cantonese_followup: '用「どちら」代替「どこ」問方向會更加斯文得體！想再練埋問行幾耐定係問十字路口指路？',
       choices: [
         { label: '🚶 問路人行過去大概需要幾多分鐘', prompt: '池袋問步行時間' },
         { label: '🏢 問 Sunshine City 喺十字路口邊面', prompt: '池袋問地標方向' }
@@ -1306,7 +1304,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '轉左就將「右（migi）」換成「左（hidari）」，直行就係「まっすぐ（massugu）」！',
       choices: [
         { label: '🚶 問行過去大概要幾多分鐘', prompt: '池袋問步行時間' },
-        { label: '💊 順路入池袋藥妝店買眼藥水同退稅', prompt: '前往藥妝店購物退稅' }
+        { label: '💊 順路入藥妝店買眼藥水同退稅', prompt: '前往藥妝店購物退稅' }
       ]
     }
   },
@@ -1325,7 +1323,7 @@ window.MISAKI_EPISODES = [
         ['梁', 'Ryō'], ['で', 'de'], ['す', 'su'], ['。', '']
       ],
       cantonese_meaning: '「唔該我想辦理入住。我係有預約嘅梁先生。」（チェックイン＝Check-in；予約した＝已預約的）',
-      cantonese_followup: '辦入住時仲可以順便練習寄存行李，或者要求遠離電梯嘅安靜房間！',
+      cantonese_followup: '辦入住時仲可以順便練習寄存行李，或者要求遠離電梯嘅安靜房間同 Wi-Fi！',
       choices: [
         { label: '🧳 問前台未夠鐘可唔可以寄存行李', prompt: '酒店寄存行李' },
         { label: '🤫 要求遠離電梯嘅安靜非吸煙房', prompt: '酒店安靜房間需求' }
@@ -1394,7 +1392,7 @@ window.MISAKI_EPISODES = [
         ['は', 'wa'], ['何', 'nan'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '「請問房間嘅 Wi-Fi 密碼係咩呀？」（部屋＝房間；パスワード＝Password）',
-      cantonese_followup: '搞掂晒酒店手續，肚餓未呀？不如一齊去居酒屋搵好嘢食！',
+      cantonese_followup: '搞掂晒酒店大堂前台手續，肚餓未呀？不如一齊去居酒屋搵好嘢食！',
       choices: [
         { label: '🏮 轉去居酒屋練習點串燒同問推介', prompt: '前往居酒屋點菜' },
         { label: '🏪 落樓下便利店買宵夜同飲品', prompt: '前往便利店購物結帳' }
@@ -1406,7 +1404,7 @@ window.MISAKI_EPISODES = [
     scene: 6,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '我哋入到嚟充滿氣氛嘅居酒屋喇！坐低睇餐牌前，想問店員有咩招牌推介，可以咁講：',
+      cantonese_chat: '我哋入到嚟充滿氣氛嘅居酒屋喇！坐低睇餐牌前，想問店員有咩招牌推介同點串燒飲品，可以咁講：',
       japanese_demo: 'おすすめは何ですか？焼き鳥の盛り合わせをください。',
       romaji: 'Osusume wa nan desu ka? Yakitori no moriawase o kudasai.',
       kana_units: [
@@ -1419,7 +1417,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「請問有咩推介呀？唔該畀一份串燒拼盤我。」（おすすめ＝推介；盛り合わせ＝拼盤）',
       cantonese_followup: '第一次入居酒屋唔知點揀，叫「焼き鳥の盛り合わせ」就最穩陣！',
       choices: [
-        { label: '🧅 同店員講唔食蔥／走芥末（口味忌口）', prompt: '居酒屋講忌口' },
+        { label: '🍢 問店員呢間店最受歡迎係邊款', prompt: '居酒屋問推介' },
         { label: '🧾 食飽埋單，練習結帳講法', prompt: '居酒屋埋單' }
       ]
     }
@@ -1440,29 +1438,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「請問呢間店最受歡迎（第一人氣）係邊款呀？」（一番人気＝最受歡迎；どれ＝哪一個）',
       cantonese_followup: '呢句無論喺居酒屋、拉麵店定甜品鋪都一樣啱用！',
       choices: [
-        { label: '🧅 同店員講唔食蔥／走芥末', prompt: '居酒屋講忌口' },
+        { label: '🍢 再練一次點串燒同問推介', prompt: '前往居酒屋點菜' },
         { label: '🧾 食飽埋單，練習結帳講法', prompt: '居酒屋埋單' }
-      ]
-    }
-  },
-  {
-    keys: ['居酒屋講忌口', '忌口', '不加蔥', '走蔥', '辣'],
-    scene: 6,
-    data: {
-      emotion: 'neutral',
-      cantonese_chat: '如果唔食蔥、唔食芥末或者唔想太辣，落單時只要講「〜抜きでお願いします」就得：',
-      japanese_demo: 'すみません、ネギ抜きでお願いします。',
-      romaji: 'Sumimasen, negi nuki de onegai shimasu.',
-      kana_units: [
-        ['す', 'su'], ['み', 'mi'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
-        ['ネ', 'ne'], ['ギ', 'gi'], ['抜', 'nu'], ['き', 'ki'], ['で', 'de'],
-        ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
-      ],
-      cantonese_meaning: '「唔好意思，唔該幫我走蔥（不加蔥）。」（ネギ抜き＝不加蔥）',
-      cantonese_followup: '想唔辣就可以講「辛くないのでお願いします（唔該要唔辣嘅）」！',
-      choices: [
-        { label: '🧾 食飽埋單，練習結帳講法', prompt: '居酒屋埋單' },
-        { label: '🏪 返酒店前順路去便利店買飲品', prompt: '前往便利店購物結帳' }
       ]
     }
   },
@@ -1483,7 +1460,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '有時店員會遞個牌仔畀你行去收銀處埋單，有時就喺座位直接收款。',
       choices: [
         { label: '🏪 順路去便利店買甜品同水', prompt: '前往便利店購物結帳' },
-        { label: '🏨 返酒店休息啦', prompt: '前往酒店前台辦理入住' }
+        { label: '🏨 返酒店大堂前台休息啦', prompt: '前往酒店前台辦理入住' }
       ]
     }
   },
@@ -1547,7 +1524,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '學識呢句，去到關西（ICOCA）定東京（Suica）都通用，唔怕講錯卡名！',
       choices: [
         { label: '🍱 請店員幫個便當叮熱', prompt: '便利店購物' },
-        { label: '🏨 買完宵夜返酒店休息啦', prompt: '前往酒店前台辦理入住' }
+        { label: '🏨 買完宵夜返酒店大堂前台休息啦', prompt: '前往酒店前台辦理入住' }
       ]
     }
   },
@@ -1556,7 +1533,7 @@ window.MISAKI_EPISODES = [
     scene: 3,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '我哋嚟到成田機場入境與交通櫃台喇！剛落機要買車票去市區，或者問職員巴士同 JR 櫃台喺邊，可以禮貌咁講：',
+      cantonese_chat: '我哋嚟到機場交通櫃台喇！剛落機要買車票去市區，或者問職員巴士同 JR 櫃台喺邊，可以禮貌咁講：',
       japanese_demo: '空港リムジンバスの乗り場はどこですか？',
       romaji: 'Kūkō rimujin basu no noriba wa doko desu ka?',
       kana_units: [
@@ -1569,15 +1546,16 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '你平時去東京落機之後，鍾意搭 Skyliner、N’EX 定係利木津巴士出市區？',
       choices: [
         { label: '🎫 問職員去東京站嘅車票喺邊買', prompt: '機場買車票' },
-        { label: '🏨 到達市區，去酒店前台辦理入住', prompt: '前往酒店前台辦理入住' }
+        { label: '🏨 到達市區，去酒店大堂前台辦理入住', prompt: '前往酒店前台辦理入住' }
       ]
     }
   },
   {
     keys: ['機場買車票', '售票處', '車票'],
+    scene: 3,
     data: {
       emotion: 'happy',
-      cantonese_chat: '喺交通櫃台買車票去東京市區好簡單，只要指住路線圖同職員講呢句就得：',
+      cantonese_chat: '喺機場交通櫃台買車票去東京市區好簡單，只要指住路線圖同職員講呢句就得：',
       japanese_demo: '東京駅までの切符を二枚ください。',
       romaji: 'Tōkyō-eki made no kippu o nimai kudasai.',
       kana_units: [
@@ -1586,10 +1564,10 @@ window.MISAKI_EPISODES = [
         ['二枚', 'nimai'], ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
       ],
       cantonese_meaning: '「唔該畀兩張去東京站嘅車票我。」（切符＝車票；二枚＝兩張）',
-      cantonese_followup: '學識呢句，以後喺機場櫃台買飛就唔使怕雞同鴨講喇！',
+      cantonese_followup: '學識呢句，以後喺機場交通櫃台買飛就唔使怕雞同鴨講喇！',
       choices: [
-        { label: '🚌 再問下利木津巴士乘車處喺邊', prompt: '機場入境與交通櫃台' },
-        { label: '🏨 去酒店前台辦理入住', prompt: '前往酒店前台辦理入住' }
+        { label: '🚌 再問下利木津巴士乘車處喺邊', prompt: '機場交通櫃台' },
+        { label: '🏨 去酒店大堂前台辦理入住', prompt: '前往酒店前台辦理入住' }
       ]
     }
   },
@@ -1598,7 +1576,7 @@ window.MISAKI_EPISODES = [
     scene: 2,
     data: {
       emotion: 'happy',
-      cantonese_chat: '好開心呀！我哋入到嚟中目黑呢間木系咖啡店喇，今日就喺咖啡店悠閒咁休息下啦：',
+      cantonese_chat: '好開心呀！我哋入到嚟呢間木系咖啡店喇，今日就喺咖啡店悠閒咁休息下啦：',
       japanese_demo: '今日はカフェでのんびりしてるよ。',
       romaji: 'Kyō wa kafe de nonbiri shite ru yo.',
       kana_units: [
@@ -1609,13 +1587,14 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「今日喺咖啡店悠閒咁休息緊呀。」（のんびりする＝悠閒放鬆）',
       cantonese_followup: '你平時放假鍾意留喺屋企抖下，定係鍾意周圍搵咖啡店坐？',
       choices: [
-        { label: '✨ 問佢便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-        { label: '🍡 下午去日式和菓子手作工坊體驗', prompt: '前往手作工坊體驗' }
+        { label: '🍰 傾下甜品同焙茶蛋糕', prompt: '今日傾新聞' },
+        { label: '🍡 下午去手作工坊體驗', prompt: '前往手作工坊體驗' }
       ]
     }
   },
   {
     keys: ['新聞', '今日傾新聞', '甜品', '蛋糕', '期待'],
+    scene: 2,
     data: {
       emotion: 'expectant',
       cantonese_chat: '講起呢個我就超期待喇！便利店新出咗限量焙茶蛋糕，我放工就想去買嚟試：',
@@ -1631,7 +1610,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '如果香港便利店出呢類限定甜品，你會唔會即刻落街買嚟試？',
       choices: [
         { label: '🏪 立即入便利店買宵夜同結帳', prompt: '前往便利店購物結帳' },
-        { label: '💊 去藥妝店掃貨同辦理免稅手續', prompt: '前往藥妝店購物退稅' }
+        { label: '💊 去藥妝店買嘢同辦理免稅退稅', prompt: '前往藥妝店購物退稅' }
       ]
     }
   },
@@ -1650,7 +1629,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「真是的，我真係嬲㗎喇！」（本当に＝真的；怒った＝生氣了）',
       cantonese_followup: '講笑啫～你平時同朋友開玩笑嘅時候會唔會咁樣激對方？',
       choices: [
-        { label: '🏰 帶佢去東京迪士尼樂園玩返轉賠罪', prompt: '前往主題樂園遊玩' },
+        { label: '🏰 帶佢去主題樂園（迪士尼）玩返轉賠罪', prompt: '前往主題樂園遊玩' },
         { label: '🏮 去居酒屋請佢食串燒賠罪', prompt: '前往居酒屋點菜' }
       ]
     }
@@ -1671,8 +1650,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「吓，真係㗎？嚇親我一跳呀！」（びっくりした＝嚇一跳／好驚訝）',
       cantonese_followup: '呢句「びっくりした」喺日本日常對話超級常用，你試下跟住讀一次？',
       choices: [
-        { label: '✨ 傾下便利店新出嘅焙茶蛋糕', prompt: '今日傾新聞' },
-        { label: '🏨 去酒店前台練習辦理入住', prompt: '前往酒店前台辦理入住' }
+        { label: '🍰 傾下甜品同焙茶蛋糕', prompt: '今日傾新聞' },
+        { label: '🏨 去酒店大堂前台練習辦理入住', prompt: '前往酒店前台辦理入住' }
       ]
     }
   },
@@ -1691,7 +1670,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「請問去車站要點樣行呀？」（駅＝車站；どうやって＝點樣）',
       cantonese_followup: '你之前去東京或者大阪自由行，有冇試過喺大站入面蕩失路？',
       choices: [
-        { label: '🧭 去池袋街頭練習問出口方向', prompt: '前往池袋街頭問路' },
+        { label: '🧭 去東京街頭（池袋）練習問出口方向', prompt: '前往池袋街頭問路' },
         { label: '🏪 順路去便利店買飲品休息', prompt: '前往便利店購物結帳' }
       ]
     }
@@ -1712,7 +1691,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '你平時去日本旅行，最鍾意食拉麵定係燒肉多啲呀？',
       choices: [
         { label: '🏮 去居酒屋問招牌推介串燒', prompt: '前往居酒屋點菜' },
-        { label: '🍡 下午去日式和菓子手作工坊體驗', prompt: '前往手作工坊體驗' }
+        { label: '🍡 下午去手作工坊體驗', prompt: '前往手作工坊體驗' }
       ]
     }
   },
@@ -1732,17 +1711,17 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '你去日本便利店夜晚宵夜最愛買邊款炸雞或者飯糰？',
       choices: [
         { label: '💳 講明唔使膠袋＋用 Suica 付款', prompt: '前往便利店購物結帳' },
-        { label: '💊 去藥妝店掃貨同辦理免稅手續', prompt: '前往藥妝店購物退稅' }
+        { label: '💊 去藥妝店買嘢同辦理免稅退稅', prompt: '前往藥妝店購物退稅' }
       ]
     }
   },
-  // 場景 11：突發狀況／求助與遺失物
+  // 場景 11：街頭警崗(交番)
   {
     keys: ['突發狀況', '求助', '遺失物', '交番', '警崗', '前往突發狀況求助'],
     scene: 11,
     data: {
       emotion: 'surprised',
-      cantonese_chat: '我哋嚟到街頭警崗（交番）前面喇！萬一喺電車或者商場漏低咗隨身物品，可以向警察或職員講：',
+      cantonese_chat: '我哋嚟到街頭警崗(交番)前面喇！萬一喺電車或者商場漏低咗隨身物品，可以向警察或職員講：',
       japanese_demo: 'すみません、電車の中に忘れ物をしました。',
       romaji: 'Sumimasen, densha no naka ni wasuremono o shimashita.',
       kana_units: [
@@ -1780,7 +1759,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '好彩好快就搵返！唔見嘢真係嚇一跳，好在學識點用日文溝通。',
       choices: [
         { label: '💊 順便學埋唔舒服點樣搵藥房買藥', prompt: '求助尋找藥房' },
-        { label: '🛫 平安無事，出發去機場準備離境', prompt: '前往機場離境與免稅店' }
+        { label: '🛫 平安無事，出發去機場離境大堂', prompt: '前往機場離境與免稅店' }
       ]
     }
   },
@@ -1803,7 +1782,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '去到藥房仲可以同藥劑師講「風邪薬をください（唔該畀盒感冒藥我）」！',
       choices: [
         { label: '📱 手機無電，問職員可唔可以借充電器', prompt: '求助手機充電' },
-        { label: '🛫 休息好喇，出發去成田機場離境', prompt: '前往機場離境與免稅店' }
+        { label: '🛫 休息好喇，出發去機場離境大堂', prompt: '前往機場離境與免稅店' }
       ]
     }
   },
@@ -1825,12 +1804,12 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '「唔好意思，請問有冇可以幫手機充電嘅地方呀？」（スマホ＝智能手機；充電できる＝可以充電）',
       cantonese_followup: '日本好多便利店同車站都有 ChargeSPOT 共享充電器租借機，問呢句即刻搵到！',
       choices: [
-        { label: '👛 練習唔見銀包去警崗報失講法', prompt: '求助遺失銀包' },
-        { label: '🛫 準備出發去成田機場離境與道別', prompt: '前往機場離境與免稅店' }
+        { label: '👛 練習唔見銀包去街頭警崗(交番)報失講法', prompt: '求助遺失銀包' },
+        { label: '🛫 準備出發去機場離境大堂', prompt: '前往機場離境與免稅店' }
       ]
     }
   },
-  // 場景 12：機場離境與免稅店
+  // 場景 12：機場離境大堂
   {
     keys: ['離境', '免稅店', '手信', '搭乗口', '登機閘口', '前往機場離境與免稅店'],
     scene: 12,
@@ -1845,10 +1824,10 @@ window.MISAKI_EPISODES = [
         ['何番', 'nanban'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '「唔好意思，請問登機閘口係幾號呀？」（搭乗口＝登機閘口；何番＝幾號）',
-      cantonese_followup: '喺機場離境同免稅店呢度，你想練寄艙貼易碎標籤，定係去免稅店問手信可唔可以手提上機？',
+      cantonese_followup: '喺機場離境大堂呢度，你想練辦理登機手續與寄艙，定係再練一次查詢登機閘口？',
       choices: [
-        { label: '🧳 辦理寄艙行李並請職員貼易碎標籤', prompt: '機場離境寄艙' },
-        { label: '🎁 入免稅店買手信禮盒同問可唔可以手提', prompt: '機場免稅店手信' }
+        { label: '🧳 辦理登機手續與寄艙行李', prompt: '機場離境寄艙' },
+        { label: '🚪 再練一次問登機閘口係幾號', prompt: '前往機場離境與免稅店' }
       ]
     }
   },
@@ -1868,32 +1847,10 @@ window.MISAKI_EPISODES = [
         ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
       ],
       cantonese_meaning: '「因為入面裝住易碎物品，唔該幫我貼張貼紙。」（割れ物＝易碎品；貼ってください＝請貼上）',
-      cantonese_followup: '練熟呢句寄艙講法，之後再去免稅店練問手信可唔可以手提上機！',
+      cantonese_followup: '練熟呢句寄艙講法，之後再去練一次查詢登機閘口！',
       choices: [
-        { label: '🎁 去免稅店買手信禮盒同問可唔可以手提', prompt: '機場免稅店手信' },
-        { label: '🚪 再練一次問登機閘口係幾號', prompt: '前往機場離境與免稅店' }
-      ]
-    }
-  },
-  {
-    keys: ['機場免稅店手信', '免稅店手信', '買手信', '禮盒'],
-    scene: 12,
-    data: {
-      emotion: 'happy',
-      cantonese_chat: '喺機場免稅店揀好手信禮盒之後，想問店員可唔可以手提帶上機，可以咁問：',
-      japanese_demo: 'このお土産は機内に持ち込めますか？',
-      romaji: 'Kono omiyage wa kinai ni mochikomemasu ka?',
-      kana_units: [
-        ['こ', 'ko'], ['の', 'no'],
-        ['お土産', 'omiyage'], ['は', 'wa'],
-        ['機内', 'kinai'], ['に', 'ni'],
-        ['持', 'mo'], ['ち', 'chi'], ['込', 'ko'], ['め', 'me'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
-      ],
-      cantonese_meaning: '「請問呢份手信可唔可以手提帶入機艙呀？」（お土産＝手信；機内に持ち込む＝帶入機艙）',
-      cantonese_followup: '喺免稅店買嘅手信通常會用專用密封袋裝好，可以直接手提登機！',
-      choices: [
-        { label: '🧳 練埋寄艙行李貼易碎標籤', prompt: '機場離境寄艙' },
-        { label: '🚪 再練一次問登機閘口係幾號', prompt: '前往機場離境與免稅店' }
+        { label: '🚪 再練一次問登機閘口係幾號', prompt: '前往機場離境與免稅店' },
+        { label: '🌸 返去東京街頭（目黑川）行下', prompt: '前往東京中目黑街角' }
       ]
     }
   }
@@ -1924,6 +1881,6 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['で', 'de'], ['い', 'i'], ['い', 'i'], ['よ', 'yo'], ['。', '']
     ],
     cantonese_meaning: '「唔好勉強自己，慢慢嚟就得㗎喇。」（無理しないで＝唔好勉強；ゆっくり＝慢慢）',
-    cantonese_followup: '想唔想試下轉去藥妝店、東京迪士尼世界市集或者和菓子手作工坊練對話？'
+    cantonese_followup: '想唔想試下轉去藥妝店、主題樂園（迪士尼）或者手作工坊練對話？'
   }
 ];

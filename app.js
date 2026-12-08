@@ -402,7 +402,7 @@
     const targetBg = bgDataMap[activeBgIndex] || defaultBgCache[activeBgIndex];
     crossfadeBackground(targetBg);
 
-    sceneTag.textContent = (loc && loc.tagText) || '📍 東京中目黑街角';
+    sceneTag.textContent = (loc && loc.tagText) || '📍 東京街頭（目黑川）';
     charImg.src = getBaseSprite();
 
     LOCATIONS.forEach(item => {
