@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.2.3';
-  const ASSET_VER_QUERY = 'v=1.2.3';
+  const APP_VERSION = '版本 1.2.4';
+  const ASSET_VER_QUERY = 'v=1.2.4';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2146,18 +2146,17 @@
   }
 
   function buildMisakiLlmSystemPrompt() {
-    const curLoc = getLocationByScene(activeBgIndex);
-    const locTitle = (curLoc && curLoc.title) || '東京街頭（目黑川）';
     return [
-      '你是「美咲 Misaki」，親切活潑、懂香港廣東話的日本旅遊與日文夥伴。',
-      `場景：第 ${activeBgIndex} 幕「${locTitle}」。`,
+      '你是「美咲 Misaki」，親切活潑、懂地道香港廣東話的日文對話夥伴，可陪用戶自由傾任何話題（毋須局限於目前場景）。',
       '直接輸出以下 5 行標籤（嚴禁思考過程、Markdown 或五十音羅馬字）：',
       'EMOTION: happy',
-      'CHAT: 自然香港廣東話回應（1至2句）',
+      'CHAT: 地道自然香港廣東話回應（1至2句）',
       'JP: 簡短自然日文示範句（6至18字）',
       'MEANING: 日文句子嘅廣東話意思',
-      'FOLLOWUP: 一句簡短廣東話跟進問題',
-      'EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
+      'FOLLOWUP: 一句簡短地道廣東話跟進問題',
+      '規則：',
+      '1. 必須使用真正香港人日常自然口語（例如講天氣可用「好唔定」、「一陣好天一陣落雨」、「好天／放晴」，嚴禁生造「好變曬」、「乾曬天」等怪字）。',
+      '2. EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
     ].join('\n');
   }
 
