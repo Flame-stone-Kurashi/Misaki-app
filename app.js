@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.3.3';
-  const ASSET_VER_QUERY = 'v=1.3.3';
+  const APP_VERSION = '版本 1.3.4';
+  const ASSET_VER_QUERY = 'v=1.3.4';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1982,6 +1982,7 @@
   const cfAccountIdInput = document.getElementById('cfAccountIdInput');
   const cfApiTokenInput = document.getElementById('cfApiTokenInput');
   const cfModelInput = document.getElementById('cfModelInput');
+  const cfProxyUrlInput = document.getElementById('cfProxyUrlInput');
   const geminiApiKeyInput = document.getElementById('geminiApiKeyInput');
   const geminiModelInput = document.getElementById('geminiModelInput');
   const testLlmConnBtn = document.getElementById('testLlmConnBtn');
@@ -1999,6 +2000,7 @@
   let cfAccountId = '';
   let cfApiToken = '';
   let cfModel = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+  let cfProxyUrl = '';
   let geminiApiKey = '';
   let geminiModel = 'gemini-4-neon';
   const llmChatHistory = [];
@@ -2018,6 +2020,7 @@
     cfAccountId = localStorage.getItem('misaki_cf_account_id') || '';
     cfApiToken = localStorage.getItem('misaki_cf_api_token') || '';
     cfModel = localStorage.getItem('misaki_cf_model') || '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+    cfProxyUrl = localStorage.getItem('misaki_cf_proxy_url') || nvidiaProxyUrl || '';
     geminiApiKey = localStorage.getItem('misaki_gemini_api_key') || '';
     geminiModel = localStorage.getItem('misaki_gemini_model') || 'gemini-4-neon';
   } catch (e) {}
@@ -2033,6 +2036,7 @@
   if (cfAccountIdInput) cfAccountIdInput.value = cfAccountId;
   if (cfApiTokenInput) cfApiTokenInput.value = cfApiToken;
   if (cfModelInput) cfModelInput.value = cfModel;
+  if (cfProxyUrlInput) cfProxyUrlInput.value = cfProxyUrl;
   if (geminiApiKeyInput) geminiApiKeyInput.value = geminiApiKey;
   if (geminiModelInput) geminiModelInput.value = geminiModel;
 
@@ -2073,6 +2077,7 @@
     cfAccountId = (cfAccountIdInput && cfAccountIdInput.value.trim()) || '';
     cfApiToken = (cfApiTokenInput && cfApiTokenInput.value.trim()) || '';
     cfModel = (cfModelInput && cfModelInput.value.trim()) || '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+    cfProxyUrl = (cfProxyUrlInput && cfProxyUrlInput.value.trim()) || '';
     geminiApiKey = (geminiApiKeyInput && geminiApiKeyInput.value.trim()) || '';
     geminiModel = (geminiModelInput && geminiModelInput.value.trim()) || 'gemini-4-neon';
   }
@@ -2091,6 +2096,7 @@
       localStorage.setItem('misaki_cf_account_id', cfAccountId);
       localStorage.setItem('misaki_cf_api_token', cfApiToken);
       localStorage.setItem('misaki_cf_model', cfModel);
+      localStorage.setItem('misaki_cf_proxy_url', cfProxyUrl);
       localStorage.setItem('misaki_gemini_api_key', geminiApiKey);
       localStorage.setItem('misaki_gemini_model', geminiModel);
     } catch (e) {}
@@ -2618,6 +2624,12 @@
     cancelActiveLlmRequest();
     const controller = new AbortController();
     activeLlmAbortCtrl = controller;
+    let autoTimeoutId = null;
+    if (!isDryTest) {
+      autoTimeoutId = setTimeout(() => {
+        try { controller.abort(new Error('LLM_TIMEOUT')); } catch (e) {}
+      }, 8500);
+    }
     const pLabel = getLlmProviderLabel(llmProvider);
     startLlmWaitTracker(waitLabel || `${pLabel} 思考中`, isDryTest);
     const systemPrompt = buildMisakiLlmSystemPrompt();
@@ -2711,7 +2723,11 @@
         const nvidiaTargetUrl = cleanProxy
           ? (cleanProxy.endsWith('/chat/completions') ? cleanProxy : `${cleanProxy}/v1/chat/completions`)
           : 'https://integrate.api.nvidia.com/v1/chat/completions';
-        const cfTargetUrl = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(cfAccountId.trim())}/ai/v1/chat/completions`;
+        const cleanCfProxy = (cfProxyUrl || '').trim().replace(/\/+$/, '');
+        const cfDirectPath = `/client/v4/accounts/${encodeURIComponent(cfAccountId.trim())}/ai/v1/chat/completions`;
+        const cfTargetUrl = cleanCfProxy
+          ? (cleanCfProxy.endsWith('/chat/completions') ? cleanCfProxy : `${cleanCfProxy}${cfDirectPath}`)
+          : `https://api.cloudflare.com${cfDirectPath}`;
         const endpoint = isNvidia
           ? nvidiaTargetUrl
           : isCfWorkersAi
@@ -2829,7 +2845,11 @@
         const nvidiaTargetUrl = cleanProxy
           ? (cleanProxy.endsWith('/chat/completions') ? cleanProxy : `${cleanProxy}/v1/chat/completions`)
           : 'https://integrate.api.nvidia.com/v1/chat/completions';
-        const cfTargetUrl = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(cfAccountId.trim())}/ai/v1/chat/completions`;
+        const cleanCfProxy = (cfProxyUrl || '').trim().replace(/\/+$/, '');
+        const cfDirectPath = `/client/v4/accounts/${encodeURIComponent(cfAccountId.trim())}/ai/v1/chat/completions`;
+        const cfTargetUrl = cleanCfProxy
+          ? (cleanCfProxy.endsWith('/chat/completions') ? cleanCfProxy : `${cleanCfProxy}${cfDirectPath}`)
+          : `https://api.cloudflare.com${cfDirectPath}`;
         const retryEndpoint = isNvidia
           ? nvidiaTargetUrl
           : isCfWorkersAi
@@ -2905,6 +2925,9 @@
       }
       return normalized;
     } finally {
+      if (autoTimeoutId) {
+        clearTimeout(autoTimeoutId);
+      }
       if (activeLlmAbortCtrl === controller) {
         activeLlmAbortCtrl = null;
       }
@@ -2926,10 +2949,14 @@
         }
       } catch (err) {
         setSpeakingUI('idle', '待機中');
-        if (err && err.name === 'AbortError') {
+        // 若係用戶手動按「停止」，直接中止並還原目前對白
+        if (err && err.name === 'AbortError' && (!err.message || err.message !== 'LLM_TIMEOUT')) {
+          if (currentTurnData) {
+            presentVnTurn(currentTurnData, false);
+          }
           return;
         }
-        showToast(formatLlmErrorMessage(pLabel, err));
+        // API 失敗、回傳空白或逾時：靜默改用設計對白，唔彈出紅色錯誤干擾體驗
       }
     }
     if (fallbackTurn) {
