@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.3.10';
-  const ASSET_VER_QUERY = 'v=1.3.10';
+  const APP_VERSION = '版本 1.3.12';
+  const ASSET_VER_QUERY = 'v=1.3.12';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1901,8 +1901,7 @@
       'MEANING: 標明「【同行口語】」或「【對外丁寧語】」＋日文句子嘅簡明廣東話意思（限28字內）',
       'FOLLOWUP: 一句具體簡短廣東話反問或二選一引導（限26字內）',
       '規則：5 行標籤必須全部輸出；EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
-    ].join('
-');
+    ].join('\n');
   }
 
   function normalizeLlmTurn(rawObj) {
@@ -2009,7 +2008,7 @@
 
     let parsed = null;
     const getTagVal = (tag) => {
-      const re = new RegExp('(?:^|\n)\s*' + tag + '\s*[:：]\s*(.+)', 'i');
+      const re = new RegExp('(?:^|\\n)\\s*' + tag + '\\s*[:：]\\s*(.+)', 'i');
       const m = cleaned.match(re);
       return m ? m[1].trim() : '';
     };
