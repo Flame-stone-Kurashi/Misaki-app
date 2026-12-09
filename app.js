@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.2.9';
-  const ASSET_VER_QUERY = 'v=1.2.9';
+  const APP_VERSION = '版本 1.3.0';
+  const ASSET_VER_QUERY = 'v=1.3.0';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -740,6 +740,17 @@
     sayBtn.addEventListener('click', () => openDialoguePickerDanmaku());
     choicesContainer.appendChild(sayBtn);
 
+    if (isTrendingTopicsScene(activeBgIndex)) {
+      const hotBtn = document.createElement('button');
+      hotBtn.type = 'button';
+      hotBtn.className = 'choice-item';
+      hotBtn.style.borderColor = 'rgba(251, 146, 60, 0.55)';
+      hotBtn.style.background = 'rgba(124, 45, 18, 0.36)';
+      hotBtn.innerHTML = `<span>▶ 🔥 熱門話題</span><span class="choice-arrow">時事彈幕</span>`;
+      hotBtn.addEventListener('click', () => openTrendingTopicsDanmaku());
+      choicesContainer.appendChild(hotBtn);
+    }
+
     clearInterval(typingTimer);
     isTyping = true;
     chatLineText.textContent = '';
@@ -796,6 +807,66 @@
       dialoguePickerBackdrop.classList.remove('open');
     }
   });
+
+  const TRENDING_TOPICS_BY_SCENE = {
+    6: [
+      { label: '🍶 日銀利率動向與日圓走勢，去日本食飯買嘢點算？', prompt: '我想同你傾下近期熱門話題：日本央行加息預期同日圓走勢，去居酒屋食飯同旅遊消費有咩影響？' },
+      { label: '⛽ 能源與油價波動下，日本交通與物價調整話題', prompt: '我想同你傾下近期熱門話題：能源與油價補助調整對日本交通同生活物價嘅影響。' },
+      { label: '🏆 日本年度流行語與熱搜話題（AI、運動熱話）', prompt: '我想同你傾下近期熱門話題：日本年度流行語同熱搜話題，居酒屋同朋友傾計通常會點講？' },
+      { label: '📰 貼一段最新新聞／時事畀美咲點評（直接輸入貼上即可）', prompt: '我想同你傾時事新聞，我陣間直接貼段新聞或者標題入嚟，你用廣東話幫我拆解同教句日文！' }
+    ],
+    2: [
+      { label: '🤖 AI 發展與日常工作生活轉變，大家點睇？', prompt: '坐喺咖啡店慢慢傾下近期熱門話題：AI 技術發展對日常工作同學習方式嘅影響。' },
+      { label: '✈️ 航空與旅遊市場新動向，冬天去日本有咩留意？', prompt: '坐喺咖啡店傾下近期熱門話題：近期航空訂單同旅遊市場動向，去日本旅行有咩新話題？' },
+      { label: '🌤️ 12 月天氣反常與季節轉換，香港同日本點著衫？', prompt: '坐喺咖啡店傾下近期熱門話題：12 月天氣冷暖反常，香港同日本冬天出門點配搭？' },
+      { label: '📰 貼一段最新新聞／時事畀美咲點評（直接輸入貼上即可）', prompt: '我想喺咖啡店同你傾時事新聞，我陣間直接貼段新聞或者標題入嚟，你用廣東話幫我傾下！' }
+    ]
+  };
+
+  function isTrendingTopicsScene(sceneNum) {
+    const loc = getLocationByScene(sceneNum);
+    const locId = loc && loc.id;
+    return Number(sceneNum) === 6 || Number(sceneNum) === 2 || locId === 'izakaya_ordering' || locId === 'cafe_indoor';
+  }
+
+  const trendingTopicsBackdrop = document.getElementById('trendingTopicsBackdrop');
+  const trendingTopicsList = document.getElementById('trendingTopicsList');
+
+  function openTrendingTopicsDanmaku() {
+    if (!trendingTopicsBackdrop || !trendingTopicsList) return;
+    const topics = TRENDING_TOPICS_BY_SCENE[activeBgIndex] || TRENDING_TOPICS_BY_SCENE[6] || [];
+    trendingTopicsList.innerHTML = '';
+    topics.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'scene-option-btn';
+      btn.style.borderColor = 'rgba(251, 146, 60, 0.5)';
+      btn.innerHTML = `
+        <div style="padding-right:8px;">${item.label}</div>
+        <span class="scene-option-badge" style="background:rgba(251,146,60,0.22);color:#fed7aa;">傾呢單 ▶</span>
+      `;
+      btn.addEventListener('click', () => {
+        trendingTopicsBackdrop.classList.remove('open');
+        handlePlayerAction(item.prompt);
+      });
+      trendingTopicsList.appendChild(btn);
+    });
+    trendingTopicsBackdrop.classList.add('open');
+  }
+
+  const closeTrendingBtn = document.getElementById('closeTrendingTopicsBtn');
+  if (closeTrendingBtn) {
+    closeTrendingBtn.addEventListener('click', () => {
+      trendingTopicsBackdrop.classList.remove('open');
+    });
+  }
+  if (trendingTopicsBackdrop) {
+    trendingTopicsBackdrop.addEventListener('click', (e) => {
+      if (e.target === trendingTopicsBackdrop) {
+        trendingTopicsBackdrop.classList.remove('open');
+      }
+    });
+  }
 
   const scenePickerBackdrop = document.getElementById('scenePickerBackdrop');
   const scenePickerList = document.getElementById('scenePickerList');
@@ -1750,6 +1821,7 @@
   const nvidiaLlmFields = document.getElementById('nvidiaLlmFields');
   const openrouterLlmFields = document.getElementById('openrouterLlmFields');
   const deepseekLlmFields = document.getElementById('deepseekLlmFields');
+  const cfWorkersAiLlmFields = document.getElementById('cfWorkersAiLlmFields');
   const geminiLlmFields = document.getElementById('geminiLlmFields');
 
   const nvidiaApiKeyInput = document.getElementById('nvidiaApiKeyInput');
@@ -1759,6 +1831,9 @@
   const openrouterModelInput = document.getElementById('openrouterModelInput');
   const deepseekApiKeyInput = document.getElementById('deepseekApiKeyInput');
   const deepseekModelInput = document.getElementById('deepseekModelInput');
+  const cfAccountIdInput = document.getElementById('cfAccountIdInput');
+  const cfApiTokenInput = document.getElementById('cfApiTokenInput');
+  const cfModelInput = document.getElementById('cfModelInput');
   const geminiApiKeyInput = document.getElementById('geminiApiKeyInput');
   const geminiModelInput = document.getElementById('geminiModelInput');
   const testLlmConnBtn = document.getElementById('testLlmConnBtn');
@@ -1773,6 +1848,9 @@
   let openrouterModel = 'google/gemma-4-26b-a4b-it:free';
   let deepseekApiKey = '';
   let deepseekModel = 'deepseek-flash';
+  let cfAccountId = '';
+  let cfApiToken = '';
+  let cfModel = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
   let geminiApiKey = '';
   let geminiModel = 'gemini-4-neon';
   const llmChatHistory = [];
@@ -1780,7 +1858,7 @@
   try {
     useLlmChat = localStorage.getItem('misaki_use_llm_chat') === 'true';
     const savedLlmProv = localStorage.getItem('misaki_llm_provider') || 'nvidia';
-    llmProvider = ['nvidia', 'openrouter', 'deepseek', 'gemini'].includes(savedLlmProv) ? savedLlmProv : 'nvidia';
+    llmProvider = ['nvidia', 'openrouter', 'cf_workers_ai', 'deepseek', 'gemini'].includes(savedLlmProv) ? savedLlmProv : 'nvidia';
 
     nvidiaApiKey = localStorage.getItem('misaki_nvidia_api_key') || '';
     nvidiaModel = localStorage.getItem('misaki_nvidia_model') || 'z-ai/glm-5.3-flash';
@@ -1789,6 +1867,9 @@
     openrouterModel = localStorage.getItem('misaki_openrouter_model') || 'google/gemma-4-26b-a4b-it:free';
     deepseekApiKey = localStorage.getItem('misaki_deepseek_api_key') || localStorage.getItem('misaki_groq_api_key') || '';
     deepseekModel = localStorage.getItem('misaki_deepseek_model') || 'deepseek-flash';
+    cfAccountId = localStorage.getItem('misaki_cf_account_id') || '';
+    cfApiToken = localStorage.getItem('misaki_cf_api_token') || '';
+    cfModel = localStorage.getItem('misaki_cf_model') || '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
     geminiApiKey = localStorage.getItem('misaki_gemini_api_key') || '';
     geminiModel = localStorage.getItem('misaki_gemini_model') || 'gemini-4-neon';
   } catch (e) {}
@@ -1801,11 +1882,15 @@
   if (openrouterModelInput) openrouterModelInput.value = openrouterModel;
   if (deepseekApiKeyInput) deepseekApiKeyInput.value = deepseekApiKey;
   if (deepseekModelInput) deepseekModelInput.value = deepseekModel;
+  if (cfAccountIdInput) cfAccountIdInput.value = cfAccountId;
+  if (cfApiTokenInput) cfApiTokenInput.value = cfApiToken;
+  if (cfModelInput) cfModelInput.value = cfModel;
   if (geminiApiKeyInput) geminiApiKeyInput.value = geminiApiKey;
   if (geminiModelInput) geminiModelInput.value = geminiModel;
 
   function getLlmProviderLabel(prov = llmProvider) {
     if (prov === 'nvidia') return 'NVIDIA NIM';
+    if (prov === 'cf_workers_ai') return 'Cloudflare Workers AI';
     if (prov === 'deepseek') return 'DeepSeek';
     if (prov === 'gemini') return 'Gemini';
     return 'OpenRouter';
@@ -1814,6 +1899,7 @@
   function hasValidLlmCredentials(prov = llmProvider) {
     if (prov === 'nvidia') return Boolean(nvidiaApiKey.trim());
     if (prov === 'openrouter') return Boolean(openrouterApiKey.trim());
+    if (prov === 'cf_workers_ai') return Boolean(cfAccountId.trim() && cfApiToken.trim());
     if (prov === 'deepseek') return Boolean(deepseekApiKey.trim());
     if (prov === 'gemini') return Boolean(geminiApiKey.trim());
     return false;
@@ -1822,6 +1908,7 @@
   function renderLlmProviderFields(prov = (llmProviderSelect ? llmProviderSelect.value : llmProvider)) {
     if (nvidiaLlmFields) nvidiaLlmFields.style.display = prov === 'nvidia' ? 'flex' : 'none';
     if (openrouterLlmFields) openrouterLlmFields.style.display = prov === 'openrouter' ? 'flex' : 'none';
+    if (cfWorkersAiLlmFields) cfWorkersAiLlmFields.style.display = prov === 'cf_workers_ai' ? 'flex' : 'none';
     if (deepseekLlmFields) deepseekLlmFields.style.display = prov === 'deepseek' ? 'flex' : 'none';
     if (geminiLlmFields) geminiLlmFields.style.display = prov === 'gemini' ? 'flex' : 'none';
   }
@@ -1835,6 +1922,9 @@
     openrouterModel = (openrouterModelInput && openrouterModelInput.value.trim()) || 'google/gemma-4-26b-a4b-it:free';
     deepseekApiKey = (deepseekApiKeyInput && deepseekApiKeyInput.value.trim()) || '';
     deepseekModel = (deepseekModelInput && deepseekModelInput.value.trim()) || 'deepseek-flash';
+    cfAccountId = (cfAccountIdInput && cfAccountIdInput.value.trim()) || '';
+    cfApiToken = (cfApiTokenInput && cfApiTokenInput.value.trim()) || '';
+    cfModel = (cfModelInput && cfModelInput.value.trim()) || '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
     geminiApiKey = (geminiApiKeyInput && geminiApiKeyInput.value.trim()) || '';
     geminiModel = (geminiModelInput && geminiModelInput.value.trim()) || 'gemini-4-neon';
   }
@@ -1850,6 +1940,9 @@
       localStorage.setItem('misaki_openrouter_model', openrouterModel);
       localStorage.setItem('misaki_deepseek_api_key', deepseekApiKey);
       localStorage.setItem('misaki_deepseek_model', deepseekModel);
+      localStorage.setItem('misaki_cf_account_id', cfAccountId);
+      localStorage.setItem('misaki_cf_api_token', cfApiToken);
+      localStorage.setItem('misaki_cf_model', cfModel);
       localStorage.setItem('misaki_gemini_api_key', geminiApiKey);
       localStorage.setItem('misaki_gemini_model', geminiModel);
     } catch (e) {}
@@ -2176,6 +2269,7 @@
   function buildMisakiLlmSystemPrompt() {
     return [
       '你是「美咲 Misaki」，親切活潑、懂地道香港廣東話的日文對話夥伴，可陪用戶自由傾任何話題（毋須局限於目前場景）。',
+      '若用戶貼入新聞標題、報道段落或時事話題，請先用輕鬆地道香港廣東話講出重點與美咲嘅睇法，再附上一句貼題日文評論或關鍵詞示範。',
       '直接輸出以下 5 行標籤（嚴禁思考過程、Markdown 或五十音羅馬字）：',
       'EMOTION: happy',
       'CHAT: 地道自然香港廣東話回應（1至2句）',
@@ -2457,31 +2551,39 @@
       } else {
         const isNvidia = llmProvider === 'nvidia';
         const isDeepSeek = llmProvider === 'deepseek';
+        const isCfWorkersAi = llmProvider === 'cf_workers_ai';
         const cleanProxy = (nvidiaProxyUrl || '').trim().replace(/\/+$/, '');
         const nvidiaTargetUrl = cleanProxy
           ? (cleanProxy.endsWith('/chat/completions') ? cleanProxy : `${cleanProxy}/v1/chat/completions`)
           : 'https://integrate.api.nvidia.com/v1/chat/completions';
+        const cfTargetUrl = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(cfAccountId.trim())}/ai/v1/chat/completions`;
         const endpoint = isNvidia
           ? nvidiaTargetUrl
-          : isDeepSeek
-            ? 'https://api.deepseek.com/chat/completions'
-            : 'https://openrouter.ai/api/v1/chat/completions';
+          : isCfWorkersAi
+            ? cfTargetUrl
+            : isDeepSeek
+              ? 'https://api.deepseek.com/chat/completions'
+              : 'https://openrouter.ai/api/v1/chat/completions';
         const key = isNvidia
           ? nvidiaApiKey.trim()
-          : isDeepSeek
-            ? deepseekApiKey.trim()
-            : openrouterApiKey.trim();
+          : isCfWorkersAi
+            ? cfApiToken.trim()
+            : isDeepSeek
+              ? deepseekApiKey.trim()
+              : openrouterApiKey.trim();
         const model = isNvidia
           ? (nvidiaModel || 'z-ai/glm-5.3-flash').trim()
-          : isDeepSeek
-            ? (deepseekModel || 'deepseek-flash').trim()
-            : (openrouterModel || 'google/gemma-4-26b-a4b-it:free').trim();
+          : isCfWorkersAi
+            ? (cfModel || '@cf/meta/llama-3.3-70b-instruct-fp8-fast').trim()
+            : isDeepSeek
+              ? (deepseekModel || 'deepseek-flash').trim()
+              : (openrouterModel || 'google/gemma-4-26b-a4b-it:free').trim();
 
         const headers = {
           'Authorization': `Bearer ${key}`,
           'Content-Type': 'application/json'
         };
-        if (!isNvidia && !isDeepSeek) {
+        if (!isNvidia && !isDeepSeek && !isCfWorkersAi) {
           headers['HTTP-Referer'] = window.location.origin || 'https://flame-stone-kurashi.github.io';
           headers['X-Title'] = 'Misaki Japanese App';
         }
