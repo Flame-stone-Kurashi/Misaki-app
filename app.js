@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.3.1';
-  const ASSET_VER_QUERY = 'v=1.3.1';
+  const APP_VERSION = '版本 1.3.2';
+  const ASSET_VER_QUERY = 'v=1.3.2';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2596,18 +2596,18 @@
       }
     }
 
-    if (chatText) {
-      vnDialogueEl.textContent = chatText + (jpText ? ' ▾' : ' ▍');
+    if (chatText && chatLineText) {
+      chatLineText.textContent = chatText + (jpText ? ' ▾' : ' ▍');
     }
-    if (jpText) {
+    if (jpText && jpAlignedContainer) {
       const localPreview = buildLocalKanaUnits(jpText);
-      renderKanaUnits(localPreview.units, jpText);
+      appendAlignedUnits(jpAlignedContainer, localPreview.units, jpText, localPreview.romaji);
     }
-    if (meaningText) {
-      vnMeaningEl.textContent = meaningText;
+    if (meaningText && jpMeaning) {
+      jpMeaning.textContent = meaningText;
     }
-    if (followupText) {
-      vnPromptEl.innerHTML = linkifyVocab(followupText);
+    if (followupText && followupLineText) {
+      followupLineText.innerHTML = formatInteractiveText(followupText);
     }
   }
 
@@ -2628,10 +2628,10 @@
     const prepareStreamCanvas = () => {
       if (isDryTest || streamVisualStarted) return;
       streamVisualStarted = true;
-      vnDialogueEl.textContent = '… ▍';
-      kanaRowEl.innerHTML = '';
-      vnMeaningEl.textContent = '';
-      vnPromptEl.textContent = '';
+      if (chatLineText) chatLineText.textContent = '… ▍';
+      if (jpAlignedContainer) jpAlignedContainer.innerHTML = '';
+      if (jpMeaning) jpMeaning.textContent = '';
+      if (followupLineText) followupLineText.textContent = '';
     };
 
     try {
