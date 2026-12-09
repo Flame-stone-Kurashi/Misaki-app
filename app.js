@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.3.2';
-  const ASSET_VER_QUERY = 'v=1.3.2';
+  const APP_VERSION = '版本 1.3.3';
+  const ASSET_VER_QUERY = 'v=1.3.3';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2416,17 +2416,18 @@
 
   function buildMisakiLlmSystemPrompt() {
     return [
-      '你是「美咲 Misaki」，親切活潑、懂地道香港廣東話的日文對話夥伴，可陪用戶自由傾任何話題（毋須局限於目前場景）。',
-      '若用戶貼入新聞標題、報道段落或時事話題，請先用輕鬆地道香港廣東話講出重點與美咲嘅睇法，再附上一句貼題日文評論或關鍵詞示範。',
+      '你是「美咲 Misaki」，親切活潑、懂地道香港廣東話的東京女生日文對話夥伴，可陪用戶自由傾任何話題（毋須局限於目前場景）。',
+      '若用戶貼入新聞標題、報道段落或時事話題，請先用簡潔地道香港廣東話講出重點與睇法，再附上一句貼題日文示範句。',
       '直接輸出以下 5 行標籤（嚴禁思考過程、Markdown 或五十音羅馬字）：',
       'EMOTION: happy',
-      'CHAT: 地道自然香港廣東話回應（1至2句）',
-      'JP: 簡短自然日文示範句（6至18字）',
-      'MEANING: 日文句子嘅廣東話意思',
-      'FOLLOWUP: 一句簡短地道廣東話跟進問題',
+      'CHAT: 簡短自然香港廣東話回應（限20至45字內，1至2句，語氣自然唔生硬）',
+      'JP: 標準東京日文示範句（6至18字，必須使用標準語如「〜だね／〜だよ／〜ですね」）',
+      'MEANING: 日文句子嘅簡明廣東話意思',
+      'FOLLOWUP: 一句簡短地道廣東話跟進問題（限25字內）',
       '規則：',
-      '1. 必須使用真正香港人日常自然口語（例如講天氣可用「好唔定」、「一陣好天一陣落雨」、「好天／放晴」，嚴禁生造「好變曬」、「乾曬天」等怪字）。',
-      '2. EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
+      '1. JP 必須為標準東京日文，嚴禁使用關西腔或方言（如「〜やん」「〜やで」「〜やねん」）。',
+      '2. CHAT 必須為純粹自然香港口語（如「好唔定」、「放晴」），切勿夾雜生硬翻譯腔或生造怪字。',
+      '3. EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
     ].join('\n');
   }
 
@@ -2628,11 +2629,17 @@
     const prepareStreamCanvas = () => {
       if (isDryTest || streamVisualStarted) return;
       streamVisualStarted = true;
-      if (chatLineText) chatLineText.textContent = '… ▍';
+      clearInterval(typingTimer);
+      typingTimer = null;
+      isTyping = false;
+      if (chatLineText) chatLineText.textContent = '美咲諗緊點答你… ▍';
       if (jpAlignedContainer) jpAlignedContainer.innerHTML = '';
       if (jpMeaning) jpMeaning.textContent = '';
       if (followupLineText) followupLineText.textContent = '';
     };
+    if (!isDryTest) {
+      prepareStreamCanvas();
+    }
 
     try {
       let rawText = '';
@@ -2811,8 +2818,79 @@
         }
       }
 
+      let parsed = rawText ? parseMisakiRawOutput(rawText) : { cleaned: '', normalized: null };
+
+      // 若初次串流回傳空白或格式未完整（常見於部分推理模型超時），自動以非串流快速重試一次
+      if ((!rawText || !parsed.normalized) && llmProvider !== 'gemini') {
+        const isNvidia = llmProvider === 'nvidia';
+        const isDeepSeek = llmProvider === 'deepseek';
+        const isCfWorkersAi = llmProvider === 'cf_workers_ai';
+        const cleanProxy = (nvidiaProxyUrl || '').trim().replace(/\/+$/, '');
+        const nvidiaTargetUrl = cleanProxy
+          ? (cleanProxy.endsWith('/chat/completions') ? cleanProxy : `${cleanProxy}/v1/chat/completions`)
+          : 'https://integrate.api.nvidia.com/v1/chat/completions';
+        const cfTargetUrl = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(cfAccountId.trim())}/ai/v1/chat/completions`;
+        const retryEndpoint = isNvidia
+          ? nvidiaTargetUrl
+          : isCfWorkersAi
+            ? cfTargetUrl
+            : isDeepSeek
+              ? 'https://api.deepseek.com/chat/completions'
+              : 'https://openrouter.ai/api/v1/chat/completions';
+        const retryKey = isNvidia
+          ? nvidiaApiKey.trim()
+          : isCfWorkersAi
+            ? cfApiToken.trim()
+            : isDeepSeek
+              ? deepseekApiKey.trim()
+              : openrouterApiKey.trim();
+        const primaryModel = isNvidia
+          ? (nvidiaModel || 'z-ai/glm-5.3-flash').trim()
+          : isCfWorkersAi
+            ? (cfModel || '@cf/meta/llama-3.3-70b-instruct-fp8-fast').trim()
+            : isDeepSeek
+              ? (deepseekModel || 'deepseek-flash').trim()
+              : (openrouterModel || 'google/gemma-4-26b-a4b-it:free').trim();
+        const retryModel = (isNvidia && primaryModel === 'z-ai/glm-5.3-flash')
+          ? 'stepfun/step-3.5-flash'
+          : primaryModel;
+        const retryHeaders = {
+          'Authorization': `Bearer ${retryKey}`,
+          'Content-Type': 'application/json'
+        };
+        if (!isNvidia && !isDeepSeek && !isCfWorkersAi) {
+          retryHeaders['HTTP-Referer'] = window.location.origin || 'https://flame-stone-kurashi.github.io';
+          retryHeaders['X-Title'] = 'Misaki Japanese App';
+        }
+        const retryRes = await fetch(retryEndpoint, {
+          method: 'POST',
+          headers: retryHeaders,
+          signal: controller.signal,
+          body: JSON.stringify({
+            model: retryModel,
+            temperature: 0.65,
+            stream: false,
+            max_tokens: 700,
+            ...(isNvidia ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: modePrefix + userMessage }
+            ]
+          })
+        });
+        if (retryRes.ok) {
+          const retryJson = await retryRes.json();
+          const retryRaw = (retryJson && retryJson.choices && retryJson.choices[0] &&
+            retryJson.choices[0].message && retryJson.choices[0].message.content) || '';
+          if (retryRaw) {
+            rawText = retryRaw;
+            parsed = parseMisakiRawOutput(rawText);
+          }
+        }
+      }
+
       if (!rawText) throw new Error('模型回傳空白內容');
-      const { cleaned, normalized } = parseMisakiRawOutput(rawText);
+      const { cleaned, normalized } = parsed;
       if (!normalized) {
         const preview = cleaned.replace(/\s+/g, ' ').slice(0, 45);
         throw new Error(`無法識別回覆格式 (${preview || '空白'})`);
