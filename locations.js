@@ -687,9 +687,63 @@ window.MISAKI_VOCAB_DICT = {
     ],
     desc: '航空公司托運／寄艙行李（預ける＝托付；荷物＝行李）。'
   }
+,
+  '塩': {
+    speakText: '塩',
+    units: [['塩', 'shio'], ['（', ''], ['し', 'shi'], ['お', 'o'], ['）', '']],
+    desc: '鹽燒調味（しお），烤雞串或海鮮常見口味之一，食到食材原味。'
+  },
+  'タレ': {
+    speakText: 'タレ',
+    units: [['タ', 'ta'], ['レ', 're']],
+    desc: '日式醬汁／醬燒口味（tare），以醬油、味醂等調製，香甜惹味。'
+  },
+  '枝豆': {
+    speakText: '枝豆',
+    units: [['枝豆', 'edamame'], ['（', ''], ['え', 'e'], ['だ', 'da'], ['ま', 'ma'], ['め', 'me'], ['）', '']],
+    desc: '日式鹽水煮毛豆（えだまめ），餐廳同居酒屋常見開胃小食。'
+  },
+  '抹茶': {
+    speakText: '抹茶',
+    units: [['抹茶', 'matcha'], ['（', ''], ['ま', 'ma'], ['っ', ''], ['ちゃ', 'cha'], ['）', '']],
+    desc: '日本抹茶（まっちゃ），甜品、蛋糕與茶飲中極常見嘅茶香風味。'
+  },
+  '富士山': {
+    speakText: '富士山',
+    units: [['富士山', 'Fujisan'], ['（', ''], ['ふ', 'fu'], ['じ', 'ji'], ['さ', 'sa'], ['ん', 'n'], ['）', '']],
+    desc: '日本最高峰富士山（ふじさん），天氣晴朗時從東京高樓或窗邊有機會遠眺。'
+  },
+  '巴士': {
+    speakText: 'バス',
+    units: [['バ', 'ba'], ['ス', 'su']],
+    desc: '巴士（Bus），機場接駁、市區觀光或短程移動常用交通工具。'
+  },
+  '新幹線': {
+    speakText: '新幹線',
+    units: [['新幹線', 'Shinkansen'], ['（', ''], ['しん', 'shin'], ['か', 'ka'], ['ん', 'n'], ['せ', 'se'], ['ん', 'n'], ['）', '']],
+    desc: '日本高速鐵路新幹線（しんかんせん），連接各大都市嘅長途列車。'
+  },
+  '收據': {
+    speakText: 'レシート',
+    units: [['レ', 're'], ['シー', 'shī'], ['ト', 'to']],
+    desc: '購物或用餐後嘅收據（レシート），方便核對金額或記錄開支。'
+  },
+  '護膚品': {
+    speakText: 'スキンケア',
+    units: [['ス', 'su'], ['キ', 'ki'], ['ン', 'n'], ['ケ', 'ke'], ['ア', 'a']],
+    desc: '護膚品／基礎保養品（スキンケア），包括化妝水、乳液同精華等。'
+  },
+  '電器鋪': {
+    speakText: '家電量販店',
+    units: [['家電量販店', 'kaden ryōhanten'], ['（', ''], ['か', 'ka'], ['で', 'de'], ['ん', 'n'], ['りょ', 'ryo'], ['う', 'u'], ['は', 'ha'], ['ん', 'n'], ['て', 'te'], ['ん', 'n'], ['）', '']],
+    desc: '大型電器連鎖店（かでんりょうはんてん），售賣小家電、美容儀器、數碼配件等。'
+  },
+  '蛋白質': {
+    speakText: 'タンパク質',
+    units: [['タ', 'ta'], ['ン', 'n'], ['パ', 'pa'], ['ク', 'ku'], ['質', 'shitsu'], ['（', ''], ['た', 'ta'], ['ん', 'n'], ['ぱ', 'pa'], ['く', 'ku'], ['し', 'shi'], ['つ', 'tsu'], ['）', '']],
+    desc: '【飲食營養詞彙】蛋白質（タンパク質），日常飲食與餐單營養標示常見字眼。'
+  }
 };
-
-// 全部 12 個場景設定（每個場景自帶 openingTurn + 完整 8~9 個 defaultChoices 對白選項）
 window.MISAKI_LOCATIONS = [
   {
     scene: 3,
@@ -845,7 +899,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '居酒屋入面燈籠映住炭火串燒香氣好有氣氛，睇餐牌想問店員有咩招牌推介同點串燒飲品，可以咁講：',
+      cantonese_chat: '居酒屋入面炭火串燒香氣四溢好有氣氛，睇餐牌想問店員有咩招牌推介同點串燒飲品，可以咁講：',
       japanese_demo: 'おすすめは何ですか？焼き鳥の盛り合わせをください。',
       romaji: 'Osusume wa nan desu ka? Yakitori no moriawase o kudasai.',
       kana_units: [
@@ -974,7 +1028,7 @@ window.MISAKI_LOCATIONS = [
       { label: '🚪 問中途離場再入園要唔要蓋手印', prompt: '樂園問再入園規則' }
     ],
     openingTurn: {
-      emotion: 'excited',
+      emotion: 'expectant',
       cantonese_chat: '置身東京迪士尼樂園嘅世界市集，望住前面座城堡好有氣氛，想問職員熱門設施要排幾耐可以咁問：',
       japanese_demo: 'すみません、今このアトラクションの待ち時間は何分ですか？',
       romaji: 'Sumimasen, ima kono atorakushon no machijikan wa nanpun desu ka?',
@@ -1262,7 +1316,7 @@ window.MISAKI_EPISODES = [
     keys: ['目黑川讚嘆風景'],
     scene: 1,
     data: {
-      emotion: 'excited',
+      emotion: 'expectant',
       cantonese_chat: '目黑川兩岸排滿文青小店同綠樹，行過小橋嗰陣可以咁樣讚嘆：',
       japanese_demo: 'ここの景色、本当に綺麗だね！',
       romaji: 'Koko no keshiki, hontō ni kirei da ne!',
@@ -1859,7 +1913,7 @@ window.MISAKI_EPISODES = [
     scene: 4,
     data: {
       emotion: 'happy',
-      cantonese_chat: '買完大袋細袋想搭的士返酒店，日本街頭通常要行去指定的士站排隊上車：',
+      cantonese_chat: '行完街拎住戰利品想搭的士去下一個行程點，日本街頭通常要行去指定的士站排隊上車：',
       japanese_demo: '一番近いタクシー乗り場はどこですか？',
       romaji: 'Ichiban chikai takushī noriba wa doko desu ka?',
       kana_units: [
@@ -2087,7 +2141,7 @@ window.MISAKI_EPISODES = [
     scene: 6,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '居酒屋入面燈籠映住炭火串燒香氣好有氣氛，睇餐牌想問店員有咩招牌推介同點串燒飲品，可以咁講：',
+      cantonese_chat: '居酒屋入面炭火串燒香氣四溢好有氣氛，睇餐牌想問店員有咩招牌推介同點串燒飲品，可以咁講：',
       japanese_demo: 'おすすめは何ですか？焼き鳥の盛り合わせをください。',
       romaji: 'Osusume wa nan desu ka? Yakitori no moriawase o kudasai.',
       kana_units: [
@@ -2151,7 +2205,7 @@ window.MISAKI_EPISODES = [
     keys: ['居酒屋點飲品'],
     scene: 6,
     data: {
-      emotion: 'excited',
+      emotion: 'expectant',
       cantonese_chat: '日本居酒屋文化入座會先點飲品，想叫一杯生啤同一杯烏龍茶：',
       japanese_demo: '生ビール一つと、ウーロン茶を一つください。',
       romaji: 'Nama bīru hitotsu to, ūroncha o hitotsu kudasai.',
@@ -2386,7 +2440,7 @@ window.MISAKI_EPISODES = [
     keys: ['便利店點熱櫃炸雞'],
     scene: 7,
     data: {
-      emotion: 'excited',
+      emotion: 'expectant',
       cantonese_chat: '行到收銀台旁邊見到香噴噴嘅熱櫃小食，想點一份招牌日式炸雞：',
       japanese_demo: 'レジ横の唐揚げを一つください。',
       romaji: 'Reji-yoko no karaage o hitotsu kudasai.',
@@ -2446,7 +2500,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '日本便利店咖啡分 R（細杯）同 L（大杯），放好杯蓋好蓋再撳對應色掣就得！',
       choices: [
         { label: '🧾 問可唔可以畀張收據（レシート）', prompt: '便利店要收據' },
-        { label: '🏨 買完宵夜返酒店大堂前台休息啦', prompt: '前往酒店前台辦理入住' }
+        { label: '🏨 買完下午茶或小食去下一個地點啦', prompt: '前往酒店前台辦理入住' }
       ]
     }
   },
@@ -2465,7 +2519,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「唔該畀張收據我。」（レシート＝收據／Receipt；領収書＝正式發票）',
       cantonese_followup: '搞掂晒便利店購物，返酒店休息啦！',
       choices: [
-        { label: '🏨 買完宵夜返酒店大堂前台休息啦', prompt: '前往酒店前台辦理入住' },
+        { label: '🏨 買完下午茶或小食去下一個地點啦', prompt: '前往酒店前台辦理入住' },
         { label: '💊 順路去藥妝店行下', prompt: '前往藥妝店購物退稅' }
       ]
     }
@@ -2681,7 +2735,7 @@ window.MISAKI_EPISODES = [
     keys: ['主題樂園', '迪士尼', '世界市集', '樂園', '前往主題樂園遊玩'],
     scene: 9,
     data: {
-      emotion: 'excited',
+      emotion: 'expectant',
       cantonese_chat: '置身東京迪士尼樂園嘅世界市集，望住前面座城堡好有氣氛，想問職員熱門設施要排幾耐可以咁問：',
       japanese_demo: 'すみません、今このアトラクションの待ち時間は何分ですか？',
       romaji: 'Sumimasen, ima kono atorakushon no machijikan wa nanpun desu ka?',
@@ -2772,7 +2826,7 @@ window.MISAKI_EPISODES = [
     keys: ['樂園問爆谷桶位置'],
     scene: 9,
     data: {
-      emotion: 'excited',
+      emotion: 'expectant',
       cantonese_chat: '迪士尼每區爆谷桶款式同口味都唔同，想搵限量爆谷小食車可以問：',
       japanese_demo: 'ポップコーンバケットはどこで売っていますか？',
       romaji: 'Poppukōn baketto wa doko de utte imasu ka?',
@@ -2968,7 +3022,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【同行口語】「多謝你咁細心教我哋。請問可唔可以影張相呀？」（丁寧に＝細心／禮貌地；〜てもいいですか＝可以〜嗎）',
       cantonese_followup: '整完手作充滿成就感，夜晚一齊去居酒屋食串燒慶祝啦！',
       choices: [
-        { label: '🏮 夜晚去居酒屋食串燒慶祝', prompt: '前往居酒屋點菜' },
+        { label: '🏮 去居酒屋食串燒慶祝', prompt: '前往居酒屋點菜' },
         { label: '🏰 再去主題樂園（迪士尼）世界市集行下', prompt: '前往主題樂園遊玩' }
       ]
     }
@@ -3067,7 +3121,7 @@ window.MISAKI_EPISODES = [
     keys: ['手作問即場品嚐'],
     scene: 10,
     data: {
-      emotion: 'excited',
+      emotion: 'expectant',
       cantonese_chat: '和菓子工坊通常設有茶席區，想問可唔可以配一杯手打抹茶即場享用：',
       japanese_demo: '抹茶と一緒にここで食べてもいいですか？',
       romaji: 'Matcha to issho ni koko de tabete mo ii desu ka?',
@@ -3081,7 +3135,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '微苦回甘嘅抹茶配清甜和菓子，係最正宗嘅日式茶道體驗！',
       choices: [
         { label: '🍵 多謝導師耐心指導並問可唔可以影相', prompt: '手作感謝與拍照' },
-        { label: '🏮 夜晚去居酒屋食串燒慶祝', prompt: '前往居酒屋點菜' }
+        { label: '🏮 去居酒屋食串燒慶祝', prompt: '前往居酒屋點菜' }
       ]
     }
   },
@@ -3600,7 +3654,7 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['休', 'yasu'], ['ん', 'n'], ['で', 'de'], ['ね', 'ne'], ['。', '']
     ],
     cantonese_meaning: '【同行口語】「辛苦晒喇，好好休息下啦。」（お疲れ様＝辛苦晒）',
-    cantonese_followup: '今晚早啲休息，聽日我再陪你輕鬆練兩句日文好唔好？'
+    cantonese_followup: '趁住今日狀態好，我哋再順住練多句實用日文好唔好？'
   },
   {
     tags: ['天氣', '凍', '熱', '落雨', '好天', '櫻花', '風景', '靚'],
@@ -3847,4 +3901,21 @@ window.MISAKI_KANJI_ROMAJI_LEXICON = {
   'おはようございます': [['お', 'o'], ['は', 'ha'], ['よ', 'yo'], ['う', 'u'], ['ご', 'go'], ['ざ', 'za'], ['い', 'i'], ['ま', 'ma'], ['す', 'su']],
   'いただきます': [['い', 'i'], ['た', 'ta'], ['だ', 'da'], ['き', 'ki'], ['ま', 'ma'], ['す', 'su']],
   'ごちそうさまでした': [['ご', 'go'], ['ち', 'chi'], ['そ', 'so'], ['う', 'u'], ['さ', 'sa'], ['ま', 'ma'], ['で', 'de'], ['し', 'shi'], ['た', 'ta']]
+,
+  '駅前': [['駅前', 'ekimae']],
+  '値段': [['値段', 'nedan']],
+  '混雑': [['混雑', 'konzatsu']],
+  '確認': [['確認', 'kakunin']],
+  '案内': [['案内', 'annai']],
+  '出発': [['出発', 'shuppatsu']],
+  '到着': [['到着', 'tōchaku']],
+  '案内所': [['案内所', 'annaijo']],
+  '栄養': [['栄養', 'eiyō']],
+  '食事': [['食事', 'shokuji']],
+  '間食': [['間食', 'kansoku']],
+  '食後': [['食後', 'shokugo']],
+  '満腹': [['満腹', 'manpuku']],
+  '健康': [['健康', 'kenkō']],
+  '説明': [['説明', 'setsumei']],
+  '状況': [['状況', 'jōkyō']]
 };

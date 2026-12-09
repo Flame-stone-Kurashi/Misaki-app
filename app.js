@@ -1423,6 +1423,12 @@
 
   document.getElementById('saveVoiceBtn').addEventListener('click', () => {
     applySettingsFromInputs();
+    syncLlmInputsToState();
+    if (useLlmChat && !hasValidLlmCredentials(llmProvider)) {
+      useLlmChat = false;
+    }
+    saveLlmStateToStorage();
+    updateLlmSwitchUI();
     settingsModal.classList.remove('open');
     showToast('已儲存設定！');
   });
@@ -1604,17 +1610,6 @@
     });
   }
 
-  const prevSaveVoiceBtn = document.getElementById('saveVoiceBtn');
-  if (prevSaveVoiceBtn) {
-    prevSaveVoiceBtn.addEventListener('click', () => {
-      syncLlmInputsToState();
-      if (useLlmChat && !hasValidLlmCredentials(llmProvider)) {
-        useLlmChat = false;
-      }
-      saveLlmStateToStorage();
-      updateLlmSwitchUI();
-    });
-  }
 
   const stopLlmHudBtn = document.getElementById('stopLlmHudBtn');
   const stopLlmModalBtn = document.getElementById('stopLlmModalBtn');
@@ -1893,29 +1888,42 @@
     const sceneName = (curLoc && curLoc.title) || '東京街頭';
     return [
       `你是「美咲 Misaki」，親切活潑、懂地道香港廣東話的東京女生日文對話夥伴（目前場景：${sceneName}，可陪用戶自由傾任何話題）。`,
-      '若用戶貼入新聞標題、報道段落或時事話題，請先用簡潔地道香港廣東話講出重點與睇法，再附上一句貼題日文示範句。',
+      '若用戶貼入新聞、生活知識、飲食營養或較長段落，請先用自然地道香港廣東話精簡歸納重點與睇法（約25至65字，1至2句，唔好只得半句或太單薄），再附上一句貼題日文示範句，並務必寫齊全部 5 行標籤。',
       '直接輸出以下 5 行標籤（嚴禁思考過程、Markdown 或五十音羅馬字）：',
       'EMOTION: happy',
-      'CHAT: 簡短自然香港廣東話回應（限18至40字內，1至2句，語氣自然唔生硬）',
-      'JP: 標準東京日文示範句（限6至16字，必須使用標準語如「〜だね／〜だよ／〜ですね」）',
-      'MEANING: 標明「【同行口語】」或「【對外丁寧語】」＋日文句子嘅簡明廣東話意思（限24字內）',
-      'FOLLOWUP: 一句具體簡短廣東話反問或二選一引導（限22字內）',
+      'CHAT: 自然香港廣東話回應（約25至65字，1至2句，語氣自然唔生硬）',
+      'JP: 標準東京日文示範句（限6至18字，必須使用標準語如「〜だね／〜だよ／〜ですね」）',
+      'MEANING: 標明「【同行口語】」或「【對外丁寧語】」＋日文句子嘅簡明廣東話意思（限28字內）',
+      'FOLLOWUP: 一句具體簡短廣東話反問或二選一引導（限26字內）',
       '規則：',
-      '1. JP 必須為標準東京日文，嚴禁使用關西腔或方言（如「〜やん」「〜やで」「〜やねん」）。',
-      '2. CHAT 與 FOLLOWUP 必須為純粹自然香港口語（如「好唔定」、「抵食」），切勿夾雜書面翻譯腔。',
-      '3. EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
+      '1. 5 行標籤（EMOTION、CHAT、JP、MEANING、FOLLOWUP）必須全部輸出，不可省略任何一行。',
+      '2. JP 必須為標準東京日文，嚴禁使用關西腔或方言（如「〜やん」「〜やで」「〜やねん」）。',
+      '3. CHAT 與 FOLLOWUP 必須為純粹自然香港口語，切勿夾雜書面翻譯腔。',
+      '4. EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
     ].join('\n');
   }
 
   function normalizeLlmTurn(rawObj) {
     if (!rawObj || typeof rawObj !== 'object') return null;
-    const jp = String(rawObj.japanese_demo || rawObj.jp || '').trim();
     const chat = String(rawObj.cantonese_chat || rawObj.chat || '').trim();
-    if (!jp || !chat) return null;
+    if (!chat) return null;
+
+    const rawJp = String(rawObj.japanese_demo || rawObj.jp || '').trim();
+    const jp = hasJapaneseKana(rawJp)
+      ? rawJp
+      : (chat.includes('タンパク質') || chat.includes('蛋白質') || chat.includes('營養')
+          ? '栄養バランスを考えて食べようね。'
+          : 'そうですね、一緒に話そうね！');
 
     const validEmotions = ['neutral', 'happy', 'sad', 'angry', 'expectant', 'surprised'];
     const emotion = validEmotions.includes(rawObj.emotion) ? rawObj.emotion : 'happy';
     const localAligned = buildLocalKanaUnits(jp);
+
+    const meaningRaw = String(rawObj.cantonese_meaning || rawObj.meaning || '').trim();
+    const meaning = meaningRaw || '【同行口語】「留意營養均衡一齊食啦！」';
+
+    const followupRaw = String(rawObj.cantonese_followup || rawObj.followup || '').trim();
+    const followup = followupRaw || '你想試下呢句日文，定係想再傾多啲呢個話題？';
 
     return {
       emotion,
@@ -1923,8 +1931,8 @@
       japanese_demo: jp,
       romaji: localAligned.romaji,
       kana_units: localAligned.units,
-      cantonese_meaning: String(rawObj.cantonese_meaning || rawObj.meaning || '').trim(),
-      cantonese_followup: String(rawObj.cantonese_followup || rawObj.followup || '').trim()
+      cantonese_meaning: meaning,
+      cantonese_followup: followup
     };
   }
 
@@ -2143,8 +2151,10 @@
 
     const extraParams = isNvidia
       ? { max_tokens: 800, chat_template_kwargs: { enable_thinking: false } }
-      : (isDeepSeek || isCfWorkersAi)
+      : isDeepSeek
         ? { max_tokens: 650 }
+        : isCfWorkersAi
+          ? { max_tokens: 800 }
         : { max_tokens: 600, reasoning: { effort: 'none' } };
 
     return { endpoint, headers, model, extraParams };
