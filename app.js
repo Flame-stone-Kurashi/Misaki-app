@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.3.8';
-  const ASSET_VER_QUERY = 'v=1.3.8';
+  const APP_VERSION = '版本 1.3.9';
+  const ASSET_VER_QUERY = 'v=1.3.9';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2038,64 +2038,6 @@
     return { cleaned, normalized: normalizeLlmTurn(parsed) };
   }
 
-  let lastStreamJpPreview = '';
-  let lastStreamKanaAt = 0;
-  let lastStreamEmotion = '';
-
-  function renderStreamingPreview(partialRaw) {
-    const cleaned = String(partialRaw || '')
-      .replace(/<think>[\s\S]*?<\/think>/gi, '')
-      .replace(/<think>[\s\S]*$/gi, '')
-      .trim();
-    if (!cleaned) return;
-
-    const getPartialTag = (tag) => {
-      const re = new RegExp('(?:^|\n)\s*' + tag + '\s*[:：]\s*([^\n]*)', 'i');
-      const m = cleaned.match(re);
-      return m ? m[1].trim() : '';
-    };
-
-    const emo = getPartialTag('EMOTION');
-    if (emo && emo !== lastStreamEmotion && ['neutral', 'happy', 'sad', 'angry', 'expectant', 'surprised'].includes(emo)) {
-      lastStreamEmotion = emo;
-      setEmotion(emo);
-    }
-
-    let chatText = getPartialTag('CHAT');
-    let jpText = getPartialTag('JP');
-    let meaningText = getPartialTag('MEANING');
-    let followupText = getPartialTag('FOLLOWUP');
-
-    const hasAnyKnownTagHeader = /(?:^|\n)\s*(?:EMOTION|CHAT|JP|MEANING|FOLLOWUP)\b/i.test(cleaned);
-    if (!chatText && !jpText && !hasAnyKnownTagHeader) {
-      const fallbackPreview = splitUnlabeledReply(cleaned);
-      if (fallbackPreview) {
-        chatText = fallbackPreview.cantonese_chat;
-        jpText = fallbackPreview.japanese_demo === 'そうですね！' ? '' : fallbackPreview.japanese_demo;
-        meaningText = fallbackPreview.cantonese_meaning;
-        followupText = fallbackPreview.cantonese_followup;
-      }
-    }
-
-    if (chatText && chatLineText) {
-      chatLineText.textContent = chatText + (jpText ? ' ▾' : ' ▍');
-    }
-    if (jpText && jpAlignedContainer) {
-      const now = Date.now();
-      if (jpText !== lastStreamJpPreview && (now - lastStreamKanaAt >= 140)) {
-        lastStreamJpPreview = jpText;
-        lastStreamKanaAt = now;
-        const localPreview = buildLocalKanaUnits(jpText);
-        appendAlignedUnits(jpAlignedContainer, localPreview.units, jpText, localPreview.romaji);
-      }
-    }
-    if (meaningText && jpMeaning && jpMeaning.textContent !== meaningText) {
-      jpMeaning.textContent = meaningText;
-    }
-    if (followupText && followupLineText) {
-      followupLineText.textContent = followupText;
-    }
-  }
 
   function buildOpenAiCompatibleConfig(isRetry = false) {
     const isNvidia = llmProvider === 'nvidia';
@@ -2210,9 +2152,6 @@
     const prepareStreamCanvas = () => {
       if (isDryTest || streamVisualStarted) return;
       streamVisualStarted = true;
-      lastStreamJpPreview = '';
-      lastStreamKanaAt = 0;
-      lastStreamEmotion = '';
       clearInterval(typingTimer);
       typingTimer = null;
       isTyping = false;
