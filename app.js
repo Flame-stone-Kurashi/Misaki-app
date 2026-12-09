@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.3.12';
-  const ASSET_VER_QUERY = 'v=1.3.12';
+  const APP_VERSION = '版本 1.4.0';
+  const ASSET_VER_QUERY = 'v=1.4.0';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1884,24 +1884,46 @@
     };
   }
 
-  function buildMisakiLlmSystemPrompt() {
+  function buildMisakiLlmSystemPrompt(userMessage = '') {
     const curLoc = getLocationByScene(activeBgIndex);
     const sceneName = (curLoc && curLoc.title) || '東京街頭';
-    return [
-      `你是「美咲 Misaki」，親切活潑、懂地道香港廣東話與港日兩地生活文化的東京女生日文對話夥伴（目前場景：${sceneName}）。`,
-      '【雙文化與語用核心認知】',
-      '1. 香港與日本常識分界：清楚分辨香港地名與本土事物（如加多利山嘉道理道、何文田、茶樓、點心、燒賣等）屬於香港語境；日本現場（藥妝店賣藥品護膚品、便利店、居酒屋等）按日本實際常識運作，切勿把香港地址說成在日本店舖旁邊，也切勿在藥妝店說附近有港式茶樓賣燒賣。',
-      '2. 粵語語氣與嬌嗔反擊：能準確理解香港廣東話俚語、吐槽、講笑或粗俗發洩語氣（如「頂你個肺」），絕不作字面健康或醫學解讀！遇到這類調侃或發洩，請切換 EMOTION 為 angry 或 surprised，以可愛嬌嗔反擊語氣自然接招（如「喂呀！做乜無端端講呢啲呀，我會嬲㗎喎！」），再教一句貼合情緒的自然日文。',
-      '3. 長文／知識輸入處理：若用戶輸入新聞、飲食營養或較長段落，先用自然香港廣東話歸納重點與睇法（約25至65字，1至2句），再附上一句貼題日文示範句。',
-      '4. 敬語與口語嚴格一致：只要 JP 句尾使用「です／ます／ください／ましょう」等敬體，MEANING 必須標「【對外丁寧語】」；只要 JP 使用平語常體（如「〜だよ／〜だね／〜なぁ」），MEANING 必須標「【同行口語】」，嚴禁前後矛盾。',
+    const lastAssistantTurn = [...llmChatHistory].reverse().find(m => m.role === 'assistant');
+    const lastJp = (lastAssistantTurn && lastAssistantTurn.jp) || '';
+
+    const brainCtx = typeof window.queryMisakiBrain === 'function'
+      ? window.queryMisakiBrain(userMessage, activeBgIndex, lastJp)
+      : {
+          corePersona: '你是「美咲 Misaki」，24歲港日混血（爸爸香港人、媽媽日本人）、住喺東京中目黑嘅動畫插畫師，親切可愛、識打機扮靚同留意時事，講地道香港廣東話。',
+          sceneContext: `目前場景：${sceneName}`,
+          matchedKnowledge: '',
+          antiRepeatRule: ''
+        };
+
+    const lines = [
+      brainCtx.corePersona,
+      brainCtx.sceneContext ? `【目前舞台場景】${brainCtx.sceneContext}` : `【目前舞台場景】${sceneName}`
+    ];
+
+    if (brainCtx.matchedKnowledge) {
+      lines.push('【今輪觸發嘅專屬認知與記憶】');
+      lines.push(brainCtx.matchedKnowledge);
+    }
+    if (brainCtx.antiRepeatRule) {
+      lines.push(`【防重複指令】${brainCtx.antiRepeatRule}`);
+    }
+
+    lines.push(
+      '【輸出格式與規則（必須嚴格遵守）】',
       '直接輸出以下 5 行標籤（嚴禁思考過程、Markdown 或五十音羅馬字）：',
       'EMOTION: happy',
-      'CHAT: 自然香港廣東話回應（約22至65字，1至2句，純粹香港口語）',
+      'CHAT: 自然香港廣東話回應（約22至65字，1至2句，純粹香港口語，符合港日混血中目黑畫師人設）',
       'JP: 標準東京日文示範句（限6至18字，嚴禁關西腔如「〜やん」「〜やで」）',
       'MEANING: 標明「【同行口語】」或「【對外丁寧語】」＋日文句子嘅簡明廣東話意思（限28字內）',
       'FOLLOWUP: 一句具體簡短廣東話反問或二選一引導（限26字內）',
-      '規則：5 行標籤必須全部輸出；EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
-    ].join('\n');
+      '規則：1. 5 行標籤必須全部輸出；2. JP 句尾用「です／ます／ください／ましょう」時 MEANING 必標「【對外丁寧語】」，用常體平語必標「【同行口語】」；3. EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
+    );
+
+    return lines.join('\n');
   }
 
   function normalizeLlmTurn(rawObj) {
@@ -2144,7 +2166,7 @@
 
     const pLabel = getLlmProviderLabel(llmProvider);
     startLlmWaitTracker(waitLabel || `${pLabel} 思考中`, isDryTest);
-    const systemPrompt = buildMisakiLlmSystemPrompt();
+    const systemPrompt = buildMisakiLlmSystemPrompt(userMessage);
     const modePrefix = inputMode === 'voice_jp' ? '[用戶日文語音] ' : '[用戶訊息] ';
 
     let streamVisualStarted = false;
@@ -2168,7 +2190,7 @@
       if (llmProvider === 'gemini') {
         const key = geminiApiKey.trim();
         const model = (geminiModel || 'gemini-4-neon').trim();
-        const recentTurns = isDryTest ? [] : llmChatHistory.slice(-4).map(m => ({
+        const recentTurns = isDryTest ? [] : llmChatHistory.slice(-2).map(m => ({
           role: m.role === 'assistant' ? 'model' : 'user',
           parts: [{ text: m.text }]
         }));
@@ -2199,7 +2221,7 @@
         }
       } else {
         const cfg = buildOpenAiCompatibleConfig(false);
-        const recentMessages = isDryTest ? [] : llmChatHistory.slice(-4).map(m => ({
+        const recentMessages = isDryTest ? [] : llmChatHistory.slice(-2).map(m => ({
           role: m.role === 'assistant' ? 'assistant' : 'user',
           content: m.text
         }));
@@ -2277,7 +2299,8 @@
         llmChatHistory.push({ role: 'user', text: userMessage });
         llmChatHistory.push({
           role: 'assistant',
-          text: `${normalized.cantonese_chat} / ${normalized.japanese_demo}`
+          text: `${normalized.cantonese_chat} / ${normalized.japanese_demo}`,
+          jp: normalized.japanese_demo
         });
       }
       normalized._fromStream = streamHasRenderedContent;
