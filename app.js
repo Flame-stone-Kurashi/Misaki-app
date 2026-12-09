@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.3.0';
-  const ASSET_VER_QUERY = 'v=1.3.0';
+  const APP_VERSION = '版本 1.3.1';
+  const ASSET_VER_QUERY = 'v=1.3.1';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -810,16 +810,154 @@
 
   const TRENDING_TOPICS_BY_SCENE = {
     6: [
-      { label: '🍶 日銀利率動向與日圓走勢，去日本食飯買嘢點算？', prompt: '我想同你傾下近期熱門話題：日本央行加息預期同日圓走勢，去居酒屋食飯同旅遊消費有咩影響？' },
-      { label: '⛽ 能源與油價波動下，日本交通與物價調整話題', prompt: '我想同你傾下近期熱門話題：能源與油價補助調整對日本交通同生活物價嘅影響。' },
-      { label: '🏆 日本年度流行語與熱搜話題（AI、運動熱話）', prompt: '我想同你傾下近期熱門話題：日本年度流行語同熱搜話題，居酒屋同朋友傾計通常會點講？' },
-      { label: '📰 貼一段最新新聞／時事畀美咲點評（直接輸入貼上即可）', prompt: '我想同你傾時事新聞，我陣間直接貼段新聞或者標題入嚟，你用廣東話幫我拆解同教句日文！' }
+      {
+        id: 'izakaya_boj_yen',
+        label: '🍶 日銀利率動向與日圓走勢，去日本食飯買嘢點算？',
+        prompt: '我想同你傾下近期熱門話題：日本央行加息預期同日圓走勢，去居酒屋食飯同旅遊消費有咩影響？',
+        localTurn: {
+          emotion: 'expectant',
+          cantonese_chat: '呢排好多香港人去日本前都會 mon 實日銀利率同日圓匯率！就算匯率上落，居酒屋依然係感受日本地道氣氛最抵玩嘅地方～',
+          japanese_demo: '円安のうちに美味しいものをたくさん食べよう！',
+          romaji: 'Enyasu no uchi ni oishii mono o takusan tabeyō!',
+          kana_units: [
+            ['円安', 'enyasu'], ['の', 'no'], ['うち', 'uchi'], ['に', 'ni'],
+            ['美味', 'oi'], ['しい', 'shii'], ['もの', 'mono'], ['を', 'o'],
+            ['たくさん', 'takusan'], ['食', 'ta'], ['べよう', 'beyō'], ['！', '']
+          ],
+          cantonese_meaning: '「趁住日圓平嘅時候食多啲好嘢啦！」（円安＝日圓貶值／平水）',
+          cantonese_followup: '你今次換咗幾多算日圓？定係想喺下面輸入框貼段財經新聞同我一齊拆解？'
+        }
+      },
+      {
+        id: 'izakaya_energy_prices',
+        label: '⛽ 能源與油價波動下，日本交通與物價調整話題',
+        prompt: '我想同你傾下近期熱門話題：能源與油價補助調整對日本交通同生活物價嘅影響。',
+        localTurn: {
+          emotion: 'surprised',
+          cantonese_chat: '日本最近大家傾開物價同電費、油價補助調整，連居酒屋老闆都話食材同運輸成本升咗唔少，不過午市定食同 happy hour 依然好抵食！',
+          japanese_demo: '最近物価が上がったけど、ここはまだお得だね。',
+          romaji: 'Saikin bukka ga agatta kedo, koko wa mada otoku da ne.',
+          kana_units: [
+            ['最近', 'saikin'], ['物価', 'bukka'], ['が', 'ga'],
+            ['上', 'a'], ['がった', 'gatta'], ['けど', 'kedo'], ['、', ''],
+            ['ここ', 'koko'], ['は', 'wa'], ['まだ', 'mada'],
+            ['お得', 'otoku'], ['だ', 'da'], ['ね', 'ne'], ['。', '']
+          ],
+          cantonese_meaning: '「雖然最近物價升咗，但呢度依然好抵食呢。」（物価＝物價；お得＝划算／抵）',
+          cantonese_followup: '你平時去日本旅行會唔會格價搵性價比高嘅小店？'
+        }
+      },
+      {
+        id: 'izakaya_buzzwords',
+        label: '🏆 日本年度流行語與熱搜話題（AI、運動熱話）',
+        prompt: '我想同你傾下近期熱門話題：日本年度流行語同熱搜話題，居酒屋同朋友傾計通常會點講？',
+        localTurn: {
+          emotion: 'happy',
+          cantonese_chat: '日本打工仔放工嚟居酒屋最鍾意一邊飲生啤、一邊傾年度流行語同熱搜新聞，氣氛即刻熟絡好多！',
+          japanese_demo: '今年の流行語、もうチェックした？',
+          romaji: 'Kotoshi no ryūkōgo, mō chekku shita?',
+          kana_units: [
+            ['今年', 'kotoshi'], ['の', 'no'], ['流行語', 'ryūkōgo'], ['、', ''],
+            ['もう', 'mō'], ['チェック', 'chekku'], ['した', 'shita'], ['？', '']
+          ],
+          cantonese_meaning: '「今年嘅流行語，你睇咗未呀？」（流行語＝流行語）',
+          cantonese_followup: '你想學多啲日本年輕人潮語，定係貼一則你想傾嘅日本新聞入嚟？'
+        }
+      },
+      {
+        id: 'paste_news_prompt',
+        isPasteHelper: true,
+        label: '📰 貼一段最新新聞／時事畀美咲點評（直接輸入貼上即可）',
+        prompt: '我想同你傾時事新聞，我陣間直接貼段新聞或者標題入嚟，你用廣東話幫我拆解同教句日文！',
+        localTurn: {
+          emotion: 'expectant',
+          cantonese_chat: '好呀！你直接將新聞標題或者報道段落貼落下面輸入框送出就得（開啟設定入面嘅 AI 自由對話引擎仲可以即時逐段同你深度點評）！',
+          japanese_demo: '今日のニュースについて一緒に話そう！',
+          romaji: 'Kyō no nyūsu ni tsuite issho ni hanasō!',
+          kana_units: [
+            ['今日', 'kyō'], ['の', 'no'], ['ニュース', 'nyūsu'],
+            ['について', 'ni tsuite'], ['一緒', 'issho'], ['に', 'ni'],
+            ['話', 'hana'], ['そう', 'sō'], ['！', '']
+          ],
+          cantonese_meaning: '「一齊傾下今日嘅新聞啦！」（〜について＝關於……）',
+          cantonese_followup: '請喺下面輸入框貼上你想傾嘅新聞內容再按「送出」～'
+        }
+      }
     ],
     2: [
-      { label: '🤖 AI 發展與日常工作生活轉變，大家點睇？', prompt: '坐喺咖啡店慢慢傾下近期熱門話題：AI 技術發展對日常工作同學習方式嘅影響。' },
-      { label: '✈️ 航空與旅遊市場新動向，冬天去日本有咩留意？', prompt: '坐喺咖啡店傾下近期熱門話題：近期航空訂單同旅遊市場動向，去日本旅行有咩新話題？' },
-      { label: '🌤️ 12 月天氣反常與季節轉換，香港同日本點著衫？', prompt: '坐喺咖啡店傾下近期熱門話題：12 月天氣冷暖反常，香港同日本冬天出門點配搭？' },
-      { label: '📰 貼一段最新新聞／時事畀美咲點評（直接輸入貼上即可）', prompt: '我想喺咖啡店同你傾時事新聞，我陣間直接貼段新聞或者標題入嚟，你用廣東話幫我傾下！' }
+      {
+        id: 'cafe_ai_trend',
+        label: '🤖 AI 發展與日常工作生活轉變，大家點睇？',
+        prompt: '坐喺咖啡店慢慢傾下近期熱門話題：AI 技術發展對日常工作同學習方式嘅影響。',
+        localTurn: {
+          emotion: 'happy',
+          cantonese_chat: '坐喺木系咖啡店嘆杯咖啡傾 AI 發展最寫意！而家無論寫程式、學日文定整理資料，識善用 AI 工具真係慳返好多時間～',
+          japanese_demo: 'AIのおかげで勉強がすごく楽しくなったよ！',
+          romaji: 'Ē-ai no okage de benkyō ga sugoku tanoshiku natta yo!',
+          kana_units: [
+            ['AI', 'ē-ai'], ['の', 'no'], ['おかげ', 'okage'], ['で', 'de'],
+            ['勉強', 'benkyō'], ['が', 'ga'], ['すごく', 'sugoku'],
+            ['楽', 'tano'], ['しく', 'shiku'], ['なった', 'natta'], ['よ', 'yo'], ['！', '']
+          ],
+          cantonese_meaning: '「多得有 AI，學習變得超級有趣呀！」（〜のおかげで＝多虧了……）',
+          cantonese_followup: '你平時用 AI 幫手做嘢定係學外語多啲呀？'
+        }
+      },
+      {
+        id: 'cafe_aviation_travel',
+        label: '✈️ 航空與旅遊市場新動向，冬天去日本有咩留意？',
+        prompt: '坐喺咖啡店傾下近期熱門話題：近期航空訂單同旅遊市場動向，去日本旅行有咩新話題？',
+        localTurn: {
+          emotion: 'expectant',
+          cantonese_chat: '近期航空業同日本航線依然好旺，冬天去日本除咗睇雪同浸溫泉，好多熱門餐廳同景點都要提早網上預約先唔使摸門釘！',
+          japanese_demo: '冬の日本旅行は事前予約が安心だね。',
+          romaji: 'Fuyu no Nihon ryokō wa jizen yoyaku ga anshin da ne.',
+          kana_units: [
+            ['冬', 'fuyu'], ['の', 'no'], ['日本旅行', 'Nihon ryokō'], ['は', 'wa'],
+            ['事前予約', 'jizen yoyaku'], ['が', 'ga'], ['安心', 'anshin'],
+            ['だ', 'da'], ['ね', 'ne'], ['。', '']
+          ],
+          cantonese_meaning: '「冬天去日本旅行預先預約會安心啲呢。」（事前予約＝預先預約）',
+          cantonese_followup: '你下次想去東京、大阪定係北海道玩呀？'
+        }
+      },
+      {
+        id: 'cafe_december_weather',
+        label: '🌤️ 12 月天氣反常與季節轉換，香港同日本點著衫？',
+        prompt: '坐喺咖啡店傾下近期熱門話題：12 月天氣冷暖反常，香港同日本冬天出門點配搭？',
+        localTurn: {
+          emotion: 'happy',
+          cantonese_chat: '12 月天氣真係好唔定！香港日夜溫差大，而日本室內暖氣又好足，最聰明係「洋蔥式」著法，入到咖啡店除件外套就啱啱好～',
+          japanese_demo: '寒暖差が大きいから、重ね着がおすすめだよ。',
+          romaji: 'Kandansa ga ōkii kara, kasanegi ga osusume da yo.',
+          kana_units: [
+            ['寒暖差', 'kandansa'], ['が', 'ga'], ['大', 'ō'], ['きい', 'kii'], ['から', 'kara'], ['、', ''],
+            ['重', 'kasa'], ['ね', 'ne'], ['着', 'gi'], ['が', 'ga'],
+            ['おすすめ', 'osusume'], ['だ', 'da'], ['よ', 'yo'], ['。', '']
+          ],
+          cantonese_meaning: '「因為日夜溫差好大，建議用洋蔥式疊穿法呀。」（重ね着＝疊穿／洋蔥式穿法）',
+          cantonese_followup: '你鍾意凍凍地飲熱拿鐵，定係全年都飲凍啡？'
+        }
+      },
+      {
+        id: 'paste_news_prompt',
+        isPasteHelper: true,
+        label: '📰 貼一段最新新聞／時事畀美咲點評（直接輸入貼上即可）',
+        prompt: '我想喺咖啡店同你傾時事新聞，我陣間直接貼段新聞或者標題入嚟，你用廣東話幫我傾下！',
+        localTurn: {
+          emotion: 'expectant',
+          cantonese_chat: '無問題！你直接將新聞標題或者報道內容貼落下面輸入框按「送出」就得（如果喺右上角設定開啟埋 AI 自由對話引擎，美咲仲可以針對任何最新時事同你深入討論）！',
+          japanese_demo: '気になる記事があったら、ぜひ教えてね！',
+          romaji: 'Ki ni naru kiji ga attara, zehi oshiete ne!',
+          kana_units: [
+            ['気', 'ki'], ['になる', 'ni naru'], ['記事', 'kiji'], ['が', 'ga'],
+            ['あったら', 'attara'], ['、', ''], ['ぜひ', 'zehi'],
+            ['教', 'oshi'], ['えて', 'ete'], ['ね', 'ne'], ['！', '']
+          ],
+          cantonese_meaning: '「如果有令你在意嘅新聞報道，一定要話我知呀！」（気になる記事＝感興趣的報道）',
+          cantonese_followup: '請喺下面輸入框貼上你想傾嘅新聞段落再送出～'
+        }
+      }
     ]
   };
 
@@ -847,7 +985,17 @@
       `;
       btn.addEventListener('click', () => {
         trendingTopicsBackdrop.classList.remove('open');
-        handlePlayerAction(item.prompt);
+        if (item.isPasteHelper) {
+          if (item.localTurn) {
+            presentVnTurn(item.localTurn, true);
+          }
+          if (textInputEl) {
+            textInputEl.placeholder = '喺度貼上新聞標題或報道段落，再按「送出」...';
+            textInputEl.focus();
+          }
+          return;
+        }
+        submitFreeUserText(item.prompt, item.localTurn || null);
       });
       trendingTopicsList.appendChild(btn);
     });
@@ -2686,7 +2834,7 @@
     }
   }
 
-  async function submitFreeUserText(rawText) {
+  async function submitFreeUserText(rawText, fallbackTurn = null) {
     const text = (rawText || '').trim();
     if (!text) return;
 
@@ -2705,6 +2853,10 @@
         }
         showToast(formatLlmErrorMessage(pLabel, err));
       }
+    }
+    if (fallbackTurn) {
+      presentVnTurn(fallbackTurn, true);
+      return;
     }
     handlePlayerAction(text);
   }
