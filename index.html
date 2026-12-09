@@ -608,7 +608,7 @@
 
     .voice-row {
       display: grid;
-      grid-template-columns: 1fr 1fr 1.15fr;
+      grid-template-columns: 1fr 1fr 1.1fr 1.45fr;
       gap: 5px;
       margin-top: 2px;
     }
@@ -1003,6 +1003,8 @@
             <span id="statusText">待機中</span>
           </div>
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
+          <button class="hud-btn" id="aiVoiceToggleBtn" type="button" title="一撳切換 AI 語音或免費系統語音">🆓 AI聲: 關</button>
+          <button class="quota-pill" id="hudQuotaBtn" type="button" title="顯示本機累計用量統計（非官網實時同步），點擊開啟設定">📊 本機統計</button>
         </div>
         <div class="hud-group">
           <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.3.7</span>
@@ -1046,6 +1048,7 @@
               <button type="button" class="v-btn v-norm" id="btnReplayNorm">🔊 重播</button>
               <button type="button" class="v-btn v-slow" id="btnReplaySlow">🐢 慢速</button>
               <button type="button" class="v-btn v-ultra" id="btnReplayUltra">🐌 超慢速</button>
+              <button type="button" class="v-btn v-all" id="btnReplayAll">▶️ 雙語重聽（AI）</button>
             </div>
           </div>
 
@@ -1225,6 +1228,122 @@
       </div>
 
       <div class="setting-card">
+        <div style="font-size:13px;font-weight:700;color:#fde68a;">🎯 朗讀模式</div>
+        <select class="voice-select" id="aiScopeSelect">
+          <option value="pure_jp">🌸 廣東話純文字 ＋ 只讀日文（系統聲／AI聲均可）</option>
+          <option value="bilingual_ai">🗣️ 雙語朗讀：廣東話 ＋ 日文（僅限開啟 AI 聲）</option>
+        </select>
+        <div id="scopeHintText" style="font-size:11px;color:#94a3b8;">開啟 AI 聲時，雙語朗讀全程使用所選 AI 引擎合成廣東話與日文。</div>
+      </div>
+
+      <div class="setting-card">
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#f9a8d4;">🤖 AI 語音模式（多引擎支援）</div>
+            <div style="font-size:11px;color:#94a3b8;">若雲端等候超過 4 秒將彈出提示，唔會自動轉換系統語音</div>
+          </div>
+          <button type="button" class="switch-pill" id="modalAiSwitchBtn">已關閉</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <label style="font-size:11.5px;color:#cbd5e1;">AI 語音引擎</label>
+          <select class="voice-select" id="aiProviderSelect">
+            <option value="fish">🐟 Fish Audio</option>
+            <option value="minimax">🐚 MiniMax（海螺 AI 語音）</option>
+            <option value="azure">☁️ Microsoft Azure（微軟語音服務）</option>
+          </select>
+        </div>
+
+        <div class="quota-box">
+          <div class="quota-top-row">
+            <span id="modalQuotaDetail">📊 本機已用統計：0 字</span>
+            <div style="display:flex;gap:4px;flex:0 0 auto;">
+              <button type="button" id="resetQuotaBtn" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;border-radius:6px;padding:3px 7px;font-size:11px;cursor:pointer;">歸零</button>
+              <a id="providerBillingLink" href="https://fish.audio/zh-CN/app/billing/" target="_blank" rel="noopener" style="background:rgba(52,211,153,0.2);border:1px solid rgba(52,211,153,0.45);color:#a7f3d0;border-radius:6px;padding:3px 7px;font-size:11px;text-decoration:none;">官網用量 ↗</a>
+            </div>
+          </div>
+          <div class="quota-note" id="quotaCaveatText">純前端網頁無法實時讀取官網帳戶餘額，此處僅統計本機累計合成字數／估算點數，實際餘額請按右上「官網用量」查閱。</div>
+        </div>
+
+        <div class="provider-fields" id="fishFields">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:11.5px;color:#cbd5e1;">Fish Audio API Key（僅儲存於本機瀏覽器）</label>
+            <input type="password" class="setting-input" id="fishApiKeyInput" placeholder="貼上 Fish Audio API Key..." autocomplete="off" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">語音模型</label>
+              <select class="voice-select" id="fishModelSelect">
+                <option value="s3-pro-free">s3-pro-free（免費測試）</option>
+                <option value="s3-pro">s3-pro（最新旗艦）</option>
+                <option value="s2-pro">s2-pro（高自然度）</option>
+              </select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">統一女聲 Model ID（選填）</label>
+              <input type="text" class="setting-input" id="fishVoiceIdInput" placeholder="留空用預設或貼上 ID" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <div class="provider-fields" id="minimaxFields" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">MiniMax API Key</label>
+              <input type="password" class="setting-input" id="minimaxApiKeyInput" placeholder="貼上 MiniMax API Key..." autocomplete="off" />
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">Group ID（必填）</label>
+              <input type="text" class="setting-input" id="minimaxGroupIdInput" placeholder="貼上 Group ID..." autocomplete="off" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">語音模型</label>
+              <select class="voice-select" id="minimaxModelSelect">
+                <option value="speech-02-turbo">speech-02-turbo（快速自然）</option>
+                <option value="speech-02-hd">speech-02-hd（高清音質）</option>
+              </select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">女聲 Voice ID（選填）</label>
+              <input type="text" class="setting-input" id="minimaxVoiceIdInput" placeholder="預設 female-shaonv" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <div class="provider-fields" id="azureFields" style="display:none;">
+          <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">Azure Speech Key</label>
+              <input type="password" class="setting-input" id="azureApiKeyInput" placeholder="貼上 Azure Speech Key..." autocomplete="off" />
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">區域 Region</label>
+              <input type="text" class="setting-input" id="azureRegionInput" placeholder="例如 eastasia" autocomplete="off" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">日文女聲</label>
+              <select class="voice-select" id="azureJaVoiceSelect">
+                <option value="ja-JP-NanamiNeural">Nanami（溫柔自然 · 推薦）</option>
+                <option value="ja-JP-AoiNeural">Aoi（清脆少女聲）</option>
+                <option value="ja-JP-MayuNeural">Mayu（親切明亮）</option>
+              </select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label style="font-size:11.5px;color:#cbd5e1;">廣東話女聲（雙語用）</label>
+              <select class="voice-select" id="azureHkVoiceSelect">
+                <option value="zh-HK-HiuGaaiNeural">HiuGaai 曉佳（活潑自然）</option>
+                <option value="zh-HK-HiuMaanNeural">HiuMaan 曉曼（溫柔清晰）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-card">
         <div class="toggle-row">
           <div>
             <div style="font-size:13px;font-weight:700;color:#93c5fd;">✨ AI 自由對話引擎（本機測試）</div>
@@ -1319,7 +1438,7 @@
       </div>
 
       <div class="setting-card">
-        <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">🔊 系統日文發音設定（0 秒即時發聲）</div>
+        <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">🆓 免費系統語音設定（0 秒即時發聲）</div>
         <div style="display:flex;flex-direction:column;gap:4px;">
           <label style="font-size:11.5px;color:#cbd5e1;">聲調高低（五級調節）</label>
           <select class="voice-select" id="pitchLevelSelect">
