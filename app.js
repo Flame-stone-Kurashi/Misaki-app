@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.3.4';
-  const ASSET_VER_QUERY = 'v=1.3.4';
+  const APP_VERSION = '版本 1.3.6';
+  const ASSET_VER_QUERY = 'v=1.3.6';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -698,7 +698,7 @@
     finishTypingImmediately();
   });
 
-  function presentVnTurn(data, shouldAutoPlay = true) {
+  function presentVnTurn(data, shouldAutoPlay = true, skipTypingAnimation = false) {
     if (!data) return;
     currentTurnData = data;
     backlogHistory.push(data);
@@ -752,23 +752,31 @@
     }
 
     clearInterval(typingTimer);
-    isTyping = true;
-    chatLineText.textContent = '';
-    followupLineText.textContent = '';
-
+    typingTimer = null;
     const fullChat = data.cantonese_chat;
-    let idx = 0;
-    typingTimer = setInterval(() => {
-      idx++;
-      chatLineText.textContent = fullChat.slice(0, idx);
-      if (idx >= fullChat.length) {
-        clearInterval(typingTimer);
-        typingTimer = null;
-        isTyping = false;
-        chatLineText.innerHTML = formatInteractiveText(fullChat);
-        followupLineText.innerHTML = formatInteractiveText(data.cantonese_followup);
-      }
-    }, 28);
+
+    if (skipTypingAnimation) {
+      isTyping = false;
+      chatLineText.innerHTML = formatInteractiveText(fullChat);
+      followupLineText.innerHTML = formatInteractiveText(data.cantonese_followup);
+    } else {
+      isTyping = true;
+      chatLineText.textContent = '';
+      followupLineText.textContent = '';
+
+      let idx = 0;
+      typingTimer = setInterval(() => {
+        idx++;
+        chatLineText.textContent = fullChat.slice(0, idx);
+        if (idx >= fullChat.length) {
+          clearInterval(typingTimer);
+          typingTimer = null;
+          isTyping = false;
+          chatLineText.innerHTML = formatInteractiveText(fullChat);
+          followupLineText.innerHTML = formatInteractiveText(data.cantonese_followup);
+        }
+      }, 28);
+    }
 
     if (shouldAutoPlay && autoReadEnabled) {
       playFullTurn(data);
@@ -1802,7 +1810,7 @@
           try {
             const aiTurn = await requestLlmMisakiTurn(transcript.trim(), 'voice_jp', false, `${pLabel} 聆聽理解中`);
             if (aiTurn) {
-              presentVnTurn(aiTurn, true);
+              presentVnTurn(aiTurn, true, Boolean(aiTurn._fromStream));
               return;
             }
           } catch (err) {
@@ -2569,6 +2577,10 @@
     return { cleaned, normalized: normalizeLlmTurn(parsed) };
   }
 
+  let lastStreamJpPreview = '';
+  let lastStreamKanaAt = 0;
+  let lastStreamEmotion = '';
+
   function renderStreamingPreview(partialRaw) {
     const cleaned = String(partialRaw || '')
       .replace(/<think>[\s\S]*?<\/think>/gi, '')
@@ -2583,7 +2595,8 @@
     };
 
     const emo = getPartialTag('EMOTION');
-    if (emo && ['neutral', 'happy', 'sad', 'angry', 'expectant', 'surprised'].includes(emo)) {
+    if (emo && emo !== lastStreamEmotion && ['neutral', 'happy', 'sad', 'angry', 'expectant', 'surprised'].includes(emo)) {
+      lastStreamEmotion = emo;
       setEmotion(emo);
     }
 
@@ -2592,8 +2605,9 @@
     let meaningText = getPartialTag('MEANING');
     let followupText = getPartialTag('FOLLOWUP');
 
-    // 若模型未寫標籤，從無標籤串流片段即時分流預覽
-    if (!chatText && !jpText) {
+    // 若模型尚未輸出完整標籤名（例如只收到 "EMOTION" 或 "CHAT" 尚未見冒號），先等待不誤當正文顯示
+    const hasAnyKnownTagHeader = /(?:^|\n)\s*(?:EMOTION|CHAT|JP|MEANING|FOLLOWUP)\b/i.test(cleaned);
+    if (!chatText && !jpText && !hasAnyKnownTagHeader) {
       const fallbackPreview = splitUnlabeledReply(cleaned);
       if (fallbackPreview) {
         chatText = fallbackPreview.cantonese_chat;
@@ -2607,14 +2621,19 @@
       chatLineText.textContent = chatText + (jpText ? ' ▾' : ' ▍');
     }
     if (jpText && jpAlignedContainer) {
-      const localPreview = buildLocalKanaUnits(jpText);
-      appendAlignedUnits(jpAlignedContainer, localPreview.units, jpText, localPreview.romaji);
+      const now = Date.now();
+      if (jpText !== lastStreamJpPreview && (now - lastStreamKanaAt >= 140)) {
+        lastStreamJpPreview = jpText;
+        lastStreamKanaAt = now;
+        const localPreview = buildLocalKanaUnits(jpText);
+        appendAlignedUnits(jpAlignedContainer, localPreview.units, jpText, localPreview.romaji);
+      }
     }
-    if (meaningText && jpMeaning) {
+    if (meaningText && jpMeaning && jpMeaning.textContent !== meaningText) {
       jpMeaning.textContent = meaningText;
     }
     if (followupText && followupLineText) {
-      followupLineText.innerHTML = formatInteractiveText(followupText);
+      followupLineText.textContent = followupText;
     }
   }
 
@@ -2638,9 +2657,13 @@
       : '[用戶訊息] ';
 
     let streamVisualStarted = false;
+    let streamHasRenderedContent = false;
     const prepareStreamCanvas = () => {
       if (isDryTest || streamVisualStarted) return;
       streamVisualStarted = true;
+      lastStreamJpPreview = '';
+      lastStreamKanaAt = 0;
+      lastStreamEmotion = '';
       clearInterval(typingTimer);
       typingTimer = null;
       isTyping = false;
@@ -2703,6 +2726,7 @@
                   rawText += delta;
                   if (!isDryTest) {
                     prepareStreamCanvas();
+                    streamHasRenderedContent = true;
                     renderStreamingPreview(rawText);
                   }
                 }
@@ -2770,8 +2794,8 @@
               max_tokens: 800,
               chat_template_kwargs: { enable_thinking: false }
             }
-          : isDeepSeek
-            ? { max_tokens: 600 }
+          : (isDeepSeek || isCfWorkersAi)
+            ? { max_tokens: 650 }
             : {
                 max_tokens: 600,
                 reasoning: { effort: 'none' }
@@ -2821,6 +2845,7 @@
                   rawText += delta;
                   if (!isDryTest) {
                     prepareStreamCanvas();
+                    streamHasRenderedContent = true;
                     renderStreamingPreview(rawText);
                   }
                 }
@@ -2923,6 +2948,7 @@
           text: `${normalized.cantonese_chat} / ${normalized.japanese_demo}`
         });
       }
+      normalized._fromStream = streamHasRenderedContent;
       return normalized;
     } finally {
       if (autoTimeoutId) {
@@ -2944,7 +2970,7 @@
       try {
         const aiTurn = await requestLlmMisakiTurn(text, 'text', false, `${pLabel} 思考中`);
         if (aiTurn) {
-          presentVnTurn(aiTurn, true);
+          presentVnTurn(aiTurn, true, Boolean(aiTurn._fromStream));
           return;
         }
       } catch (err) {
