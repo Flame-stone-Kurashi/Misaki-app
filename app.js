@@ -1776,7 +1776,6 @@
   const COMBINED_JP_LEXICON = (() => {
     const map = {};
     const extra = window.MISAKI_KANJI_ROMAJI_LEXICON || {};
-    Object.keys(extra).forEach(k => { map[k] = extra[k]; });
     Object.values(VOCAB_DICT).forEach(entry => {
       if (entry && entry.speakText && Array.isArray(entry.units)) {
         const cleanUnits = entry.units.filter(u => u && u[0] && u[0] !== '（' && u[0] !== '）');
@@ -1788,6 +1787,8 @@
         }
       }
     });
+    // 優先採用細粒度逐字漢字羅馬音對照表，避免整詞合併或漏字
+    Object.keys(extra).forEach(k => { map[k] = extra[k]; });
     const keys = Object.keys(map).sort((a, b) => b.length - a.length);
     return { map, keys };
   })();
@@ -2250,8 +2251,6 @@
             const delta = chunkJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
             if (delta && !isDryTest) {
               prepareStreamCanvas();
-              streamHasRenderedContent = true;
-              renderStreamingPreview(rawText + delta);
             }
             return delta;
           });
@@ -2290,8 +2289,6 @@
             const delta = choice?.delta?.content || choice?.message?.content || '';
             if (delta && !isDryTest) {
               prepareStreamCanvas();
-              streamHasRenderedContent = true;
-              renderStreamingPreview(rawText + delta);
             }
             return delta;
           });
