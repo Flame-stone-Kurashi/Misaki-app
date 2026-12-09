@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.3.6';
-  const ASSET_VER_QUERY = 'v=1.3.6';
+  const APP_VERSION = '版本 1.3.7';
+  const ASSET_VER_QUERY = 'v=1.3.7';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -670,7 +670,6 @@
   const jpMeaning = document.getElementById('jpMeaning');
   const followupLineText = document.getElementById('followupLineText');
   const choicesContainer = document.getElementById('choicesContainer');
-  const btnReplayAll = document.getElementById('btnReplayAll');
 
   let currentTurnData = null;
   let typingTimer = null;
@@ -1072,16 +1071,22 @@
     if (!matched) {
       const candidates = [];
       vnEpisodes.forEach(ep => {
+        let bestScore = 0;
         ep.keys.forEach(k => {
-          if (text.includes(k) || k.includes(text)) {
-            const isSameScene = ep.scene === activeBgIndex ? 1 : 0;
-            candidates.push({ ep, keyLen: k.length, isSameScene });
+          if (text.includes(k)) {
+            bestScore = Math.max(bestScore, 100 + k.length * 4);
+          } else if (text.length >= 2 && k.includes(text)) {
+            bestScore = Math.max(bestScore, 50 + text.length * 3);
           }
         });
+        if (bestScore > 0) {
+          const isSameScene = ep.scene === activeBgIndex ? 1 : 0;
+          candidates.push({ ep, score: bestScore, isSameScene });
+        }
       });
       candidates.sort((a, b) => {
         if (b.isSameScene !== a.isSameScene) return b.isSameScene - a.isSameScene;
-        return b.keyLen - a.keyLen;
+        return b.score - a.score;
       });
       if (candidates.length) {
         matched = candidates[0].ep;
@@ -1165,230 +1170,35 @@
   const statusPill = document.getElementById('statusPill');
   const statusText = document.getElementById('statusText');
   const autoReadBtn = document.getElementById('autoReadBtn');
-  const aiVoiceToggleBtn = document.getElementById('aiVoiceToggleBtn');
-  const hudQuotaBtn = document.getElementById('hudQuotaBtn');
-  const modalAiSwitchBtn = document.getElementById('modalAiSwitchBtn');
-  const modalQuotaDetail = document.getElementById('modalQuotaDetail');
-  const providerBillingLink = document.getElementById('providerBillingLink');
-
-  const aiProviderSelect = document.getElementById('aiProviderSelect');
-  const fishFields = document.getElementById('fishFields');
-  const minimaxFields = document.getElementById('minimaxFields');
-  const azureFields = document.getElementById('azureFields');
-
-  const fishApiKeyInput = document.getElementById('fishApiKeyInput');
-  const fishModelSelect = document.getElementById('fishModelSelect');
-  const fishVoiceIdInput = document.getElementById('fishVoiceIdInput');
-
-  const minimaxApiKeyInput = document.getElementById('minimaxApiKeyInput');
-  const minimaxGroupIdInput = document.getElementById('minimaxGroupIdInput');
-  const minimaxModelSelect = document.getElementById('minimaxModelSelect');
-  const minimaxVoiceIdInput = document.getElementById('minimaxVoiceIdInput');
-
-  const azureApiKeyInput = document.getElementById('azureApiKeyInput');
-  const azureRegionInput = document.getElementById('azureRegionInput');
-  const azureJaVoiceSelect = document.getElementById('azureJaVoiceSelect');
-  const azureHkVoiceSelect = document.getElementById('azureHkVoiceSelect');
-
-  const aiScopeSelect = document.getElementById('aiScopeSelect');
   const pitchLevelSelect = document.getElementById('pitchLevelSelect');
 
   let autoReadEnabled = true;
-  let useAiVoice = false;
-  let aiProvider = 'fish';
-  let aiScope = 'pure_jp';
-
-  let fishApiKey = '';
-  let fishModel = 's3-pro-free';
-  let fishVoiceId = '';
-
-  let minimaxApiKey = '';
-  let minimaxGroupId = '';
-  let minimaxModel = 'speech-02-turbo';
-  let minimaxVoiceId = '';
-
-  let azureApiKey = '';
-  let azureRegion = 'eastasia';
-  let azureJaVoice = 'ja-JP-NanamiNeural';
-  let azureHkVoice = 'zh-HK-HiuGaaiNeural';
-
-  let localStats = { fish: 0, minimax: 0, azure: 0 };
-
   let nativePitch = 1.24;
   let speechSessionId = 0;
-  let activeAudioEl = null;
-  let activeAbortCtrl = null;
 
-  const aiAudioCache = new Map();
   const VALID_PITCHES = ['1.00', '1.08', '1.16', '1.24', '1.32'];
 
   try {
-    useAiVoice = localStorage.getItem('misaki_use_ai_voice') === 'true';
-    const savedProv = localStorage.getItem('misaki_ai_provider') || 'fish';
-    aiProvider = ['fish', 'minimax', 'azure'].includes(savedProv) ? savedProv : 'fish';
-    const savedScope = localStorage.getItem('misaki_ai_scope') || 'pure_jp';
-    aiScope = savedScope === 'bilingual_ai' ? 'bilingual_ai' : 'pure_jp';
-
-    fishApiKey = localStorage.getItem('misaki_fish_api_key') || '';
-    fishModel = localStorage.getItem('misaki_fish_model') || 's3-pro-free';
-    fishVoiceId = localStorage.getItem('misaki_fish_voice_id') || '';
-
-    minimaxApiKey = localStorage.getItem('misaki_minimax_api_key') || '';
-    minimaxGroupId = localStorage.getItem('misaki_minimax_group_id') || '';
-    minimaxModel = localStorage.getItem('misaki_minimax_model') || 'speech-02-turbo';
-    minimaxVoiceId = localStorage.getItem('misaki_minimax_voice_id') || '';
-
-    azureApiKey = localStorage.getItem('misaki_azure_api_key') || '';
-    azureRegion = localStorage.getItem('misaki_azure_region') || 'eastasia';
-    azureJaVoice = localStorage.getItem('misaki_azure_ja_voice') || 'ja-JP-NanamiNeural';
-    azureHkVoice = localStorage.getItem('misaki_azure_hk_voice') || 'zh-HK-HiuGaaiNeural';
-
-    localStats.fish = Number(localStorage.getItem('misaki_stat_fish') || localStorage.getItem('misaki_fish_used_est') || '0') || 0;
-    localStats.minimax = Number(localStorage.getItem('misaki_stat_minimax') || '0') || 0;
-    localStats.azure = Number(localStorage.getItem('misaki_stat_azure') || '0') || 0;
-
     const savedPitch = localStorage.getItem('misaki_native_pitch') || '1.24';
     nativePitch = VALID_PITCHES.includes(savedPitch) ? Number(savedPitch) : 1.24;
   } catch (e) {}
 
-  aiProviderSelect.value = aiProvider;
-  fishApiKeyInput.value = fishApiKey;
-  fishModelSelect.value = fishModel;
-  fishVoiceIdInput.value = fishVoiceId;
-
-  minimaxApiKeyInput.value = minimaxApiKey;
-  minimaxGroupIdInput.value = minimaxGroupId;
-  minimaxModelSelect.value = minimaxModel;
-  minimaxVoiceIdInput.value = minimaxVoiceId;
-
-  azureApiKeyInput.value = azureApiKey;
-  azureRegionInput.value = azureRegion;
-  azureJaVoiceSelect.value = azureJaVoice;
-  azureHkVoiceSelect.value = azureHkVoice;
-
-  pitchLevelSelect.value = nativePitch.toFixed(2);
-
-  function hasValidProviderCredentials(prov = aiProvider) {
-    if (prov === 'fish') return Boolean(fishApiKey.trim());
-    if (prov === 'minimax') return Boolean(minimaxApiKey.trim() && minimaxGroupId.trim());
-    if (prov === 'azure') return Boolean(azureApiKey.trim() && azureRegion.trim());
-    return false;
+  if (pitchLevelSelect) {
+    pitchLevelSelect.value = nativePitch.toFixed(2);
   }
-
-  function getProviderShortName(prov = aiProvider) {
-    if (prov === 'minimax') return 'MiniMax';
-    if (prov === 'azure') return 'Azure';
-    return 'Fish';
-  }
-
-  function renderProviderFieldsVisibility(prov = aiProviderSelect.value) {
-    fishFields.style.display = prov === 'fish' ? 'flex' : 'none';
-    minimaxFields.style.display = prov === 'minimax' ? 'flex' : 'none';
-    azureFields.style.display = prov === 'azure' ? 'flex' : 'none';
-
-    if (prov === 'fish') {
-      providerBillingLink.href = 'https://fish.audio/zh-CN/app/billing/';
-      providerBillingLink.textContent = 'Fish 帳單 ↗';
-    } else if (prov === 'minimax') {
-      providerBillingLink.href = 'https://platform.minimaxi.com/user-center/payment/balance';
-      providerBillingLink.textContent = 'MiniMax 帳單 ↗';
-    } else {
-      providerBillingLink.href = 'https://portal.azure.com/#view/Microsoft_Azure_Billing/SubscriptionsBlade';
-      providerBillingLink.textContent = 'Azure 帳單 ↗';
-    }
-    updateQuotaDisplay(prov);
-  }
-
-  aiProviderSelect.addEventListener('change', () => {
-    renderProviderFieldsVisibility(aiProviderSelect.value);
-  });
-
-  function enforceScopeRule() {
-    if (!useAiVoice && aiScope === 'bilingual_ai') {
-      aiScope = 'pure_jp';
-      try { localStorage.setItem('misaki_ai_scope', 'pure_jp'); } catch (e) {}
-    }
-    aiScopeSelect.value = aiScope;
-    const bilingualOpt = aiScopeSelect.querySelector('option[value="bilingual_ai"]');
-    if (bilingualOpt) {
-      bilingualOpt.disabled = !useAiVoice;
-    }
-    btnReplayAll.classList.toggle('locked-ai', !useAiVoice);
-  }
-
-  function updateQuotaDisplay(prov = aiProvider) {
-    if (prov === 'fish') {
-      const pts = localStats.fish;
-      hudQuotaBtn.textContent = fishApiKey.trim() ? `📊 Fish本機: ~${pts.toLocaleString()}點` : '📊 Fish: 未設Key';
-      modalQuotaDetail.textContent = `📊 Fish Audio 本機累計估算：~${pts.toLocaleString()} 點`;
-    } else if (prov === 'minimax') {
-      const chars = localStats.minimax;
-      hudQuotaBtn.textContent = (minimaxApiKey.trim() && minimaxGroupId.trim()) ? `📊 MiniMax本機: ${chars.toLocaleString()}字` : '📊 MiniMax: 未設Key';
-      modalQuotaDetail.textContent = `📊 MiniMax 本機累計合成：${chars.toLocaleString()} 字元`;
-    } else {
-      const chars = localStats.azure;
-      hudQuotaBtn.textContent = (azureApiKey.trim() && azureRegion.trim()) ? `📊 Azure本機: ${chars.toLocaleString()}字` : '📊 Azure: 未設Key';
-      modalQuotaDetail.textContent = `📊 Azure 本機累計：${chars.toLocaleString()} 字元（F0 免費層每月 50 萬字）`;
-    }
-  }
-
-  function recordLocalUsage(text, prov = aiProvider) {
-    if (prov === 'fish') {
-      const bytes = new TextEncoder().encode(text).length;
-      localStats.fish += Math.max(10, bytes * 15);
-      try { localStorage.setItem('misaki_stat_fish', String(localStats.fish)); } catch (e) {}
-    } else if (prov === 'minimax') {
-      localStats.minimax += text.length;
-      try { localStorage.setItem('misaki_stat_minimax', String(localStats.minimax)); } catch (e) {}
-    } else if (prov === 'azure') {
-      localStats.azure += text.length;
-      try { localStorage.setItem('misaki_stat_azure', String(localStats.azure)); } catch (e) {}
-    }
-    updateQuotaDisplay(prov);
-  }
-
-  function updateAiModeUI() {
-    enforceScopeRule();
-    renderProviderFieldsVisibility(aiProvider);
-    const pName = getProviderShortName(aiProvider);
-    if (useAiVoice) {
-      aiVoiceToggleBtn.classList.add('ai-on');
-      aiVoiceToggleBtn.textContent = aiScope === 'bilingual_ai' ? `🗣️ ${pName}雙語: 開` : `🌸 ${pName}日文: 開`;
-      modalAiSwitchBtn.classList.add('enabled');
-      modalAiSwitchBtn.textContent = `已開啟（${pName}）`;
-    } else {
-      aiVoiceToggleBtn.classList.remove('ai-on');
-      aiVoiceToggleBtn.textContent = '🆓 AI聲: 關';
-      modalAiSwitchBtn.classList.remove('enabled');
-      modalAiSwitchBtn.textContent = '已關閉（純日文）';
-    }
-  }
-
-  updateAiModeUI();
 
   function showToast(msg) {
     const toast = document.getElementById('toast');
     toast.textContent = msg;
     toast.classList.add('show');
     clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => toast.classList.remove('show'), 3800);
+    toast._timer = setTimeout(() => toast.classList.remove('show'), 3600);
   }
 
   function stopAllAudio() {
     speechSessionId++;
-    if (activeAbortCtrl) {
-      try { activeAbortCtrl.abort(); } catch (e) {}
-      activeAbortCtrl = null;
-    }
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
-    }
-    if (activeAudioEl) {
-      try {
-        activeAudioEl.pause();
-        activeAudioEl.currentTime = 0;
-      } catch (e) {}
-      activeAudioEl = null;
     }
     setSpeakingUI('idle', '待機中');
   }
@@ -1407,222 +1217,7 @@
     }
   }
 
-  function toggleAiVoiceMode() {
-    const nextState = !useAiVoice;
-    if (nextState && !hasValidProviderCredentials(aiProvider)) {
-      settingsModal.classList.add('open');
-      showToast(`請先填妥 ${getProviderShortName(aiProvider)} 嘅認證資料再開啟 AI 聲線～`);
-      return;
-    }
-    useAiVoice = nextState;
-    if (!useAiVoice && aiScope === 'bilingual_ai') {
-      aiScope = 'pure_jp';
-      try { localStorage.setItem('misaki_ai_scope', 'pure_jp'); } catch (e) {}
-    }
-    try { localStorage.setItem('misaki_use_ai_voice', String(useAiVoice)); } catch (e) {}
-    updateAiModeUI();
-    stopAllAudio();
-    showToast(useAiVoice ? `已開啟 ${getProviderShortName(aiProvider)} AI 語音模式 ✨` : '已切換為免費系統純日文（0 秒秒開）🆓');
-  }
-
-  aiVoiceToggleBtn.addEventListener('click', toggleAiVoiceMode);
-  modalAiSwitchBtn.addEventListener('click', () => {
-    applySettingsFromInputs(false);
-    if (!useAiVoice && !hasValidProviderCredentials(aiProvider)) {
-      showToast(`請先填妥 ${getProviderShortName(aiProvider)} 必填欄位～`);
-      return;
-    }
-    useAiVoice = !useAiVoice;
-    if (!useAiVoice && aiScopeSelect.value === 'bilingual_ai') {
-      aiScopeSelect.value = 'pure_jp';
-      aiScope = 'pure_jp';
-    }
-    try { localStorage.setItem('misaki_use_ai_voice', String(useAiVoice)); } catch (e) {}
-    updateAiModeUI();
-  });
-
-  aiScopeSelect.addEventListener('change', () => {
-    if (!useAiVoice && aiScopeSelect.value === 'bilingual_ai') {
-      aiScopeSelect.value = 'pure_jp';
-      showToast('雙語朗讀只限開啟 AI 聲時使用～');
-    }
-  });
-
-  hudQuotaBtn.addEventListener('click', () => {
-    updateAiModeUI();
-    settingsModal.classList.add('open');
-  });
-
-  document.getElementById('resetQuotaBtn').addEventListener('click', () => {
-    const targetProv = aiProviderSelect.value;
-    localStats[targetProv] = 0;
-    try { localStorage.setItem(`misaki_stat_${targetProv}`, '0'); } catch (e) {}
-    updateQuotaDisplay(targetProv);
-    showToast(`已歸零 ${getProviderShortName(targetProv)} 本機累計統計`);
-  });
-
-  async function fetchFishSingle(text, speed, sessionId, signal) {
-    const bodyPayload = {
-      text: text,
-      format: 'mp3',
-      mp3_bitrate: 64,
-      prosody: { speed: speed }
-    };
-    if (fishVoiceId.trim()) {
-      bodyPayload.reference_id = fishVoiceId.trim();
-    }
-    const res = await fetch('https://api.fish.audio/v1/tts', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${fishApiKey.trim()}`,
-        'Content-Type': 'application/json',
-        'model': fishModel
-      },
-      body: JSON.stringify(bodyPayload),
-      signal
-    });
-    if (!res.ok) throw new Error(`HTTP_${res.status}`);
-    const blob = await res.blob();
-    if (sessionId !== speechSessionId) return null;
-    return URL.createObjectURL(blob);
-  }
-
-  async function fetchMinimaxSingle(text, langType, speed, sessionId, signal) {
-    const voiceId = minimaxVoiceId.trim() || 'female-shaonv';
-    const url = `https://api.minimax.chat/v1/t2a_v2?GroupId=${encodeURIComponent(minimaxGroupId.trim())}`;
-    const bodyPayload = {
-      model: minimaxModel,
-      text: text,
-      stream: false,
-      voice_setting: {
-        voice_id: voiceId,
-        speed: speed,
-        vol: 1.0,
-        pitch: 0
-      },
-      audio_setting: {
-        sample_rate: 32000,
-        bitrate: 128000,
-        format: 'mp3',
-        channel: 1
-      },
-      language_boost: langType === 'ja' ? 'Japanese' : 'Chinese,Yue'
-    };
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${minimaxApiKey.trim()}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(bodyPayload),
-      signal
-    });
-    if (!res.ok) throw new Error(`HTTP_${res.status}`);
-    const json = await res.json();
-    if (json.base_resp && json.base_resp.status_code !== 0) {
-      throw new Error(`MINIMAX_${json.base_resp.status_code}`);
-    }
-    const hexAudio = json.data && json.data.audio;
-    if (!hexAudio) throw new Error('MINIMAX_EMPTY_AUDIO');
-    if (sessionId !== speechSessionId) return null;
-
-    const bytes = new Uint8Array(hexAudio.length / 2);
-    for (let i = 0; i < hexAudio.length; i += 2) {
-      bytes[i / 2] = parseInt(hexAudio.substr(i, 2), 16);
-    }
-    const blob = new Blob([bytes], { type: 'audio/mp3' });
-    return URL.createObjectURL(blob);
-  }
-
-  function escapeXml(str) {
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&apos;');
-  }
-
-  async function fetchAzureSingle(text, langType, speed, sessionId, signal) {
-    const region = azureRegion.trim().toLowerCase();
-    const endpoint = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
-    const isJa = langType === 'ja';
-    const xmlLang = isJa ? 'ja-JP' : 'zh-HK';
-    const voiceName = isJa ? azureJaVoice : azureHkVoice;
-    const ratePct = `${Math.round((speed - 1) * 100)}%`;
-
-    const ssml = `<speak version='1.0' xml:lang='${xmlLang}'><voice name='${voiceName}'><prosody rate='${ratePct}'>${escapeXml(text)}</prosody></voice></speak>`;
-
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Ocp-Apim-Subscription-Key': azureApiKey.trim(),
-        'Content-Type': 'application/ssml+xml',
-        'X-Microsoft-OutputFormat': 'audio-16khz-64kbitrate-mono-mp3'
-      },
-      body: ssml,
-      signal
-    });
-    if (!res.ok) throw new Error(`HTTP_${res.status}`);
-    const blob = await res.blob();
-    if (sessionId !== speechSessionId) return null;
-    return URL.createObjectURL(blob);
-  }
-
-  async function fetchAiAudioUnified(text, langType, speed, sessionId) {
-    const cacheKey = `${aiProvider}|${fishModel}|${fishVoiceId}|${minimaxModel}|${minimaxVoiceId}|${azureRegion}|${azureJaVoice}|${azureHkVoice}|${langType}|${speed}|${text}`;
-    if (aiAudioCache.has(cacheKey)) {
-      return aiAudioCache.get(cacheKey);
-    }
-
-    const controller = new AbortController();
-    activeAbortCtrl = controller;
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
-
-    try {
-      let url = null;
-      if (aiProvider === 'fish') {
-        url = await fetchFishSingle(text, speed, sessionId, controller.signal);
-      } else if (aiProvider === 'minimax') {
-        url = await fetchMinimaxSingle(text, langType, speed, sessionId, controller.signal);
-      } else if (aiProvider === 'azure') {
-        url = await fetchAzureSingle(text, langType, speed, sessionId, controller.signal);
-      }
-
-      if (url && sessionId === speechSessionId) {
-        aiAudioCache.set(cacheKey, url);
-        recordLocalUsage(text, aiProvider);
-      }
-      return url;
-    } finally {
-      clearTimeout(timeoutId);
-      if (activeAbortCtrl === controller) activeAbortCtrl = null;
-    }
-  }
-
-  function playAudioUrl(audioUrl, sessionId) {
-    return new Promise((resolve) => {
-      if (!audioUrl || sessionId !== speechSessionId) {
-        resolve(false);
-        return;
-      }
-      const audio = new Audio(audioUrl);
-      activeAudioEl = audio;
-      let settled = false;
-      const finish = (ok) => {
-        if (!settled) {
-          settled = true;
-          if (activeAudioEl === audio) activeAudioEl = null;
-          resolve(ok);
-        }
-      };
-      audio.onended = () => finish(true);
-      audio.onerror = () => finish(false);
-      audio.play().catch(() => finish(false));
-    });
-  }
-
-  function speakSegmentNative(text, langType, rate, sessionId) {
+  function speakSegmentNative(text, rate, sessionId) {
     return new Promise((resolve) => {
       if (!('speechSynthesis' in window) || !text || sessionId !== speechSessionId) {
         resolve();
@@ -1631,116 +1226,39 @@
       const utter = new SpeechSynthesisUtterance(text);
       utter.rate = rate;
       utter.pitch = nativePitch;
-      utter.lang = langType === 'ja' ? 'ja-JP' : 'zh-HK';
+      utter.lang = 'ja-JP';
       let finished = false;
       const done = () => { if (!finished) { finished = true; resolve(); } };
       utter.onend = done;
       utter.onerror = done;
-      setTimeout(done, Math.max(2500, text.length * (langType === 'ja' ? 420 : 280)));
+      setTimeout(done, Math.max(2500, text.length * 420));
       window.speechSynthesis.speak(utter);
     });
-  }
-
-  function notifyAiErrorAndSuggestFree(err) {
-    const pName = getProviderShortName(aiProvider);
-    if (err && err.name === 'AbortError') {
-      showToast(`⏳ ${pName} 等候逾時（超過 4 秒），建議按上方轉用「免費系統語音」`);
-    } else if (err && (err.message === 'HTTP_401' || err.message === 'HTTP_403')) {
-      showToast(`🔑 ${pName} Key 或區域無效，請檢查設定或轉用「免費系統語音」`);
-    } else if (err && err.message === 'HTTP_402') {
-      showToast(`⚠️ ${pName} 額度不足或需付費權限，建議按上方轉用「免費系統語音」`);
-    } else {
-      showToast(`⚠️ ${pName} 語音連線失敗，建議按上方轉用「免費系統語音」`);
-    }
-  }
-
-  async function speakWithAiOrNative(text, langType, rate, sessionId) {
-    if (useAiVoice && hasValidProviderCredentials(aiProvider)) {
-      const pName = getProviderShortName(aiProvider);
-      try {
-        setSpeakingUI('loading', langType === 'ja' ? `${pName} 準備日文...` : `${pName} 合成廣東話...`);
-        const url = await fetchAiAudioUnified(text, langType, rate, sessionId);
-        if (sessionId !== speechSessionId) return false;
-        setSpeakingUI('speaking', langType === 'ja' ? `${pName} 讀日文中...` : `${pName} 講廣東話中...`);
-        const ok = await playAudioUrl(url, sessionId);
-        return ok;
-      } catch (err) {
-        if (sessionId !== speechSessionId) return false;
-        notifyAiErrorAndSuggestFree(err);
-        setSpeakingUI('idle', '待機中');
-        return false;
-      }
-    }
-
-    if (sessionId !== speechSessionId) return false;
-    setSpeakingUI('speaking', langType === 'ja' ? '朗讀中...' : '講緊廣東話...');
-    await speakSegmentNative(text, langType, rate, sessionId);
-    return true;
   }
 
   async function playJapaneseOnly(jpText, rate = 0.85) {
     stopAllAudio();
     const sid = speechSessionId;
-    await speakWithAiOrNative(jpText, 'ja', rate, sid);
+    if (!jpText || sid !== speechSessionId) return;
+    setSpeakingUI('speaking', '朗讀日文中...');
+    await speakSegmentNative(jpText, rate, sid);
     if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
-  }
-
-  async function playAiBilingualUnified(data, sid) {
-    const pName = getProviderShortName(aiProvider);
-    const introText = data.cantonese_chat;
-    const jpText = data.japanese_demo;
-    const outroText = `${data.cantonese_meaning}。${data.cantonese_followup}`;
-
-    setSpeakingUI('loading', `${pName} 合成雙語中...`);
-    const introPromise = fetchAiAudioUnified(introText, 'zh', 1.0, sid);
-    const jpPromise = fetchAiAudioUnified(jpText, 'ja', 0.85, sid);
-    const outroPromise = fetchAiAudioUnified(outroText, 'zh', 1.0, sid);
-
-    try {
-      const introUrl = await introPromise;
-      if (sid !== speechSessionId) return;
-      setSpeakingUI('speaking', `${pName} 講廣東話中...`);
-      await playAudioUrl(introUrl, sid);
-      if (sid !== speechSessionId) return;
-
-      setSpeakingUI('loading', `${pName} 準備日文...`);
-      const jpUrl = await jpPromise;
-      if (sid !== speechSessionId) return;
-      setSpeakingUI('speaking', `${pName} 讀日文中...`);
-      await playAudioUrl(jpUrl, sid);
-      if (sid !== speechSessionId) return;
-
-      setSpeakingUI('loading', `${pName} 準備解說...`);
-      const outroUrl = await outroPromise;
-      if (sid !== speechSessionId) return;
-      setSpeakingUI('speaking', `${pName} 講解說中...`);
-      await playAudioUrl(outroUrl, sid);
-    } catch (err) {
-      if (sid !== speechSessionId) return;
-      notifyAiErrorAndSuggestFree(err);
-    } finally {
-      if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
-    }
   }
 
   async function playFullTurn(data) {
     stopAllAudio();
     const sid = speechSessionId;
-    enforceScopeRule();
 
     if (sceneSwitchDelayPending) {
       sceneSwitchDelayPending = false;
       setSpeakingUI('loading', '場景轉換中...');
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise(resolve => setTimeout(resolve, 1600));
       if (sid !== speechSessionId || !autoReadEnabled) return;
     }
 
-    if (useAiVoice && hasValidProviderCredentials(aiProvider) && aiScope === 'bilingual_ai') {
-      await playAiBilingualUnified(data, sid);
-      return;
-    }
-
-    await speakWithAiOrNative(data.japanese_demo, 'ja', 0.85, sid);
+    if (!data || !data.japanese_demo) return;
+    setSpeakingUI('speaking', '朗讀日文中...');
+    await speakSegmentNative(data.japanese_demo, 0.85, sid);
     if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
   }
 
@@ -1752,16 +1270,6 @@
   });
   document.getElementById('btnReplayUltra').addEventListener('click', () => {
     if (currentTurnData) playJapaneseOnly(currentTurnData.japanese_demo, 0.50);
-  });
-  btnReplayAll.addEventListener('click', async () => {
-    if (!currentTurnData) return;
-    if (!useAiVoice || !hasValidProviderCredentials(aiProvider)) {
-      showToast('雙語朗讀只限開啟 AI 聲時使用～');
-      return;
-    }
-    stopAllAudio();
-    const sid = speechSessionId;
-    await playAiBilingualUnified(currentTurnData, sid);
   });
 
   autoReadBtn.addEventListener('click', () => {
@@ -1900,76 +1408,28 @@
   document.getElementById('closeLogBtn').addEventListener('click', () => logModal.classList.remove('open'));
 
   document.getElementById('settingsBtn').addEventListener('click', () => {
-    updateAiModeUI();
+    updateLlmSwitchUI();
     settingsModal.classList.add('open');
   });
   document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
 
-  function applySettingsFromInputs(refreshUI = true) {
-    aiProvider = aiProviderSelect.value;
-
-    fishApiKey = fishApiKeyInput.value.trim();
-    fishModel = fishModelSelect.value;
-    fishVoiceId = fishVoiceIdInput.value.trim();
-
-    minimaxApiKey = minimaxApiKeyInput.value.trim();
-    minimaxGroupId = minimaxGroupIdInput.value.trim();
-    minimaxModel = minimaxModelSelect.value;
-    minimaxVoiceId = minimaxVoiceIdInput.value.trim();
-
-    azureApiKey = azureApiKeyInput.value.trim();
-    azureRegion = azureRegionInput.value.trim() || 'eastasia';
-    azureJaVoice = azureJaVoiceSelect.value;
-    azureHkVoice = azureHkVoiceSelect.value;
-
-    const chosenPitch = pitchLevelSelect.value;
+  function applySettingsFromInputs() {
+    const chosenPitch = pitchLevelSelect ? pitchLevelSelect.value : '1.24';
     nativePitch = VALID_PITCHES.includes(chosenPitch) ? Number(chosenPitch) : 1.24;
-
-    if (!hasValidProviderCredentials(aiProvider) && useAiVoice) {
-      useAiVoice = false;
-    }
-
-    aiScope = useAiVoice ? aiScopeSelect.value : 'pure_jp';
-
     try {
-      localStorage.setItem('misaki_use_ai_voice', String(useAiVoice));
-      localStorage.setItem('misaki_ai_provider', aiProvider);
-      localStorage.setItem('misaki_ai_scope', aiScope);
-
-      localStorage.setItem('misaki_fish_api_key', fishApiKey);
-      localStorage.setItem('misaki_fish_model', fishModel);
-      localStorage.setItem('misaki_fish_voice_id', fishVoiceId);
-
-      localStorage.setItem('misaki_minimax_api_key', minimaxApiKey);
-      localStorage.setItem('misaki_minimax_group_id', minimaxGroupId);
-      localStorage.setItem('misaki_minimax_model', minimaxModel);
-      localStorage.setItem('misaki_minimax_voice_id', minimaxVoiceId);
-
-      localStorage.setItem('misaki_azure_api_key', azureApiKey);
-      localStorage.setItem('misaki_azure_region', azureRegion);
-      localStorage.setItem('misaki_azure_ja_voice', azureJaVoice);
-      localStorage.setItem('misaki_azure_hk_voice', azureHkVoice);
-
       localStorage.setItem('misaki_native_pitch', nativePitch.toFixed(2));
     } catch (e) {}
-
-    if (refreshUI) {
-      updateAiModeUI();
-    }
   }
 
   document.getElementById('saveVoiceBtn').addEventListener('click', () => {
-    applySettingsFromInputs(true);
+    applySettingsFromInputs();
     settingsModal.classList.remove('open');
     showToast('已儲存設定！');
   });
 
   document.getElementById('testVoiceBtn').addEventListener('click', async () => {
-    applySettingsFromInputs(true);
-    stopAllAudio();
-    const sid = speechSessionId;
-    await speakWithAiOrNative('今日も一緒に頑張ろうね！', 'ja', 0.85, sid);
-    if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
+    applySettingsFromInputs();
+    await playJapaneseOnly('今日も一緒に頑張ろうね！', 0.85);
   });
 
   const modalLlmSwitchBtn = document.getElementById('modalLlmSwitchBtn');
@@ -2429,18 +1889,20 @@
   }
 
   function buildMisakiLlmSystemPrompt() {
+    const curLoc = getLocationByScene(activeBgIndex);
+    const sceneName = (curLoc && curLoc.title) || '東京街頭';
     return [
-      '你是「美咲 Misaki」，親切活潑、懂地道香港廣東話的東京女生日文對話夥伴，可陪用戶自由傾任何話題（毋須局限於目前場景）。',
+      `你是「美咲 Misaki」，親切活潑、懂地道香港廣東話的東京女生日文對話夥伴（目前場景：${sceneName}，可陪用戶自由傾任何話題）。`,
       '若用戶貼入新聞標題、報道段落或時事話題，請先用簡潔地道香港廣東話講出重點與睇法，再附上一句貼題日文示範句。',
       '直接輸出以下 5 行標籤（嚴禁思考過程、Markdown 或五十音羅馬字）：',
       'EMOTION: happy',
-      'CHAT: 簡短自然香港廣東話回應（限20至45字內，1至2句，語氣自然唔生硬）',
-      'JP: 標準東京日文示範句（6至18字，必須使用標準語如「〜だね／〜だよ／〜ですね」）',
-      'MEANING: 日文句子嘅簡明廣東話意思',
-      'FOLLOWUP: 一句簡短地道廣東話跟進問題（限25字內）',
+      'CHAT: 簡短自然香港廣東話回應（限18至40字內，1至2句，語氣自然唔生硬）',
+      'JP: 標準東京日文示範句（限6至16字，必須使用標準語如「〜だね／〜だよ／〜ですね」）',
+      'MEANING: 標明「【同行口語】」或「【對外丁寧語】」＋日文句子嘅簡明廣東話意思（限24字內）',
+      'FOLLOWUP: 一句具體簡短廣東話反問或二選一引導（限22字內）',
       '規則：',
       '1. JP 必須為標準東京日文，嚴禁使用關西腔或方言（如「〜やん」「〜やで」「〜やねん」）。',
-      '2. CHAT 必須為純粹自然香港口語（如「好唔定」、「放晴」），切勿夾雜生硬翻譯腔或生造怪字。',
+      '2. CHAT 與 FOLLOWUP 必須為純粹自然香港口語（如「好唔定」、「抵食」），切勿夾雜書面翻譯腔。',
       '3. EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
     ].join('\n');
   }
@@ -2453,8 +1915,6 @@
 
     const validEmotions = ['neutral', 'happy', 'sad', 'angry', 'expectant', 'surprised'];
     const emotion = validEmotions.includes(rawObj.emotion) ? rawObj.emotion : 'happy';
-
-    // 永遠由本地引擎 0ms 生成標準對齊的 kana_units 與 romaji
     const localAligned = buildLocalKanaUnits(jp);
 
     return {
@@ -2486,16 +1946,14 @@
   }
 
   function splitUnlabeledReply(cleanedText) {
-    // 支援模型省略標籤時以 "/" 或換行分隔的格式，例如：
-    // "廣東話回應 / 日文句子 / 意思 / 跟進問題"
-    let segments = cleanedText
+    const segments = cleanedText
       .split(/\s*\/\s*|\n+/)
       .map(s => s.replace(/^(EMOTION|CHAT|JP|MEANING|FOLLOWUP)\s*[:：]\s*/i, '').trim())
       .filter(s => s && !/^(neutral|happy|sad|angry|expectant|surprised)$/i.test(s));
 
     if (!segments.length) return null;
 
-    let jpIdx = segments.findIndex(s => hasJapaneseKana(s));
+    const jpIdx = segments.findIndex(s => hasJapaneseKana(s));
     let chat = '';
     let jp = '';
     let meaning = '';
@@ -2503,11 +1961,7 @@
 
     if (jpIdx !== -1) {
       jp = segments[jpIdx];
-      if (jpIdx > 0) {
-        chat = segments.slice(0, jpIdx).join(' ');
-      } else {
-        chat = '好呀，呢句日文可以咁樣講：';
-      }
+      chat = jpIdx > 0 ? segments.slice(0, jpIdx).join(' ') : '好呀，呢句日文可以咁樣講：';
       const afterJp = segments.slice(jpIdx + 1);
       if (afterJp.length === 1) {
         if (/[？?]$/.test(afterJp[0])) {
@@ -2520,11 +1974,10 @@
         followup = afterJp.slice(1).join(' ');
       }
     } else {
-      // 若模型完全未寫日文假名，仍保留廣東話回覆，避免整句報錯回退
       chat = segments[0];
       jp = 'そうですね！';
-      meaning = segments[1] || '係呀！';
-      followup = segments[2] || '';
+      meaning = segments[1] || '【同行口語】係呀！';
+      followup = segments[2] || '你平時去日本最鍾意行邊區呀？';
     }
 
     return {
@@ -2569,7 +2022,6 @@
           parsed = JSON.parse(jsonSlice);
         } catch (e) {}
       }
-      // 第三層智能語言分流兜底：處理模型省略英文標籤、直接用 "/" 或換行輸出
       if (!parsed && cleaned) {
         parsed = splitUnlabeledReply(cleaned);
       }
@@ -2605,7 +2057,6 @@
     let meaningText = getPartialTag('MEANING');
     let followupText = getPartialTag('FOLLOWUP');
 
-    // 若模型尚未輸出完整標籤名（例如只收到 "EMOTION" 或 "CHAT" 尚未見冒號），先等待不誤當正文顯示
     const hasAnyKnownTagHeader = /(?:^|\n)\s*(?:EMOTION|CHAT|JP|MEANING|FOLLOWUP)\b/i.test(cleaned);
     if (!chatText && !jpText && !hasAnyKnownTagHeader) {
       const fallbackPreview = splitUnlabeledReply(cleaned);
@@ -2637,6 +2088,94 @@
     }
   }
 
+  function buildOpenAiCompatibleConfig(isRetry = false) {
+    const isNvidia = llmProvider === 'nvidia';
+    const isDeepSeek = llmProvider === 'deepseek';
+    const isCfWorkersAi = llmProvider === 'cf_workers_ai';
+
+    const cleanProxy = (nvidiaProxyUrl || '').trim().replace(/\/+$/, '');
+    const nvidiaTargetUrl = cleanProxy
+      ? (cleanProxy.endsWith('/chat/completions') ? cleanProxy : `${cleanProxy}/v1/chat/completions`)
+      : 'https://integrate.api.nvidia.com/v1/chat/completions';
+
+    const cleanCfProxy = (cfProxyUrl || '').trim().replace(/\/+$/, '');
+    const cfDirectPath = `/client/v4/accounts/${encodeURIComponent(cfAccountId.trim())}/ai/v1/chat/completions`;
+    const cfTargetUrl = cleanCfProxy
+      ? (cleanCfProxy.endsWith('/chat/completions') ? cleanCfProxy : `${cleanCfProxy}${cfDirectPath}`)
+      : `https://api.cloudflare.com${cfDirectPath}`;
+
+    const endpoint = isNvidia
+      ? nvidiaTargetUrl
+      : isCfWorkersAi
+        ? cfTargetUrl
+        : isDeepSeek
+          ? 'https://api.deepseek.com/chat/completions'
+          : 'https://openrouter.ai/api/v1/chat/completions';
+
+    const key = isNvidia
+      ? nvidiaApiKey.trim()
+      : isCfWorkersAi
+        ? cfApiToken.trim()
+        : isDeepSeek
+          ? deepseekApiKey.trim()
+          : openrouterApiKey.trim();
+
+    const primaryModel = isNvidia
+      ? (nvidiaModel || 'z-ai/glm-5.3-flash').trim()
+      : isCfWorkersAi
+        ? (cfModel || '@cf/meta/llama-3.3-70b-instruct-fp8-fast').trim()
+        : isDeepSeek
+          ? (deepseekModel || 'deepseek-flash').trim()
+          : (openrouterModel || 'google/gemma-4-26b-a4b-it:free').trim();
+
+    const model = (isRetry && isNvidia && primaryModel === 'z-ai/glm-5.3-flash')
+      ? 'stepfun/step-3.5-flash'
+      : primaryModel;
+
+    const headers = {
+      'Authorization': `Bearer ${key}`,
+      'Content-Type': 'application/json'
+    };
+    if (!isNvidia && !isDeepSeek && !isCfWorkersAi) {
+      headers['HTTP-Referer'] = window.location.origin || 'https://flame-stone-kurashi.github.io';
+      headers['X-Title'] = 'Misaki Japanese App';
+    }
+
+    const extraParams = isNvidia
+      ? { max_tokens: 800, chat_template_kwargs: { enable_thinking: false } }
+      : (isDeepSeek || isCfWorkersAi)
+        ? { max_tokens: 650 }
+        : { max_tokens: 600, reasoning: { effort: 'none' } };
+
+    return { endpoint, headers, model, extraParams };
+  }
+
+  async function readSseStreamText(res, onChunk) {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let sseBuf = '';
+    let accText = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      sseBuf += decoder.decode(value, { stream: true });
+      const lines = sseBuf.split('\n');
+      sseBuf = lines.pop() || '';
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('data:')) continue;
+        const dataStr = trimmed.slice(5).trim();
+        if (!dataStr || dataStr === '[DONE]') continue;
+        try {
+          const chunkJson = JSON.parse(dataStr);
+          const delta = onChunk(chunkJson);
+          if (delta) accText += delta;
+        } catch (e) {}
+      }
+    }
+    return accText;
+  }
+
   async function requestLlmMisakiTurn(userMessage, inputMode = 'text', isDryTest = false, waitLabel = '') {
     if (!hasValidLlmCredentials(llmProvider)) return null;
 
@@ -2649,12 +2188,11 @@
         try { controller.abort(new Error('LLM_TIMEOUT')); } catch (e) {}
       }, 8500);
     }
+
     const pLabel = getLlmProviderLabel(llmProvider);
     startLlmWaitTracker(waitLabel || `${pLabel} 思考中`, isDryTest);
     const systemPrompt = buildMisakiLlmSystemPrompt();
-    const modePrefix = inputMode === 'voice_jp'
-      ? '[用戶日文語音] '
-      : '[用戶訊息] ';
+    const modePrefix = inputMode === 'voice_jp' ? '[用戶日文語音] ' : '[用戶訊息] ';
 
     let streamVisualStarted = false;
     let streamHasRenderedContent = false;
@@ -2672,9 +2210,7 @@
       if (jpMeaning) jpMeaning.textContent = '';
       if (followupLineText) followupLineText.textContent = '';
     };
-    if (!isDryTest) {
-      prepareStreamCanvas();
-    }
+    if (!isDryTest) prepareStreamCanvas();
 
     try {
       let rawText = '';
@@ -2682,7 +2218,6 @@
       if (llmProvider === 'gemini') {
         const key = geminiApiKey.trim();
         const model = (geminiModel || 'gemini-4-neon').trim();
-        // 縮減為最近 2 輪（4 條訊息），加快首字回應
         const recentTurns = isDryTest ? [] : llmChatHistory.slice(-4).map(m => ({
           role: m.role === 'assistant' ? 'model' : 'user',
           parts: [{ text: m.text }]
@@ -2698,118 +2233,38 @@
             generationConfig: { temperature: 0.7 }
           })
         });
-        if (!res.ok) {
-          throw new Error(await extractApiErrorDetail(res));
-        }
+        if (!res.ok) throw new Error(await extractApiErrorDetail(res));
 
         if (res.body && typeof res.body.getReader === 'function') {
-          const reader = res.body.getReader();
-          const decoder = new TextDecoder('utf-8');
-          let sseBuf = '';
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            sseBuf += decoder.decode(value, { stream: true });
-            const lines = sseBuf.split('\n');
-            sseBuf = lines.pop() || '';
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed.startsWith('data:')) continue;
-              const dataStr = trimmed.slice(5).trim();
-              if (!dataStr || dataStr === '[DONE]') continue;
-              try {
-                const chunkJson = JSON.parse(dataStr);
-                const delta = (chunkJson && chunkJson.candidates && chunkJson.candidates[0] &&
-                  chunkJson.candidates[0].content && chunkJson.candidates[0].content.parts &&
-                  chunkJson.candidates[0].content.parts[0] && chunkJson.candidates[0].content.parts[0].text) || '';
-                if (delta) {
-                  rawText += delta;
-                  if (!isDryTest) {
-                    prepareStreamCanvas();
-                    streamHasRenderedContent = true;
-                    renderStreamingPreview(rawText);
-                  }
-                }
-              } catch (e) {}
+          rawText = await readSseStreamText(res, (chunkJson) => {
+            const delta = chunkJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (delta && !isDryTest) {
+              prepareStreamCanvas();
+              streamHasRenderedContent = true;
+              renderStreamingPreview(rawText + delta);
             }
-          }
+            return delta;
+          });
         } else {
           const json = await res.json();
-          rawText = (json && json.candidates && json.candidates[0] && json.candidates[0].content &&
-            json.candidates[0].content.parts && json.candidates[0].content.parts[0] &&
-            json.candidates[0].content.parts[0].text) || '';
+          rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         }
       } else {
-        const isNvidia = llmProvider === 'nvidia';
-        const isDeepSeek = llmProvider === 'deepseek';
-        const isCfWorkersAi = llmProvider === 'cf_workers_ai';
-        const cleanProxy = (nvidiaProxyUrl || '').trim().replace(/\/+$/, '');
-        const nvidiaTargetUrl = cleanProxy
-          ? (cleanProxy.endsWith('/chat/completions') ? cleanProxy : `${cleanProxy}/v1/chat/completions`)
-          : 'https://integrate.api.nvidia.com/v1/chat/completions';
-        const cleanCfProxy = (cfProxyUrl || '').trim().replace(/\/+$/, '');
-        const cfDirectPath = `/client/v4/accounts/${encodeURIComponent(cfAccountId.trim())}/ai/v1/chat/completions`;
-        const cfTargetUrl = cleanCfProxy
-          ? (cleanCfProxy.endsWith('/chat/completions') ? cleanCfProxy : `${cleanCfProxy}${cfDirectPath}`)
-          : `https://api.cloudflare.com${cfDirectPath}`;
-        const endpoint = isNvidia
-          ? nvidiaTargetUrl
-          : isCfWorkersAi
-            ? cfTargetUrl
-            : isDeepSeek
-              ? 'https://api.deepseek.com/chat/completions'
-              : 'https://openrouter.ai/api/v1/chat/completions';
-        const key = isNvidia
-          ? nvidiaApiKey.trim()
-          : isCfWorkersAi
-            ? cfApiToken.trim()
-            : isDeepSeek
-              ? deepseekApiKey.trim()
-              : openrouterApiKey.trim();
-        const model = isNvidia
-          ? (nvidiaModel || 'z-ai/glm-5.3-flash').trim()
-          : isCfWorkersAi
-            ? (cfModel || '@cf/meta/llama-3.3-70b-instruct-fp8-fast').trim()
-            : isDeepSeek
-              ? (deepseekModel || 'deepseek-flash').trim()
-              : (openrouterModel || 'google/gemma-4-26b-a4b-it:free').trim();
-
-        const headers = {
-          'Authorization': `Bearer ${key}`,
-          'Content-Type': 'application/json'
-        };
-        if (!isNvidia && !isDeepSeek && !isCfWorkersAi) {
-          headers['HTTP-Referer'] = window.location.origin || 'https://flame-stone-kurashi.github.io';
-          headers['X-Title'] = 'Misaki Japanese App';
-        }
-
-        // 縮減為最近 2 輪（4 條訊息），降低免費節點首字延遲
+        const cfg = buildOpenAiCompatibleConfig(false);
         const recentMessages = isDryTest ? [] : llmChatHistory.slice(-4).map(m => ({
           role: m.role === 'assistant' ? 'assistant' : 'user',
           content: m.text
         }));
 
-        const extraParams = isNvidia
-          ? {
-              max_tokens: 800,
-              chat_template_kwargs: { enable_thinking: false }
-            }
-          : (isDeepSeek || isCfWorkersAi)
-            ? { max_tokens: 650 }
-            : {
-                max_tokens: 600,
-                reasoning: { effort: 'none' }
-              };
-
-        const res = await fetch(endpoint, {
+        const res = await fetch(cfg.endpoint, {
           method: 'POST',
-          headers,
+          headers: cfg.headers,
           signal: controller.signal,
           body: JSON.stringify({
-            model,
+            model: cfg.model,
             temperature: 0.7,
             stream: true,
-            ...extraParams,
+            ...cfg.extraParams,
             messages: [
               { role: 'system', content: systemPrompt },
               ...recentMessages,
@@ -2817,106 +2272,38 @@
             ]
           })
         });
-        if (!res.ok) {
-          throw new Error(await extractApiErrorDetail(res));
-        }
+        if (!res.ok) throw new Error(await extractApiErrorDetail(res));
 
         if (res.body && typeof res.body.getReader === 'function') {
-          const reader = res.body.getReader();
-          const decoder = new TextDecoder('utf-8');
-          let sseBuf = '';
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            sseBuf += decoder.decode(value, { stream: true });
-            const lines = sseBuf.split('\n');
-            sseBuf = lines.pop() || '';
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed.startsWith('data:')) continue;
-              const dataStr = trimmed.slice(5).trim();
-              if (!dataStr || dataStr === '[DONE]') continue;
-              try {
-                const chunkJson = JSON.parse(dataStr);
-                const choice = chunkJson && chunkJson.choices && chunkJson.choices[0];
-                const delta = (choice && choice.delta && choice.delta.content) ||
-                  (choice && choice.message && choice.message.content) || '';
-                if (delta) {
-                  rawText += delta;
-                  if (!isDryTest) {
-                    prepareStreamCanvas();
-                    streamHasRenderedContent = true;
-                    renderStreamingPreview(rawText);
-                  }
-                }
-              } catch (e) {}
+          rawText = await readSseStreamText(res, (chunkJson) => {
+            const choice = chunkJson?.choices?.[0];
+            const delta = choice?.delta?.content || choice?.message?.content || '';
+            if (delta && !isDryTest) {
+              prepareStreamCanvas();
+              streamHasRenderedContent = true;
+              renderStreamingPreview(rawText + delta);
             }
-          }
+            return delta;
+          });
         } else {
           const json = await res.json();
-          rawText = (json && json.choices && json.choices[0] && json.choices[0].message &&
-            json.choices[0].message.content) || '';
+          rawText = json?.choices?.[0]?.message?.content || '';
         }
       }
 
       let parsed = rawText ? parseMisakiRawOutput(rawText) : { cleaned: '', normalized: null };
 
-      // 若初次串流回傳空白或格式未完整（常見於部分推理模型超時），自動以非串流快速重試一次
       if ((!rawText || !parsed.normalized) && llmProvider !== 'gemini') {
-        const isNvidia = llmProvider === 'nvidia';
-        const isDeepSeek = llmProvider === 'deepseek';
-        const isCfWorkersAi = llmProvider === 'cf_workers_ai';
-        const cleanProxy = (nvidiaProxyUrl || '').trim().replace(/\/+$/, '');
-        const nvidiaTargetUrl = cleanProxy
-          ? (cleanProxy.endsWith('/chat/completions') ? cleanProxy : `${cleanProxy}/v1/chat/completions`)
-          : 'https://integrate.api.nvidia.com/v1/chat/completions';
-        const cleanCfProxy = (cfProxyUrl || '').trim().replace(/\/+$/, '');
-        const cfDirectPath = `/client/v4/accounts/${encodeURIComponent(cfAccountId.trim())}/ai/v1/chat/completions`;
-        const cfTargetUrl = cleanCfProxy
-          ? (cleanCfProxy.endsWith('/chat/completions') ? cleanCfProxy : `${cleanCfProxy}${cfDirectPath}`)
-          : `https://api.cloudflare.com${cfDirectPath}`;
-        const retryEndpoint = isNvidia
-          ? nvidiaTargetUrl
-          : isCfWorkersAi
-            ? cfTargetUrl
-            : isDeepSeek
-              ? 'https://api.deepseek.com/chat/completions'
-              : 'https://openrouter.ai/api/v1/chat/completions';
-        const retryKey = isNvidia
-          ? nvidiaApiKey.trim()
-          : isCfWorkersAi
-            ? cfApiToken.trim()
-            : isDeepSeek
-              ? deepseekApiKey.trim()
-              : openrouterApiKey.trim();
-        const primaryModel = isNvidia
-          ? (nvidiaModel || 'z-ai/glm-5.3-flash').trim()
-          : isCfWorkersAi
-            ? (cfModel || '@cf/meta/llama-3.3-70b-instruct-fp8-fast').trim()
-            : isDeepSeek
-              ? (deepseekModel || 'deepseek-flash').trim()
-              : (openrouterModel || 'google/gemma-4-26b-a4b-it:free').trim();
-        const retryModel = (isNvidia && primaryModel === 'z-ai/glm-5.3-flash')
-          ? 'stepfun/step-3.5-flash'
-          : primaryModel;
-        const retryHeaders = {
-          'Authorization': `Bearer ${retryKey}`,
-          'Content-Type': 'application/json'
-        };
-        if (!isNvidia && !isDeepSeek && !isCfWorkersAi) {
-          retryHeaders['HTTP-Referer'] = window.location.origin || 'https://flame-stone-kurashi.github.io';
-          retryHeaders['X-Title'] = 'Misaki Japanese App';
-        }
-        const retryRes = await fetch(retryEndpoint, {
+        const retryCfg = buildOpenAiCompatibleConfig(true);
+        const retryRes = await fetch(retryCfg.endpoint, {
           method: 'POST',
-          headers: retryHeaders,
+          headers: retryCfg.headers,
           signal: controller.signal,
           body: JSON.stringify({
-            model: retryModel,
+            model: retryCfg.model,
             temperature: 0.65,
             stream: false,
-            max_tokens: 700,
-            ...(isNvidia ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+            ...retryCfg.extraParams,
             messages: [
               { role: 'system', content: systemPrompt },
               { role: 'user', content: modePrefix + userMessage }
@@ -2925,8 +2312,7 @@
         });
         if (retryRes.ok) {
           const retryJson = await retryRes.json();
-          const retryRaw = (retryJson && retryJson.choices && retryJson.choices[0] &&
-            retryJson.choices[0].message && retryJson.choices[0].message.content) || '';
+          const retryRaw = retryJson?.choices?.[0]?.message?.content || '';
           if (retryRaw) {
             rawText = retryRaw;
             parsed = parseMisakiRawOutput(rawText);
@@ -2951,12 +2337,8 @@
       normalized._fromStream = streamHasRenderedContent;
       return normalized;
     } finally {
-      if (autoTimeoutId) {
-        clearTimeout(autoTimeoutId);
-      }
-      if (activeLlmAbortCtrl === controller) {
-        activeLlmAbortCtrl = null;
-      }
+      if (autoTimeoutId) clearTimeout(autoTimeoutId);
+      if (activeLlmAbortCtrl === controller) activeLlmAbortCtrl = null;
       stopLlmWaitTracker();
     }
   }
