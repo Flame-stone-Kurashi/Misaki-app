@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.5.8';
-  const ASSET_VER_QUERY = 'v=1.5.8';
+  const APP_VERSION = '版本 1.5.9';
+  const ASSET_VER_QUERY = 'v=1.5.9';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1348,6 +1348,10 @@
 
   async function processConfirmedSpokenJapanese(rawTranscript) {
     const transcript = String(rawTranscript || '').trim();
+    if (transcript && typeof window.recordMisakiUserMemory === 'function') {
+      const savedVoiceMem = window.recordMisakiUserMemory(transcript, 'voice_jp');
+      if (savedVoiceMem && typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
+    }
     hideVoiceConfirmBar();
     micBtn.textContent = '🎙️ 講日文';
 
@@ -1603,6 +1607,126 @@
     applySettingsFromInputs();
     await playJapaneseOnly('今日も一緒に頑張ろうね！', 0.85);
   });
+
+
+  // 長期記憶庫（預設關閉 Opt-in · 可翻查／單條刪除／一鍵清空）
+  const modalLtmSwitchBtn = document.getElementById('modalLtmSwitchBtn');
+  const openMemoryModalBtn = document.getElementById('openMemoryModalBtn');
+  const memoryModal = document.getElementById('memoryModal');
+  const closeMemoryModalBtn = document.getElementById('closeMemoryModalBtn');
+  const memoryModalStatusText = document.getElementById('memoryModalStatusText');
+  const memoryRecordList = document.getElementById('memoryRecordList');
+  const clearAllMemoryBtn = document.getElementById('clearAllMemoryBtn');
+
+  function updateLtmSwitchUI() {
+    const enabled = typeof window.isMisakiMemoryEnabled === 'function' && window.isMisakiMemoryEnabled();
+    const count = typeof window.getMisakiMemoryRecords === 'function' ? window.getMisakiMemoryRecords().length : 0;
+    if (modalLtmSwitchBtn) {
+      modalLtmSwitchBtn.textContent = enabled ? '已開啟' : '已關閉';
+      modalLtmSwitchBtn.classList.toggle('active', enabled);
+    }
+    if (openMemoryModalBtn) {
+      openMemoryModalBtn.textContent = `📋 翻查記憶紀錄（${count} 條）`;
+    }
+    if (memoryModalStatusText) {
+      memoryModalStatusText.textContent = enabled
+        ? `目前狀態：已開啟（共 ${count} 條本機紀錄）`
+        : `目前狀態：已關閉（保留 ${count} 條舊紀錄，暫停新增與讀取）`;
+    }
+  }
+
+  function renderMemoryRecordList() {
+    if (!memoryRecordList || typeof window.getMisakiMemoryRecords !== 'function') return;
+    const records = window.getMisakiMemoryRecords();
+    updateLtmSwitchUI();
+    memoryRecordList.innerHTML = '';
+
+    if (!records.length) {
+      const emptyEl = document.createElement('div');
+      emptyEl.style.cssText = 'padding:14px;text-align:center;color:#94a3b8;font-size:12.5px;border-radius:10px;background:rgba(15,23,42,0.5);';
+      emptyEl.textContent = '目前仲未有任何記憶紀錄。開啟「長期記憶庫」後，傾偈提到口味喜好或練習重點就會自動整理喺度。';
+      memoryRecordList.appendChild(emptyEl);
+      return;
+    }
+
+    records.forEach(item => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.22);';
+
+      const info = document.createElement('div');
+      info.style.cssText = 'flex:1;min-width:0;';
+
+      const meta = document.createElement('div');
+      meta.style.cssText = 'font-size:11px;color:#6ee7b7;font-weight:700;margin-bottom:2px;';
+      meta.textContent = `【${item.category}】 · ${item.time || ''}`;
+
+      const body = document.createElement('div');
+      body.style.cssText = 'font-size:12.5px;color:#f1f5f9;line-height:1.4;word-break:break-word;';
+      body.textContent = item.summary;
+
+      info.appendChild(meta);
+      info.appendChild(body);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.textContent = '🗑️ 刪除';
+      delBtn.style.cssText = 'flex-shrink:0;padding:4px 8px;border-radius:7px;border:1px solid rgba(248,113,113,0.45);background:rgba(239,68,68,0.16);color:#fca5a5;font-size:11.5px;cursor:pointer;';
+      delBtn.addEventListener('click', () => {
+        if (typeof window.deleteMisakiMemoryRecord === 'function') {
+          window.deleteMisakiMemoryRecord(item.id);
+          renderMemoryRecordList();
+          showToast('已刪除該條記憶紀錄');
+        }
+      });
+
+      row.appendChild(info);
+      row.appendChild(delBtn);
+      memoryRecordList.appendChild(row);
+    });
+  }
+
+  if (modalLtmSwitchBtn) {
+    modalLtmSwitchBtn.addEventListener('click', () => {
+      const nextState = !(typeof window.isMisakiMemoryEnabled === 'function' && window.isMisakiMemoryEnabled());
+      if (typeof window.setMisakiMemoryEnabled === 'function') {
+        window.setMisakiMemoryEnabled(nextState);
+      }
+      updateLtmSwitchUI();
+      showToast(nextState ? '已開啟本機長期記憶庫（僅存於本機瀏覽器）' : '已關閉長期記憶庫');
+    });
+  }
+
+  if (openMemoryModalBtn && memoryModal) {
+    openMemoryModalBtn.addEventListener('click', () => {
+      settingsModal.classList.remove('open');
+      renderMemoryRecordList();
+      memoryModal.classList.add('open');
+    });
+  }
+
+  if (closeMemoryModalBtn && memoryModal) {
+    closeMemoryModalBtn.addEventListener('click', () => {
+      memoryModal.classList.remove('open');
+    });
+  }
+
+  if (memoryModal) {
+    memoryModal.addEventListener('click', (e) => {
+      if (e.target === memoryModal) memoryModal.classList.remove('open');
+    });
+  }
+
+  if (clearAllMemoryBtn) {
+    clearAllMemoryBtn.addEventListener('click', () => {
+      if (typeof window.clearAllMisakiMemoryRecords === 'function') {
+        window.clearAllMisakiMemoryRecords();
+        renderMemoryRecordList();
+        showToast('已清空所有本機記憶紀錄');
+      }
+    });
+  }
+
+  updateLtmSwitchUI();
 
   const modalLlmSwitchBtn = document.getElementById('modalLlmSwitchBtn');
   const llmProviderSelect = document.getElementById('llmProviderSelect');
@@ -2482,6 +2606,10 @@
   async function submitFreeUserText(rawText, fallbackTurn = null) {
     const text = (rawText || '').trim();
     if (!text) return;
+    if (typeof window.recordMisakiUserMemory === 'function') {
+      const savedMem = window.recordMisakiUserMemory(text, 'text');
+      if (savedMem && typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
+    }
 
     // 第一級：大腦先行思考與判斷（自己識嘅即時用人設與常識回答，唔會被免費 AI 帶偏）
     if (typeof window.tryMisakiBrainDirectReply === 'function') {

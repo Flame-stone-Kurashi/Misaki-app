@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.5.8）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.5.9）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -170,11 +170,167 @@ window._misakiBanterIdx = window._misakiBanterIdx || 0;
 // 第一級：大腦先行思考與判斷！
 // 若大腦記憶庫已掌握答案（場景食物/物品詢問、港式地名常識、自我介紹/喜好、嬌嗔鬥嘴等），直接回傳完整對話回合（不經 AI）；
 // 若大腦記憶庫未收錄（唔識），回傳 null，交由 app.js 先講「咦？我都唔係好知，你等我上網Check 下先」再呼叫 AI！
+
+// ============================================================================
+// 長期個人記憶庫（預設關閉 Opt-in · 僅存於本機 localStorage · 可翻查／單條刪除／一鍵清空）
+// ============================================================================
+window.MISAKI_LTM_ENABLED_KEY = 'misaki_ltm_enabled_v1';
+window.MISAKI_LTM_RECORDS_KEY = 'misaki_ltm_records_v1';
+
+window.isMisakiMemoryEnabled = function() {
+  try {
+    return localStorage.getItem(window.MISAKI_LTM_ENABLED_KEY) === '1';
+  } catch (e) {
+    return false;
+  }
+};
+
+window.setMisakiMemoryEnabled = function(enabled) {
+  try {
+    localStorage.setItem(window.MISAKI_LTM_ENABLED_KEY, enabled ? '1' : '0');
+  } catch (e) {}
+};
+
+window.getMisakiMemoryRecords = function() {
+  try {
+    const raw = localStorage.getItem(window.MISAKI_LTM_RECORDS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+};
+
+window.saveMisakiMemoryRecords = function(list) {
+  try {
+    localStorage.setItem(window.MISAKI_LTM_RECORDS_KEY, JSON.stringify(list.slice(0, 40)));
+  } catch (e) {}
+};
+
+window.deleteMisakiMemoryRecord = function(recordId) {
+  const list = window.getMisakiMemoryRecords().filter(item => item.id !== recordId);
+  window.saveMisakiMemoryRecords(list);
+  return list;
+};
+
+window.clearAllMisakiMemoryRecords = function() {
+  try {
+    localStorage.removeItem(window.MISAKI_LTM_RECORDS_KEY);
+  } catch (e) {}
+};
+
+// 過濾敏感私隱（電話、電郵、住址門牌等），只抽取學習目標、口味喜好與語氣偏好
+window.recordMisakiUserMemory = function(userText, sourceType = 'text') {
+  if (!window.isMisakiMemoryEnabled()) return null;
+  const text = String(userText || '').trim();
+  if (!text || text.length < 2) return null;
+
+  // 私隱過濾：略過疑似電話號碼、電郵、身分證或詳細街號地址
+  if (/[0-9]{7,}/.test(text) || /@/.test(text) || /(號室|樓|座|街|道|邨|苑)/.test(text)) {
+    return null;
+  }
+
+  let category = '';
+  let summary = '';
+
+  // 1. 口味與飲食偏好
+  const foodLikeMatch = text.match(/(?:我(?:好)?鍾意|最鍾意|想食|想飲|愛食|愛飲)([^，。！？!?]{1,16})/);
+  const foodDislikeMatch = text.match(/(?:我唔食|唔鍾意食|唔飲|戒口|唔食得)([^，。！？!?]{1,16})/);
+  if (foodLikeMatch) {
+    category = '口味偏好';
+    summary = `鍾意「${foodLikeMatch[1].trim()}」`;
+  } else if (foodDislikeMatch) {
+    category = '飲食禁忌';
+    summary = `唔食／唔飲「${foodDislikeMatch[1].trim()}」`;
+  }
+
+  // 2. 日文學習與語氣偏好
+  if (!summary) {
+    if (/(敬語|丁寧語|禮貌講法|對店員)/.test(text)) {
+      category = '學習重點';
+      summary = '重點練習對店員／長輩嘅禮貌丁寧語（です・ます）';
+    } else if (/(口語|隨便啲|朋友講法|輕鬆講)/.test(text)) {
+      category = '學習重點';
+      summary = '希望多練同朋友之間嘅自然同行口語';
+    } else if (/(旅遊|自由行|去日本|點餐|問路|買嘢|酒店|機場)/.test(text)) {
+      category = '學習目標';
+      summary = `日本旅遊實用會話練習（提及：${text.slice(0, 18)}）`;
+    } else if (sourceType === 'voice_jp') {
+      category = '語音練習';
+      summary = `曾用語音練習日文：「${text.slice(0, 22)}」`;
+    }
+  }
+
+  if (!summary) return null;
+
+  const list = window.getMisakiMemoryRecords();
+  // 避免重複寫入完全相同摘要
+  if (list.some(item => item.summary === summary)) {
+    return null;
+  }
+
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const timeStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  const newRecord = {
+    id: 'mem_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    category,
+    summary,
+    time: timeStr
+  };
+  list.unshift(newRecord);
+  window.saveMisakiMemoryRecords(list);
+  return newRecord;
+};
+
+window.buildMisakiMemoryPromptBlock = function() {
+  if (!window.isMisakiMemoryEnabled()) return '';
+  const list = window.getMisakiMemoryRecords();
+  if (!list.length) return '';
+  const lines = list.slice(0, 10).map((r, i) => `${i + 1}. [${r.category}] ${r.summary}`);
+  return `【用戶已授權開啟嘅本機長期記憶（僅作自然貼心參考，切勿生硬背誦）】\n${lines.join('\n')}`;
+};
+
 window.tryMisakiBrainDirectReply = function(userText, sceneNum) {
   const brain = window.MISAKI_BRAIN;
   const text = String(userText || '').trim();
   const lower = text.toLowerCase();
   if (!text) return null;
+
+  // 0. 用戶主動查詢記憶庫狀態（「你記得我乜」「我之前講過乜」「記憶庫」）
+  if (/(你記得我|記得我乜|我講過乜|我之前講過|記憶庫)/.test(lower)) {
+    if (!window.isMisakiMemoryEnabled()) {
+      return {
+        emotion: 'neutral',
+        cantonese_chat: '為咗保障你私隱，長期記憶預設係關閉嘅！如果你想我記住你嘅口味同學習重點，可以去右上角選單開啟「長期記憶」並隨時翻查紀錄。',
+        japanese_demo: 'プライバシーを大切にしています。',
+        cantonese_meaning: '【對外丁寧語】我好重視私隱架。',
+        cantonese_followup: '要唔要而家打開右上角選單睇下記憶設定？',
+        _fromBrain: true
+      };
+    }
+    const recs = window.getMisakiMemoryRecords();
+    if (!recs.length) {
+      return {
+        emotion: 'happy',
+        cantonese_chat: '你已經開啟咗本機長期記憶啦，不過暫時仲未有儲存紀錄！之後傾偈提過口味喜好或者練習重點，我就會幫你記低。',
+        japanese_demo: 'これから覚えていきますね！',
+        cantonese_meaning: '【對外丁寧語】之後我會慢慢幫你記低架！',
+        cantonese_followup: '你平時最鍾意食咩日本嘢飲或甜品呀？',
+        _fromBrain: true
+      };
+    }
+    const topNotes = recs.slice(0, 3).map(r => r.summary).join('；');
+    return {
+      emotion: 'happy',
+      cantonese_chat: `我記得呀！你本機記憶庫記低咗：${topNotes}。你可以隨時喺右上角「翻查記憶紀錄」逐條睇返或者刪除！`,
+      japanese_demo: 'ちゃんと覚えていますよ！',
+      cantonese_meaning: '【對外丁寧語】我有好好記住架！',
+      cantonese_followup: '想繼續按你嘅偏好練日文，定係去翻查下記憶紀錄？',
+      _fromBrain: true
+    };
+  }
 
   // 1. 廣東話調侃／頂嘴／粗俗感嘆 → 大腦即時「嬌嗔反擊」並自動輪換唔同日文
   const banterTriggers = ['頂你個肺', '你好煩', '好煩', '我鐘意講', '我鍾意講', '吹咩', '傻婆', '笨蛋', '你好衰', '激死', '唔理你', '收聲'];
@@ -282,13 +438,13 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
       `語言切換：${brain.personality.languageSwitch.japaneseMode} ${brain.personality.languageSwitch.cantoneseMode}`
     ].join('\n'),
     sceneContext: sceneNote,
-    matchedKnowledge: matchedNotes.join('\n'),
+    matchedKnowledge: [matchedNotes.join('\n'), window.buildMisakiMemoryPromptBlock()].filter(Boolean).join('\n'),
     antiRepeatRule: avoidRepeatNote
   };
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.5.8）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.5.9）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],
