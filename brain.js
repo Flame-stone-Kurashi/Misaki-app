@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.5.3）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.5.4）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -288,7 +288,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.5.3）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.5.4）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],
@@ -387,7 +387,6 @@ window.MISAKI_SPOKEN_PATTERNS = [
 window.deriveSpokenCandidates = function(rawText, sceneNum) {
   const s = String(rawText || '').replace(/[。．！!？?\s、,]/g, '');
 
-  // 1. 初次見面／請多指教相關片段或變形（如「初めましてよろしくございます」「はじめまして」「よろしく」等）
   if (s.includes('はじめ') || s.includes('初め') || s.includes('よろしく') || s.includes('宜しく')) {
     return {
       reason: '頭先嗰句聽起嚟有少少唔完整或者連音走咗樣',
@@ -402,7 +401,6 @@ window.deriveSpokenCandidates = function(rawText, sceneNum) {
     };
   }
 
-  // 2. 多謝／唔好意思相關殘缺或混音
   if (s.includes('ありが') || s.includes('すみま') || s.includes('すいま') || s.includes('ござい')) {
     return {
       reason: '頭先尾音有少少模糊',
@@ -417,7 +415,6 @@ window.deriveSpokenCandidates = function(rawText, sceneNum) {
     };
   }
 
-  // 3. 點餐／購物／請求相關片段
   if (s.includes('これ') || s.includes('くだ') || s.includes('おねが') || s.includes('お願い') || s.includes('いくら')) {
     return {
       reason: '頭先點餐／買嘢嗰句聽得未夠清晰',
@@ -432,7 +429,6 @@ window.deriveSpokenCandidates = function(rawText, sceneNum) {
     };
   }
 
-  // 4. 依當前場景推導最貼近嘅 2 個高頻日文候選（適用等級 C 聽唔清或未能歸類之殘缺輸入）
   const sceneFallbackPairs = {
     1: [
       { jp: 'はじめまして。どうぞよろしくお願いします。', meaning: '【對外丁寧語】初次見面，請多多指教' },
@@ -511,7 +507,7 @@ window.evaluateMisakiSpokenJapanese = function(spokenText, sceneNum = 1) {
       emotion: 'surprised',
       cantonese_chat: `咦？頭先好似聽唔係好清楚喎！你其實係咪想講「${cands.optionA.jp}」？定係想講「${cands.optionB.jp}」？`,
       japanese_demo: cands.optionA.jp,
-      cantonese_meaning: `（A）${cands.optionA.meaning} ／（B）${cands.optionB.jp}`,
+      cantonese_meaning: `（A）${cands.optionA.meaning} ／（B）${cands.optionB.meaning}`,
       cantonese_followup: '你可以撳下面重播聽下讀音，或者再撳「講日文」慢慢講一次！',
       _fromBrain: true
     };
@@ -543,7 +539,7 @@ window.evaluateMisakiSpokenJapanese = function(spokenText, sceneNum = 1) {
     emotion: 'expectant',
     cantonese_chat: `我聽到「${raw}」，不過${cands.reason}喎～你其實係咪想講「${cands.optionA.jp}」？定係想講「${cands.optionB.jp}」？`,
     japanese_demo: cands.optionA.jp,
-    cantonese_meaning: `（A）${cands.optionA.meaning} ／（B）${cands.optionB.jp}`,
+    cantonese_meaning: `（A）${cands.optionA.meaning} ／（B）${cands.optionB.meaning}`,
     cantonese_followup: '對照上面五十音同羅馬音，再撳「講日文」試多一次好嗎？',
     _fromBrain: true
   };
