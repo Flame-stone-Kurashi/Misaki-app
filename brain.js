@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.7.0）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.7.1）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -282,7 +282,7 @@ window.upsertMisakiDiaryEntry = function({ category, diaryText, tagKey = '', jpP
   return newRecord;
 };
 
-// 1. 記錄「口味與行程」日記（過濾無意義短句與敏感私隱）
+// 1. 記錄「口味與行程」日記（過濾無意義短句、純問句與敏感私隱，支援港式口語偏好）
 window.recordMisakiUserMemory = function(userText, sourceType = 'text') {
   if (!window.isMisakiMemoryEnabled()) return null;
   const text = String(userText || '').trim();
@@ -292,9 +292,15 @@ window.recordMisakiUserMemory = function(userText, sourceType = 'text') {
     return null;
   }
 
-  const foodLikeMatch = text.match(/(?:我(?:好|最)?鍾意|最愛|好想食|好想飲|鍾意食|鍾意飲)([^，。！？!?]{2,16})/);
+  // 若句子本身係問「日文點講／點讀／點寫」，唔當成口味偏好
+  if (typeof window.isMisakiAskingJapaneseHowToSay === 'function' && window.isMisakiAskingJapaneseHowToSay(text)) {
+    return null;
+  }
+
+  // 支援「我鍾意／我鐘意食／飲開／食開／最愛／好想食」等自然口語偏好
+  const foodLikeMatch = text.match(/(?:我(?:好|最)?[鍾鐘]意(?:食|飲)?|[鍾鐘]意(?:食|飲)|最愛|好想食|好想飲|飲開|食開)([^，。！？!?]{2,16})/);
   if (foodLikeMatch) {
-    const item = foodLikeMatch[1].trim();
+    const item = foodLikeMatch[1].trim().replace(/^(啲|下|呢隻|嗰隻)/, '');
     if (!window._isNoisyOrTruncatedFragment(item)) {
       return window.upsertMisakiDiaryEntry({
         category: '口味與行程',
@@ -395,7 +401,27 @@ window.recordMisakiLearnedTopic = function(userQuestion, aiTurn) {
   if (q.length < 3 || chat.length < 12 || !jp) return null;
   if (/^(你好|哈囉|hi|hello|謝謝|多謝|唔該|ok|好呀|係呀|唔係|123)$/i.test(q)) return null;
 
-  const cleanTopic = q.replace(/[？?！!。．]+$/g, '').slice(0, 22);
+  let rawTopic = q.replace(/[？?！!。．]+$/g, '');
+  // 若包含冒號（如「近期熱門話題：AI 技術發展」），優先取冒號後嘅核心主題詞
+  if (rawTopic.includes('：') || rawTopic.includes(':')) {
+    const parts = rawTopic.split(/[：:]/).map(s => s.trim()).filter(Boolean);
+    if (parts.length > 1 && parts[parts.length - 1].length >= 3) {
+      rawTopic = parts[parts.length - 1];
+    }
+  }
+  let cleanTopic = rawTopic;
+  if (cleanTopic.length > 26) {
+    const cutWindow = cleanTopic.slice(0, 26);
+    const naturalBreak = Math.max(
+      cutWindow.lastIndexOf('，'),
+      cutWindow.lastIndexOf(','),
+      cutWindow.lastIndexOf('、'),
+      cutWindow.lastIndexOf(' '),
+      cutWindow.lastIndexOf('的'),
+      cutWindow.lastIndexOf('嘅')
+    );
+    cleanTopic = naturalBreak >= 10 ? cutWindow.slice(0, naturalBreak) : cleanTopic.slice(0, 28);
+  }
   const keywords = cleanTopic
     .split(/[\s，,、。！？!?的喺去點樣咩]+/)
     .map(w => w.trim())
@@ -471,7 +497,42 @@ window.buildMisakiMemoryPromptBlock = function(currentTopicText = '') {
   return `【美咲嘅小日記（近期重點備忘，請自然承接用戶喜好與學習進度，切勿生硬背誦）】\n${topEntries.join('\n')}`;
 };
 
-window.tryMisakiBrainDirectReply = function(userText, sceneNum) {
+// 問句訊號偵測（「是否 / 係唔係 / 有無 / 有冇 / 可唔可以」等）
+window.isMisakiQuestionSignal = function(userText) {
+  const s = String(userText || '').trim();
+  if (!s) return false;
+  return /(是否|係唔係|係咪|有無|有冇|可唔可以|能否|可否|有沒有|是不是|得唔得|點解|點樣|幾多|幾時|邊度|邊個|乜嘢|咩嚟|[？?])/.test(s);
+};
+
+// 嚴格判斷用戶係咪問緊美咲日文（「日文／日本語／日語」＋「點講／點讀／點寫」）
+window.isMisakiAskingJapaneseHowToSay = function(userText) {
+  const s = String(userText || '').trim();
+  if (!s) return false;
+  const hasJpWord = /(日文|日本語|日語)/.test(s);
+  const hasAskVerb = /(點講|點讀|點寫)/.test(s);
+  return hasJpWord && hasAskVerb;
+};
+
+// 冇開 AI 時嘅通用日文引導回應（動態抽取當前場景 openingTurn，支援擴充至 36+ 個場景）
+window.buildOfflineTeachJapaneseFallbackTurn = function(sceneNum) {
+  const locs = Array.isArray(window.MISAKI_LOCATIONS) ? window.MISAKI_LOCATIONS : [];
+  const curLoc = locs.find(l => l.scene === Number(sceneNum)) || locs[0];
+  const openTurn = curLoc && curLoc.openingTurn;
+  const demoJp = (openTurn && openTurn.japanese_demo) || 'すみません、これはありますか？';
+  const demoMeaning = (openTurn && openTurn.cantonese_meaning) || '【對外丁寧語】唔好意思，請問有呢樣嗎？';
+
+  return {
+    emotion: 'happy',
+    cantonese_chat: '哦哦！不如等我教你多啲日文先，之後再講其他野啦~如果有野唔知日文點講，你試下咁樣問我“XXXXXX日文點講呀？”咁樣我會明白啲😊',
+    japanese_demo: demoJp,
+    cantonese_meaning: demoMeaning,
+    cantonese_followup: '你可以先跟住上面呢句練習，或者去右上角選單開啟 AI 自由對話問我任何日文講法！',
+    _fromBrain: true
+  };
+};
+
+window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
+  const aiEnabled = Boolean(options && options.aiEnabled);
   const brain = window.MISAKI_BRAIN;
   const text = String(userText || '').trim();
   const lower = text.toLowerCase();
@@ -527,7 +588,29 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum) {
     };
   }
 
-  // 2. 當前場景食物／飲品詢問（雪糕、燒賣、蛋糕、咖啡等）→ 大腦按場景實際常識直接回答，絕不答非所問
+  // 1b. 用戶明確問「日文／日本語／日語」＋「點講／點讀／點寫」
+  if (window.isMisakiAskingJapaneseHowToSay(text)) {
+    // 先查【美咲嘅小日記 — 新學話題】沉澱庫
+    if (typeof window.findLearnedTopicDirectReply === 'function') {
+      const learnedTurn = window.findLearnedTopicDirectReply(text);
+      if (learnedTurn) return learnedTurn;
+    }
+    // 有開 AI 時交由 AI 解答並沉澱入【新學話題】；冇開 AI 時用指定引導語＋當前場景示範日文
+    if (aiEnabled) return null;
+    return window.buildOfflineTeachJapaneseFallbackTurn(sceneNum);
+  }
+
+  // 1c. 偵測到一般問句訊號（「是否 / 係唔係 / 有無 / 有冇 / 可唔可以」等）
+  if (window.isMisakiQuestionSignal(text)) {
+    if (typeof window.findLearnedTopicDirectReply === 'function') {
+      const learnedTurn = window.findLearnedTopicDirectReply(text);
+      if (learnedTurn) return learnedTurn;
+    }
+    if (aiEnabled) return null;
+    return window.buildOfflineTeachJapaneseFallbackTurn(sceneNum);
+  }
+
+  // 2. 當前場景食物／飲品直述話題（非問句訊號時，大腦按場景實際常識直接回答）
   const sceneFact = (brain.sceneFactMap && brain.sceneFactMap[sceneNum]) || brain.sceneFactMap[1];
   if (lower.includes('雪糕') || lower.includes('冰淇淋') || lower.includes('アイス')) {
     const hasIceCream = [1, 2, 4, 6, 7, 9, 12].includes(Number(sceneNum));
@@ -676,7 +759,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.7.0）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.7.1）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],

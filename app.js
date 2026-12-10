@@ -253,8 +253,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.7.0';
-  const ASSET_VER_QUERY = 'v=1.7.0';
+  const APP_VERSION = '版本 1.7.1';
+  const ASSET_VER_QUERY = 'v=1.7.1';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2785,7 +2785,8 @@
 
     // 第一級：大腦先行思考與判斷（自己識嘅即時用人設與常識回答，唔會被免費 AI 帶偏）
     if (useBrainDirect && typeof window.tryMisakiBrainDirectReply === 'function') {
-      const brainRawTurn = window.tryMisakiBrainDirectReply(text, activeBgIndex);
+      const canUseAi = Boolean(useLlmChat && hasValidLlmCredentials(llmProvider));
+      const brainRawTurn = window.tryMisakiBrainDirectReply(text, activeBgIndex, { aiEnabled: canUseAi });
       if (brainRawTurn) {
         const brainDirectTurn = normalizeLlmTurn(brainRawTurn) || brainRawTurn;
         llmChatHistory.push({ role: 'user', text });
