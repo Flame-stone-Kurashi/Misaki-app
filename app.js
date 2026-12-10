@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.5.1';
-  const ASSET_VER_QUERY = 'v=1.5.1';
+  const APP_VERSION = '版本 1.5.2';
+  const ASSET_VER_QUERY = 'v=1.5.2';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1119,8 +1119,8 @@
     const raw = (spokenJp || '').trim();
     if (!raw) {
       presentVnTurn({
-        emotion: 'sad',
-        cantonese_chat: '我聽不懂，你試試輸入中文讓我知，我要教你。',
+        emotion: 'surprised',
+        cantonese_chat: '咦？頭先好似聽唔係好清楚，你再撳「講日文」慢慢講多次畀我聽好嗎？',
         japanese_demo: 'もう一度ゆっくり言ってみてね。',
         romaji: 'Mō ichido yukkuri itte mite ne.',
         kana_units: [
@@ -1129,42 +1129,22 @@
           ['言', 'i'], ['っ', ''], ['て', 'tte'],
           ['み', 'mi'], ['て', 'te'], ['ね', 'ne'], ['。', '']
         ],
-        cantonese_meaning: '「請再慢慢講一次畀我聽啦。」',
-        cantonese_followup: '你可以先喺下面輸入中文話畀我知你想表達乜，我即刻教返你日文。'
+        cantonese_meaning: '【同行口語】「請再慢慢講一次畀我聽啦。」',
+        cantonese_followup: '你亦可以先喺下面輸入中文話畀我知你想講邊句日文！'
       }, true);
       return;
     }
 
-    const lower = raw.toLowerCase();
-    if (raw.includes('コーヒー') || raw.includes('カフェ') || raw.includes('飲') || raw.includes('珈琲') || lower.includes('coffee')) {
-      presentVnTurn({
-        emotion: 'expectant',
-        cantonese_chat: '你是在說想喝咖啡嗎？如果去到咖啡店想點一杯咖啡，可以咁樣講：',
-        japanese_demo: 'コーヒーをください。',
-        romaji: 'Kōhī o kudasai.',
-        kana_units: [
-          ['コー', 'kō'], ['ヒー', 'hī'], ['を', 'o'],
-          ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
-        ],
-        cantonese_meaning: '「唔該畀我一杯咖啡。」（〜をください＝請給我〜）',
-        cantonese_followup: '你係想飲熱咖啡定係冰咖啡呀？'
-      }, true);
-      return;
-    }
-
-    presentVnTurn({
+    const fallbackTurn = normalizeLlmTurn({
       emotion: 'happy',
-      cantonese_chat: '你講得很好呀！聽得出你好努力試住用日文表達，我哋再順住練落去：',
-      japanese_demo: 'とても上手に言えたよ！',
-      romaji: 'Totemo jōzu ni ieta yo!',
-      kana_units: [
-        ['と', 'to'], ['て', 'te'], ['も', 'mo'],
-        ['上手', 'jōzu'], ['に', 'ni'],
-        ['言', 'i'], ['え', 'e'], ['た', 'ta'], ['よ', 'yo'], ['！', '']
-      ],
-      cantonese_meaning: '「你講得好叻呀！」（とても＝非常；上手＝擅長／叻）',
-      cantonese_followup: '想繼續用日文試多一句，定係想輸入中文問我點講？'
-    }, true);
+      cantonese_chat: `我聽到你頭先講咗「${raw}」呀！我哋一齊對照下讀音再練熟啲：`,
+      japanese_demo: raw,
+      cantonese_meaning: '【同行口語】你頭先講出嚟嘅日文表達',
+      cantonese_followup: '你可以撳下面重播聽下讀音，或者再試多一句日文！'
+    });
+    if (fallbackTurn) {
+      presentVnTurn(fallbackTurn, true);
+    }
   }
 
   const statusPill = document.getElementById('statusPill');
@@ -1312,11 +1292,29 @@
       micBtn.textContent = '🔴 聽日文中...';
       recognition.onresult = async (e) => {
         receivedResult = true;
-        const transcript = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
-        if (transcript.trim() && useLlmChat && hasValidLlmCredentials()) {
+        const transcript = ((e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '').trim();
+        if (transcript && typeof window.evaluateMisakiSpokenJapanese === 'function') {
+          const brainSpokenRaw = window.evaluateMisakiSpokenJapanese(transcript);
+          if (brainSpokenRaw) {
+            const brainSpokenTurn = normalizeLlmTurn(brainSpokenRaw) || brainSpokenRaw;
+            llmChatHistory.push({ role: 'user', text: `[語音日文] ${transcript}` });
+            llmChatHistory.push({
+              role: 'assistant',
+              text: `${brainSpokenTurn.cantonese_chat} / ${brainSpokenTurn.japanese_demo}`,
+              jp: brainSpokenTurn.japanese_demo
+            });
+            presentVnTurn(brainSpokenTurn, true);
+            return;
+          }
+        }
+        if (transcript && useLlmChat && hasValidLlmCredentials()) {
           const pLabel = getLlmProviderLabel();
+          setCharacterEmotion('surprised');
+          if (chatLineText) {
+            chatLineText.textContent = '咦？我都唔係好知，你等我上網Check 下先…';
+          }
           try {
-            const aiTurn = await requestLlmMisakiTurn(transcript.trim(), 'voice_jp', false, `${pLabel} 聆聽理解中`);
+            const aiTurn = await requestLlmMisakiTurn(transcript, 'voice_jp', false, `上網Check緊 (${pLabel})`);
             if (aiTurn) {
               presentVnTurn(aiTurn, true, Boolean(aiTurn._fromStream));
               return;
@@ -2167,7 +2165,7 @@
     const pLabel = getLlmProviderLabel(llmProvider);
     startLlmWaitTracker(waitLabel || `${pLabel} 思考中`, isDryTest);
     const systemPrompt = buildMisakiLlmSystemPrompt(userMessage);
-    const modePrefix = inputMode === 'voice_jp' ? '[用戶日文語音] ' : '[用戶訊息] ';
+    const modePrefix = inputMode === 'voice_jp' ? '[用戶剛才講出的日文語音，若自然正確請先讚賞並把用戶講出的日文放在 JP 欄顯示，若不清楚則溫柔請對方再講一次] ' : '[用戶訊息] ';
 
     let streamVisualStarted = false;
     let streamHasRenderedContent = false;

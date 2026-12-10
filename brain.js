@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.5.1）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.5.2）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -285,4 +285,131 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
     matchedKnowledge: matchedNotes.join('\n'),
     antiRepeatRule: avoidRepeatNote
   };
+};
+
+
+// 語音「講日文」常用表達辨識庫（大腦優先判定，無論有冇開 AI 都能即時顯示你講咗邊句日文＋羅馬音＋禮貌分級）
+window.MISAKI_SPOKEN_PATTERNS = [
+  {
+    patterns: ['ありがとうございます', 'ありがとうございま'],
+    jp: 'ありがとうございます',
+    meaning: '【對外丁寧語】多謝你（對店員、長輩或陌生人最標準禮貌講法）',
+    chat: '你講得好標準呀！你頭先講咗「ありがとうございます」，語氣好有禮貌喎！',
+    followup: '如果同熟朋友輕鬆講多謝，你可以試下講短啲：「ありがとう」！'
+  },
+  {
+    patterns: ['ありがとう', 'arigato', 'arigatou'],
+    jp: 'ありがとう',
+    meaning: '【同行口語】多謝（對朋友、家人或熟人講；對店員要加「ございます」）',
+    chat: '你講得好啱呀！你頭先講咗「ありがとう」，發音好自然喎！',
+    followup: '如果對住店員講，想唔想試下加埋「ございます」講一次？'
+  },
+  {
+    patterns: ['すみません', 'すいません', 'sumimasen'],
+    jp: 'すみません',
+    meaning: '【對外丁寧語】唔好意思／借問聲／對唔住（日本街頭同餐廳最萬用！）',
+    chat: '講得好清楚呀！你頭先講咗「すみません」，喺日本叫店員或者問路都超實用！',
+    followup: '想唔想試下接落去講「これをお願いします」（唔該我要呢個）？'
+  },
+  {
+    patterns: ['おはようございます', 'おはよう', 'ohayo'],
+    jp: 'おはようございます',
+    meaning: '【對外丁寧語】早晨！（同熟朋友可以簡稱「おはよう」）',
+    chat: '早晨呀！你頭先講咗「おはようございます」，聽落好精神喎！',
+    followup: '今日想同我練邊個場景嘅日文對話呀？'
+  },
+  {
+    patterns: ['こんにちは', 'konnichiwa'],
+    jp: 'こんにちは',
+    meaning: '【對外丁寧語】你好！（日間見面最常用嘅問候語）',
+    chat: '你好呀！你頭先講咗「こんにちは」，發音好清晰自然喎！',
+    followup: '想繼續練旅遊常用句，定係直接同我自由傾計？'
+  },
+  {
+    patterns: ['こんばんは', 'konbanwa'],
+    jp: 'こんばんは',
+    meaning: '【對外丁寧語】晚上好！（傍晚之後見面使用）',
+    chat: '晚上好呀！你頭先講咗「こんばんは」，講得好準確喎！',
+    followup: '夜晚去居酒屋定便利店買宵夜練下日文好？'
+  },
+  {
+    patterns: ['お願いします', 'おねがいします', 'onegaishimasu'],
+    jp: 'お願いします',
+    meaning: '【對外丁寧語】唔該晒／拜託你（買嘢、點餐、辦手續必備）',
+    chat: '講得好順暢呀！你頭先講咗「お願いします」，喺日本任何櫃台都用得著！',
+    followup: '你可以試下喺前面加「これ」（呢個），講「これをお願いします」！'
+  },
+  {
+    patterns: ['これください', 'これをください', 'kore kudasai'],
+    jp: 'これをください',
+    meaning: '【對外丁寧語】唔該畀呢個我（指住商品點餐或購物最直接）',
+    chat: '好叻呀！你頭先講咗「これをください」，去便利店或者餅店指住件蛋糕咁講就搞掂！',
+    followup: '如果想問價錢，知唔知「いくらですか」點講呀？'
+  },
+  {
+    patterns: ['いくらですか', 'ikura desu ka'],
+    jp: 'いくらですか',
+    meaning: '【對外丁寧語】請問幾多錢？',
+    chat: '發音好準呀！你頭先講咗「いくらですか」，行街買嘢問價錢最啱用！',
+    followup: '想唔想再試下問「免税できますか」（可以免稅嗎）？'
+  },
+  {
+    patterns: ['美味しい', 'おいしい', 'oishii'],
+    jp: 'おいしいです',
+    meaning: '【對外丁寧語】好好食！（同朋友講可以唔加「です」，直接講「おいしい！」）',
+    chat: '哈哈，聽得出你講得好開心！你頭先講咗「おいしい」，日本人聽到會超有滿足感！',
+    followup: '你最想喺日本食拉麵、串燒定抹茶蛋糕呀？'
+  },
+  {
+    patterns: ['大丈夫', 'だいじょうぶ', 'daijobu'],
+    jp: '大丈夫です',
+    meaning: '【對外丁寧語】唔緊要／我冇事／唔需要（便利店唔要膠袋都可以咁答）',
+    chat: '講得好自然呀！你頭先講咗「大丈夫です」，喺日本婉拒或者報平安都好常用！',
+    followup: '想唔想再試多一句其他日文畀我聽下？'
+  },
+  {
+    patterns: ['ごちそうさまでした', 'ごちそうさま', 'gochisosama'],
+    jp: 'ごちそうさまでした',
+    meaning: '【對外丁寧語】多謝款待！（食完飯離開餐廳時對店員講）',
+    chat: '嘩，呢句都講到！你頭先講咗「ごちそうさまでした」，日本人會覺得你好有禮貌同修養！',
+    followup: '再試多一句日文，定係想轉換去下一個場景？'
+  }
+];
+
+window.evaluateMisakiSpokenJapanese = function(spokenText) {
+  const raw = String(spokenText || '').trim();
+  if (!raw) return null;
+  const lower = raw.toLowerCase().replace(/[。．！!？?\s]/g, '');
+
+  const patterns = window.MISAKI_SPOKEN_PATTERNS || [];
+  for (const item of patterns) {
+    if (item.patterns.some(p => lower.includes(p.toLowerCase()))) {
+      return {
+        emotion: 'happy',
+        cantonese_chat: item.chat,
+        japanese_demo: item.jp,
+        cantonese_meaning: item.meaning,
+        cantonese_followup: item.followup,
+        _fromBrain: true
+      };
+    }
+  }
+
+  // 若語音辨識結果本身已是有效日文假名／漢字句子（不含亂碼），直接回顯用戶所講日文＋逐字羅馬音
+  const hasKana = /[\u3040-\u309F\u30A0-\u30FF]/.test(raw);
+  if (hasKana && raw.length >= 2 && raw.length <= 24) {
+    const isPolite = /(です|ます|ください|ましょう|ございます|でした)[。！!]?$/.test(raw);
+    return {
+      emotion: 'happy',
+      cantonese_chat: `你講得好好呀！我聽到你頭先講咗「${raw}」，發音好清楚喎！`,
+      japanese_demo: raw,
+      cantonese_meaning: isPolite
+        ? `【對外丁寧語】你頭先講出嚟嘅日文（禮貌敬語表達）`
+        : `【同行口語】你頭先講出嚟嘅日文（輕鬆自然口語）`,
+      cantonese_followup: '你可以撳下面重播聽下標準讀音，或者再試多一句日文！',
+      _fromBrain: true
+    };
+  }
+
+  return null;
 };
