@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.5.2）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.5.3）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -288,8 +288,15 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」常用表達辨識庫（大腦優先判定，無論有冇開 AI 都能即時顯示你講咗邊句日文＋羅馬音＋禮貌分級）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.5.3）
 window.MISAKI_SPOKEN_PATTERNS = [
+  {
+    patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],
+    jp: 'はじめまして。どうぞよろしくお願いします。',
+    meaning: '【對外丁寧語】初次見面，請多多指教。（完整禮貌自我介紹開場白）',
+    chat: '哇，成句講得好完整好標準呀！你頭先講咗「はじめまして。どうぞよろしくお願いします。」，語氣好有禮貌喎！',
+    followup: '下一步想唔想試下加上自己個名：「私は〜です」（我係〜）？'
+  },
   {
     patterns: ['ありがとうございます', 'ありがとうございま'],
     jp: 'ありがとうございます',
@@ -340,7 +347,7 @@ window.MISAKI_SPOKEN_PATTERNS = [
     followup: '你可以試下喺前面加「これ」（呢個），講「これをお願いします」！'
   },
   {
-    patterns: ['これください', 'これをください', 'kore kudasai'],
+    patterns: ['これをください', 'これください', 'kore kudasai'],
     jp: 'これをください',
     meaning: '【對外丁寧語】唔該畀呢個我（指住商品點餐或購物最直接）',
     chat: '好叻呀！你頭先講咗「これをください」，去便利店或者餅店指住件蛋糕咁講就搞掂！',
@@ -354,14 +361,14 @@ window.MISAKI_SPOKEN_PATTERNS = [
     followup: '想唔想再試下問「免税できますか」（可以免稅嗎）？'
   },
   {
-    patterns: ['美味しい', 'おいしい', 'oishii'],
+    patterns: ['美味しいです', 'おいしいです', '美味しい', 'おいしい', 'oishii'],
     jp: 'おいしいです',
     meaning: '【對外丁寧語】好好食！（同朋友講可以唔加「です」，直接講「おいしい！」）',
     chat: '哈哈，聽得出你講得好開心！你頭先講咗「おいしい」，日本人聽到會超有滿足感！',
     followup: '你最想喺日本食拉麵、串燒定抹茶蛋糕呀？'
   },
   {
-    patterns: ['大丈夫', 'だいじょうぶ', 'daijobu'],
+    patterns: ['大丈夫です', '大丈夫', 'だいじょうぶ', 'daijobu'],
     jp: '大丈夫です',
     meaning: '【對外丁寧語】唔緊要／我冇事／唔需要（便利店唔要膠袋都可以咁答）',
     chat: '講得好自然呀！你頭先講咗「大丈夫です」，喺日本婉拒或者報平安都好常用！',
@@ -376,40 +383,168 @@ window.MISAKI_SPOKEN_PATTERNS = [
   }
 ];
 
-window.evaluateMisakiSpokenJapanese = function(spokenText) {
-  const raw = String(spokenText || '').trim();
-  if (!raw) return null;
-  const lower = raw.toLowerCase().replace(/[。．！!？?\s]/g, '');
+// 通用候选推導器（等級 B / C 時，按音節片段與當前場景推導 2 個最貼近嘅可能日文 A 與 B）
+window.deriveSpokenCandidates = function(rawText, sceneNum) {
+  const s = String(rawText || '').replace(/[。．！!？?\s、,]/g, '');
 
-  const patterns = window.MISAKI_SPOKEN_PATTERNS || [];
-  for (const item of patterns) {
-    if (item.patterns.some(p => lower.includes(p.toLowerCase()))) {
-      return {
-        emotion: 'happy',
-        cantonese_chat: item.chat,
-        japanese_demo: item.jp,
-        cantonese_meaning: item.meaning,
-        cantonese_followup: item.followup,
-        _fromBrain: true
-      };
-    }
+  // 1. 初次見面／請多指教相關片段或變形（如「初めましてよろしくございます」「はじめまして」「よろしく」等）
+  if (s.includes('はじめ') || s.includes('初め') || s.includes('よろしく') || s.includes('宜しく')) {
+    return {
+      reason: '頭先嗰句聽起嚟有少少唔完整或者連音走咗樣',
+      optionA: {
+        jp: 'はじめまして。どうぞよろしくお願いします。',
+        meaning: '【對外丁寧語】初次見面，請多多指教（完整標準講法）'
+      },
+      optionB: {
+        jp: 'よろしくお願いします。',
+        meaning: '【對外丁寧語】請多多指教（簡短常用講法）'
+      }
+    };
   }
 
-  // 若語音辨識結果本身已是有效日文假名／漢字句子（不含亂碼），直接回顯用戶所講日文＋逐字羅馬音
-  const hasKana = /[\u3040-\u309F\u30A0-\u30FF]/.test(raw);
-  if (hasKana && raw.length >= 2 && raw.length <= 24) {
-    const isPolite = /(です|ます|ください|ましょう|ございます|でした)[。！!]?$/.test(raw);
+  // 2. 多謝／唔好意思相關殘缺或混音
+  if (s.includes('ありが') || s.includes('すみま') || s.includes('すいま') || s.includes('ござい')) {
     return {
-      emotion: 'happy',
-      cantonese_chat: `你講得好好呀！我聽到你頭先講咗「${raw}」，發音好清楚喎！`,
-      japanese_demo: raw,
-      cantonese_meaning: isPolite
-        ? `【對外丁寧語】你頭先講出嚟嘅日文（禮貌敬語表達）`
-        : `【同行口語】你頭先講出嚟嘅日文（輕鬆自然口語）`,
-      cantonese_followup: '你可以撳下面重播聽下標準讀音，或者再試多一句日文！',
+      reason: '頭先尾音有少少模糊',
+      optionA: {
+        jp: 'ありがとうございます。',
+        meaning: '【對外丁寧語】多謝你'
+      },
+      optionB: {
+        jp: 'すみません。',
+        meaning: '【對外丁寧語】唔好意思／借問聲'
+      }
+    };
+  }
+
+  // 3. 點餐／購物／請求相關片段
+  if (s.includes('これ') || s.includes('くだ') || s.includes('おねが') || s.includes('お願い') || s.includes('いくら')) {
+    return {
+      reason: '頭先點餐／買嘢嗰句聽得未夠清晰',
+      optionA: {
+        jp: 'これをお願いします。',
+        meaning: '【對外丁寧語】唔該我要呢個'
+      },
+      optionB: {
+        jp: 'いくらですか？',
+        meaning: '【對外丁寧語】請問幾多錢？'
+      }
+    };
+  }
+
+  // 4. 依當前場景推導最貼近嘅 2 個高頻日文候選（適用等級 C 聽唔清或未能歸類之殘缺輸入）
+  const sceneFallbackPairs = {
+    1: [
+      { jp: 'はじめまして。どうぞよろしくお願いします。', meaning: '【對外丁寧語】初次見面，請多多指教' },
+      { jp: 'すみません、駅はどこですか？', meaning: '【對外丁寧語】唔好意思，請問車站在哪裡？' }
+    ],
+    2: [
+      { jp: 'ホットラテを一つください。', meaning: '【對外丁寧語】唔該畀一杯熱拿鐵' },
+      { jp: 'おすすめのケーキはどれですか？', meaning: '【對外丁寧語】請問邊款蛋糕最推介？' }
+    ],
+    3: [
+      { jp: '東京駅まで一枚お願いします。', meaning: '【對外丁寧語】唔該買一張去東京站嘅車票' },
+      { jp: '指定席はありますか？', meaning: '【對外丁寧語】請問有指定席嗎？' }
+    ],
+    4: [
+      { jp: '東口はどちらですか？', meaning: '【對外丁寧語】請問東口喺邊個方向？' },
+      { jp: '歩いて何分くらいですか？', meaning: '【對外丁寧語】行過去大概要幾多分鐘？' }
+    ],
+    5: [
+      { jp: 'チェックインをお願いします。', meaning: '【對外丁寧語】唔該我想辦理入住' },
+      { jp: '荷物を預かってもらえますか？', meaning: '【對外丁寧語】可以幫我寄存行李嗎？' }
+    ],
+    6: [
+      { jp: '焼き鳥の盛り合わせをお願いします。', meaning: '【對外丁寧語】唔該要一份串燒拼盤' },
+      { jp: 'お会計をお願いします。', meaning: '【對外丁寧語】唔該埋單' }
+    ],
+    7: [
+      { jp: '温めてもらえますか？', meaning: '【對外丁寧語】可以幫我叮熱嗎？' },
+      { jp: '袋は大丈夫です。', meaning: '【對外丁寧語】唔使膠袋喇，唔該' }
+    ],
+    8: [
+      { jp: '免税できますか？', meaning: '【對外丁寧語】請問可以辦理免稅嗎？' },
+      { jp: 'この薬を探しています。', meaning: '【對外丁寧語】我搵緊呢隻藥' }
+    ],
+    9: [
+      { jp: '待ち時間は何分ですか？', meaning: '【對外丁寧語】請問排隊要等幾多分鐘？' },
+      { jp: 'パレードは何時からですか？', meaning: '【對外丁寧語】請問巡遊幾點開始？' }
+    ],
+    10: [
+      { jp: 'とても楽しいです！', meaning: '【對外丁寧語】真係好好玩！' },
+      { jp: '写真を撮ってもいいですか？', meaning: '【對外丁寧語】請問可以影相嗎？' }
+    ],
+    11: [
+      { jp: '財布を落としてしまいました。', meaning: '【對外丁寧語】我唔小心跌咗銀包' },
+      { jp: '近くに薬局はありますか？', meaning: '【對外丁寧語】請問附近有藥房嗎？' }
+    ],
+    12: [
+      { jp: '窓側の席をお願いします。', meaning: '【對外丁寧語】唔該幫我安排靠窗座位' },
+      { jp: '壊れ物注意のシールをお願いします。', meaning: '【對外丁寧語】唔該幫我貼易碎物品標籤' }
+    ]
+  };
+
+  const pair = sceneFallbackPairs[sceneNum] || sceneFallbackPairs[1];
+  return {
+    reason: '頭先收音有少少唔夠清楚',
+    optionA: pair[0],
+    optionB: pair[1]
+  };
+};
+
+// 三級語音評估主流程：
+// Grade A (PASS): 命中標準完整句型 → 正面讚賞 + 五十音顯示用戶所講日文 + 羅馬音
+// Grade B (PARTIAL): 聽到部分日文但唔完整／連音走樣／語尾怪異 → 唔盲讚！溫柔點出差異，五十音放標準示範句，並問「你其實係咪想講（A）？定係想講（B）？」
+// Grade C (UNCLEAR): 空白、無假名或極短殘片 → 提示聽唔清，五十音放建議跟讀句，並提供 2 個可能日文（A / B）供確認
+window.evaluateMisakiSpokenJapanese = function(spokenText, sceneNum = 1) {
+  const raw = String(spokenText || '').trim();
+  const normalized = raw.toLowerCase().replace(/[。．！!？?\s、,]/g, '');
+
+  // Grade C: 空白或完全不含日文假名／常見羅馬音
+  const hasKana = /[\u3040-\u309F\u30A0-\u30FF]/.test(raw);
+  const patterns = window.MISAKI_SPOKEN_PATTERNS || [];
+
+  if (!raw || (!hasKana && !patterns.some(item => item.patterns.some(p => normalized.includes(p.toLowerCase()))))) {
+    const cands = window.deriveSpokenCandidates(raw, sceneNum);
+    return {
+      grade: 'C',
+      emotion: 'surprised',
+      cantonese_chat: `咦？頭先好似聽唔係好清楚喎！你其實係咪想講「${cands.optionA.jp}」？定係想講「${cands.optionB.jp}」？`,
+      japanese_demo: cands.optionA.jp,
+      cantonese_meaning: `（A）${cands.optionA.meaning} ／（B）${cands.optionB.jp}`,
+      cantonese_followup: '你可以撳下面重播聽下讀音，或者再撳「講日文」慢慢講一次！',
       _fromBrain: true
     };
   }
 
-  return null;
+  // 檢查係咪命中「標準完整表達」（Grade A: PASS）
+  for (const item of patterns) {
+    if (item.patterns.some(p => normalized.includes(p.toLowerCase().replace(/[。．！!？?\s、,]/g, '')))) {
+      // 防誤判：若辨識結果同時混雜唔自然拼接（例如「初めましてよろしくございます」漏咗「お願いします」卻接「ございます」），降級為 Grade B！
+      const isBrokenGreeting = (normalized.includes('はじめ') || normalized.includes('初め')) && normalized.includes('よろしく') && !normalized.includes('おねがい') && !normalized.includes('お願い');
+      if (!isBrokenGreeting) {
+        return {
+          grade: 'A',
+          emotion: 'happy',
+          cantonese_chat: item.chat,
+          japanese_demo: item.jp,
+          cantonese_meaning: item.meaning,
+          cantonese_followup: item.followup,
+          _fromBrain: true
+        };
+      }
+    }
+  }
+
+  // Grade B: PARTIAL（有日文假名／部分意思，但唔完整、連音走樣或未達標準完整度 → 唔盲讚，給 2 個可能日文 A / B 確認！）
+  const cands = window.deriveSpokenCandidates(raw, sceneNum);
+  return {
+    grade: 'B',
+    emotion: 'expectant',
+    cantonese_chat: `我聽到「${raw}」，不過${cands.reason}喎～你其實係咪想講「${cands.optionA.jp}」？定係想講「${cands.optionB.jp}」？`,
+    japanese_demo: cands.optionA.jp,
+    cantonese_meaning: `（A）${cands.optionA.meaning} ／（B）${cands.optionB.jp}`,
+    cantonese_followup: '對照上面五十音同羅馬音，再撳「講日文」試多一次好嗎？',
+    _fromBrain: true
+  };
 };

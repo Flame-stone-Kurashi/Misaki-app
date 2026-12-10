@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.5.2';
-  const ASSET_VER_QUERY = 'v=1.5.2';
+  const APP_VERSION = '版本 1.5.3';
+  const ASSET_VER_QUERY = 'v=1.5.3';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1117,33 +1117,13 @@
 
   function handleSpokenJapaneseInput(spokenJp) {
     const raw = (spokenJp || '').trim();
-    if (!raw) {
-      presentVnTurn({
-        emotion: 'surprised',
-        cantonese_chat: '咦？頭先好似聽唔係好清楚，你再撳「講日文」慢慢講多次畀我聽好嗎？',
-        japanese_demo: 'もう一度ゆっくり言ってみてね。',
-        romaji: 'Mō ichido yukkuri itte mite ne.',
-        kana_units: [
-          ['も', 'mo'], ['う', 'u'], ['一', 'ichi'], ['度', 'do'],
-          ['ゆ', 'yu'], ['っく', 'kku'], ['り', 'ri'],
-          ['言', 'i'], ['っ', ''], ['て', 'tte'],
-          ['み', 'mi'], ['て', 'te'], ['ね', 'ne'], ['。', '']
-        ],
-        cantonese_meaning: '【同行口語】「請再慢慢講一次畀我聽啦。」',
-        cantonese_followup: '你亦可以先喺下面輸入中文話畀我知你想講邊句日文！'
-      }, true);
-      return;
-    }
-
-    const fallbackTurn = normalizeLlmTurn({
-      emotion: 'happy',
-      cantonese_chat: `我聽到你頭先講咗「${raw}」呀！我哋一齊對照下讀音再練熟啲：`,
-      japanese_demo: raw,
-      cantonese_meaning: '【同行口語】你頭先講出嚟嘅日文表達',
-      cantonese_followup: '你可以撳下面重播聽下讀音，或者再試多一句日文！'
-    });
-    if (fallbackTurn) {
-      presentVnTurn(fallbackTurn, true);
+    if (typeof window.evaluateMisakiSpokenJapanese === 'function') {
+      const gradedRaw = window.evaluateMisakiSpokenJapanese(raw, activeBgIndex);
+      const gradedTurn = normalizeLlmTurn(gradedRaw) || gradedRaw;
+      if (gradedTurn) {
+        presentVnTurn(gradedTurn, true);
+        return;
+      }
     }
   }
 
@@ -1294,7 +1274,7 @@
         receivedResult = true;
         const transcript = ((e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '').trim();
         if (transcript && typeof window.evaluateMisakiSpokenJapanese === 'function') {
-          const brainSpokenRaw = window.evaluateMisakiSpokenJapanese(transcript);
+          const brainSpokenRaw = window.evaluateMisakiSpokenJapanese(transcript, activeBgIndex);
           if (brainSpokenRaw) {
             const brainSpokenTurn = normalizeLlmTurn(brainSpokenRaw) || brainSpokenRaw;
             llmChatHistory.push({ role: 'user', text: `[語音日文] ${transcript}` });
