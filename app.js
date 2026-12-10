@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.6.3';
-  const ASSET_VER_QUERY = 'v=1.6.3';
+  const APP_VERSION = '版本 1.6.4';
+  const ASSET_VER_QUERY = 'v=1.6.4';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2208,6 +2208,46 @@
       'FOLLOWUP: 一句具體簡短廣東話反問或二選一引導（限26字內）',
       '規則：5 行標籤必須全部輸出；JP 句尾用「です／ます／ください／ましょう」時 MEANING 必標「【對外丁寧語】」，用常體平語必標「【同行口語】」；EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
     ].join('\n');
+  }
+
+  function parseMisakiRawOutput(rawText) {
+    const cleaned = String(rawText || '')
+      .replace(/<think>[\s\S]*?<\/think>/gi, '')
+      .replace(/<think>[\s\S]*$/gi, '')
+      .replace(/```[a-z]*\s*/gi, '')
+      .replace(/```/g, '')
+      .trim();
+
+    let parsed = null;
+    const getTagVal = (tag) => {
+      const re = new RegExp('(?:^|\n)\s*' + tag + '\s*[:：]\s*(.+)', 'i');
+      const m = cleaned.match(re);
+      return m ? m[1].trim() : '';
+    };
+    const tagChat = getTagVal('CHAT');
+    const tagJp = getTagVal('JP');
+    if (tagChat && tagJp) {
+      parsed = {
+        emotion: getTagVal('EMOTION') || 'happy',
+        cantonese_chat: tagChat,
+        japanese_demo: tagJp,
+        cantonese_meaning: getTagVal('MEANING'),
+        cantonese_followup: getTagVal('FOLLOWUP')
+      };
+    } else {
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        const jsonSlice = cleaned.slice(firstBrace, lastBrace + 1).replace(/,\s*([}\]])/g, '$1');
+        try {
+          parsed = JSON.parse(jsonSlice);
+        } catch (e) {}
+      }
+      if (!parsed && cleaned) {
+        parsed = splitUnlabeledReply(cleaned);
+      }
+    }
+    return { cleaned, normalized: normalizeLlmTurn(parsed) };
   }
 
   function extractNaturalJapaneseSentence(text) {
