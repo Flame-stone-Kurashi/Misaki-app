@@ -373,6 +373,23 @@
       color: #ffffff;
     }
 
+    .diary-tab {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .diary-tab.active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #6ee7b7;
+    }
+
     .danmaku-backdrop {
       position: fixed;
       inset: 0;
@@ -1019,7 +1036,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.6.7</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.7.0</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1238,21 +1255,27 @@
     </div>
   </div>
 
-  <!-- 長期記憶紀錄翻查彈窗 -->
+  <!-- 美咲嘅小日記（本機記憶庫）彈窗 -->
   <div class="modal-backdrop" id="memoryModal">
     <div class="modal-box">
       <div class="modal-title">
-        <span>🧠 本機長期記憶紀錄</span>
+        <span>📔 美咲嘅小日記（本機記憶庫）</span>
         <button type="button" id="closeMemoryModalBtn" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
       </div>
       <div style="font-size:11.5px;color:#cbd5e1;line-height:1.45;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25);">
-        🔒 <strong>私隱保障：</strong>所有記憶僅儲存在你目前裝置嘅瀏覽器本機（<code>localStorage</code>），絕不上載至任何伺服器，亦會自動過濾電話、電郵與地址。你可以隨時單獨刪除或一鍵清空。
+        🔒 <strong>私隱保障：</strong>美咲嘅日記只儲存在你目前裝置嘅瀏覽器本機（<code>localStorage</code>），絕不上載至任何伺服器，亦會自動過濾電話、電郵與地址。你可以隨時單篇刪除或一鍵清空。
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <span id="memoryModalStatusText" style="font-size:12px;color:#94a3b8;">目前狀態：已關閉</span>
-        <button type="button" class="m-btn m-sec" id="clearAllMemoryBtn" style="padding:6px 10px;font-size:12px;border:1px solid rgba(248,113,113,0.5);color:#fca5a5;">🗑️ 清空全部記憶</button>
+        <button type="button" class="m-btn m-sec" id="clearAllMemoryBtn" style="padding:6px 10px;font-size:12px;border:1px solid rgba(248,113,113,0.5);color:#fca5a5;">🗑️ 清空全部日記</button>
       </div>
-      <div id="memoryRecordList" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;"></div>
+      <div id="diaryFilterBar" style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="diary-tab active" data-filter="all">全部</button>
+        <button type="button" class="diary-tab" data-filter="口味與行程">🍰 口味與行程</button>
+        <button type="button" class="diary-tab" data-filter="日文足跡">🗣️ 日文足跡</button>
+        <button type="button" class="diary-tab" data-filter="新學話題">💡 新學話題</button>
+      </div>
+      <div id="memoryRecordList" style="display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -1285,13 +1308,13 @@
       <div class="setting-card">
         <div class="toggle-row">
           <div>
-            <div style="font-size:13px;font-weight:700;color:#6ee7b7;">🧠 長期記憶庫（預設關閉）</div>
-            <div style="font-size:11px;color:#94a3b8;">開啟後僅於本機瀏覽器記低你嘅口味喜好與日文練習重點，唔會上載伺服器；可隨時翻查或刪除</div>
+            <div style="font-size:13px;font-weight:700;color:#6ee7b7;">📔 美咲嘅小日記（預設關閉）</div>
+            <div style="font-size:11px;color:#94a3b8;">開啟後僅於本機瀏覽器記低口味行程、日文足跡同新學話題，絕不上載伺服器；可隨時翻查或刪除</div>
           </div>
           <button type="button" class="switch-pill" id="modalLtmSwitchBtn">已關閉</button>
         </div>
         <div style="display:flex;gap:8px;">
-          <button type="button" class="m-btn m-sec" id="openMemoryModalBtn" style="flex:1;border:1px solid rgba(110,231,183,0.45);color:#a7f3d0;">📋 翻查記憶紀錄</button>
+          <button type="button" class="m-btn m-sec" id="openMemoryModalBtn" style="flex:1;border:1px solid rgba(110,231,183,0.45);color:#a7f3d0;">📔 翻開美咲嘅小日記（0 篇）</button>
         </div>
       </div>
 
@@ -1411,8 +1434,8 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=1.6.7"></script>
-  <script src="./locations.js?v=1.6.7"></script>
-  <script src="./app.js?v=1.6.7"></script>
+  <script src="./brain.js?v=1.7.0"></script>
+  <script src="./locations.js?v=1.7.0"></script>
+  <script src="./app.js?v=1.7.0"></script>
 </body>
 </html>
