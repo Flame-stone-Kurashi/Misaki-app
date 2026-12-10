@@ -116,13 +116,36 @@
       .replace(/"/g, '&quot;');
   }
 
+  const INLINE_JP_REGEX = /([\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF々ー・〜～]{2,}[。．！!？?]?)/g;
+
+  function highlightInlineJapanese(plainSegment) {
+    return plainSegment.replace(INLINE_JP_REGEX, (seg) => {
+      if (!/[\u3040-\u309F\u30A0-\u30FF]/.test(seg)) return seg;
+      return `<span class="jp-inline-term" data-jp="${seg}">${seg}</span>`;
+    });
+  }
+
   function formatInteractiveText(rawText) {
     if (!rawText) return '';
     const escaped = escapeHtml(rawText);
-    if (!VOCAB_REGEX) return escaped;
-    return escaped.replace(VOCAB_REGEX, (match) => {
-      return `<span class="vocab-term" data-vocab="${match}">${match}</span>`;
-    });
+    if (!VOCAB_REGEX) return highlightInlineJapanese(escaped);
+
+    let out = '';
+    let lastIdx = 0;
+    VOCAB_REGEX.lastIndex = 0;
+    let m;
+    while ((m = VOCAB_REGEX.exec(escaped)) !== null) {
+      if (m.index > lastIdx) {
+        out += highlightInlineJapanese(escaped.slice(lastIdx, m.index));
+      }
+      const term = m[0];
+      out += `<span class="vocab-term" data-vocab="${term}">${term}</span>`;
+      lastIdx = m.index + term.length;
+    }
+    if (lastIdx < escaped.length) {
+      out += highlightInlineJapanese(escaped.slice(lastIdx));
+    }
+    return out;
   }
 
   const danmakuBackdrop = document.getElementById('danmakuBackdrop');
@@ -139,6 +162,20 @@
     appendAlignedUnits(danmakuAlignedWrap, entry.units, entry.speakText, '');
     danmakuDesc.textContent = entry.desc;
     currentDanmakuJpSpeak = entry.speakText;
+    danmakuBackdrop.classList.add('open');
+  }
+
+  function openJpPhraseDanmaku(jpText) {
+    const cleanJp = String(jpText || '').trim();
+    if (!cleanJp) return;
+    const aligned = buildLocalKanaUnits(cleanJp);
+    const isPolite = /(です|ます|ください|ましょう|ございます)[。．！!？?]?$/.test(cleanJp);
+    const registerLabel = isPolite ? '【對外丁寧語】適合對店員、職員或陌生人使用' : '【同行口語】適合對朋友或熟人輕鬆講';
+    const romajiGuide = aligned.romaji ? `羅馬音連讀：${aligned.romaji}` : '點擊下方按鈕直接跟讀發音';
+    danmakuTag.textContent = '🔤 補充日文讀音教學';
+    appendAlignedUnits(danmakuAlignedWrap, aligned.units, cleanJp, aligned.romaji);
+    danmakuDesc.textContent = `${registerLabel}。${romajiGuide}（提示：尾音輕讀更自然）`;
+    currentDanmakuJpSpeak = cleanJp;
     danmakuBackdrop.classList.add('open');
   }
 
@@ -216,8 +253,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.6.5';
-  const ASSET_VER_QUERY = 'v=1.6.5';
+  const APP_VERSION = '版本 1.7.0';
+  const ASSET_VER_QUERY = 'v=1.7.0';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -693,6 +730,13 @@
       openVocabDanmaku(vocabEl.getAttribute('data-vocab'));
       return;
     }
+    const jpInlineEl = e.target.closest('.jp-inline-term');
+    if (jpInlineEl) {
+      e.stopPropagation();
+      finishTypingImmediately();
+      openJpPhraseDanmaku(jpInlineEl.getAttribute('data-jp'));
+      return;
+    }
     if (e.target.closest('button')) return;
     finishTypingImmediately();
   });
@@ -1124,6 +1168,10 @@
     const raw = (spokenJp || '').trim();
     if (typeof window.evaluateMisakiSpokenJapanese === 'function') {
       const gradedRaw = window.evaluateMisakiSpokenJapanese(raw, activeBgIndex);
+      if (typeof window.recordMisakiSpokenProgress === 'function') {
+        const diarySaved = window.recordMisakiSpokenProgress(raw, gradedRaw);
+        if (diarySaved && typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
+      }
       const gradedTurn = normalizeLlmTurn(gradedRaw) || gradedRaw;
       if (gradedTurn) {
         presentVnTurn(gradedTurn, true);
@@ -1379,7 +1427,7 @@
       const pLabel = getLlmProviderLabel();
       setEmotion('surprised');
       if (chatLineText) {
-        chatLineText.textContent = '咦？我都唔係好知，你等我上網Check 下先…';
+        chatLineText.textContent = '咦？等我諗諗同了解一下先……';
       }
       try {
         const aiTurn = await requestLlmMisakiTurn(transcript, 'voice_jp', false, `上網Check緊 (${pLabel})`);
@@ -1632,7 +1680,7 @@
   }
   updateBrainSwitchUI();
 
-  // 長期記憶庫（預設關閉 Opt-in · 可翻查／單條刪除／一鍵清空）
+  // 美咲嘅小日記（本機記憶庫 · 預設關閉 Opt-in · 支援分類篩選／聽發音／重練／單篇刪除／一鍵清空）
   const modalLtmSwitchBtn = document.getElementById('modalLtmSwitchBtn');
   const openMemoryModalBtn = document.getElementById('openMemoryModalBtn');
   const memoryModal = document.getElementById('memoryModal');
@@ -1640,11 +1688,134 @@
   const memoryModalStatusText = document.getElementById('memoryModalStatusText');
   const memoryRecordList = document.getElementById('memoryRecordList');
   const clearAllMemoryBtn = document.getElementById('clearAllMemoryBtn');
+  const diaryFilterBar = document.getElementById('diaryFilterBar');
+  let activeDiaryFilter = 'all';
+
+  if (diaryFilterBar) {
+    diaryFilterBar.addEventListener('click', (e) => {
+      const tab = e.target.closest('.diary-tab');
+      if (!tab) return;
+      activeDiaryFilter = tab.getAttribute('data-filter') || 'all';
+      diaryFilterBar.querySelectorAll('.diary-tab').forEach(btn => {
+        btn.classList.toggle('active', btn === tab);
+      });
+      renderMemoryRecordList();
+    });
+  }
 
   function updateLtmSwitchUI() {
     const enabled = typeof window.isMisakiMemoryEnabled === 'function' && window.isMisakiMemoryEnabled();
     const count = typeof window.getMisakiMemoryRecords === 'function' ? window.getMisakiMemoryRecords().length : 0;
     if (modalLtmSwitchBtn) {
+      modalLtmSwitchBtn.textContent = enabled ? '已開啟' : '已關閉';
+      modalLtmSwitchBtn.classList.toggle('active', enabled);
+    }
+    if (openMemoryModalBtn) {
+      openMemoryModalBtn.textContent = `📔 翻開美咲嘅小日記（${count} 篇）`;
+    }
+    if (memoryModalStatusText) {
+      memoryModalStatusText.textContent = enabled
+        ? `目前狀態：已開啟（共 ${count} 篇本機日記）`
+        : `目前狀態：已關閉（保留 ${count} 篇舊日記，暫停新增與讀取）`;
+    }
+  }
+
+  function renderMemoryRecordList() {
+    if (!memoryRecordList || typeof window.getMisakiMemoryRecords !== 'function') return;
+    const allRecords = window.getMisakiMemoryRecords();
+    const records = activeDiaryFilter === 'all'
+      ? allRecords
+      : allRecords.filter(r => r.category === activeDiaryFilter);
+    updateLtmSwitchUI();
+    memoryRecordList.innerHTML = '';
+
+    if (!records.length) {
+      const emptyEl = document.createElement('div');
+      emptyEl.style.cssText = 'padding:14px;text-align:center;color:#94a3b8;font-size:12.5px;border-radius:10px;background:rgba(15,23,42,0.5);';
+      emptyEl.textContent = activeDiaryFilter === 'all'
+        ? '美咲嘅小日記暫時仲係空白頁。開啟後傾偈提過口味行程、練過日文或者問過新話題，就會自動寫入呢度。'
+        : `「${activeDiaryFilter}」分類暫時未有日記紀錄。`;
+      memoryRecordList.appendChild(emptyEl);
+      return;
+    }
+
+    records.forEach(item => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 11px;border-radius:10px;background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.22);';
+
+      const info = document.createElement('div');
+      info.style.cssText = 'flex:1;min-width:0;';
+
+      const meta = document.createElement('div');
+      const catColor = item.category === '日文足跡'
+        ? (item.status === '已掌握' ? '#34d399' : '#fbbf24')
+        : item.category === '新學話題'
+          ? '#60a5fa'
+          : '#f472b6';
+      meta.style.cssText = `font-size:11px;color:${catColor};font-weight:700;margin-bottom:3px;`;
+      meta.textContent = `【${item.category}】 · ${item.time || ''}`;
+
+      const body = document.createElement('div');
+      body.style.cssText = 'font-size:12.5px;color:#f1f5f9;line-height:1.45;word-break:break-word;';
+      body.textContent = item.summary;
+
+      info.appendChild(meta);
+      info.appendChild(body);
+
+      if (item.jpPhrase) {
+        const actionRow = document.createElement('div');
+        actionRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;';
+
+        const listenBtn = document.createElement('button');
+        listenBtn.type = 'button';
+        listenBtn.className = 'm-btn m-sec';
+        listenBtn.style.cssText = 'padding:4px 9px;font-size:11px;border:1px solid rgba(96,165,250,0.45);color:#93c5fd;';
+        listenBtn.textContent = '🔊 聽發音';
+        listenBtn.addEventListener('click', () => {
+          playJapaneseOnly(item.jpPhrase, 0.85);
+        });
+        actionRow.appendChild(listenBtn);
+
+        const practiceBtn = document.createElement('button');
+        practiceBtn.type = 'button';
+        practiceBtn.className = 'm-btn m-sec';
+        practiceBtn.style.cssText = 'padding:4px 9px;font-size:11px;border:1px solid rgba(52,211,153,0.45);color:#6ee7b7;';
+        practiceBtn.textContent = '🎙️ 再練一次';
+        practiceBtn.addEventListener('click', () => {
+          if (memoryModal) memoryModal.classList.remove('open');
+          if (settingsModal) settingsModal.classList.remove('open');
+          const practiceTurn = normalizeLlmTurn({
+            emotion: 'expectant',
+            cantonese_chat: `好呀！我哋一齊再練多次「${item.jpPhrase}」，對照五十音同羅馬音慢慢講就得！`,
+            japanese_demo: item.jpPhrase,
+            cantonese_meaning: `【複習練習】${item.jpPhrase}`,
+            cantonese_followup: '撳下面「講日文」試下讀一次畀我聽！'
+          });
+          if (practiceTurn) presentVnTurn(practiceTurn, true);
+        });
+        actionRow.appendChild(practiceBtn);
+
+        info.appendChild(actionRow);
+      }
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'm-btn m-sec';
+      delBtn.style.cssText = 'padding:4px 8px;font-size:11px;border:1px solid rgba(248,113,113,0.45);color:#fca5a5;flex-shrink:0;';
+      delBtn.textContent = '🗑️ 刪除';
+      delBtn.addEventListener('click', () => {
+        window.deleteMisakiMemoryRecord(item.id);
+        renderMemoryRecordList();
+        showToast('已刪除此篇日記');
+      });
+
+      row.appendChild(info);
+      row.appendChild(delBtn);
+      memoryRecordList.appendChild(row);
+    });
+  }
+
+  if (modalLtmSwitchBtn) {
       modalLtmSwitchBtn.textContent = enabled ? '已開啟' : '已關閉';
       modalLtmSwitchBtn.classList.toggle('active', enabled);
     }
@@ -2197,11 +2368,14 @@
     };
   }
 
-  function buildMisakiLlmSystemPrompt() {
+  function buildMisakiLlmSystemPrompt(userMessage = '') {
     const curLoc = getLocationByScene(activeBgIndex);
     const sceneName = (curLoc && curLoc.title) || '東京街頭';
     const currentLine = currentTurnData && currentTurnData.cantonese_chat
       ? `${currentTurnData.cantonese_chat}${currentTurnData.cantonese_followup ? '（' + currentTurnData.cantonese_followup + '）' : ''}`
+      : '';
+    const diaryBlock = typeof window.buildMisakiMemoryPromptBlock === 'function'
+      ? window.buildMisakiMemoryPromptBlock(userMessage)
       : '';
     const promptLines = [
       '你是「美咲 Misaki」，24歲港日混血（爸爸香港人、媽媽日本人）、住喺東京中目黑嘅動畫插畫師，親切可愛，講地道香港廣東話及標準東京日文。',
@@ -2209,6 +2383,9 @@
     ];
     if (currentLine) {
       promptLines.push(`【你剛才講過嘅對白】${currentLine}`);
+    }
+    if (diaryBlock) {
+      promptLines.push(diaryBlock);
     }
     promptLines.push(
       '【自然接話原則】',
@@ -2506,7 +2683,7 @@
 
     const pLabel = getLlmProviderLabel(llmProvider);
     startLlmWaitTracker(waitLabel || `${pLabel} 思考中`, isDryTest);
-    const systemPrompt = buildMisakiLlmSystemPrompt();
+    const systemPrompt = buildMisakiLlmSystemPrompt(userMessage);
     const rawUserContent = String(userMessage || '').trim();
 
     let streamVisualStarted = false;
@@ -2517,7 +2694,7 @@
       clearInterval(typingTimer);
       typingTimer = null;
       isTyping = false;
-      if (chatLineText) chatLineText.textContent = '咦？我都唔係好知，你等我上網Check 下先… ▍';
+      if (chatLineText) chatLineText.textContent = '咦？等我諗諗同了解一下先…… ▍';
       setEmotion('surprised');
       if (jpAlignedContainer) jpAlignedContainer.innerHTML = '';
       if (jpMeaning) jpMeaning.textContent = '';
@@ -2647,6 +2824,10 @@
           text: `${normalized.cantonese_chat} / ${normalized.japanese_demo}`,
           jp: normalized.japanese_demo
         });
+        if (inputMode === 'text' && typeof window.recordMisakiLearnedTopic === 'function') {
+          const learnedEntry = window.recordMisakiLearnedTopic(userMessage, normalized);
+          if (learnedEntry && typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
+        }
       }
       normalized._fromStream = streamHasRenderedContent;
       return normalized;
@@ -2686,7 +2867,7 @@
       const pLabel = getLlmProviderLabel(llmProvider);
       setEmotion('surprised');
       if (chatLineText) {
-        chatLineText.textContent = '咦？我都唔係好知，你等我上網Check 下先…';
+        chatLineText.textContent = '咦？等我諗諗同了解一下先……';
       }
       try {
         const aiTurn = await requestLlmMisakiTurn(text, 'text', false, `上網Check緊 (${pLabel})`);
