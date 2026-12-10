@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.7.0）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.6.7）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -172,12 +172,10 @@ window._misakiBanterIdx = window._misakiBanterIdx || 0;
 // 若大腦記憶庫未收錄（唔識），回傳 null，交由 app.js 先講「咦？我都唔係好知，你等我上網Check 下先」再呼叫 AI！
 
 // ============================================================================
-// 大腦記憶區塊：「美咲嘅小日記」（三合一：口味與行程 / 日文足跡 / 新學話題）
-// 預設關閉 Opt-in · 僅存於本機 localStorage · 嚴格過濾雜訊短句 · 支援翻查／重練／單篇刪除／一鍵清空
+// 長期個人記憶庫（預設關閉 Opt-in · 僅存於本機 localStorage · 可翻查／單條刪除／一鍵清空）
 // ============================================================================
 window.MISAKI_LTM_ENABLED_KEY = 'misaki_ltm_enabled_v1';
 window.MISAKI_LTM_RECORDS_KEY = 'misaki_ltm_records_v1';
-window.MISAKI_LEARNED_CACHE_KEY = 'misaki_learned_knowledge_v1';
 
 window.isMisakiMemoryEnabled = function() {
   try {
@@ -205,7 +203,7 @@ window.getMisakiMemoryRecords = function() {
 
 window.saveMisakiMemoryRecords = function(list) {
   try {
-    localStorage.setItem(window.MISAKI_LTM_RECORDS_KEY, JSON.stringify(list.slice(0, 60)));
+    localStorage.setItem(window.MISAKI_LTM_RECORDS_KEY, JSON.stringify(list.slice(0, 40)));
   } catch (e) {}
 };
 
@@ -218,63 +216,67 @@ window.deleteMisakiMemoryRecord = function(recordId) {
 window.clearAllMisakiMemoryRecords = function() {
   try {
     localStorage.removeItem(window.MISAKI_LTM_RECORDS_KEY);
-    localStorage.removeItem(window.MISAKI_LEARNED_CACHE_KEY);
   } catch (e) {}
 };
 
-window._formatDiaryTimestamp = function() {
-  const now = new Date();
-  const pad = n => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-};
-
-window._isNoisyOrTruncatedFragment = function(phrase) {
-  const s = String(phrase || '').trim();
-  if (!s || s.length < 2) return true;
-  const noiseExact = ['嘢', '野', '啲嘢', '食咩', '食咩呀', '飲咩', '飲咩呀', '去邊', '去邊呀', '點樣', '乜嘢', '咩呀', '呢個', '嗰個', '咁樣', '唔知'];
-  if (noiseExact.includes(s)) return true;
-  if (/[？?]$/.test(s) || /^(點|咩|乜|邊|幾時|點解|係咪|有冇)/.test(s)) return true;
-  if (/お願いし$/.test(s) || /ございま$/.test(s) || /よろしく$/.test(s)) return true;
-  return false;
-};
-
-window.upsertMisakiDiaryEntry = function({ category, diaryText, tagKey = '', jpPhrase = '', status = '', keywords = [] }) {
+// 過濾敏感私隱（電話、電郵、住址門牌等），只抽取學習目標、口味喜好與語氣偏好
+window.recordMisakiUserMemory = function(userText, sourceType = 'text') {
   if (!window.isMisakiMemoryEnabled()) return null;
-  const cleanDiary = String(diaryText || '').trim();
-  if (!cleanDiary) return null;
+  const text = String(userText || '').trim();
+  if (!text || text.length < 2) return null;
 
-  const list = window.getMisakiMemoryRecords();
-  const timeStr = window._formatDiaryTimestamp();
+  // 私隱過濾：略過疑似電話號碼、電郵、身分證或詳細街號地址
+  if (/[0-9]{7,}/.test(text) || /@/.test(text) || /(號室|樓|座|街|道|邨|苑)/.test(text)) {
+    return null;
+  }
 
-  if (tagKey) {
-    const existingIdx = list.findIndex(item => item.tagKey === tagKey);
-    if (existingIdx !== -1) {
-      const updated = {
-        ...list[existingIdx],
-        category,
-        summary: cleanDiary,
-        jpPhrase: jpPhrase || list[existingIdx].jpPhrase || '',
-        status: status || list[existingIdx].status || '',
-        keywords: keywords.length ? keywords : (list[existingIdx].keywords || []),
-        time: timeStr
-      };
-      list.splice(existingIdx, 1);
-      list.unshift(updated);
-      window.saveMisakiMemoryRecords(list);
-      return updated;
+  let category = '';
+  let summary = '';
+
+  // 1. 口味與飲食偏好
+  const foodLikeMatch = text.match(/(?:我(?:好)?鍾意|最鍾意|想食|想飲|愛食|愛飲)([^，。！？!?]{1,16})/);
+  const foodDislikeMatch = text.match(/(?:我唔食|唔鍾意食|唔飲|戒口|唔食得)([^，。！？!?]{1,16})/);
+  if (foodLikeMatch) {
+    category = '口味偏好';
+    summary = `鍾意「${foodLikeMatch[1].trim()}」`;
+  } else if (foodDislikeMatch) {
+    category = '飲食禁忌';
+    summary = `唔食／唔飲「${foodDislikeMatch[1].trim()}」`;
+  }
+
+  // 2. 日文學習與語氣偏好
+  if (!summary) {
+    if (/(敬語|丁寧語|禮貌講法|對店員)/.test(text)) {
+      category = '學習重點';
+      summary = '重點練習對店員／長輩嘅禮貌丁寧語（です・ます）';
+    } else if (/(口語|隨便啲|朋友講法|輕鬆講)/.test(text)) {
+      category = '學習重點';
+      summary = '希望多練同朋友之間嘅自然同行口語';
+    } else if (/(旅遊|自由行|去日本|點餐|問路|買嘢|酒店|機場)/.test(text)) {
+      category = '學習目標';
+      summary = `日本旅遊實用會話練習（提及：${text.slice(0, 18)}）`;
+    } else if (sourceType === 'voice_jp') {
+      category = '語音練習';
+      summary = `曾用語音練習日文：「${text.slice(0, 22)}」`;
     }
   }
 
-  if (list.some(item => item.summary === cleanDiary)) return null;
+  if (!summary) return null;
+
+  const list = window.getMisakiMemoryRecords();
+  // 避免重複寫入完全相同摘要
+  if (list.some(item => item.summary === summary)) {
+    return null;
+  }
+
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const timeStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
   const newRecord = {
-    id: 'diary_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    id: 'mem_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     category,
-    summary: cleanDiary,
-    tagKey,
-    jpPhrase,
-    status,
-    keywords,
+    summary,
     time: timeStr
   };
   list.unshift(newRecord);
@@ -282,195 +284,12 @@ window.upsertMisakiDiaryEntry = function({ category, diaryText, tagKey = '', jpP
   return newRecord;
 };
 
-// 1. 記錄「口味與行程」日記（過濾無意義短句與敏感私隱）
-window.recordMisakiUserMemory = function(userText, sourceType = 'text') {
-  if (!window.isMisakiMemoryEnabled()) return null;
-  const text = String(userText || '').trim();
-  if (!text || text.length < 2) return null;
-
-  if (/[0-9]{7,}/.test(text) || /@/.test(text) || /(號室|樓|座|街|道|邨|苑)/.test(text)) {
-    return null;
-  }
-
-  const foodLikeMatch = text.match(/(?:我(?:好|最)?鍾意|最愛|好想食|好想飲|鍾意食|鍾意飲)([^，。！？!?]{2,16})/);
-  if (foodLikeMatch) {
-    const item = foodLikeMatch[1].trim();
-    if (!window._isNoisyOrTruncatedFragment(item)) {
-      return window.upsertMisakiDiaryEntry({
-        category: '口味與行程',
-        tagKey: `like_${item}`,
-        diaryText: `今日傾偈得知你特別鍾意「${item}」，下次行街或搵食可以優先推介！`,
-        keywords: [item]
-      });
-    }
-  }
-
-  const foodDislikeMatch = text.match(/(?:我唔食|唔鍾意食|唔飲|戒口|唔食得)([^，。！？!?]{2,16})/);
-  if (foodDislikeMatch) {
-    const item = foodDislikeMatch[1].trim();
-    if (!window._isNoisyOrTruncatedFragment(item)) {
-      return window.upsertMisakiDiaryEntry({
-        category: '口味與行程',
-        tagKey: `dislike_${item}`,
-        diaryText: `記低咗你平時唔食／唔飲「${item}」，點餐嗰陣我會幫你留意避開。`,
-        keywords: [item]
-      });
-    }
-  }
-
-  const tripMatch = text.match(/(?:想去|打算去|計劃去|下個月去|準備去|最想去)([^，。！？!?]{2,16})/);
-  if (tripMatch) {
-    const dest = tripMatch[1].trim();
-    if (!window._isNoisyOrTruncatedFragment(dest)) {
-      return window.upsertMisakiDiaryEntry({
-        category: '口味與行程',
-        tagKey: `trip_${dest}`,
-        diaryText: `你提過想去「${dest}」，我會多準備嗰邊用得著嘅旅遊日文同路線貼士！`,
-        keywords: [dest]
-      });
-    }
-  }
-
-  if (/(敬語|丁寧語|禮貌講法|對店員)/.test(text)) {
-    return window.upsertMisakiDiaryEntry({
-      category: '口味與行程',
-      tagKey: 'goal_polite',
-      diaryText: '你希望重點練好對店員同長輩嘅禮貌丁寧語（です・ます），我會多示範得體講法。',
-      keywords: ['敬語', '丁寧語', '店員']
-    });
-  }
-  if (/(同行口語|朋友講法|輕鬆講|隨便啲)/.test(text)) {
-    return window.upsertMisakiDiaryEntry({
-      category: '口味與行程',
-      tagKey: 'goal_casual',
-      diaryText: '你想多學同朋友之間輕鬆自然嘅同行口語，傾偈時我會多分享日常地道講法。',
-      keywords: ['口語', '朋友']
-    });
-  }
-
-  return null;
-};
-
-// 2. 記錄「日文足跡」日記（語音練習：自動區分已掌握 vs 待加強，練熟後自動升級）
-window.recordMisakiSpokenProgress = function(rawSpoken, evalResult) {
-  if (!window.isMisakiMemoryEnabled() || !evalResult) return null;
-  const targetJp = String(evalResult.japanese_demo || '').trim();
-  const cleanSpoken = String(rawSpoken || '').trim();
-  if (!targetJp) return null;
-
-  if (evalResult.grade === 'A') {
-    return window.upsertMisakiDiaryEntry({
-      category: '日文足跡',
-      tagKey: `jp_${targetJp}`,
-      jpPhrase: targetJp,
-      status: '已掌握',
-      diaryText: `【已掌握】你已經好自然咁講出「${targetJp}」，發音清晰又有禮貌，下次可以挑戰進階講法！`,
-      keywords: [targetJp]
-    });
-  }
-
-  if (evalResult.grade === 'B' && cleanSpoken && !window._isNoisyOrTruncatedFragment(cleanSpoken)) {
-    return window.upsertMisakiDiaryEntry({
-      category: '日文足跡',
-      tagKey: `jp_${targetJp}`,
-      jpPhrase: targetJp,
-      status: '待加強',
-      diaryText: `【待加強】今日練過「${targetJp}」（辨識到「${cleanSpoken.slice(0, 18)}」），尾音同連音可以再練順啲。`,
-      keywords: [targetJp, cleanSpoken]
-    });
-  }
-
-  return null;
-};
-
-// 3. 記錄「新學話題」日記（將 AI 成功解答嘅實用知識與日文表達沉澱入本機大腦）
-window.recordMisakiLearnedTopic = function(userQuestion, aiTurn) {
-  if (!window.isMisakiMemoryEnabled() || !aiTurn) return null;
-  const q = String(userQuestion || '').trim();
-  const chat = String(aiTurn.cantonese_chat || '').trim();
-  const jp = String(aiTurn.japanese_demo || '').trim();
-  const meaning = String(aiTurn.cantonese_meaning || '').trim();
-  const followup = String(aiTurn.cantonese_followup || '').trim();
-
-  if (q.length < 3 || chat.length < 12 || !jp) return null;
-  if (/^(你好|哈囉|hi|hello|謝謝|多謝|唔該|ok|好呀|係呀|唔係|123)$/i.test(q)) return null;
-
-  const cleanTopic = q.replace(/[？?！!。．]+$/g, '').slice(0, 22);
-  const keywords = cleanTopic
-    .split(/[\s，,、。！？!?的喺去點樣咩]+/)
-    .map(w => w.trim())
-    .filter(w => w.length >= 2);
-
-  try {
-    const rawCache = localStorage.getItem(window.MISAKI_LEARNED_CACHE_KEY);
-    const cache = rawCache ? JSON.parse(rawCache) : [];
-    const filtered = Array.isArray(cache) ? cache.filter(c => c.question !== cleanTopic) : [];
-    filtered.unshift({
-      question: cleanTopic,
-      keywords,
-      turn: {
-        emotion: aiTurn.emotion || 'happy',
-        cantonese_chat: chat,
-        japanese_demo: jp,
-        cantonese_meaning: meaning,
-        cantonese_followup: followup
-      }
-    });
-    localStorage.setItem(window.MISAKI_LEARNED_CACHE_KEY, JSON.stringify(filtered.slice(0, 30)));
-  } catch (e) {}
-
-  return window.upsertMisakiDiaryEntry({
-    category: '新學話題',
-    tagKey: `topic_${cleanTopic}`,
-    jpPhrase: jp,
-    diaryText: `今日同你傾起「${cleanTopic}」，順便學咗實用日文「${jp}」（${meaning.replace(/^【[^】]+】/, '')}）。`,
-    keywords
-  });
-};
-
-window.findLearnedTopicDirectReply = function(userText) {
-  if (!window.isMisakiMemoryEnabled()) return null;
-  const q = String(userText || '').trim().replace(/[？?！!。．]+$/g, '');
-  if (q.length < 3) return null;
-  try {
-    const rawCache = localStorage.getItem(window.MISAKI_LEARNED_CACHE_KEY);
-    const cache = rawCache ? JSON.parse(rawCache) : [];
-    if (!Array.isArray(cache) || !cache.length) return null;
-    const hit = cache.find(item => item.question === q || (item.question.length >= 4 && q.includes(item.question)));
-    if (hit && hit.turn) {
-      return {
-        ...hit.turn,
-        _fromBrain: true,
-        _fromLearnedDiary: true
-      };
-    }
-  } catch (e) {}
-  return null;
-};
-
-// 動態按今輪對話主題抽取最相關嘅 3 至 5 篇日記注入 AI 提示詞
-window.buildMisakiMemoryPromptBlock = function(currentTopicText = '') {
+window.buildMisakiMemoryPromptBlock = function() {
   if (!window.isMisakiMemoryEnabled()) return '';
   const list = window.getMisakiMemoryRecords();
   if (!list.length) return '';
-
-  const topicLower = String(currentTopicText || '').toLowerCase();
-  const scored = list.map((item, idx) => {
-    let score = Math.max(0, 10 - idx);
-    const kws = Array.isArray(item.keywords) ? item.keywords : [];
-    if (topicLower && kws.some(k => k && topicLower.includes(String(k).toLowerCase()))) {
-      score += 20;
-    }
-    if (item.category === '口味與行程') score += 4;
-    if (item.category === '日文足跡' && item.status === '待加強') score += 5;
-    return { item, score };
-  });
-
-  scored.sort((a, b) => b.score - a.score);
-  const topEntries = scored.slice(0, 5).map(({ item }, i) => `${i + 1}. [${item.category}] ${item.summary}`);
-  return `【美咲嘅小日記（近期重點備忘，請自然承接用戶喜好與學習進度，切勿生硬背誦）】
-${topEntries.join('
-')}`;
+  const lines = list.slice(0, 10).map((r, i) => `${i + 1}. [${r.category}] ${r.summary}`);
+  return `【用戶已授權開啟嘅本機長期記憶（僅作自然貼心參考，切勿生硬背誦）】\n${lines.join('\n')}`;
 };
 
 window.tryMisakiBrainDirectReply = function(userText, sceneNum) {
@@ -479,15 +298,15 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum) {
   const lower = text.toLowerCase();
   if (!text) return null;
 
-  // 0. 用戶主動查詢日記／記憶狀態（「你記得我乜」「美咲日記」「記憶庫」）
-  if (/(你記得我|記得我乜|我講過乜|我之前講過|記憶庫|小日記|日記)/.test(lower)) {
+  // 0. 用戶主動查詢記憶庫狀態（「你記得我乜」「我之前講過乜」「記憶庫」）
+  if (/(你記得我|記得我乜|我講過乜|我之前講過|記憶庫)/.test(lower)) {
     if (!window.isMisakiMemoryEnabled()) {
       return {
         emotion: 'neutral',
-        cantonese_chat: '為咗保障你私隱，「美咲嘅小日記」預設係關閉嘅！如果你想我記低你嘅口味行程同日文進度，可以去右上角選單開啟並隨時翻開日記簿。',
+        cantonese_chat: '為咗保障你私隱，長期記憶預設係關閉嘅！如果你想我記住你嘅口味同學習重點，可以去右上角選單開啟「長期記憶」並隨時翻查紀錄。',
         japanese_demo: 'プライバシーを大切にしています。',
         cantonese_meaning: '【對外丁寧語】我好重視私隱架。',
-        cantonese_followup: '要唔要而家打開右上角選單開啟美咲嘅小日記？',
+        cantonese_followup: '要唔要而家打開右上角選單睇下記憶設定？',
         _fromBrain: true
       };
     }
@@ -495,20 +314,20 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum) {
     if (!recs.length) {
       return {
         emotion: 'happy',
-        cantonese_chat: '你已經開啟咗「美咲嘅小日記」啦，不過暫時仲係空白頁！之後傾偈提過口味、行程或者練過日文，我就會幫你記低。',
-        japanese_demo: 'これから日記に書いていきますね！',
-        cantonese_meaning: '【對外丁寧語】之後我會慢慢寫入日記架！',
-        cantonese_followup: '你平時最鍾意食咩日本美食或者想去邊度玩呀？',
+        cantonese_chat: '你已經開啟咗本機長期記憶啦，不過暫時仲未有儲存紀錄！之後傾偈提過口味喜好或者練習重點，我就會幫你記低。',
+        japanese_demo: 'これから覚えていきますね！',
+        cantonese_meaning: '【對外丁寧語】之後我會慢慢幫你記低架！',
+        cantonese_followup: '你平時最鍾意食咩日本嘢飲或甜品呀？',
         _fromBrain: true
       };
     }
-    const topNotes = recs.slice(0, 2).map(r => r.summary).join(' ');
+    const topNotes = recs.slice(0, 3).map(r => r.summary).join('；');
     return {
       emotion: 'happy',
-      cantonese_chat: `我有記喺小日記入面呀！${topNotes} 你可以隨時喺右上角「翻開美咲嘅小日記」睇返或者重練日文！`,
-      japanese_demo: 'ちゃんと日記に書いていますよ！',
-      cantonese_meaning: '【對外丁寧語】我有好好寫低喺日記架！',
-      cantonese_followup: '想按住日記重點繼續練，定係翻開日記簿睇下？',
+      cantonese_chat: `我記得呀！你本機記憶庫記低咗：${topNotes}。你可以隨時喺右上角「翻查記憶紀錄」逐條睇返或者刪除！`,
+      japanese_demo: 'ちゃんと覚えていますよ！',
+      cantonese_meaning: '【對外丁寧語】我有好好記住架！',
+      cantonese_followup: '想繼續按你嘅偏好練日文，定係去翻查下記憶紀錄？',
       _fromBrain: true
     };
   }
@@ -637,13 +456,7 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum) {
     }
   }
 
-  // 5. 檢查「美咲嘅小日記 — 新學話題」沉澱庫（之前問過 AI 並學識嘅實用問答直接秒回）
-  if (typeof window.findLearnedTopicDirectReply === 'function') {
-    const learnedTurn = window.findLearnedTopicDirectReply(text);
-    if (learnedTurn) return learnedTurn;
-  }
-
-  // 6. 大腦與日記均未收錄 → 回傳 null，觸發「咦？等我諗諗同了解一下先……」並交由 AI 查詢！
+  // 5. 大腦記憶庫未直接收錄 → 回傳 null，觸發「咦？我都唔係好知，你等我上網Check 下先」並交由 AI 查詢！
   return null;
 };
 
@@ -678,7 +491,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.7.0）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.6.7）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],
