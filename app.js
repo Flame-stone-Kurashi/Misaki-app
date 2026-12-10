@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.5.7';
-  const ASSET_VER_QUERY = 'v=1.5.7';
+  const APP_VERSION = '版本 1.5.8';
+  const ASSET_VER_QUERY = 'v=1.5.8';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1259,15 +1259,21 @@
   const micBtn = document.getElementById('micBtn');
   const voiceConfirmBar = document.getElementById('voiceConfirmBar');
   const voiceStateBadge = document.getElementById('voiceStateBadge');
+  const voiceToggleJpBtn = document.getElementById('voiceToggleJpBtn');
+  const voicePreviewRow = document.getElementById('voicePreviewRow');
+  const voicePreviewLabel = document.getElementById('voicePreviewLabel');
   const voiceConfirmText = document.getElementById('voiceConfirmText');
   const voiceSendBtn = document.getElementById('voiceSendBtn');
   const voiceCancelBtn = document.getElementById('voiceCancelBtn');
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+  const VOICE_SHOW_JP_KEY = 'misaki_voice_show_jp_v1';
+  let showVoiceJpPreview = localStorage.getItem(VOICE_SHOW_JP_KEY) !== '0'; // 預設為「顯示日文」，用戶可一鍵切換「🙈 盲聽（唔顯示日文）」
+
   let activeSpeechRec = null;
-  let committedVoiceTranscript = ''; // 每次瀏覽器分段結束時累積保留嘅文字
-  let currentSegmentTranscript = ''; // 目前呢一段即時辨識中嘅文字
-  let keepVoiceRecording = false;    // 只要用戶未按「✅ 發出」或「✖ 取消」，保持為 true 並自動續接錄音
+  let committedVoiceTranscript = ''; // 累積已確認段落文字，慢速停頓亦完整保留
+  let currentSegmentTranscript = ''; // 目前段落即時辨識文字
+  let keepVoiceRecording = false;    // 只要用戶未按「✅ 發出」或「✖ 取消」，一直錄音並自動續接
   let restartTimerId = null;
 
   function getFullRecordedJapanese() {
@@ -1281,6 +1287,21 @@
     }
   }
 
+  function syncVoiceJpToggleUI() {
+    if (!voiceToggleJpBtn) return;
+    if (showVoiceJpPreview) {
+      voiceToggleJpBtn.textContent = '👁️ 顯示日文';
+      voiceToggleJpBtn.style.background = 'rgba(139,92,246,0.28)';
+      voiceToggleJpBtn.style.color = '#ddd6fe';
+      voiceToggleJpBtn.style.borderColor = 'rgba(196,181,253,0.5)';
+    } else {
+      voiceToggleJpBtn.textContent = '🙈 盲聽（唔顯示日文）';
+      voiceToggleJpBtn.style.background = 'rgba(245,158,11,0.24)';
+      voiceToggleJpBtn.style.color = '#fde68a';
+      voiceToggleJpBtn.style.borderColor = 'rgba(252,211,77,0.45)';
+    }
+  }
+
   function hideVoiceConfirmBar() {
     clearVoiceRestartTimer();
     if (voiceConfirmBar) voiceConfirmBar.style.display = 'none';
@@ -1291,20 +1312,38 @@
   function updateContinuousVoiceUI(statusText) {
     if (!voiceConfirmBar) return;
     voiceConfirmBar.style.display = 'flex';
+    syncVoiceJpToggleUI();
+
     const fullTxt = getFullRecordedJapanese();
-
     if (voiceStateBadge) {
-      voiceStateBadge.textContent = statusText || '🔴 錄音中（講完請按「✅ 發出」）';
-      voiceStateBadge.style.background = 'rgba(16,185,129,0.25)';
-      voiceStateBadge.style.color = '#6ee7b7';
-      voiceStateBadge.style.borderColor = 'rgba(110,231,183,0.45)';
+      voiceStateBadge.textContent = statusText || '🔴 錄音中（講完按「✅ 發出」）';
     }
 
-    if (voiceConfirmText) {
-      voiceConfirmText.textContent = fullTxt
-        ? fullTxt
-        : '請講日文（停頓唔會斷線，講完按「✅ 發出」）…';
+    if (!showVoiceJpPreview) {
+      // 模式一：完全唔顯示日文字（盲聽／純聽覺挑戰模式）
+      if (voicePreviewLabel) voicePreviewLabel.textContent = '盲聽模式：';
+      if (voiceConfirmText) {
+        voiceConfirmText.textContent = '已隱藏日文字，專注發音並講完按「✅ 發出」…';
+      }
+    } else {
+      // 模式二：即時顯示用戶講出嚟嘅日文字
+      if (voicePreviewLabel) voicePreviewLabel.textContent = '即時日文：';
+      if (voiceConfirmText) {
+        voiceConfirmText.textContent = fullTxt
+          ? fullTxt
+          : '請講日文（停頓唔會斷線，講完按「✅ 發出」）…';
+      }
     }
+  }
+
+  if (voiceToggleJpBtn) {
+    voiceToggleJpBtn.addEventListener('click', () => {
+      showVoiceJpPreview = !showVoiceJpPreview;
+      try {
+        localStorage.setItem(VOICE_SHOW_JP_KEY, showVoiceJpPreview ? '1' : '0');
+      } catch (e) {}
+      updateContinuousVoiceUI(voiceStateBadge ? voiceStateBadge.textContent : '');
+    });
   }
 
   async function processConfirmedSpokenJapanese(rawTranscript) {
@@ -1366,7 +1405,7 @@
       currentSegmentTranscript = '';
 
       micBtn.textContent = '✅ 完成發出';
-      updateContinuousVoiceUI('🔴 錄音中（講完請按「✅ 發出」）');
+      updateContinuousVoiceUI('🔴 錄音中（講完按「✅ 發出」）');
 
       recognition.onresult = (e) => {
         if (!keepVoiceRecording) return;
@@ -1381,11 +1420,10 @@
           }
         }
         currentSegmentTranscript = (segFinal + segInterim).trim();
-        updateContinuousVoiceUI('🔴 錄音中（講完請按「✅ 發出」）');
+        updateContinuousVoiceUI('🔴 錄音中（講完按「✅ 發出」）');
       };
 
       recognition.onerror = (ev) => {
-        // 遇到 no-speech 或 aborted（因靜音分段落），只要用戶未按「發出／取消」，保持錄音狀態交由 onend 自動續接
         const errCode = ev && ev.error;
         if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
           keepVoiceRecording = false;
@@ -1398,15 +1436,13 @@
 
       recognition.onend = () => {
         activeSpeechRec = null;
-        // 把本段已辨識文字永久併入累積結果，避免下一段重啟時洗走前半句
         if (currentSegmentTranscript) {
           committedVoiceTranscript = (committedVoiceTranscript + ' ' + currentSegmentTranscript).replace(/\s+/g, ' ').trim();
           currentSegmentTranscript = '';
         }
 
-        // 只要用戶未按「✅ 發出」亦未按「✖ 取消」，自動無縫續接錄音！
         if (keepVoiceRecording) {
-          updateContinuousVoiceUI('🔴 錄音中（自動續接收音，講完按「✅ 發出」）');
+          updateContinuousVoiceUI('🔴 錄音中（自動續接，講完按「✅ 發出」）');
           restartTimerId = setTimeout(() => {
             if (keepVoiceRecording) {
               startSpeechRecognitionSession();
@@ -1463,10 +1499,14 @@
       return;
     }
 
-    // 正在錄音時，再按左下「✅ 完成發出」等同確認送出
     if (keepVoiceRecording) {
       await finishAndSendVoiceRecording();
       return;
+    }
+
+    // 開始錄音前先停止美咲朗讀播音，避免手機喇叭聲與咪高峰互搶音訊通道
+    if (typeof stopAllAudio === 'function') {
+      stopAllAudio();
     }
 
     committedVoiceTranscript = '';

@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.5.7）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.5.8）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -288,7 +288,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.5.7）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.5.8）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],
@@ -494,7 +494,13 @@ window.deriveSpokenCandidates = function(rawText, sceneNum) {
 // Grade C (UNCLEAR): 空白、無假名或極短殘片 → 提示聽唔清，五十音放建議跟讀句，並提供 2 個可能日文（A / B）供確認
 window.evaluateMisakiSpokenJapanese = function(spokenText, sceneNum = 1) {
   const raw = String(spokenText || '').trim();
-  const normalized = raw.toLowerCase().replace(/[。．！!？?\s、,]/g, '');
+  const normalized = raw
+    .toLowerCase()
+    .replace(/初めまして/g, 'はじめまして')
+    .replace(/宜しくお願い/g, 'よろしくお願い')
+    .replace(/有難う/g, 'ありがとう')
+    .replace(/御座います/g, 'ございます')
+    .replace(/[。．！!？?\s、,]/g, '');
 
   // Grade C: 空白或完全不含日文假名／常見羅馬音
   const hasKana = /[\u3040-\u309F\u30A0-\u30FF]/.test(raw);
