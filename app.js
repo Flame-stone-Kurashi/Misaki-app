@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.4.1';
-  const ASSET_VER_QUERY = 'v=1.4.1';
+  const APP_VERSION = '版本 1.5.0';
+  const ASSET_VER_QUERY = 'v=1.5.0';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1920,7 +1920,7 @@
       'JP: 標準東京日文示範句（限6至18字，嚴禁關西腔如「〜やん」「〜やで」）',
       'MEANING: 標明「【同行口語】」或「【對外丁寧語】」＋日文句子嘅簡明廣東話意思（限28字內）',
       'FOLLOWUP: 一句具體簡短廣東話反問或二選一引導（限26字內）',
-      '規則：1. 5 行標籤必須全部輸出；2. JP 句尾用「です／ます／ください／ましょう」時 MEANING 必標「【對外丁寧語】」，用常體平語必標「【同行口語】」；3. EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
+      '規則：1. 5 行標籤必須全部輸出；2. JP 日文示範句必須緊扣用戶今輪輸入主題（嚴禁無端跳去問路去車站）；3. JP 句尾用「です／ます／ください／ましょう」時 MEANING 必標「【對外丁寧語】」，用常體平語必標「【同行口語】」；4. EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
     );
 
     return lines.join('\n');
@@ -2177,7 +2177,8 @@
       clearInterval(typingTimer);
       typingTimer = null;
       isTyping = false;
-      if (chatLineText) chatLineText.textContent = '美咲諗緊點答你… ▍';
+      if (chatLineText) chatLineText.textContent = '咦？我都唔係好知，你等我上網Check 下先… ▍';
+      setCharacterEmotion('surprised');
       if (jpAlignedContainer) jpAlignedContainer.innerHTML = '';
       if (jpMeaning) jpMeaning.textContent = '';
       if (followupLineText) followupLineText.textContent = '';
@@ -2316,24 +2317,42 @@
     const text = (rawText || '').trim();
     if (!text) return;
 
+    // 第一級：大腦先行思考與判斷（自己識嘅即時用人設與常識回答，唔會被免費 AI 帶偏）
+    if (typeof window.tryMisakiBrainDirectReply === 'function') {
+      const brainDirectTurn = window.tryMisakiBrainDirectReply(text, activeBgIndex);
+      if (brainDirectTurn) {
+        llmChatHistory.push({ role: 'user', text });
+        llmChatHistory.push({
+          role: 'assistant',
+          text: `${brainDirectTurn.cantonese_chat} / ${brainDirectTurn.japanese_demo}`,
+          jp: brainDirectTurn.japanese_demo
+        });
+        presentVnTurn(brainDirectTurn, true);
+        return;
+      }
+    }
+
+    // 第二級：大腦未收錄／唔識 → 先回應「咦？我都唔係好知，你等我上網Check 下先」，再上網查（呼叫 AI）
     if (useLlmChat && hasValidLlmCredentials(llmProvider)) {
       const pLabel = getLlmProviderLabel(llmProvider);
+      setCharacterEmotion('surprised');
+      if (chatLineText) {
+        chatLineText.textContent = '咦？我都唔係好知，你等我上網Check 下先…';
+      }
       try {
-        const aiTurn = await requestLlmMisakiTurn(text, 'text', false, `${pLabel} 思考中`);
+        const aiTurn = await requestLlmMisakiTurn(text, 'text', false, `上網Check緊 (${pLabel})`);
         if (aiTurn) {
           presentVnTurn(aiTurn, true, Boolean(aiTurn._fromStream));
           return;
         }
       } catch (err) {
         setSpeakingUI('idle', '待機中');
-        // 若係用戶手動按「停止」，直接中止並還原目前對白
         if (err && err.name === 'AbortError' && (!err.message || err.message !== 'LLM_TIMEOUT')) {
           if (currentTurnData) {
             presentVnTurn(currentTurnData, false);
           }
           return;
         }
-        // API 失敗、回傳空白或逾時：靜默改用設計對白，唔彈出紅色錯誤干擾體驗
       }
     }
     if (fallbackTurn) {
