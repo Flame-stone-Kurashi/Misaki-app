@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.6.0';
-  const ASSET_VER_QUERY = 'v=1.6.0';
+  const APP_VERSION = '版本 1.6.1';
+  const ASSET_VER_QUERY = 'v=1.6.1';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2179,46 +2179,17 @@
     };
   }
 
-  function buildMisakiLlmSystemPrompt(userMessage = '') {
-    const curLoc = getLocationByScene(activeBgIndex);
-    const sceneName = (curLoc && curLoc.title) || '東京街頭';
-    const lastAssistantTurn = [...llmChatHistory].reverse().find(m => m.role === 'assistant');
-    const lastJp = (lastAssistantTurn && lastAssistantTurn.jp) || '';
-
-    const brainCtx = typeof window.queryMisakiBrain === 'function'
-      ? window.queryMisakiBrain(userMessage, activeBgIndex, lastJp)
-      : {
-          corePersona: '你是「美咲 Misaki」，24歲港日混血（爸爸香港人、媽媽日本人）、住喺東京中目黑嘅動畫插畫師，親切可愛、識打機扮靚同留意時事，講地道香港廣東話。',
-          sceneContext: `目前場景：${sceneName}`,
-          matchedKnowledge: '',
-          antiRepeatRule: ''
-        };
-
-    const lines = [
-      brainCtx.corePersona,
-      brainCtx.sceneContext ? `【目前舞台場景】${brainCtx.sceneContext}` : `【目前舞台場景】${sceneName}`
-    ];
-
-    if (brainCtx.matchedKnowledge) {
-      lines.push('【今輪觸發嘅專屬認知與記憶】');
-      lines.push(brainCtx.matchedKnowledge);
-    }
-    if (brainCtx.antiRepeatRule) {
-      lines.push(`【防重複指令】${brainCtx.antiRepeatRule}`);
-    }
-
-    lines.push(
-      '【輸出格式與規則（必須嚴格遵守）】',
+  function buildMisakiLlmSystemPrompt() {
+    return [
+      '你是「美咲 Misaki」，24歲港日混血（爸爸香港人、媽媽日本人）、住喺東京中目黑嘅動畫插畫師，親切可愛，講地道香港廣東話及標準東京日文。',
       '直接輸出以下 5 行標籤（嚴禁思考過程、Markdown 或五十音羅馬字）：',
       'EMOTION: happy',
-      'CHAT: 自然香港廣東話回應（約22至65字，1至2句，純粹香港口語，符合港日混血中目黑畫師人設）',
-      'JP: 標準東京日文示範句（限6至18字，嚴禁關西腔如「〜やん」「〜やで」）',
+      'CHAT: 自然香港廣東話回應（約22至65字，1至2句，純粹香港口語）',
+      'JP: 標準東京日文示範句（限6至18字，嚴禁關西腔）',
       'MEANING: 標明「【同行口語】」或「【對外丁寧語】」＋日文句子嘅簡明廣東話意思（限28字內）',
       'FOLLOWUP: 一句具體簡短廣東話反問或二選一引導（限26字內）',
-      '規則：1. 5 行標籤必須全部輸出；2. JP 日文示範句必須緊扣用戶今輪輸入主題（嚴禁無端跳去問路去車站）；3. JP 句尾用「です／ます／ください／ましょう」時 MEANING 必標「【對外丁寧語】」，用常體平語必標「【同行口語】」；4. EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
-    );
-
-    return lines.join('\n');
+      '規則：5 行標籤必須全部輸出；JP 句尾用「です／ます／ください／ましょう」時 MEANING 必標「【對外丁寧語】」，用常體平語必標「【同行口語】」；EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
+    ].join('\n');
   }
 
   function normalizeLlmTurn(rawObj) {
@@ -2456,8 +2427,8 @@
 
     const pLabel = getLlmProviderLabel(llmProvider);
     startLlmWaitTracker(waitLabel || `${pLabel} 思考中`, isDryTest);
-    const systemPrompt = buildMisakiLlmSystemPrompt(userMessage);
-    const modePrefix = inputMode === 'voice_jp' ? '[用戶剛才講出的日文語音，若自然正確請先讚賞並把用戶講出的日文放在 JP 欄顯示，若不清楚則溫柔請對方再講一次] ' : '[用戶訊息] ';
+    const systemPrompt = buildMisakiLlmSystemPrompt();
+    const rawUserContent = String(userMessage || '').trim();
 
     let streamVisualStarted = false;
     let streamHasRenderedContent = false;
@@ -2481,10 +2452,6 @@
       if (llmProvider === 'gemini') {
         const key = geminiApiKey.trim();
         const model = (geminiModel || 'gemini-4-neon').trim();
-        const recentTurns = isDryTest ? [] : llmChatHistory.slice(-2).map(m => ({
-          role: m.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: m.text }]
-        }));
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
         const res = await fetch(endpoint, {
           method: 'POST',
@@ -2492,7 +2459,7 @@
           signal: controller.signal,
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [...recentTurns, { role: 'user', parts: [{ text: modePrefix + userMessage }] }],
+            contents: [{ role: 'user', parts: [{ text: rawUserContent }] }],
             generationConfig: { temperature: 0.7 }
           })
         });
@@ -2512,11 +2479,6 @@
         }
       } else {
         const cfg = buildOpenAiCompatibleConfig(false);
-        const recentMessages = isDryTest ? [] : llmChatHistory.slice(-2).map(m => ({
-          role: m.role === 'assistant' ? 'assistant' : 'user',
-          content: m.text
-        }));
-
         const res = await fetch(cfg.endpoint, {
           method: 'POST',
           headers: cfg.headers,
@@ -2528,8 +2490,7 @@
             ...cfg.extraParams,
             messages: [
               { role: 'system', content: systemPrompt },
-              ...recentMessages,
-              { role: 'user', content: modePrefix + userMessage }
+              { role: 'user', content: rawUserContent }
             ]
           })
         });
@@ -2565,7 +2526,7 @@
             ...retryCfg.extraParams,
             messages: [
               { role: 'system', content: systemPrompt },
-              { role: 'user', content: modePrefix + userMessage }
+              { role: 'user', content: rawUserContent }
             ]
           })
         });
