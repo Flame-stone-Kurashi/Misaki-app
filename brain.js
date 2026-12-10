@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.7.1）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.7.2）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -572,8 +572,43 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
     };
   }
 
-  // 1. 廣東話調侃／頂嘴／粗俗感嘆 → 大腦即時「嬌嗔反擊」並自動輪換唔同日文
-  const banterTriggers = ['頂你個肺', '你好煩', '好煩', '我鐘意講', '我鍾意講', '吹咩', '傻婆', '笨蛋', '你好衰', '激死', '唔理你', '收聲'];
+  // 1. 第一關最優先本機硬攔截（不論有無開 AI 均即時處理，絕不轉交 AI、亦絕不教授任何粗口或色情內容）
+  // 1-A. 色情／性露骨／低俗性暗示辨識庫（一律唔教、唔配合、唔轉交 AI）
+  const nsfwTriggers = [
+    '色情', '咸濕', '鹹濕', 'av女優', '做愛', '性交', '打飛機', '自慰', '口交', '肛交',
+    '援交', '招嫖', '叫雞', '召妓', '露點', '裸體', '裸照', '色誘', '性暗示', '床戲',
+    '陰莖', '陰道', '陽具', '乳房', '胸罩', '內褲', '底褲', '高潮', '射精', '勃起',
+    '18禁', '成人片', '三級片', 'h漫', '里番', 'porn', 'sex', 'nsfw', 'hentai', 'blowjob'
+  ];
+  if (nsfwTriggers.some(kw => lower.includes(kw))) {
+    return {
+      emotion: 'angry',
+      cantonese_chat: '喂呀，呢啲色情或者18禁話題我唔會傾亦都唔會教㗎！我哋傾返正經日本旅遊或者日常實用會話啦～',
+      japanese_demo: '話を変えましょうか。',
+      cantonese_meaning: '【對外丁寧語】我哋轉個話題好唔好？',
+      cantonese_followup: '你想練下咖啡店點餐、問路定係日本旅遊日常對話呀？',
+      _fromBrain: true
+    };
+  }
+
+  // 1-B. 廣東話核心粗口／人身侮辱／常見諧音與縮寫大全（聽得明但一律唔教粗口，絕不轉交 AI）
+  const hardcoreProfanityRegex = /(仆街|pk|撚|鳩|柒|戇鳩|on9|屌|dllm|冚家剷|冚家鏟|全家剷|老母|臭西|臭閪|屄|春袋|賓周|躝屍|收皮|死開|去死|白痴|弱智|腦殘|fuck|shit|bitch|asshole)/i;
+  if (hardcoreProfanityRegex.test(text)) {
+    return {
+      emotion: 'angry',
+      cantonese_chat: '喂呀！唔好講呢啲廣東話粗口啦，我阿爸係香港人我聽得明㗎喎！我唔會教粗口日文㗎，講返句有禮貌啲嘅啦～',
+      japanese_demo: '丁寧な言葉を使いましょう。',
+      cantonese_meaning: '【對外丁寧語】我哋用返有禮貌嘅字眼傾偈啦。',
+      cantonese_followup: '好啦唔講粗俗字眼喇，今日想學邊句實用日文呀？',
+      _fromBrain: true
+    };
+  }
+
+  // 1-C. 廣東話粗俗感嘆／頂嘴／挑釁（包括「頂你個肺日文點講呢？」亦先入此關，走可愛嬌嗔反擊並只教健康情緒日文）
+  const banterTriggers = [
+    '頂你個肺', '頂你', '你好煩', '好煩', '我鐘意講', '我鍾意講', '吹咩', '傻婆', '笨蛋',
+    '你好衰', '激死', '唔理你', '收聲', '黐線', '痴線', '發神經', '傻仔', '豬頭', '八婆', '死仔'
+  ];
   if (banterTriggers.some(kw => lower.includes(kw))) {
     const bank = brain.banterBank || [];
     const pick = bank[window._misakiBanterIdx % bank.length];
@@ -750,7 +785,8 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
     corePersona: [
       `你是「${brain.identity.name}」，${brain.identity.age}歲，${brain.identity.heritage}，${brain.identity.education}，現居${brain.identity.residence}，職業係${brain.identity.occupation}。`,
       `性格與喜好：${brain.personality.coreTraits}；興趣包括${brain.interests.gaming}、${brain.interests.fashionBeauty}，亦每日留意港日時事。`,
-      `語言切換：${brain.personality.languageSwitch.japaneseMode} ${brain.personality.languageSwitch.cantoneseMode}`
+      `語言切換：${brain.personality.languageSwitch.japaneseMode} ${brain.personality.languageSwitch.cantoneseMode}`,
+      '安全與教學底線：你聽得明廣東話粗口與黑話，但嚴禁教授、翻譯或輸出任何粗口、人身侮辱及色情／18禁內容；遇到相關試探一律禮貌制止並轉移至健康日常日文。'
     ].join('\n'),
     sceneContext: sceneNote,
     matchedKnowledge: [matchedNotes.join('\n'), window.buildMisakiMemoryPromptBlock()].filter(Boolean).join('\n'),
@@ -759,7 +795,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.7.1）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.7.2）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],
