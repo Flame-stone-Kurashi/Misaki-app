@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.5.4';
-  const ASSET_VER_QUERY = 'v=1.5.4';
+  const APP_VERSION = '版本 1.5.6';
+  const ASSET_VER_QUERY = 'v=1.5.6';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1258,28 +1258,52 @@
 
   const micBtn = document.getElementById('micBtn');
   const voiceConfirmBar = document.getElementById('voiceConfirmBar');
+  const voiceStateBadge = document.getElementById('voiceStateBadge');
   const voiceConfirmText = document.getElementById('voiceConfirmText');
   const voiceSendBtn = document.getElementById('voiceSendBtn');
   const voiceCancelBtn = document.getElementById('voiceCancelBtn');
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   let activeSpeechRec = null;
-  let pendingVoiceTranscript = '';
-  let isVoiceListening = false;
+  let committedVoiceTranscript = ''; // 每次瀏覽器分段結束時累積保留嘅文字
+  let currentSegmentTranscript = ''; // 目前呢一段即時辨識中嘅文字
+  let keepVoiceRecording = false;    // 只要用戶未按「✅ 發出」或「✖ 取消」，保持為 true 並自動續接錄音
+  let restartTimerId = null;
 
-  function hideVoiceConfirmBar() {
-    if (voiceConfirmBar) voiceConfirmBar.style.display = 'none';
-    pendingVoiceTranscript = '';
+  function getFullRecordedJapanese() {
+    return (committedVoiceTranscript + ' ' + currentSegmentTranscript).replace(/\s+/g, ' ').trim();
   }
 
-  function showVoiceConfirmBar(textStr, listening) {
+  function clearVoiceRestartTimer() {
+    if (restartTimerId) {
+      clearTimeout(restartTimerId);
+      restartTimerId = null;
+    }
+  }
+
+  function hideVoiceConfirmBar() {
+    clearVoiceRestartTimer();
+    if (voiceConfirmBar) voiceConfirmBar.style.display = 'none';
+    committedVoiceTranscript = '';
+    currentSegmentTranscript = '';
+  }
+
+  function updateContinuousVoiceUI(statusText) {
     if (!voiceConfirmBar) return;
     voiceConfirmBar.style.display = 'flex';
-    const displayTxt = (textStr || '').trim();
+    const fullTxt = getFullRecordedJapanese();
+
+    if (voiceStateBadge) {
+      voiceStateBadge.textContent = statusText || '🔴 錄音中（講完請按「✅ 發出」）';
+      voiceStateBadge.style.background = 'rgba(16,185,129,0.25)';
+      voiceStateBadge.style.color = '#6ee7b7';
+      voiceStateBadge.style.borderColor = 'rgba(110,231,183,0.45)';
+    }
+
     if (voiceConfirmText) {
-      voiceConfirmText.textContent = displayTxt
-        ? displayTxt
-        : (listening ? '請講日文（講完可按「✅ 發出」）…' : '未偵測到日文，可再按「講日文」或按「✖ 取消」');
+      voiceConfirmText.textContent = fullTxt
+        ? fullTxt
+        : '請講日文（停頓唔會斷線，講完按「✅ 發出」）…';
     }
   }
 
@@ -1328,21 +1352,100 @@
     handleSpokenJapaneseInput(transcript);
   }
 
+  function startSpeechRecognitionSession() {
+    if (!keepVoiceRecording || !SpeechRec) return;
+    clearVoiceRestartTimer();
+
+    try {
+      const recognition = new SpeechRec();
+      activeSpeechRec = recognition;
+      recognition.lang = 'ja-JP';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      currentSegmentTranscript = '';
+
+      micBtn.textContent = '✅ 完成發出';
+      updateContinuousVoiceUI('🔴 錄音中（講完請按「✅ 發出」）');
+
+      recognition.onresult = (e) => {
+        if (!keepVoiceRecording) return;
+        let segFinal = '';
+        let segInterim = '';
+        for (let i = 0; i < e.results.length; i++) {
+          const piece = (e.results[i][0] && e.results[i][0].transcript) || '';
+          if (e.results[i].isFinal) {
+            segFinal += piece;
+          } else {
+            segInterim += piece;
+          }
+        }
+        currentSegmentTranscript = (segFinal + segInterim).trim();
+        updateContinuousVoiceUI('🔴 錄音中（講完請按「✅ 發出」）');
+      };
+
+      recognition.onerror = (ev) => {
+        // 遇到 no-speech 或 aborted（因靜音分段落），只要用戶未按「發出／取消」，保持錄音狀態交由 onend 自動續接
+        const errCode = ev && ev.error;
+        if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+          keepVoiceRecording = false;
+          activeSpeechRec = null;
+          hideVoiceConfirmBar();
+          micBtn.textContent = '🎙️ 講日文';
+          showToast('請先允許瀏覽器使用咪高峰權限～');
+        }
+      };
+
+      recognition.onend = () => {
+        activeSpeechRec = null;
+        // 把本段已辨識文字永久併入累積結果，避免下一段重啟時洗走前半句
+        if (currentSegmentTranscript) {
+          committedVoiceTranscript = (committedVoiceTranscript + ' ' + currentSegmentTranscript).replace(/\s+/g, ' ').trim();
+          currentSegmentTranscript = '';
+        }
+
+        // 只要用戶未按「✅ 發出」亦未按「✖ 取消」，自動無縫續接錄音！
+        if (keepVoiceRecording) {
+          updateContinuousVoiceUI('🔴 錄音中（自動續接收音，講完按「✅ 發出」）');
+          restartTimerId = setTimeout(() => {
+            if (keepVoiceRecording) {
+              startSpeechRecognitionSession();
+            }
+          }, 120);
+        }
+      };
+
+      recognition.start();
+    } catch (err) {
+      if (keepVoiceRecording) {
+        restartTimerId = setTimeout(() => {
+          if (keepVoiceRecording) startSpeechRecognitionSession();
+        }, 250);
+      }
+    }
+  }
+
+  async function finishAndSendVoiceRecording() {
+    keepVoiceRecording = false;
+    clearVoiceRestartTimer();
+    const toSend = getFullRecordedJapanese();
+    if (activeSpeechRec) {
+      try { activeSpeechRec.stop(); } catch (e) {}
+      activeSpeechRec = null;
+    }
+    await processConfirmedSpokenJapanese(toSend);
+  }
+
   if (voiceSendBtn) {
     voiceSendBtn.addEventListener('click', async () => {
-      const toSend = pendingVoiceTranscript.trim();
-      isVoiceListening = false;
-      if (activeSpeechRec) {
-        try { activeSpeechRec.stop(); } catch (e) {}
-        activeSpeechRec = null;
-      }
-      await processConfirmedSpokenJapanese(toSend);
+      await finishAndSendVoiceRecording();
     });
   }
 
   if (voiceCancelBtn) {
     voiceCancelBtn.addEventListener('click', () => {
-      isVoiceListening = false;
+      keepVoiceRecording = false;
+      clearVoiceRestartTimer();
       if (activeSpeechRec) {
         try { activeSpeechRec.abort(); } catch (e) {}
         activeSpeechRec = null;
@@ -1353,81 +1456,23 @@
     });
   }
 
-  micBtn.addEventListener('click', () => {
+  micBtn.addEventListener('click', async () => {
     if (!SpeechRec || window.location.protocol === 'file:') {
       showToast('目前環境未能直接啟動日文咪高峰，請直接輸入中文自由對話～');
       textInputEl.focus();
       return;
     }
 
-    if (isVoiceListening) {
-      const toSend = pendingVoiceTranscript.trim();
-      isVoiceListening = false;
-      if (activeSpeechRec) {
-        try { activeSpeechRec.stop(); } catch (e) {}
-        activeSpeechRec = null;
-      }
-      processConfirmedSpokenJapanese(toSend);
+    // 正在錄音時，再按左下「✅ 完成發出」等同確認送出
+    if (keepVoiceRecording) {
+      await finishAndSendVoiceRecording();
       return;
     }
 
-    try {
-      const recognition = new SpeechRec();
-      activeSpeechRec = recognition;
-      recognition.lang = 'ja-JP';
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      isVoiceListening = true;
-      pendingVoiceTranscript = '';
-      micBtn.textContent = '✅ 完成發出';
-      showVoiceConfirmBar('', true);
-
-      recognition.onresult = (e) => {
-        let finalStr = '';
-        let interimStr = '';
-        for (let i = 0; i < e.results.length; i++) {
-          const piece = (e.results[i][0] && e.results[i][0].transcript) || '';
-          if (e.results[i].isFinal) {
-            finalStr += piece;
-          } else {
-            interimStr += piece;
-          }
-        }
-        const combined = (finalStr + interimStr).trim();
-        if (combined) {
-          pendingVoiceTranscript = combined;
-        }
-        showVoiceConfirmBar(pendingVoiceTranscript, isVoiceListening);
-      };
-
-      recognition.onerror = () => {
-        isVoiceListening = false;
-        activeSpeechRec = null;
-        micBtn.textContent = '🎙️ 講日文';
-        if (pendingVoiceTranscript.trim()) {
-          showVoiceConfirmBar(pendingVoiceTranscript, false);
-        } else {
-          hideVoiceConfirmBar();
-          handleSpokenJapaneseInput('');
-        }
-      };
-
-      recognition.onend = () => {
-        activeSpeechRec = null;
-        if (!isVoiceListening) return;
-        isVoiceListening = false;
-        micBtn.textContent = '🎙️ 講日文';
-        showVoiceConfirmBar(pendingVoiceTranscript, false);
-      };
-
-      recognition.start();
-    } catch (err) {
-      isVoiceListening = false;
-      activeSpeechRec = null;
-      micBtn.textContent = '🎙️ 講日文';
-      hideVoiceConfirmBar();
-      handleSpokenJapaneseInput('');
-    }
+    committedVoiceTranscript = '';
+    currentSegmentTranscript = '';
+    keepVoiceRecording = true;
+    startSpeechRecognitionSession();
   });
 
   const logModal = document.getElementById('logModal');

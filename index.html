@@ -1005,7 +1005,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.5.4</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.5.6</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1057,15 +1057,18 @@
     </main>
   </div>
 
-  <!-- 語音聽寫確認列：由用戶決定幾時「✅ 發出」或「✖ 取消」，避免未講完就自動停頓送出 -->
-  <div id="voiceConfirmBar" style="display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin:0 10px 6px;border-radius:12px;background:rgba(30,27,75,0.94);border:1px solid rgba(167,139,250,0.6);color:#f8fafc;font-size:13px;position:relative;z-index:25;">
-    <div style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-      <span style="color:#c4b5fd;font-weight:700;">🎙️ 聽緊日文：</span>
-      <span id="voiceConfirmText" style="color:#ffffff;">請講日文（講完可按「✅ 發出」）…</span>
+  <!-- 持續語音錄音狀態與確認列：一直錄音並自動無縫續接，直到用戶按「✅ 發出」或「✖ 取消」為止 -->
+  <div id="voiceConfirmBar" style="display:none;flex-direction:column;gap:6px;padding:8px 12px;margin:0 10px 6px;border-radius:12px;background:rgba(24,24,48,0.96);border:1px solid rgba(16,185,129,0.7);color:#f8fafc;font-size:12.5px;position:relative;z-index:25;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <span id="voiceStateBadge" style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(16,185,129,0.25);color:#6ee7b7;border:1px solid rgba(110,231,183,0.45);">🔴 錄音中（講完請按「✅ 發出」）</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button id="voiceSendBtn" type="button" style="padding:5px 11px;border-radius:8px;border:none;background:#10b981;color:#ffffff;font-weight:700;font-size:12px;cursor:pointer;">✅ 發出</button>
+        <button id="voiceCancelBtn" type="button" style="padding:5px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.12);color:#e2e8f0;font-size:12px;cursor:pointer;">✖ 取消</button>
+      </div>
     </div>
-    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-      <button id="voiceSendBtn" type="button" style="padding:5px 10px;border-radius:8px;border:none;background:#10b981;color:#ffffff;font-weight:700;font-size:12px;cursor:pointer;">✅ 發出</button>
-      <button id="voiceCancelBtn" type="button" style="padding:5px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.12);color:#e2e8f0;font-size:12px;cursor:pointer;">✖ 取消</button>
+    <div style="width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35;">
+      <span style="color:#c4b5fd;font-weight:700;">已錄日文：</span>
+      <span id="voiceConfirmText" style="color:#ffffff;">請講日文（停頓唔會斷線，講完按「✅ 發出」）…</span>
     </div>
   </div>
 
@@ -1352,8 +1355,8 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=1.5.4"></script>
-  <script src="./locations.js?v=1.5.4"></script>
-  <script src="./app.js?v=1.5.4"></script>
+  <script src="./brain.js?v=1.5.6"></script>
+  <script src="./locations.js?v=1.5.6"></script>
+  <script src="./app.js?v=1.5.6"></script>
 </body>
 </html>
