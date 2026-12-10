@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.6.4';
-  const ASSET_VER_QUERY = 'v=1.6.4';
+  const APP_VERSION = '版本 1.6.5';
+  const ASSET_VER_QUERY = 'v=1.6.5';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2198,16 +2198,31 @@
   }
 
   function buildMisakiLlmSystemPrompt() {
-    return [
+    const curLoc = getLocationByScene(activeBgIndex);
+    const sceneName = (curLoc && curLoc.title) || '東京街頭';
+    const currentLine = currentTurnData && currentTurnData.cantonese_chat
+      ? `${currentTurnData.cantonese_chat}${currentTurnData.cantonese_followup ? '（' + currentTurnData.cantonese_followup + '）' : ''}`
+      : '';
+    const promptLines = [
       '你是「美咲 Misaki」，24歲港日混血（爸爸香港人、媽媽日本人）、住喺東京中目黑嘅動畫插畫師，親切可愛，講地道香港廣東話及標準東京日文。',
+      `【目前場景】${sceneName}`
+    ];
+    if (currentLine) {
+      promptLines.push(`【你剛才講過嘅對白】${currentLine}`);
+    }
+    promptLines.push(
+      '【自然接話原則】',
+      '1. 必須承接上文脈絡與用戶今輪立場／理由自然接話（例如先認同、補充生活感受或比較觀點），嚴禁失憶重問或拋出「你點解咁認為呢？」「你話咁嘅話點算呢？」等生硬機械反問。',
+      '2. 話題要順勢向前推進（由事件延伸到日本日常生活、物價、旅遊體驗或文化細節），保持輕鬆自然傾偈感。',
       '直接輸出以下 5 行標籤（嚴禁思考過程、Markdown 或五十音羅馬字）：',
       'EMOTION: happy',
-      'CHAT: 自然香港廣東話回應（約22至65字，1至2句，純粹香港口語）',
-      'JP: 標準東京日文示範句（限6至18字，嚴禁關西腔）',
+      'CHAT: 自然香港廣東話回應（約25至70字，1至2句，純粹香港口語，緊扣上文接話）',
+      'JP: 標準東京日文示範句（限6至18字，緊扣今輪話題，嚴禁關西腔）',
       'MEANING: 標明「【同行口語】」或「【對外丁寧語】」＋日文句子嘅簡明廣東話意思（限28字內）',
-      'FOLLOWUP: 一句具體簡短廣東話反問或二選一引導（限26字內）',
+      'FOLLOWUP: 一句順住話題延伸嘅輕鬆廣東話追問或二選一引導（限26字內，勿重複問過嘅問題）',
       '規則：5 行標籤必須全部輸出；JP 句尾用「です／ます／ください／ましょう」時 MEANING 必標「【對外丁寧語】」，用常體平語必標「【同行口語】」；EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
-    ].join('\n');
+    );
+    return promptLines.join('\n');
   }
 
   function parseMisakiRawOutput(rawText) {
@@ -2516,6 +2531,10 @@
       if (llmProvider === 'gemini') {
         const key = geminiApiKey.trim();
         const model = (geminiModel || 'gemini-4-neon').trim();
+        const recentTurns = isDryTest ? [] : llmChatHistory.slice(-6).map(m => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.text }]
+        }));
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
         const res = await fetch(endpoint, {
           method: 'POST',
@@ -2523,7 +2542,7 @@
           signal: controller.signal,
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: rawUserContent }] }],
+            contents: [...recentTurns, { role: 'user', parts: [{ text: rawUserContent }] }],
             generationConfig: { temperature: 0.7 }
           })
         });
@@ -2543,6 +2562,10 @@
         }
       } else {
         const cfg = buildOpenAiCompatibleConfig(false);
+        const recentMessages = isDryTest ? [] : llmChatHistory.slice(-6).map(m => ({
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          content: m.text
+        }));
         const res = await fetch(cfg.endpoint, {
           method: 'POST',
           headers: cfg.headers,
@@ -2554,6 +2577,7 @@
             ...cfg.extraParams,
             messages: [
               { role: 'system', content: systemPrompt },
+              ...recentMessages,
               { role: 'user', content: rawUserContent }
             ]
           })
@@ -2579,6 +2603,10 @@
 
       if ((!rawText || !parsed.normalized) && llmProvider !== 'gemini') {
         const retryCfg = buildOpenAiCompatibleConfig(true);
+        const retryRecent = isDryTest ? [] : llmChatHistory.slice(-6).map(m => ({
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          content: m.text
+        }));
         const retryRes = await fetch(retryCfg.endpoint, {
           method: 'POST',
           headers: retryCfg.headers,
@@ -2590,6 +2618,7 @@
             ...retryCfg.extraParams,
             messages: [
               { role: 'system', content: systemPrompt },
+              ...retryRecent,
               { role: 'user', content: rawUserContent }
             ]
           })
@@ -2679,6 +2708,12 @@
       }
     }
     if (fallbackTurn) {
+      llmChatHistory.push({ role: 'user', text });
+      llmChatHistory.push({
+        role: 'assistant',
+        text: `${fallbackTurn.cantonese_chat}${fallbackTurn.cantonese_followup ? '（' + fallbackTurn.cantonese_followup + '）' : ''} / ${fallbackTurn.japanese_demo || ''}`,
+        jp: fallbackTurn.japanese_demo || ''
+      });
       presentVnTurn(fallbackTurn, true);
       return;
     }
