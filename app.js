@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.6.2';
-  const ASSET_VER_QUERY = 'v=1.6.2';
+  const APP_VERSION = '版本 1.6.3';
+  const ASSET_VER_QUERY = 'v=1.6.3';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1614,8 +1614,8 @@
   });
 
 
-  const BRAIN_DIRECT_KEY = 'misaki_brain_direct_v162';
-  let useBrainDirect = localStorage.getItem(BRAIN_DIRECT_KEY) === 'true'; // v1.6.2 預設暫時關閉大腦直答
+  const BRAIN_DIRECT_KEY = 'misaki_brain_direct_v163';
+  let useBrainDirect = localStorage.getItem(BRAIN_DIRECT_KEY) !== 'false'; // v1.6.3 恢復預設開啟大腦直答
   const modalBrainSwitchBtn = document.getElementById('modalBrainSwitchBtn');
   function updateBrainSwitchUI() {
     if (!modalBrainSwitchBtn) return;
@@ -2210,27 +2210,45 @@
     ].join('\n');
   }
 
+  function extractNaturalJapaneseSentence(text) {
+    const src = String(text || '');
+    const jpMatches = src.match(/[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF々ー・〜～]+[。．！!？?]?/g) || [];
+    const kanaCandidate = jpMatches.find(seg => hasJapaneseKana(seg) && seg.trim().length >= 2);
+    if (kanaCandidate) {
+      const cleanedJp = kanaCandidate.trim().slice(0, 24);
+      const politeEnd = /(です|ます|ください|ましょう)[。．！!？?]?$/.test(cleanedJp);
+      return {
+        jp: cleanedJp,
+        styleTag: politeEnd ? '【對外丁寧語】' : '【同行口語】'
+      };
+    }
+    return {
+      jp: 'なるほど、そうですね！',
+      styleTag: '【同行口語】'
+    };
+  }
+
   function normalizeLlmTurn(rawObj) {
     if (!rawObj || typeof rawObj !== 'object') return null;
     const chat = String(rawObj.cantonese_chat || rawObj.chat || '').trim();
     if (!chat) return null;
 
     const rawJp = String(rawObj.japanese_demo || rawObj.jp || '').trim();
-    const jp = hasJapaneseKana(rawJp)
-      ? rawJp
-      : (chat.includes('タンパク質') || chat.includes('蛋白質') || chat.includes('營養')
-          ? '栄養バランスを考えて食べようね。'
-          : 'そうですね、一緒に話そうね！');
+    const fallbackJpInfo = extractNaturalJapaneseSentence(rawJp || chat);
+    const jp = hasJapaneseKana(rawJp) ? rawJp : fallbackJpInfo.jp;
 
     const validEmotions = ['neutral', 'happy', 'sad', 'angry', 'expectant', 'surprised'];
     const emotion = validEmotions.includes(rawObj.emotion) ? rawObj.emotion : 'happy';
     const localAligned = buildLocalKanaUnits(jp);
 
+    const isPolite = /(です|ます|ください|ましょう)[。．！!？?]?$/.test(jp);
+    const defaultTag = isPolite ? '【對外丁寧語】' : '【同行口語】';
+
     const meaningRaw = String(rawObj.cantonese_meaning || rawObj.meaning || '').trim();
-    const meaning = meaningRaw || '【同行口語】「留意營養均衡一齊食啦！」';
+    const meaning = meaningRaw || `${defaultTag}自然日文表達示範`;
 
     const followupRaw = String(rawObj.cantonese_followup || rawObj.followup || '').trim();
-    const followup = followupRaw || '你想試下呢句日文，定係想再傾多啲呢個話題？';
+    const followup = followupRaw || '你想試下跟住講呢句，定係想再傾多啲呢個話題？';
 
     return {
       emotion,
@@ -2261,38 +2279,67 @@
   }
 
   function splitUnlabeledReply(cleanedText) {
-    const segments = cleanedText
-      .split(/\s*\/\s*|\n+/)
-      .map(s => s.replace(/^(EMOTION|CHAT|JP|MEANING|FOLLOWUP)\s*[:：]\s*/i, '').trim())
-      .filter(s => s && !/^(neutral|happy|sad|angry|expectant|surprised)$/i.test(s));
+    const lines = String(cleanedText || '')
+      .split(/\n+/)
+      .map(s => s.trim())
+      .filter(Boolean);
 
-    if (!segments.length) return null;
-
-    const jpIdx = segments.findIndex(s => hasJapaneseKana(s));
     let chat = '';
     let jp = '';
     let meaning = '';
     let followup = '';
 
-    if (jpIdx !== -1) {
-      jp = segments[jpIdx];
-      chat = jpIdx > 0 ? segments.slice(0, jpIdx).join(' ') : '好呀，呢句日文可以咁樣講：';
-      const afterJp = segments.slice(jpIdx + 1);
-      if (afterJp.length === 1) {
-        if (/[？?]$/.test(afterJp[0])) {
-          followup = afterJp[0];
-        } else {
+    for (const line of lines) {
+      const mChat = line.match(/^(?:CHAT|廣東話|回覆)\s*[:：]\s*(.+)/i);
+      const mJp = line.match(/^(?:JP|日文|例句)\s*[:：]\s*(.+)/i);
+      const mMeaning = line.match(/^(?:MEANING|意思)\s*[:：]\s*(.+)/i);
+      const mFollowup = line.match(/^(?:FOLLOWUP|追問|引導)\s*[:：]\s*(.+)/i);
+      if (mChat && !chat) chat = mChat[1].trim();
+      else if (mJp && !jp) jp = mJp[1].trim();
+      else if (mMeaning && !meaning) meaning = mMeaning[1].trim();
+      else if (mFollowup && !followup) followup = mFollowup[1].trim();
+    }
+
+    if (!chat) {
+      const segments = cleanedText
+        .split(/\s*\/\s*|\n+/)
+        .map(s => s.replace(/^(EMOTION|CHAT|JP|MEANING|FOLLOWUP)\s*[:：]\s*/i, '').trim())
+        .filter(s => s && !/^(neutral|happy|sad|angry|expectant|surprised)$/i.test(s));
+
+      if (!segments.length) return null;
+
+      const jpIdx = segments.findIndex(s => hasJapaneseKana(s));
+      if (jpIdx !== -1) {
+        jp = jp || segments[jpIdx];
+        const beforeJp = segments.slice(0, jpIdx).join(' ').trim();
+        chat = beforeJp || '好呀，呢個話題我可以同你傾下，日文可以咁講：';
+        const afterJp = segments.slice(jpIdx + 1);
+        if (afterJp.length === 1) {
+          if (/[？?]$/.test(afterJp[0])) followup = afterJp[0];
+          else meaning = afterJp[0];
+        } else if (afterJp.length >= 2) {
           meaning = afterJp[0];
+          followup = afterJp.slice(1).join(' ');
         }
-      } else if (afterJp.length >= 2) {
-        meaning = afterJp[0];
-        followup = afterJp.slice(1).join(' ');
+      } else {
+        const joined = segments.join(' ').trim();
+        const qSplit = joined.match(/^(.*?)([^。！？!?]+[？?])\s*$/);
+        if (qSplit && qSplit[1].trim()) {
+          chat = qSplit[1].trim();
+          followup = qSplit[2].trim();
+        } else {
+          chat = joined;
+        }
+        const jpInfo = extractNaturalJapaneseSentence(joined);
+        jp = jpInfo.jp;
+        meaning = `${jpInfo.styleTag}貼合今輪話題嘅自然回應`;
+        followup = followup || '你想再深入了解邊一部分，定係想試下講呢句日文？';
       }
-    } else {
-      chat = segments[0];
-      jp = 'そうですね！';
-      meaning = segments[1] || '【同行口語】係呀！';
-      followup = segments[2] || '你平時去日本最鍾意行邊區呀？';
+    } else if (!jp) {
+      const jpInfo = extractNaturalJapaneseSentence(chat);
+      jp = jpInfo.jp;
+      meaning = meaning || `${jpInfo.styleTag}貼合今輪話題嘅自然回應`;
+      followup = followup || '你想再深入了解邊一部分，定係想試下講呢句日文？';
     }
 
     return {
@@ -2303,47 +2350,6 @@
       cantonese_followup: followup
     };
   }
-
-  function parseMisakiRawOutput(rawText) {
-    const cleaned = String(rawText || '')
-      .replace(/<think>[\s\S]*?<\/think>/gi, '')
-      .replace(/<think>[\s\S]*$/gi, '')
-      .replace(/```[a-z]*\s*/gi, '')
-      .replace(/```/g, '')
-      .trim();
-
-    let parsed = null;
-    const getTagVal = (tag) => {
-      const re = new RegExp('(?:^|\\n)\\s*' + tag + '\\s*[:：]\\s*(.+)', 'i');
-      const m = cleaned.match(re);
-      return m ? m[1].trim() : '';
-    };
-    const tagChat = getTagVal('CHAT');
-    const tagJp = getTagVal('JP');
-    if (tagChat && tagJp) {
-      parsed = {
-        emotion: getTagVal('EMOTION') || 'happy',
-        cantonese_chat: tagChat,
-        japanese_demo: tagJp,
-        cantonese_meaning: getTagVal('MEANING'),
-        cantonese_followup: getTagVal('FOLLOWUP')
-      };
-    } else {
-      const firstBrace = cleaned.indexOf('{');
-      const lastBrace = cleaned.lastIndexOf('}');
-      if (firstBrace !== -1 && lastBrace > firstBrace) {
-        const jsonSlice = cleaned.slice(firstBrace, lastBrace + 1).replace(/,\s*([}\]])/g, '$1');
-        try {
-          parsed = JSON.parse(jsonSlice);
-        } catch (e) {}
-      }
-      if (!parsed && cleaned) {
-        parsed = splitUnlabeledReply(cleaned);
-      }
-    }
-    return { cleaned, normalized: normalizeLlmTurn(parsed) };
-  }
-
 
   function buildOpenAiCompatibleConfig(isRetry = false) {
     const isNvidia = llmProvider === 'nvidia';
