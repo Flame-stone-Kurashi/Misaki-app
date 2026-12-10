@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.5.9';
-  const ASSET_VER_QUERY = 'v=1.5.9';
+  const APP_VERSION = '版本 1.6.0';
+  const ASSET_VER_QUERY = 'v=1.6.0';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -700,6 +700,9 @@
   function presentVnTurn(data, shouldAutoPlay = true, skipTypingAnimation = false) {
     if (!data) return;
     currentTurnData = data;
+    if (data.cantonese_followup) {
+      window._misakiLastFollowup = String(data.cantonese_followup);
+    }
     backlogHistory.push(data);
     setEmotion(data.emotion || 'neutral');
 
@@ -1092,7 +1095,9 @@
         matched = candidates[0].ep;
       }
     }
-    const targetScene = forcedScene || (matched && matched.scene);
+    const isExplicitSceneSwitch = Boolean(forcedScene) || /(去|轉去|切換|行去|返去|去下)/.test(text);
+    const isBarePlaceName = /^(北海道|東京|大阪|京都|沖繩|福岡|名古屋|札幌)$/.test(text);
+    const targetScene = (isExplicitSceneSwitch || !isBarePlaceName) ? (forcedScene || (matched && matched.scene)) : null;
     if (targetScene && targetScene !== activeBgIndex) {
       switchScene(targetScene);
     }
@@ -2448,11 +2453,6 @@
     const controller = new AbortController();
     activeLlmAbortCtrl = controller;
     let autoTimeoutId = null;
-    if (!isDryTest) {
-      autoTimeoutId = setTimeout(() => {
-        try { controller.abort(new Error('LLM_TIMEOUT')); } catch (e) {}
-      }, 8500);
-    }
 
     const pLabel = getLlmProviderLabel(llmProvider);
     startLlmWaitTracker(waitLabel || `${pLabel} 思考中`, isDryTest);
@@ -2597,7 +2597,7 @@
       normalized._fromStream = streamHasRenderedContent;
       return normalized;
     } finally {
-      if (autoTimeoutId) clearTimeout(autoTimeoutId);
+      if (autoTimeoutId) { clearTimeout(autoTimeoutId); autoTimeoutId = null; }
       if (activeLlmAbortCtrl === controller) activeLlmAbortCtrl = null;
       stopLlmWaitTracker();
     }
@@ -2642,11 +2642,14 @@
         }
       } catch (err) {
         setSpeakingUI('idle', '待機中');
-        if (err && err.name === 'AbortError' && (!err.message || err.message !== 'LLM_TIMEOUT')) {
+        if (err && err.name === 'AbortError') {
           if (currentTurnData) {
             presentVnTurn(currentTurnData, false);
           }
           return;
+        }
+        if (typeof formatLlmErrorMessage === 'function') {
+          showToast(formatLlmErrorMessage(pLabel, err));
         }
       }
     }

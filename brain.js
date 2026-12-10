@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.5.9）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.6.0）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -409,6 +409,53 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum) {
     };
   }
 
+  // 4b. 回答美咲上一輪旅遊地點反問／直接講日本旅遊目的地（北海道、東京、大阪、京都、沖繩等）→ 唔會誤跳場景或跌入無關罐頭
+  const lastQ = String(window._misakiLastFollowup || '');
+  const travelDestMap = {
+    '北海道': {
+      chat: '北海道呀！冬天去睇雪、浸溫泉，再食碗熱辣辣嘅札幌味噌拉麵同埋哈密瓜／牛乳雪糕，真係諗起都開心！',
+      jp: '北海道に行きたいです。',
+      meaning: '【對外丁寧語】我想去北海道。',
+      followup: '你去北海道最想睇雪景、浸溫泉定係食海鮮？'
+    },
+    '東京': {
+      chat: '東京我最熟啦！我住喺中目黑，平時行街、睇展或者去咖啡店都好方便，想推介邊一區畀你？',
+      jp: '東京に行きたいです。',
+      meaning: '【對外丁寧語】我想去東京。',
+      followup: '你去東京比較鍾意行街購物、動漫景點定係搵美食？'
+    },
+    '大阪': {
+      chat: '大阪係美食天堂呀！章魚燒、大阪燒同道頓堀氣氛超熱鬧，講嘢節奏亦好爽快！',
+      jp: '大阪に行きたいです。',
+      meaning: '【對外丁寧語】我想去大阪。',
+      followup: '去大阪你最想食章魚燒、大阪燒定係去環球影城？'
+    },
+    '京都': {
+      chat: '京都好有古色古香嘅韻味，行寺廟同抹茶甜品店都好啱慢活放空！',
+      jp: '京都に行きたいです。',
+      meaning: '【對外丁寧語】我想去京都。',
+      followup: '你鍾意京都嘅神社寺廟定係抹茶甜品？'
+    },
+    '沖繩': {
+      chat: '沖繩陽光與海灘好chill呀，自駕遊睇海同食沖繩麵都好舒服！',
+      jp: '沖縄に行きたいです。',
+      meaning: '【對外丁寧語】我想去沖繩。',
+      followup: '去沖繩你最想睇海、浮潛定係自駕遊？'
+    }
+  };
+  for (const [place, info] of Object.entries(travelDestMap)) {
+    if (text === place || (text.length <= 6 && text.includes(place)) || (lastQ.includes(place) && text.length <= 10)) {
+      return {
+        emotion: 'happy',
+        cantonese_chat: info.chat,
+        japanese_demo: info.jp,
+        cantonese_meaning: info.meaning,
+        cantonese_followup: info.followup,
+        _fromBrain: true
+      };
+    }
+  }
+
   // 5. 大腦記憶庫未直接收錄 → 回傳 null，觸發「咦？我都唔係好知，你等我上網Check 下先」並交由 AI 查詢！
   return null;
 };
@@ -444,7 +491,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.5.9）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.6.0）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],
@@ -648,15 +695,24 @@ window.deriveSpokenCandidates = function(rawText, sceneNum) {
 // Grade A (PASS): 命中標準完整句型 → 正面讚賞 + 五十音顯示用戶所講日文 + 羅馬音
 // Grade B (PARTIAL): 聽到部分日文但唔完整／連音走樣／語尾怪異 → 唔盲讚！溫柔點出差異，五十音放標準示範句，並問「你其實係咪想講（A）？定係想講（B）？」
 // Grade C (UNCLEAR): 空白、無假名或極短殘片 → 提示聽唔清，五十音放建議跟讀句，並提供 2 個可能日文（A / B）供確認
-window.evaluateMisakiSpokenJapanese = function(spokenText, sceneNum = 1) {
-  const raw = String(spokenText || '').trim();
-  const normalized = raw
+window.normalizeMisakiSpokenText = function(spokenText) {
+  return String(spokenText || '')
     .toLowerCase()
     .replace(/初めまして/g, 'はじめまして')
+    .replace(/宜しくお願いします/g, 'よろしくお願いします')
     .replace(/宜しくお願い/g, 'よろしくお願い')
+    .replace(/有難うございます/g, 'ありがとうございます')
     .replace(/有難う/g, 'ありがとう')
     .replace(/御座います/g, 'ございます')
-    .replace(/[。．！!？?\s、,]/g, '');
+    .replace(/美味しい/g, 'おいしい')
+    .replace(/下さい/g, 'ください')
+    .replace(/何ですか/g, 'なんですか')
+    .replace(/[。．！!？?\s、,・…～〜]/g, '');
+};
+
+window.evaluateMisakiSpokenJapanese = function(spokenText, sceneNum = 1) {
+  const raw = String(spokenText || '').trim();
+  const normalized = window.normalizeMisakiSpokenText(raw);
 
   // Grade C: 空白或完全不含日文假名／常見羅馬音
   const hasKana = /[\u3040-\u309F\u30A0-\u30FF]/.test(raw);
