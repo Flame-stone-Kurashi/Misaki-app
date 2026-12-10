@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.5.6）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.5.7）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -288,7 +288,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.5.6）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.5.7）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],
@@ -307,9 +307,9 @@ window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['ありがとう', 'arigato', 'arigatou'],
     jp: 'ありがとう',
-    meaning: '【同行口語】多謝（對朋友、家人或熟人講；對店員要加「ございます」）',
-    chat: '你講得好啱呀！你頭先講咗「ありがとう」，發音好自然喎！',
-    followup: '如果對住店員講，想唔想試下加埋「ございます」講一次？'
+    meaning: '【同行口語】多謝（對朋友或熟人講；對店員要加「ございます」［go za i ma su］令語氣更禮貌，意思係令句式變得莊重有禮）',
+    chat: '你講得好啱呀！你頭先講咗「ありがとう」，發音好自然喎！順帶一提，「ございます」［go za i ma su］係敬語尾綴，幫句子加添禮貌，合埋「ありがとうございます」就係對店員講嘅標準禮貌「多謝你」。',
+    followup: '「ございます」讀「go-za-i-ma-su」（粵音近似「高渣依馬士」），想唔想試下講「ありがとうございます」？'
   },
   {
     patterns: ['すみません', 'すいません', 'sumimasen'],
