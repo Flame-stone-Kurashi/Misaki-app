@@ -216,8 +216,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.6.1';
-  const ASSET_VER_QUERY = 'v=1.6.1';
+  const APP_VERSION = '版本 1.6.2';
+  const ASSET_VER_QUERY = 'v=1.6.2';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1377,7 +1377,7 @@
 
     if (transcript && useLlmChat && hasValidLlmCredentials()) {
       const pLabel = getLlmProviderLabel();
-      setCharacterEmotion('surprised');
+      setEmotion('surprised');
       if (chatLineText) {
         chatLineText.textContent = '咦？我都唔係好知，你等我上網Check 下先…';
       }
@@ -1613,6 +1613,24 @@
     await playJapaneseOnly('今日も一緒に頑張ろうね！', 0.85);
   });
 
+
+  const BRAIN_DIRECT_KEY = 'misaki_brain_direct_v162';
+  let useBrainDirect = localStorage.getItem(BRAIN_DIRECT_KEY) === 'true'; // v1.6.2 預設暫時關閉大腦直答
+  const modalBrainSwitchBtn = document.getElementById('modalBrainSwitchBtn');
+  function updateBrainSwitchUI() {
+    if (!modalBrainSwitchBtn) return;
+    modalBrainSwitchBtn.textContent = useBrainDirect ? '已開啟' : '已關閉';
+    modalBrainSwitchBtn.classList.toggle('active', useBrainDirect);
+  }
+  if (modalBrainSwitchBtn) {
+    modalBrainSwitchBtn.addEventListener('click', () => {
+      useBrainDirect = !useBrainDirect;
+      try { localStorage.setItem(BRAIN_DIRECT_KEY, useBrainDirect ? 'true' : 'false'); } catch (e) {}
+      updateBrainSwitchUI();
+      showToast(useBrainDirect ? '已開啟美咲大腦直答' : '已暫時關閉大腦直答（純 AI 對話模式）');
+    });
+  }
+  updateBrainSwitchUI();
 
   // 長期記憶庫（預設關閉 Opt-in · 可翻查／單條刪除／一鍵清空）
   const modalLtmSwitchBtn = document.getElementById('modalLtmSwitchBtn');
@@ -2439,7 +2457,7 @@
       typingTimer = null;
       isTyping = false;
       if (chatLineText) chatLineText.textContent = '咦？我都唔係好知，你等我上網Check 下先… ▍';
-      setCharacterEmotion('surprised');
+      setEmotion('surprised');
       if (jpAlignedContainer) jpAlignedContainer.innerHTML = '';
       if (jpMeaning) jpMeaning.textContent = '';
       if (followupLineText) followupLineText.textContent = '';
@@ -2573,7 +2591,7 @@
     }
 
     // 第一級：大腦先行思考與判斷（自己識嘅即時用人設與常識回答，唔會被免費 AI 帶偏）
-    if (typeof window.tryMisakiBrainDirectReply === 'function') {
+    if (useBrainDirect && typeof window.tryMisakiBrainDirectReply === 'function') {
       const brainRawTurn = window.tryMisakiBrainDirectReply(text, activeBgIndex);
       if (brainRawTurn) {
         const brainDirectTurn = normalizeLlmTurn(brainRawTurn) || brainRawTurn;
@@ -2591,7 +2609,7 @@
     // 第二級：大腦未收錄／唔識 → 先回應「咦？我都唔係好知，你等我上網Check 下先」，再上網查（呼叫 AI）
     if (useLlmChat && hasValidLlmCredentials(llmProvider)) {
       const pLabel = getLlmProviderLabel(llmProvider);
-      setCharacterEmotion('surprised');
+      setEmotion('surprised');
       if (chatLineText) {
         chatLineText.textContent = '咦？我都唔係好知，你等我上網Check 下先…';
       }

@@ -1005,7 +1005,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.6.1</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.6.2</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1261,6 +1261,16 @@
       <div class="setting-card">
         <div class="toggle-row">
           <div>
+            <div style="font-size:13px;font-weight:700;color:#f472b6;">🎀 美咲大腦直答（測試期間已暫時關閉）</div>
+            <div style="font-size:11px;color:#94a3b8;">關閉時所有輸入直接交由 AI 自由對話處理；開啟時常見食物與常識優先秒回</div>
+          </div>
+          <button type="button" class="switch-pill" id="modalBrainSwitchBtn">已關閉</button>
+        </div>
+      </div>
+
+      <div class="setting-card">
+        <div class="toggle-row">
+          <div>
             <div style="font-size:13px;font-weight:700;color:#6ee7b7;">🧠 長期記憶庫（預設關閉）</div>
             <div style="font-size:11px;color:#94a3b8;">開啟後僅於本機瀏覽器記低你嘅口味喜好與日文練習重點，唔會上載伺服器；可隨時翻查或刪除</div>
           </div>
@@ -1387,8 +1397,8 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=1.6.1"></script>
-  <script src="./locations.js?v=1.6.1"></script>
-  <script src="./app.js?v=1.6.1"></script>
+  <script src="./brain.js?v=1.6.2"></script>
+  <script src="./locations.js?v=1.6.2"></script>
+  <script src="./app.js?v=1.6.2"></script>
 </body>
 </html>
