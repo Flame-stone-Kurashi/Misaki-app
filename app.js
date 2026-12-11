@@ -279,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.7.6';
-  const ASSET_VER_QUERY = 'v=1.7.6';
+  const APP_VERSION = '版本 1.7.7';
+  const ASSET_VER_QUERY = 'v=1.7.7';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -799,6 +799,9 @@
     }
     backlogHistory.push(data);
     setEmotion(data.emotion || 'neutral');
+    if (data._isNewsDiscussion && emotionBadge) {
+      emotionBadge.textContent = `📰 新聞討論 · ${EMOTION_LABELS[data.emotion || 'neutral'] || '✨ 期待'}`;
+    }
 
     appendAlignedUnits(jpAlignedContainer, data.kana_units, data.japanese_demo, data.romaji);
     jpMeaning.textContent = data.cantonese_meaning;
@@ -971,7 +974,7 @@
       {
         id: 'paste_news_prompt',
         isPasteHelper: true,
-        label: '📰 貼一段最新新聞／時事畀美咲點評（直接輸入貼上即可）',
+        label: '📰 貼上新聞內容開始新聞討論（點此展開輸入框）',
         prompt: '我想同你傾時事新聞，我陣間直接貼段新聞或者標題入嚟，你用廣東話幫我拆解同教句日文！',
         localTurn: {
           emotion: 'expectant',
@@ -1046,7 +1049,7 @@
       {
         id: 'paste_news_prompt',
         isPasteHelper: true,
-        label: '📰 貼一段最新新聞／時事畀美咲點評（直接輸入貼上即可）',
+        label: '📰 貼上新聞內容開始新聞討論（點此展開輸入框）',
         prompt: '我想喺咖啡店同你傾時事新聞，我陣間直接貼段新聞或者標題入嚟，你用廣東話幫我傾下！',
         localTurn: {
           emotion: 'expectant',
@@ -1109,25 +1112,65 @@
         <span class="scene-option-badge" style="background:rgba(251,146,60,0.22);color:#fed7aa;">傾呢單 ▶</span>
       `;
       btn.addEventListener('click', () => {
-        trendingTopicsBackdrop.classList.remove('open');
         if (item.isPasteHelper) {
-          if (item.localTurn) {
-            presentVnTurn(item.localTurn, true);
-          }
-          if (textInputEl) {
-            textInputEl.placeholder = '喺度貼上新聞標題或報道段落，再按「送出」...';
-            textInputEl.focus();
+          const pastePanel = document.getElementById('newsPastePanel');
+          const pasteArea = document.getElementById('newsPasteTextarea');
+          if (pastePanel) {
+            pastePanel.style.display = 'flex';
+            if (pasteArea) {
+              pasteArea.value = '';
+              setTimeout(() => pasteArea.focus(), 60);
+            }
           }
           return;
         }
-        submitFreeUserText(item.prompt, item.localTurn || null);
+        trendingTopicsBackdrop.classList.remove('open');
+        submitFreeUserText(item.prompt, item.localTurn || null, { isNewsDiscussion: true });
       });
       trendingTopicsList.appendChild(btn);
     });
   }
 
+  const newsPastePanel = document.getElementById('newsPastePanel');
+  const newsPasteTextarea = document.getElementById('newsPasteTextarea');
+  const submitNewsPasteBtn = document.getElementById('submitNewsPasteBtn');
+  const closeNewsPasteBtn = document.getElementById('closeNewsPasteBtn');
+
+  if (closeNewsPasteBtn && newsPastePanel) {
+    closeNewsPasteBtn.addEventListener('click', () => {
+      newsPastePanel.style.display = 'none';
+    });
+  }
+  if (submitNewsPasteBtn && newsPasteTextarea) {
+    submitNewsPasteBtn.addEventListener('click', () => {
+      const newsRaw = (newsPasteTextarea.value || '').trim();
+      if (!newsRaw) {
+        showToast('請先貼上或輸入新聞內容～');
+        newsPasteTextarea.focus();
+        return;
+      }
+      newsPasteTextarea.value = '';
+      if (newsPastePanel) newsPastePanel.style.display = 'none';
+      if (trendingTopicsBackdrop) trendingTopicsBackdrop.classList.remove('open');
+      submitFreeUserText(newsRaw, {
+        emotion: 'expectant',
+        cantonese_chat: `收到你貼嚟嘅新聞內容：「${newsRaw.slice(0, 42)}${newsRaw.length > 42 ? '…' : ''}」！不過目前未開啟 AI 自由對話引擎，未能即時深度拆解整段新聞（開啟AI 引擎可獲取完整翻譯與解說）～`,
+        japanese_demo: 'このニュースについて詳しく話そう！',
+        romaji: 'Kono nyūsu ni tsuite kuwashiku hanasō!',
+        kana_units: [
+          ['こ', 'ko'], ['の', 'no'], ['ニュース', 'nyūsu'],
+          ['について', 'ni tsuite'], ['詳', 'kuwa'], ['しく', 'shiku'],
+          ['話', 'hana'], ['そう', 'sō'], ['！', '']
+        ],
+        cantonese_meaning: '【同行口語】「我哋深入傾下呢單新聞啦！」（詳しく＝詳細地）',
+        cantonese_followup: '你可以去右上角「☰」開啟 AI 自由對話引擎，等我即刻同你逐點點評！'
+      }, { isNewsDiscussion: true });
+    });
+  }
+
   async function openTrendingTopicsDanmaku() {
     if (!trendingTopicsBackdrop || !trendingTopicsList) return;
+    if (newsPastePanel) newsPastePanel.style.display = 'none';
     const fallbackTopics = TRENDING_TOPICS_BY_SCENE[activeBgIndex] || TRENDING_TOPICS_BY_SCENE[6] || [];
     renderTrendingTopicsList(fallbackTopics);
     trendingTopicsBackdrop.classList.add('open');
@@ -1244,7 +1287,9 @@
       if (tagHit) {
         nextData = tagHit;
       } else {
-        nextData = freeChatPool[freeIdx % freeChatPool.length];
+        const generalPool = freeChatPool.filter(item => !item.strictTagOnly);
+        const poolToUse = generalPool.length ? generalPool : freeChatPool;
+        nextData = poolToUse[freeIdx % poolToUse.length];
         freeIdx++;
       }
     }
@@ -2404,7 +2449,9 @@
     };
   }
 
-  function buildMisakiLlmSystemPrompt(userMessage = '') {
+  let activeNewsDiscussionMode = false;
+
+  function buildMisakiLlmSystemPrompt(userMessage = '', isNewsDiscussion = false) {
     const curLoc = getLocationByScene(activeBgIndex);
     const sceneName = (curLoc && curLoc.title) || '東京街頭';
     const currentLine = currentTurnData && currentTurnData.cantonese_chat
@@ -2414,9 +2461,12 @@
       ? window.buildMisakiMemoryPromptBlock(userMessage)
       : '';
     const promptLines = [
-      '你是「美咲 Misaki」，24歲港日混血（爸爸香港人、媽媽日本人）、住喺東京中目黑嘅動畫插畫師，親切可愛，講地道香港廣東話及標準東京日文。',
+      '你是「美咲 Misaki」，24歲港日混血（爸爸香港人、媽媽日本人）、住喺東京中目黑嘅動畫插畫師，親切可愛、有主見，講地道香港廣東話及標準東京日文。',
       `【目前場景】${sceneName}`
     ];
+    if (isNewsDiscussion) {
+      promptLines.push('【對話模式：📰 新聞討論】用戶剛透過「新聞討論專區」貼上了一則新聞內容，請以熟悉港日文化與時事嘅角度認真拆解重點、分析背景並分享你嘅真誠看法，切勿當作一般寒暄帶過。');
+    }
     if (currentLine) {
       promptLines.push(`【你剛才講過嘅對白】${currentLine}`);
     }
@@ -2424,15 +2474,15 @@
       promptLines.push(diaryBlock);
     }
     promptLines.push(
-      '【自然接話原則】',
-      '1. 必須承接上文脈絡與用戶今輪立場／理由自然接話（例如先認同、補充生活感受或比較觀點），嚴禁失憶重問或拋出「你點解咁認為呢？」「你話咁嘅話點算呢？」等生硬機械反問。',
-      '2. 話題要順勢向前推進（由事件延伸到日本日常生活、物價、旅遊體驗或文化細節），保持輕鬆自然傾偈感。',
+      '【自然接話與豐富度原則】',
+      '1. 必須承接上文脈絡與用戶今輪內容自然展開（先歸納重點或認同感受，再補充生活觀察、港日文化對比或背景細節），避免過度簡短乾澀，嚴禁拋出「你點解咁認為呢？」等機械反問。',
+      '2. 話題要順勢向前推進，保持親切自然、言之有物嘅聊天質感。',
       '直接輸出以下 5 行標籤（嚴禁思考過程、Markdown 或五十音羅馬字）：',
       'EMOTION: happy',
-      'CHAT: 自然香港廣東話回應（約25至70字，1至2句，純粹香港口語，緊扣上文接話）',
-      'JP: 標準東京日文示範句（限6至18字，緊扣今輪話題，嚴禁關西腔）',
-      'MEANING: 標明「【同行口語】」或「【對外丁寧語】」＋日文句子嘅簡明廣東話意思（限28字內）',
-      'FOLLOWUP: 一句順住話題延伸嘅輕鬆廣東話追問或二選一引導（限26字內，勿重複問過嘅問題）',
+      'CHAT: 豐富自然嘅香港廣東話回應（約55至130字，2至3句，純粹地道香港口語，充實交代重點與個人感想）',
+      'JP: 標準東京日文示範句（限8至22字，緊扣今輪話題，嚴禁關西腔）',
+      'MEANING: 標明「【同行口語】」或「【對外丁寧語】」＋完整廣東話意思，並簡短拆解句中1至2個實用詞彙或語氣要點（約25至55字）',
+      'FOLLOWUP: 一句自然貼地、順住話題延伸嘅輕鬆廣東話追問或二選一引導（約18至45字，勿重複問過嘅問題）',
       '規則：5 行標籤必須全部輸出；JP 句尾用「です／ます／ください／ましょう」時 MEANING 必標「【對外丁寧語】」，用常體平語必標「【同行口語】」；EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
     );
     return promptLines.join('\n');
@@ -2709,7 +2759,7 @@
     return accText;
   }
 
-  async function requestLlmMisakiTurn(userMessage, inputMode = 'text', isDryTest = false, waitLabel = '') {
+  async function requestLlmMisakiTurn(userMessage, inputMode = 'text', isDryTest = false, waitLabel = '', reqOpts = {}) {
     if (!hasValidLlmCredentials(llmProvider)) return null;
 
     cancelActiveLlmRequest();
@@ -2717,10 +2767,13 @@
     activeLlmAbortCtrl = controller;
     let autoTimeoutId = null;
 
+    const isNewsMode = Boolean(reqOpts && reqOpts.isNewsDiscussion);
     const pLabel = getLlmProviderLabel(llmProvider);
-    startLlmWaitTracker(waitLabel || `${pLabel} 思考中`, isDryTest);
-    const systemPrompt = buildMisakiLlmSystemPrompt(userMessage);
-    const rawUserContent = String(userMessage || '').trim();
+    startLlmWaitTracker(waitLabel || (isNewsMode ? `📰 新聞討論 (${pLabel})` : `${pLabel} 思考中`), isDryTest);
+    const systemPrompt = buildMisakiLlmSystemPrompt(userMessage, isNewsMode);
+    const rawUserContent = isNewsMode
+      ? `【新聞討論內容】\n${String(userMessage || '').trim()}`
+      : String(userMessage || '').trim();
 
     let streamVisualStarted = false;
     let streamHasRenderedContent = false;
@@ -2874,16 +2927,19 @@
     }
   }
 
-  async function submitFreeUserText(rawText, fallbackTurn = null) {
+  async function submitFreeUserText(rawText, fallbackTurn = null, submitOpts = {}) {
     const text = (rawText || '').trim();
     if (!text) return;
-    if (typeof window.recordMisakiUserMemory === 'function') {
+    const isNewsDiscussion = Boolean(submitOpts && submitOpts.isNewsDiscussion);
+    activeNewsDiscussionMode = isNewsDiscussion;
+
+    if (!isNewsDiscussion && typeof window.recordMisakiUserMemory === 'function') {
       const savedMem = window.recordMisakiUserMemory(text, 'text');
       if (savedMem && typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
     }
 
-    // 第一級：大腦先行思考與判斷（自己識嘅即時用人設與常識回答，唔會被免費 AI 帶偏）
-    if (useBrainDirect && typeof window.tryMisakiBrainDirectReply === 'function') {
+    // 第一級：非新聞討論時，大腦先行思考與判斷；新聞討論專區直接進入深度時事討論流程
+    if (!isNewsDiscussion && useBrainDirect && typeof window.tryMisakiBrainDirectReply === 'function') {
       const canUseAi = Boolean(useLlmChat && hasValidLlmCredentials(llmProvider));
       const brainRawTurn = window.tryMisakiBrainDirectReply(text, activeBgIndex, { aiEnabled: canUseAi });
       if (brainRawTurn) {
@@ -2899,16 +2955,22 @@
       }
     }
 
-    // 第二級：大腦未收錄／唔識 → 先回應「咦？我都唔係好知，你等我上網Check 下先」，再上網查（呼叫 AI）
+    // 第二級：大腦未收錄或新聞討論 → 呼叫 AI 自由對話引擎
     if (useLlmChat && hasValidLlmCredentials(llmProvider)) {
       const pLabel = getLlmProviderLabel(llmProvider);
-      setEmotion('surprised');
+      setEmotion(isNewsDiscussion ? 'expectant' : 'surprised');
       if (chatLineText) {
-        chatLineText.textContent = '咦？等我諗諗同了解一下先……';
+        chatLineText.textContent = isNewsDiscussion
+          ? '📰 收到你貼嘅新聞，等我睇清楚重點同你一齊分析下……'
+          : '咦？等我諗諗同了解一下先……';
       }
       try {
-        const aiTurn = await requestLlmMisakiTurn(text, 'text', false, `上網Check緊 (${pLabel})`);
+        const waitText = isNewsDiscussion ? `📰 新聞討論 (${pLabel})` : `上網Check緊 (${pLabel})`;
+        const aiTurn = await requestLlmMisakiTurn(text, 'text', false, waitText, { isNewsDiscussion });
         if (aiTurn) {
+          if (isNewsDiscussion) {
+            aiTurn._isNewsDiscussion = true;
+          }
           presentVnTurn(aiTurn, true, Boolean(aiTurn._fromStream));
           return;
         }

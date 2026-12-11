@@ -1058,7 +1058,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.7.6</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.7.7</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1196,8 +1196,16 @@
         <span class="danmaku-tag">🔥 近期熱門話題／新聞</span>
         <button type="button" class="danmaku-close" id="closeTrendingTopicsBtn">✕</button>
       </div>
-      <div style="font-size:12px;color:#cbd5e1;">揀選近期熱門話題同美咲傾計（亦可直接貼上新聞段落）：</div>
+      <div style="font-size:12px;color:#cbd5e1;">揀選近期熱門話題，或直接貼上新聞內容開始新聞討論：</div>
       <div class="scene-list-wrap" id="trendingTopicsList"></div>
+      <div id="newsPastePanel" style="display:none;flex-direction:column;gap:8px;margin-top:6px;padding:10px;border-radius:10px;background:rgba(15,23,42,0.88);border:1px solid rgba(251,146,60,0.55);">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:12px;font-weight:700;color:#fed7aa;">📰 新聞討論專區（貼上標題或報道段落）</span>
+          <button type="button" id="closeNewsPasteBtn" style="background:none;border:none;color:#94a3b8;font-size:14px;cursor:pointer;">收起</button>
+        </div>
+        <textarea id="newsPasteTextarea" rows="3" placeholder="在此貼上你想同美咲討論嘅新聞標題或詳細內容..." style="width:100%;border-radius:8px;border:1px solid rgba(251,146,60,0.45);background:rgba(30,41,59,0.92);color:#f8fafc;padding:8px;font-size:13px;line-height:1.45;resize:vertical;"></textarea>
+        <button type="button" id="submitNewsPasteBtn" class="m-btn m-pri" style="width:100%;background:linear-gradient(135deg,#ea580c,#c2410c);font-weight:700;">📰 送出新聞討論</button>
+      </div>
     </div>
   </div>
 
@@ -1483,8 +1491,8 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=1.7.6"></script>
-  <script src="./locations.js?v=1.7.6"></script>
-  <script src="./app.js?v=1.7.6"></script>
+  <script src="./brain.js?v=1.7.7"></script>
+  <script src="./locations.js?v=1.7.7"></script>
+  <script src="./app.js?v=1.7.7"></script>
 </body>
 </html>
