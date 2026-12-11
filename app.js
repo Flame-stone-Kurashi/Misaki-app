@@ -253,8 +253,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.7.4';
-  const ASSET_VER_QUERY = 'v=1.7.4';
+  const APP_VERSION = '版本 1.7.5';
+  const ASSET_VER_QUERY = 'v=1.7.5';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1047,11 +1047,32 @@
 
   const trendingTopicsBackdrop = document.getElementById('trendingTopicsBackdrop');
   const trendingTopicsList = document.getElementById('trendingTopicsList');
+  let remoteTrendingCache = null;
 
-  function openTrendingTopicsDanmaku() {
-    if (!trendingTopicsBackdrop || !trendingTopicsList) return;
-    const topics = TRENDING_TOPICS_BY_SCENE[activeBgIndex] || TRENDING_TOPICS_BY_SCENE[6] || [];
+  async function loadRemoteTrendingNews() {
+    if (remoteTrendingCache) return remoteTrendingCache;
+    try {
+      const res = await fetch(`./news.json?t=${Math.floor(Date.now() / 600000)}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && typeof data === 'object' && data.scenes) {
+          remoteTrendingCache = data;
+          return remoteTrendingCache;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function renderTrendingTopicsList(topics, updatedLabel = '') {
+    if (!trendingTopicsList) return;
     trendingTopicsList.innerHTML = '';
+    if (updatedLabel) {
+      const metaBadge = document.createElement('div');
+      metaBadge.style.cssText = 'font-size:11px;color:#fbbf24;padding:2px 4px 4px;';
+      metaBadge.textContent = `🕒 自動更新時間：${updatedLabel}（每日 18:00 更新）`;
+      trendingTopicsList.appendChild(metaBadge);
+    }
     topics.forEach(item => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1077,7 +1098,24 @@
       });
       trendingTopicsList.appendChild(btn);
     });
+  }
+
+  async function openTrendingTopicsDanmaku() {
+    if (!trendingTopicsBackdrop || !trendingTopicsList) return;
+    const fallbackTopics = TRENDING_TOPICS_BY_SCENE[activeBgIndex] || TRENDING_TOPICS_BY_SCENE[6] || [];
+    renderTrendingTopicsList(fallbackTopics);
     trendingTopicsBackdrop.classList.add('open');
+
+    const remoteData = await loadRemoteTrendingNews();
+    if (remoteData && remoteData.scenes) {
+      const sceneKey = String(activeBgIndex);
+      const dynamicItems = Array.isArray(remoteData.scenes[sceneKey]) ? remoteData.scenes[sceneKey] : [];
+      if (dynamicItems.length) {
+        const pasteHelper = fallbackTopics.find(t => t.isPasteHelper);
+        const merged = pasteHelper ? [...dynamicItems, pasteHelper] : dynamicItems;
+        renderTrendingTopicsList(merged, remoteData.updated_hkt || '');
+      }
+    }
   }
 
   const closeTrendingBtn = document.getElementById('closeTrendingTopicsBtn');
