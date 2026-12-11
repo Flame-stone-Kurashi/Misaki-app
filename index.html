@@ -306,6 +306,28 @@
       flex-direction: column;
       justify-content: flex-start;
       gap: 6px;
+      padding-bottom: 24px;
+    }
+
+    .dialogue-hint-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 7px;
+      z-index: 6;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      padding: 2.5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s, background-color 0.15s;
+    }
+
+    .dialogue-hint-btn:active {
+      transform: scale(0.95);
     }
 
     .vn-nameplate {
@@ -1036,7 +1058,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.7.2</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.7.3</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1082,6 +1104,7 @@
 
           <div class="vn-text" id="followupLineText" style="color:#e2e8f0;font-size:13px;"></div>
         </div>
+        <button type="button" class="dialogue-hint-btn" id="dialogueHintBtn" title="查看發問與互動提示">提示</button>
       </section>
 
       <section class="vn-choices" id="choicesContainer"></section>
@@ -1175,6 +1198,32 @@
       </div>
       <div style="font-size:12px;color:#cbd5e1;">揀選近期熱門話題同美咲傾計（亦可直接貼上新聞段落）：</div>
       <div class="scene-list-wrap" id="trendingTopicsList"></div>
+    </div>
+  </div>
+
+  <!-- 提問與互動提示彈幕浮層 -->
+  <div class="danmaku-backdrop" id="hintDanmakuBackdrop">
+    <div class="danmaku-card">
+      <div class="danmaku-header">
+        <span class="danmaku-tag">💡 提示</span>
+        <button type="button" class="danmaku-close" id="closeHintDanmakuBtn">✕</button>
+      </div>
+      <div class="danmaku-desc" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.55;">
+        <div>
+          <strong style="color:#fde68a;">1. 想向 Misaki 請教日文：</strong><br/>
+          可直接輸入「XXXX日文點講？」或「XXXX日文點讀？」<br/>
+          <span style="color:#93c5fd;">例子：藍莓芝士蛋糕日文點講？</span>
+        </div>
+        <div>
+          <strong style="color:#fde68a;">2. 想切換地點／場景：</strong><br/>
+          可撳「去其他地方吧！」，或直接輸入想去嘅地方<br/>
+          <span style="color:#93c5fd;">例子：我想去池袋行街</span>
+        </div>
+        <div>
+          <strong style="color:#fde68a;">3. 想練習日文發音：</strong><br/>
+          撳左下角「🎙️ 講日文」直接讀出日文句子，講完按「✅ 發出」由 Misaki 即時評估。
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1434,8 +1483,8 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=1.7.2"></script>
-  <script src="./locations.js?v=1.7.2"></script>
-  <script src="./app.js?v=1.7.2"></script>
+  <script src="./brain.js?v=1.7.3"></script>
+  <script src="./locations.js?v=1.7.3"></script>
+  <script src="./app.js?v=1.7.3"></script>
 </body>
 </html>

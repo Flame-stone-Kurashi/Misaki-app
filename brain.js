@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.7.2）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.7.3）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -497,6 +497,82 @@ window.buildMisakiMemoryPromptBlock = function(currentTopicText = '') {
   return `【美咲嘅小日記（近期重點備忘，請自然承接用戶喜好與學習進度，切勿生硬背誦）】\n${topEntries.join('\n')}`;
 };
 
+
+// 跨場景日記自然接話輔助器（嚴格遵守 Opt-in 開關與防洗版冷卻）
+window._misakiLastDiaryFollowupAt = window._misakiLastDiaryFollowupAt || 0;
+window._misakiLastDiaryFollowupId = window._misakiLastDiaryFollowupId || '';
+
+window.getCrossSceneDiaryBridge = function(sceneNum, userText = '', forceSceneSwitch = false) {
+  if (!window.isMisakiMemoryEnabled()) return null;
+  const records = window.getMisakiMemoryRecords();
+  if (!Array.isArray(records) || !records.length) return null;
+
+  const now = Date.now();
+  const text = String(userText || '').trim();
+  const lower = text.toLowerCase();
+
+  // 1. 優先檢查用戶輸入係咪主動提到日記中已記錄嘅關鍵字
+  if (lower.length >= 2) {
+    const kwHit = records.find(r => {
+      const kws = Array.isArray(r.keywords) ? r.keywords : [];
+      return kws.some(k => k && String(k).length >= 2 && lower.includes(String(k).toLowerCase()));
+    });
+    if (kwHit && kwHit.id !== window._misakiLastDiaryFollowupId) {
+      window._misakiLastDiaryFollowupAt = now;
+      window._misakiLastDiaryFollowupId = kwHit.id;
+      const kwLabel = (kwHit.keywords && kwHit.keywords[0]) || '呢樣嘢';
+      if (kwHit.category === '口味與行程') {
+        return {
+          note: `我仲記得我喺小日記寫低過你對「${kwLabel}」嘅喜好呀！`,
+          followup: `難得傾開「${kwLabel}」，喺呢度都順便練埋相關日文好唔好？`
+        };
+      }
+      if (kwHit.category === '日文足跡' && kwHit.jpPhrase) {
+        return {
+          note: `我記得小日記有記低你之前練過「${kwHit.jpPhrase}」喎！`,
+          followup: `要唔要趁而家順便再重溫一次「${kwHit.jpPhrase}」？`
+        };
+      }
+      if (kwHit.category === '新學話題') {
+        return {
+          note: `呢個話題我之前同你傾過並記低喺小日記啦！`,
+          followup: `想繼續延伸傾落去，定係再練下當時學嗰句日文？`
+        };
+      }
+    }
+  }
+
+  // 2. 場景切換時嘅跨場景自然接話（設冷卻時間與防重複，避免每次轉場硬塞）
+  if (forceSceneSwitch) {
+    if (now - window._misakiLastDiaryFollowupAt < 45000) return null;
+    const candidate = records.find(r => r.id !== window._misakiLastDiaryFollowupId && (r.category === '口味與行程' || (r.category === '日文足跡' && r.status === '待加強')));
+    if (!candidate) return null;
+
+    window._misakiLastDiaryFollowupAt = now;
+    window._misakiLastDiaryFollowupId = candidate.id;
+
+    if (candidate.category === '口味與行程') {
+      const kw = (candidate.keywords && candidate.keywords[0]) || '';
+      const bridgeLine = kw
+        ? `（對了，我記得小日記寫低過你鍾意「${kw}」，喺呢邊行街食嘢都可以留意下喎！）`
+        : `（對了，我仲記得小日記寫低過你嘅喜好同行程呀！）`;
+      return {
+        bridgeChatSuffix: bridgeLine,
+        followup: null
+      };
+    }
+
+    if (candidate.category === '日文足跡' && candidate.jpPhrase) {
+      return {
+        bridgeChatSuffix: `（順便一提，小日記仲記住你之前練過「${candidate.jpPhrase}」，喺呢個場景都一樣派得上用場！）`,
+        followup: null
+      };
+    }
+  }
+
+  return null;
+};
+
 // 問句訊號偵測（「是否 / 係唔係 / 有無 / 有冇 / 可唔可以」等）
 window.isMisakiQuestionSignal = function(userText) {
   const s = String(userText || '').trim();
@@ -759,6 +835,26 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
     if (learnedTurn) return learnedTurn;
   }
 
+  // 5b. 跨場景日記自然接話（僅限已開啟小日記，且命中用戶過往口味／行程／日文足跡關鍵字）
+  if (typeof window.getCrossSceneDiaryBridge === 'function') {
+    const bridge = window.getCrossSceneDiaryBridge(sceneNum, text, false);
+    if (bridge) {
+      const locs = Array.isArray(window.MISAKI_LOCATIONS) ? window.MISAKI_LOCATIONS : [];
+      const curLoc = locs.find(l => l.scene === Number(sceneNum)) || locs[0];
+      const openTurn = curLoc && curLoc.openingTurn;
+      const demoJp = (openTurn && openTurn.japanese_demo) || 'すみません、これはありますか？';
+      const demoMeaning = (openTurn && openTurn.cantonese_meaning) || '【對外丁寧語】唔好意思，請問有呢樣嗎？';
+      return {
+        emotion: 'happy',
+        cantonese_chat: `哈哈，${bridge.note} 嚟到呢度一樣可以用日文自然表達㗎！`,
+        japanese_demo: demoJp,
+        cantonese_meaning: demoMeaning,
+        cantonese_followup: bridge.followup || '你想順住呢個話題繼續傾，定係先跟住上面句日文讀一次？',
+        _fromBrain: true
+      };
+    }
+  }
+
   // 6. 大腦與日記均未收錄 → 回傳 null，觸發「咦？等我諗諗同了解一下先……」並交由 AI 查詢！
   return null;
 };
@@ -795,7 +891,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.7.2）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.7.3）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],

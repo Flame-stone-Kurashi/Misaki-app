@@ -253,8 +253,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.7.2';
-  const ASSET_VER_QUERY = 'v=1.7.2';
+  const APP_VERSION = '版本 1.7.3';
+  const ASSET_VER_QUERY = 'v=1.7.3';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -741,6 +741,30 @@
     finishTypingImmediately();
   });
 
+  const dialogueHintBtn = document.getElementById('dialogueHintBtn');
+  const hintDanmakuBackdrop = document.getElementById('hintDanmakuBackdrop');
+  const closeHintDanmakuBtn = document.getElementById('closeHintDanmakuBtn');
+
+  if (dialogueHintBtn && hintDanmakuBackdrop) {
+    dialogueHintBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      finishTypingImmediately();
+      hintDanmakuBackdrop.classList.add('open');
+    });
+  }
+  if (closeHintDanmakuBtn && hintDanmakuBackdrop) {
+    closeHintDanmakuBtn.addEventListener('click', () => {
+      hintDanmakuBackdrop.classList.remove('open');
+    });
+  }
+  if (hintDanmakuBackdrop) {
+    hintDanmakuBackdrop.addEventListener('click', (e) => {
+      if (e.target === hintDanmakuBackdrop) {
+        hintDanmakuBackdrop.classList.remove('open');
+      }
+    });
+  }
+
   function presentVnTurn(data, shouldAutoPlay = true, skipTypingAnimation = false) {
     if (!data) return;
     currentTurnData = data;
@@ -1142,7 +1166,8 @@
     const isExplicitSceneSwitch = Boolean(forcedScene) || /(去|轉去|切換|行去|返去|去下)/.test(text);
     const isBarePlaceName = /^(北海道|東京|大阪|京都|沖繩|福岡|名古屋|札幌)$/.test(text);
     const targetScene = (isExplicitSceneSwitch || !isBarePlaceName) ? (forcedScene || (matched && matched.scene)) : null;
-    if (targetScene && targetScene !== activeBgIndex) {
+    const didSwitchScene = Boolean(targetScene && targetScene !== activeBgIndex);
+    if (didSwitchScene) {
       switchScene(targetScene);
     }
 
@@ -1160,7 +1185,17 @@
       }
     }
     if (nextData) {
-      presentVnTurn(nextData, true);
+      let turnToPresent = nextData;
+      if (didSwitchScene && typeof window.getCrossSceneDiaryBridge === 'function') {
+        const bridge = window.getCrossSceneDiaryBridge(activeBgIndex, text, true);
+        if (bridge && bridge.bridgeChatSuffix && nextData.cantonese_chat) {
+          turnToPresent = {
+            ...nextData,
+            cantonese_chat: `${nextData.cantonese_chat}${bridge.bridgeChatSuffix}`
+          };
+        }
+      }
+      presentVnTurn(turnToPresent, true);
     }
   }
 
