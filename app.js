@@ -253,8 +253,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.7.3';
-  const ASSET_VER_QUERY = 'v=1.7.3';
+  const APP_VERSION = '版本 1.7.4';
+  const ASSET_VER_QUERY = 'v=1.7.4';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
