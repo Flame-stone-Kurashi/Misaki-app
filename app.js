@@ -165,16 +165,42 @@
     danmakuBackdrop.classList.add('open');
   }
 
+  function lookupLocalJapaneseMeaning(cleanJp) {
+    const stripped = String(cleanJp || '').replace(/[。．！!？?、，\s]+$/g, '').trim();
+    if (!stripped) return '';
+    // 1. Check VOCAB_DICT
+    for (const [cnKey, entry] of Object.entries(VOCAB_DICT)) {
+      if (entry && entry.speakText && (entry.speakText === stripped || stripped.includes(entry.speakText))) {
+        return `${cnKey}（${entry.desc.replace(/。$/, '')}）`;
+      }
+    }
+    // 2. Check MISAKI_SCENE_360_VOCAB
+    const db = window.MISAKI_SCENE_360_VOCAB || {};
+    for (const list of Object.values(db)) {
+      if (!Array.isArray(list)) continue;
+      for (const [term, jp, ro, meaning] of list) {
+        if (jp && (jp === stripped || stripped.includes(jp))) {
+          return `${term} — ${meaning}`;
+        }
+      }
+    }
+    return '';
+  }
+
   function openJpPhraseDanmaku(jpText) {
     const cleanJp = String(jpText || '').trim();
     if (!cleanJp) return;
     const aligned = buildLocalKanaUnits(cleanJp);
     const isPolite = /(です|ます|ください|ましょう|ございます)[。．！!？?]?$/.test(cleanJp);
     const registerLabel = isPolite ? '【對外丁寧語】適合對店員、職員或陌生人使用' : '【同行口語】適合對朋友或熟人輕鬆講';
-    const romajiGuide = aligned.romaji ? `羅馬音連讀：${aligned.romaji}` : '點擊下方按鈕直接跟讀發音';
+    const localMeaning = lookupLocalJapaneseMeaning(cleanJp);
+    const cnExplain = localMeaning
+      ? `中文意思：${localMeaning}。`
+      : '中文說明：此為新聞／自由對話日文片段，按下方按鈕可先聽標準發音。';
+    const romajiGuide = aligned.romaji ? `羅馬音連讀：${aligned.romaji}。` : '';
     danmakuTag.textContent = '🔤 補充日文讀音教學';
     appendAlignedUnits(danmakuAlignedWrap, aligned.units, cleanJp, aligned.romaji);
-    danmakuDesc.textContent = `${registerLabel}。${romajiGuide}（提示：尾音輕讀更自然）`;
+    danmakuDesc.textContent = `${cnExplain}${registerLabel}。${romajiGuide}💡 開啟AI 引擎可獲取完整翻譯與解說。`;
     currentDanmakuJpSpeak = cleanJp;
     danmakuBackdrop.classList.add('open');
   }
@@ -253,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.7.5';
-  const ASSET_VER_QUERY = 'v=1.7.5';
+  const APP_VERSION = '版本 1.7.6';
+  const ASSET_VER_QUERY = 'v=1.7.6';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
