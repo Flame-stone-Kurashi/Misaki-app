@@ -279,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.8.1';
-  const ASSET_VER_QUERY = 'v=1.8.1';
+  const APP_VERSION = '版本 1.9.0';
+  const ASSET_VER_QUERY = 'v=1.9.0';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2655,7 +2655,7 @@
   // 整合 VOCAB_DICT 內的日文詞條與 MISAKI_KANJI_ROMAJI_LEXICON，建立最長優先匹配表
   const COMBINED_JP_LEXICON = (() => {
     const map = {};
-    const extra = window.MISAKI_KANJI_ROMAJI_LEXICON || {};
+    const extra = Object.assign({}, window.MISAKI_KANJI_ROMAJI_LEXICON || {}, window.MISAKI_EXTRA_KANJI_LEXICON || {});
     Object.values(VOCAB_DICT).forEach(entry => {
       if (entry && entry.speakText && Array.isArray(entry.units)) {
         const cleanUnits = entry.units.filter(u => u && u[0] && u[0] !== '（' && u[0] !== '）');

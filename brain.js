@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.8.1）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.9.0）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -3618,23 +3618,52 @@ window.lookupMisakiScene360Translation = function(queryText, sceneNum = 1) {
   const targetScene = Number(sceneNum) || 1;
   const sceneOrder = [targetScene, ...Object.keys(window.MISAKI_SCENE_360_VOCAB).map(Number).filter(n => n !== targetScene)];
 
+  const allPool = [];
   for (const sc of sceneOrder) {
     const list = window.MISAKI_SCENE_360_VOCAB[sc] || [];
-    for (const [term, jp, ro, meaning, exJp, exMeaning] of list) {
-      const matched = candidates.some(c => c === term || (c.length >= 2 && (term.includes(c) || c.includes(term))));
-      if (matched) {
-        const locObj = (Array.isArray(window.MISAKI_LOCATIONS) ? window.MISAKI_LOCATIONS : []).find(l => l.scene === sc);
-        const scName = (locObj && locObj.title) || `場景 ${sc}`;
-        return {
-          emotion: 'happy',
-          cantonese_chat: `「${term}」（${scName}常用詞）日文可以講「${jp}」（${ro}），實戰時亦可以套用「${exJp}」！`,
-          japanese_demo: jp,
-          cantonese_meaning: `${meaning}；例句：${exJp}（${exMeaning}）`,
-          cantonese_followup: '想試下跟住讀一次上面句日文，定係再問其他詞彙？',
-          _fromBrain: true
-        };
+    const locObj = (Array.isArray(window.MISAKI_LOCATIONS) ? window.MISAKI_LOCATIONS : []).find(l => l.scene === sc);
+    const scName = (locObj && locObj.title) || `場景 ${sc}`;
+    list.forEach(entry => {
+      allPool.push({ entry, sourceLabel: `${scName}常用詞` });
+    });
+  }
+  if (Array.isArray(window.MISAKI_EXTRA_VOCAB)) {
+    window.MISAKI_EXTRA_VOCAB.forEach(entry => {
+      allPool.push({ entry, sourceLabel: '港日生活擴充字庫' });
+    });
+  }
+
+  let bestHit = null;
+  let bestScore = 0;
+
+  for (const item of allPool) {
+    const [term] = item.entry;
+    for (const c of candidates) {
+      let score = 0;
+      if (c === term) {
+        score = 1000 + term.length;
+      } else if (c.length >= 2 && term.includes(c)) {
+        score = 600 - Math.abs(term.length - c.length) * 10;
+      } else if (term.length >= 2 && c.includes(term)) {
+        score = 450 + term.length * 15;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestHit = item;
       }
     }
+  }
+
+  if (bestHit && bestScore > 0) {
+    const [term, jp, ro, meaning, exJp, exMeaning] = bestHit.entry;
+    return {
+      emotion: 'happy',
+      cantonese_chat: `「${term}」（${bestHit.sourceLabel}）日文可以講「${jp}」（${ro}），實戰時亦可以套用「${exJp}」！`,
+      japanese_demo: jp,
+      cantonese_meaning: `${meaning}；例句：${exJp}（${exMeaning}）`,
+      cantonese_followup: '想試下跟住讀一次上面句日文，定係再問其他詞彙？',
+      _fromBrain: true
+    };
   }
   return null;
 };
@@ -3944,7 +3973,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.8.1）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.9.0）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],

@@ -1,0 +1,19 @@
+{
+  "name": "美咲 Misaki · 日系文字互動學習",
+  "short_name": "美咲 Misaki",
+  "description": "港日混血美咲陪你邊行東京邊學實用日文（支援離線 PWA 與 AI 自由對話）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090b10",
+  "theme_color": "#0b0e17",
+  "icons": [
+    {
+      "src": "./char_closed.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
