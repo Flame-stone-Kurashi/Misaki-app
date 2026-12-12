@@ -279,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.7.8';
-  const ASSET_VER_QUERY = 'v=1.7.8';
+  const APP_VERSION = '版本 1.8.0';
+  const ASSET_VER_QUERY = 'v=1.8.0';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -791,9 +791,304 @@
     });
   }
 
+  const FAVORITES_STORAGE_KEY = 'misaki_saved_favorites_v1';
+  const dialogueFavBtn = document.getElementById('dialogueFavBtn');
+  const openFavoritesBtn = document.getElementById('openFavoritesBtn');
+  const favoritesModal = document.getElementById('favoritesModal');
+  const closeFavoritesBtn = document.getElementById('closeFavoritesBtn');
+  const favoritesCountLabel = document.getElementById('favoritesCountLabel');
+  const favoritesList = document.getElementById('favoritesList');
+  const clearAllFavoritesBtn = document.getElementById('clearAllFavoritesBtn');
+
+  function getSavedFavorites() {
+    try {
+      const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveFavoritesList(list) {
+    try {
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(list.slice(0, 100)));
+    } catch (e) {
+      showToast('儲存空間已滿，未能寫入收藏');
+    }
+    syncFavoritesCountUI();
+  }
+
+  function buildTurnFingerprint(turn) {
+    if (!turn) return '';
+    return `${String(turn.cantonese_chat || '').trim()}|${String(turn.japanese_demo || '').trim()}|${String(turn.cantonese_followup || '').trim()}`;
+  }
+
+  function isTurnFavorited(turn) {
+    const fp = buildTurnFingerprint(turn);
+    if (!fp) return false;
+    return getSavedFavorites().some(item => item.fingerprint === fp);
+  }
+
+  function syncFavoritesCountUI() {
+    const count = getSavedFavorites().length;
+    if (openFavoritesBtn) {
+      openFavoritesBtn.textContent = `⭐ 已收藏內容（${count} 則）`;
+    }
+    if (favoritesCountLabel) {
+      favoritesCountLabel.textContent = `共 ${count} 則收藏（儲存於本機瀏覽器）`;
+    }
+    if (dialogueFavBtn) {
+      const saved = isTurnFavorited(currentTurnData);
+      dialogueFavBtn.classList.toggle('saved', saved);
+      dialogueFavBtn.textContent = saved ? '★ 已收藏' : '☆ 收藏';
+    }
+  }
+
+  function formatFavTimestamp() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  }
+
+  function toggleCurrentTurnFavorite() {
+    if (!currentTurnData) return;
+    const fp = buildTurnFingerprint(currentTurnData);
+    if (!fp) return;
+    const list = getSavedFavorites();
+    const existingIdx = list.findIndex(item => item.fingerprint === fp);
+    if (existingIdx !== -1) {
+      list.splice(existingIdx, 1);
+      saveFavoritesList(list);
+      showToast('已取消收藏此則內容');
+      return;
+    }
+    const curLoc = getLocationByScene(activeBgIndex);
+    const emoKey = currentTurnData.emotion || 'neutral';
+    const emoLabel = currentTurnData._isNewsDiscussion
+      ? `📰 新聞討論 · ${EMOTION_LABELS[emoKey] || '✨ 期待'}`
+      : (EMOTION_LABELS[emoKey] || '😊 微笑');
+
+    const favRecord = {
+      id: 'fav_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      fingerprint: fp,
+      savedAt: formatFavTimestamp(),
+      scene: activeBgIndex,
+      sceneTag: (curLoc && curLoc.tagText) || (sceneTag ? sceneTag.textContent : '📍 東京街頭（目黑川）'),
+      emotion: emoKey,
+      emotionLabel: emoLabel,
+      isNewsDiscussion: Boolean(currentTurnData._isNewsDiscussion),
+      cantonese_chat: String(currentTurnData.cantonese_chat || ''),
+      japanese_demo: String(currentTurnData.japanese_demo || ''),
+      romaji: String(currentTurnData.romaji || ''),
+      kana_units: Array.isArray(currentTurnData.kana_units) ? currentTurnData.kana_units : [],
+      cantonese_meaning: String(currentTurnData.cantonese_meaning || ''),
+      cantonese_followup: String(currentTurnData.cantonese_followup || '')
+    };
+    list.unshift(favRecord);
+    saveFavoritesList(list);
+    showToast('⭐ 已完整收藏目前對話內容！');
+  }
+
+  function renderFavoritesList() {
+    if (!favoritesList) return;
+    const list = getSavedFavorites();
+    syncFavoritesCountUI();
+    favoritesList.innerHTML = '';
+
+    if (!list.length) {
+      const emptyDiv = document.createElement('div');
+      emptyDiv.style.cssText = 'padding:18px 12px;text-align:center;color:#94a3b8;font-size:12.5px;border-radius:10px;background:rgba(15,23,42,0.6);';
+      emptyDiv.textContent = '暫時未有已收藏內容。喺對話框右下角按「☆ 收藏」，即可完整保存該畫面嘅廣東話對白、五十音、羅馬音、意思同追問！';
+      favoritesList.appendChild(emptyDiv);
+      return;
+    }
+
+    list.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'fav-item-card';
+
+      // Top meta row: scene + emotion + timestamp
+      const topRow = document.createElement('div');
+      topRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;';
+      const leftBadges = document.createElement('div');
+      leftBadges.style.cssText = 'display:flex;align-items:center;gap:5px;flex-wrap:wrap;';
+      const scBadge = document.createElement('span');
+      scBadge.style.cssText = 'padding:2px 7px;border-radius:999px;background:rgba(251,191,36,0.16);border:1px solid rgba(251,191,36,0.35);color:#fde68a;font-weight:600;';
+      scBadge.textContent = item.sceneTag || '📍 東京街頭';
+      const emoSpan = document.createElement('span');
+      emoSpan.style.cssText = 'padding:2px 7px;border-radius:999px;background:rgba(244,114,182,0.16);border:1px solid rgba(244,114,182,0.35);color:#fbcfe8;font-weight:600;';
+      emoSpan.textContent = item.emotionLabel || '😊 微笑';
+      leftBadges.appendChild(scBadge);
+      leftBadges.appendChild(emoSpan);
+
+      const timeSpan = document.createElement('span');
+      timeSpan.style.cssText = 'color:#94a3b8;font-size:10.5px;';
+      timeSpan.textContent = item.savedAt || '';
+      topRow.appendChild(leftBadges);
+      topRow.appendChild(timeSpan);
+      card.appendChild(topRow);
+
+      // 1. Cantonese chat
+      const chatDiv = document.createElement('div');
+      chatDiv.style.cssText = 'font-size:13px;line-height:1.45;color:#f8fafc;word-break:break-word;';
+      chatDiv.textContent = item.cantonese_chat;
+      card.appendChild(chatDiv);
+
+      // 2. Japanese aligned units + Meaning box (same visual structure as Fig 1)
+      const jpBox = document.createElement('div');
+      jpBox.className = 'jp-card';
+      jpBox.style.marginTop = '2px';
+
+      const jpLine = document.createElement('div');
+      jpLine.className = 'jp-line';
+      const bJp = document.createElement('span');
+      bJp.className = 'badge b-jp';
+      bJp.textContent = '五十音';
+      const alignedWrap = document.createElement('div');
+      alignedWrap.className = 'jp-aligned-wrap';
+      appendAlignedUnits(alignedWrap, item.kana_units, item.japanese_demo, item.romaji);
+      jpLine.appendChild(bJp);
+      jpLine.appendChild(alignedWrap);
+
+      const cnLine = document.createElement('div');
+      cnLine.className = 'jp-line';
+      const bCn = document.createElement('span');
+      bCn.className = 'badge b-cn';
+      bCn.textContent = '意思';
+      const cnText = document.createElement('span');
+      cnText.className = 'jp-cn';
+      cnText.textContent = item.cantonese_meaning;
+      cnLine.appendChild(bCn);
+      cnLine.appendChild(cnText);
+
+      const voiceRow = document.createElement('div');
+      voiceRow.className = 'voice-row';
+
+      const btnNorm = document.createElement('button');
+      btnNorm.type = 'button';
+      btnNorm.className = 'v-btn v-norm';
+      btnNorm.textContent = '🔊 重播';
+      btnNorm.addEventListener('click', () => playJapaneseOnly(item.japanese_demo, 0.85));
+
+      const btnSlow = document.createElement('button');
+      btnSlow.type = 'button';
+      btnSlow.className = 'v-btn v-slow';
+      btnSlow.textContent = '🐢 慢速';
+      btnSlow.addEventListener('click', () => playJapaneseOnly(item.japanese_demo, 0.68));
+
+      const btnUltra = document.createElement('button');
+      btnUltra.type = 'button';
+      btnUltra.className = 'v-btn v-ultra';
+      btnUltra.textContent = '🐌 超慢速';
+      btnUltra.addEventListener('click', () => playJapaneseOnly(item.japanese_demo, 0.50));
+
+      voiceRow.appendChild(btnNorm);
+      voiceRow.appendChild(btnSlow);
+      voiceRow.appendChild(btnUltra);
+
+      jpBox.appendChild(jpLine);
+      jpBox.appendChild(cnLine);
+      jpBox.appendChild(voiceRow);
+      card.appendChild(jpBox);
+
+      // 3. Cantonese followup
+      if (item.cantonese_followup) {
+        const fuDiv = document.createElement('div');
+        fuDiv.style.cssText = 'font-size:12.5px;line-height:1.42;color:#e2e8f0;word-break:break-word;';
+        fuDiv.textContent = item.cantonese_followup;
+        card.appendChild(fuDiv);
+      }
+
+      // 4. Footer actions: restore to stage + delete
+      const footerActions = document.createElement('div');
+      footerActions.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:2px;';
+
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'log-play-btn';
+      loadBtn.style.cssText = 'background:rgba(52,211,153,0.16);border-color:rgba(52,211,153,0.45);color:#6ee7b7;';
+      loadBtn.textContent = '↩️ 載入到對話框';
+      loadBtn.addEventListener('click', () => {
+        if (favoritesModal) favoritesModal.classList.remove('open');
+        if (typeof item.scene === 'number' && validSceneNums.includes(item.scene) && item.scene !== activeBgIndex) {
+          switchScene(item.scene);
+        }
+        presentVnTurn({
+          emotion: item.emotion || 'neutral',
+          cantonese_chat: item.cantonese_chat,
+          japanese_demo: item.japanese_demo,
+          romaji: item.romaji,
+          kana_units: item.kana_units,
+          cantonese_meaning: item.cantonese_meaning,
+          cantonese_followup: item.cantonese_followup,
+          _isNewsDiscussion: Boolean(item.isNewsDiscussion)
+        }, false, true);
+        showToast('已載入收藏內容到對話框');
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'log-play-btn';
+      delBtn.style.cssText = 'background:rgba(239,68,68,0.16);border-color:rgba(248,113,113,0.45);color:#fca5a5;';
+      delBtn.textContent = '🗑️ 刪除';
+      delBtn.addEventListener('click', () => {
+        const nextList = getSavedFavorites().filter(f => f.id !== item.id);
+        saveFavoritesList(nextList);
+        renderFavoritesList();
+        showToast('已刪除此則收藏');
+      });
+
+      footerActions.appendChild(loadBtn);
+      footerActions.appendChild(delBtn);
+      card.appendChild(footerActions);
+
+      favoritesList.appendChild(card);
+    });
+  }
+
+  if (dialogueFavBtn) {
+    dialogueFavBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      finishTypingImmediately();
+      toggleCurrentTurnFavorite();
+    });
+  }
+
+  if (openFavoritesBtn && favoritesModal) {
+    openFavoritesBtn.addEventListener('click', () => {
+      settingsModal.classList.remove('open');
+      renderFavoritesList();
+      favoritesModal.classList.add('open');
+    });
+  }
+
+  if (closeFavoritesBtn && favoritesModal) {
+    closeFavoritesBtn.addEventListener('click', () => {
+      favoritesModal.classList.remove('open');
+    });
+  }
+
+  if (favoritesModal) {
+    favoritesModal.addEventListener('click', (e) => {
+      if (e.target === favoritesModal) {
+        favoritesModal.classList.remove('open');
+      }
+    });
+  }
+
+  if (clearAllFavoritesBtn) {
+    clearAllFavoritesBtn.addEventListener('click', () => {
+      saveFavoritesList([]);
+      renderFavoritesList();
+      showToast('已清空所有已收藏內容');
+    });
+  }
+
   function presentVnTurn(data, shouldAutoPlay = true, skipTypingAnimation = false) {
     if (!data) return;
     currentTurnData = data;
+    syncFavoritesCountUI();
     if (data.cantonese_followup) {
       window._misakiLastFollowup = String(data.cantonese_followup);
     }
@@ -1784,6 +2079,7 @@
 
   document.getElementById('settingsBtn').addEventListener('click', () => {
     updateLlmSwitchUI();
+    syncFavoritesCountUI();
     settingsModal.classList.add('open');
   });
   document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
@@ -2366,9 +2662,132 @@
     return { map, keys };
   })();
 
-  function buildLocalKanaUnits(jpText) {
+  function kanaToRomajiString(kanaStr) {
+    const s = String(kanaStr || '').trim();
+    if (!s) return '';
+    let out = '';
+    let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if ((ch === 'っ' || ch === 'ッ') && i + 1 < s.length) {
+        const nextTwo = s.slice(i + 1, i + 3);
+        const nextOne = s[i + 1];
+        const nextRo = LOCAL_KANA_MAP[nextTwo] || LOCAL_KANA_MAP[nextOne] || '';
+        if (nextRo && /^[bcdfghjklmnpqrstvwxyz]/i.test(nextRo)) {
+          out += nextRo[0].toLowerCase();
+        }
+        i += 1;
+        continue;
+      }
+      if (ch === 'ー') {
+        const lastVowel = out ? out[out.length - 1] : '';
+        if (/[aeiou]/i.test(lastVowel)) out += lastVowel;
+        i += 1;
+        continue;
+      }
+      if (i + 1 < s.length) {
+        const pair = s.slice(i, i + 2);
+        if (LOCAL_KANA_MAP[pair]) {
+          out += LOCAL_KANA_MAP[pair];
+          i += 2;
+          continue;
+        }
+      }
+      if (LOCAL_KANA_MAP[ch]) {
+        out += LOCAL_KANA_MAP[ch];
+        i += 1;
+        continue;
+      }
+      if (/^[A-Za-z0-9]+$/.test(ch)) {
+        out += ch;
+      }
+      i += 1;
+    }
+    return out;
+  }
+
+  function katakanaToHiragana(str) {
+    return String(str || '').replace(/[\u30A1-\u30F6]/g, ch =>
+      String.fromCharCode(ch.charCodeAt(0) - 0x60)
+    );
+  }
+
+  function buildAlignedUnitsFromReading(jpText, readingKana) {
+    const jp = String(jpText || '').trim();
+    const cleanReading = katakanaToHiragana(String(readingKana || '').replace(/\s+/g, '').trim());
+    if (!jp || !cleanReading || /[\u4E00-\u9FFF々]/.test(cleanReading)) {
+      return null;
+    }
+    const tokens = [];
+    let idx = 0;
+    while (idx < jp.length) {
+      const ch = jp[idx];
+      const isKanjiOrKata = /[\u4E00-\u9FFF々\u30A0-\u30FFー]/.test(ch);
+      if (isKanjiOrKata) {
+        let end = idx + 1;
+        while (end < jp.length && /[\u4E00-\u9FFF々\u30A0-\u30FFー]/.test(jp[end])) end++;
+        tokens.push({ type: 'target', text: jp.slice(idx, end) });
+        idx = end;
+      } else {
+        let end = idx + 1;
+        while (end < jp.length && !/[\u4E00-\u9FFF々\u30A0-\u30FFー]/.test(jp[end])) end++;
+        tokens.push({ type: 'anchor', text: jp.slice(idx, end) });
+        idx = end;
+      }
+    }
+
+    let rPos = 0;
+    const resolved = [];
+    for (let t = 0; t < tokens.length; t++) {
+      const tok = tokens[t];
+      if (tok.type === 'anchor') {
+        const anchorHira = katakanaToHiragana(tok.text);
+        const foundAt = cleanReading.indexOf(anchorHira, rPos);
+        if (foundAt === -1) return null;
+        if (resolved.length && resolved[resolved.length - 1].type === 'target' && resolved[resolved.length - 1].kana === null) {
+          resolved[resolved.length - 1].kana = cleanReading.slice(rPos, foundAt);
+        }
+        resolved.push({ type: 'anchor', text: tok.text, kana: anchorHira });
+        rPos = foundAt + anchorHira.length;
+      } else {
+        resolved.push({ type: 'target', text: tok.text, kana: null });
+      }
+    }
+    if (resolved.length && resolved[resolved.length - 1].type === 'target' && resolved[resolved.length - 1].kana === null) {
+      resolved[resolved.length - 1].kana = cleanReading.slice(rPos);
+      rPos = cleanReading.length;
+    }
+    if (rPos !== cleanReading.length) return null;
+
+    const units = [];
+    const romajiParts = [];
+    for (const seg of resolved) {
+      if (seg.type === 'target') {
+        if (!seg.kana) return null;
+        const ro = kanaToRomajiString(seg.kana);
+        units.push([seg.text, ro]);
+        if (ro) romajiParts.push(ro);
+      } else {
+        const sub = buildLocalKanaUnits(seg.text);
+        sub.units.forEach(u => units.push(u));
+        if (sub.romaji) romajiParts.push(sub.romaji);
+      }
+    }
+    return {
+      units,
+      romaji: romajiParts.join(' ').replace(/\s+([、。！？!?])/g, '$1')
+    };
+  }
+
+  function buildLocalKanaUnits(jpText, readingKana = '') {
     const text = String(jpText || '').trim();
     if (!text) return { units: [], romaji: '' };
+    if (readingKana) {
+      const alignedByKana = buildAlignedUnitsFromReading(text, readingKana);
+      if (alignedByKana && alignedByKana.units && alignedByKana.units.length) {
+        return alignedByKana;
+      }
+    }
     const units = [];
     let i = 0;
 
@@ -2485,13 +2904,14 @@
       '【自然接話與豐富度原則】',
       '1. 必須承接上文脈絡與用戶今輪內容自然展開（先歸納重點或認同感受，再補充生活觀察、港日文化對比或背景細節），避免過度簡短乾澀，嚴禁拋出「你點解咁認為呢？」等機械反問。',
       '2. 話題要順勢向前推進，保持親切自然、言之有物嘅聊天質感。',
-      '直接輸出以下 5 行標籤（嚴禁思考過程、Markdown 或五十音羅馬字）：',
+      '直接輸出以下 6 行標籤（嚴禁思考過程、Markdown 或五十音羅馬字）：',
       'EMOTION: happy',
       'CHAT: 豐富自然嘅香港廣東話回應（約55至130字，2至3句，純粹地道香港口語，充實交代重點與個人感想）',
       'JP: 標準東京日文示範句（限8至22字，緊扣今輪話題，嚴禁關西腔）',
+      'KANA: 上面 JP 句子嘅完整平假名讀音（將所有漢字及片假名轉為準確平假名，保留標點符號，嚴禁留有任何漢字或羅馬字）',
       'MEANING: 標明「【同行口語】」或「【對外丁寧語】」＋完整廣東話意思，並簡短拆解句中1至2個實用詞彙或語氣要點（約25至55字）',
       'FOLLOWUP: 一句自然貼地、順住話題延伸嘅輕鬆廣東話追問或二選一引導（約18至45字，勿重複問過嘅問題）',
-      '規則：5 行標籤必須全部輸出；JP 句尾用「です／ます／ください／ましょう」時 MEANING 必標「【對外丁寧語】」，用常體平語必標「【同行口語】」；EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
+      '規則：6 行標籤必須全部輸出；KANA 必須與 JP 逐詞對應且全為平假名；JP 句尾用「です／ます／ください／ましょう」時 MEANING 必標「【對外丁寧語】」，用常體平語必標「【同行口語】」；EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
     );
     return promptLines.join('\n');
   }
@@ -2517,6 +2937,7 @@
         emotion: getTagVal('EMOTION') || 'happy',
         cantonese_chat: tagChat,
         japanese_demo: tagJp,
+        japanese_kana: getTagVal('KANA'),
         cantonese_meaning: getTagVal('MEANING'),
         cantonese_followup: getTagVal('FOLLOWUP')
       };
@@ -2560,12 +2981,13 @@
     if (!chat) return null;
 
     const rawJp = String(rawObj.japanese_demo || rawObj.jp || '').trim();
+    const rawKana = String(rawObj.japanese_kana || rawObj.kana || '').trim();
     const fallbackJpInfo = extractNaturalJapaneseSentence(rawJp || chat);
     const jp = hasJapaneseKana(rawJp) ? rawJp : fallbackJpInfo.jp;
 
     const validEmotions = ['neutral', 'happy', 'sad', 'angry', 'expectant', 'surprised'];
     const emotion = validEmotions.includes(rawObj.emotion) ? rawObj.emotion : 'happy';
-    const localAligned = buildLocalKanaUnits(jp);
+    const localAligned = buildLocalKanaUnits(jp, rawKana);
 
     const isPolite = /(です|ます|ください|ましょう)[。．！!？?]?$/.test(jp);
     const defaultTag = isPolite ? '【對外丁寧語】' : '【同行口語】';
@@ -3020,4 +3442,5 @@
   if (initialTurn) {
     presentVnTurn(initialTurn, false);
   }
+  syncFavoritesCountUI();
 })();
