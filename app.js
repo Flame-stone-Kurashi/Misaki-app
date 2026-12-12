@@ -279,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.7.7';
-  const ASSET_VER_QUERY = 'v=1.7.7';
+  const APP_VERSION = '版本 1.7.8';
+  const ASSET_VER_QUERY = 'v=1.7.8';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1111,8 +1111,23 @@
         <div style="padding-right:8px;">${item.label}</div>
         <span class="scene-option-badge" style="background:rgba(251,146,60,0.22);color:#fed7aa;">傾呢單 ▶</span>
       `;
+      if (item.isPasteHelper) {
+        const aiReady = Boolean(useLlmChat && hasValidLlmCredentials(llmProvider));
+        if (!aiReady) {
+          btn.style.opacity = '0.62';
+          btn.innerHTML = `
+            <div style="padding-right:8px;">📰 貼上新聞內容開始新聞討論（需先開啟 AI 引擎）</div>
+            <span class="scene-option-badge" style="background:rgba(148,163,184,0.22);color:#cbd5e1;">需開 AI</span>
+          `;
+        }
+      }
       btn.addEventListener('click', () => {
         if (item.isPasteHelper) {
+          const aiReady = Boolean(useLlmChat && hasValidLlmCredentials(llmProvider));
+          if (!aiReady) {
+            showToast('請先去右上角「☰」開啟 AI 自由對話引擎，先可使用新聞討論專區～');
+            return;
+          }
           const pastePanel = document.getElementById('newsPastePanel');
           const pasteArea = document.getElementById('newsPasteTextarea');
           if (pastePanel) {
@@ -1143,6 +1158,11 @@
   }
   if (submitNewsPasteBtn && newsPasteTextarea) {
     submitNewsPasteBtn.addEventListener('click', () => {
+      const aiReady = Boolean(useLlmChat && hasValidLlmCredentials(llmProvider));
+      if (!aiReady) {
+        showToast('新聞討論專區只限開啟 AI 後使用，請先去右上角「☰」開啟 AI 引擎～');
+        return;
+      }
       const newsRaw = (newsPasteTextarea.value || '').trim();
       if (!newsRaw) {
         showToast('請先貼上或輸入新聞內容～');
@@ -1152,19 +1172,7 @@
       newsPasteTextarea.value = '';
       if (newsPastePanel) newsPastePanel.style.display = 'none';
       if (trendingTopicsBackdrop) trendingTopicsBackdrop.classList.remove('open');
-      submitFreeUserText(newsRaw, {
-        emotion: 'expectant',
-        cantonese_chat: `收到你貼嚟嘅新聞內容：「${newsRaw.slice(0, 42)}${newsRaw.length > 42 ? '…' : ''}」！不過目前未開啟 AI 自由對話引擎，未能即時深度拆解整段新聞（開啟AI 引擎可獲取完整翻譯與解說）～`,
-        japanese_demo: 'このニュースについて詳しく話そう！',
-        romaji: 'Kono nyūsu ni tsuite kuwashiku hanasō!',
-        kana_units: [
-          ['こ', 'ko'], ['の', 'no'], ['ニュース', 'nyūsu'],
-          ['について', 'ni tsuite'], ['詳', 'kuwa'], ['しく', 'shiku'],
-          ['話', 'hana'], ['そう', 'sō'], ['！', '']
-        ],
-        cantonese_meaning: '【同行口語】「我哋深入傾下呢單新聞啦！」（詳しく＝詳細地）',
-        cantonese_followup: '你可以去右上角「☰」開啟 AI 自由對話引擎，等我即刻同你逐點點評！'
-      }, { isNewsDiscussion: true });
+      submitFreeUserText(newsRaw, null, { isNewsDiscussion: true });
     });
   }
 
@@ -2927,10 +2935,16 @@
     }
   }
 
+  const FREE_CHAT_MAX_CHARS = 60;
+
   async function submitFreeUserText(rawText, fallbackTurn = null, submitOpts = {}) {
-    const text = (rawText || '').trim();
+    let text = (rawText || '').trim();
     if (!text) return;
     const isNewsDiscussion = Boolean(submitOpts && submitOpts.isNewsDiscussion);
+    if (!isNewsDiscussion && text.length > FREE_CHAT_MAX_CHARS) {
+      text = text.slice(0, FREE_CHAT_MAX_CHARS);
+      showToast('自由對話每次最多 60 字；若要貼長新聞討論，請開啟 AI 後使用「熱門話題」新聞專區～');
+    }
     activeNewsDiscussionMode = isNewsDiscussion;
 
     if (!isNewsDiscussion && typeof window.recordMisakiUserMemory === 'function') {
