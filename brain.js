@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.8.0）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.8.1）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -197,7 +197,8 @@ window.getMisakiMemoryRecords = function() {
   try {
     const raw = localStorage.getItem(window.MISAKI_LTM_RECORDS_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map(item => typeof window.normalizeDiaryRecordTags === 'function' ? window.normalizeDiaryRecordTags(item) : item);
   } catch (e) {
     return [];
   }
@@ -238,20 +239,113 @@ window._isNoisyOrTruncatedFragment = function(phrase) {
   return false;
 };
 
-window.upsertMisakiDiaryEntry = function({ category, diaryText, tagKey = '', jpPhrase = '', status = '', keywords = [] }) {
+window.MISAKI_DIARY_TAG_RULES = {
+  '食物': [
+    '食', '飲', '餐', '飯', '麵', '拉麵', '烏冬', '蕎麥', '壽司', '刺身', '燒肉', '串燒', '炸雞', '唐揚',
+    '便當', '飯糰', '三文治', '麵包', '牛角包', '蛋糕', '芝士蛋糕', '焙茶', '抹茶', '拿鐵', '咖啡', '茶',
+    '雪糕', '冰淇淋', '布甸', '泡芙', '甜品', '甜點', '朱古力', '零食', '餅乾', '生啤', '啤酒', '清酒', '梅酒',
+    '燒賣', '點心', '菠蘿油', '枝豆', '玉子燒', '關東煮', '肉包', '水', '豆奶', '燕麥奶', '午餐', '晚餐', '早餐', '宵夜', '美食', '口味',
+    '食べ', '飲み', 'コーヒー', 'ラテ', 'ケーキ', 'アイス', 'ラーメン', '寿司', '焼き鳥', 'おにぎり', '弁当', '抹茶', 'ほうじ茶', 'ビール'
+  ],
+  '地點': [
+    '東京', '中目黑', '目黑川', '池袋', '新宿', '渋谷', '上野', '大阪', '京都', '北海道', '沖繩', '福岡', '名古屋', '札幌', '日本',
+    '香港', '加多利山', '嘉道理道', '何文田', '旺角', '深水埗', '觀塘', '銅鑼灣', '中環', '尖沙咀', '沙田', '粉嶺', '屯門', '荃灣',
+    '機場', '車站', '月台', '地鐵', '新幹線', '酒店', '前台', '居酒屋', '咖啡店', 'cafe', '便利店', '藥妝店', '迪士尼', '樂園',
+    '世界市集', '手作工坊', '警崗', '交番', '離境', '免稅店', '百貨', '商場', '東口', '西口', '南口', '北口', '十字路口', '景點', '行程', '旅遊', '旅行',
+    '駅', '空港', 'ホテル', 'カフェ', 'コンビニ', '居酒屋', '交番', 'ディズニー', '池袋', '新宿', '渋谷', '中目黒'
+  ],
+  '美妝': [
+    '美妝', '化妝', '護膚', '妝容', '粉底', '氣墊', '遮瑕', '胭脂', '腮紅', '眼影', '眼線', '睫毛', '眉筆',
+    '唇膏', '潤唇膏', '口紅', '防曬', '面膜', '保濕', '化妝水', '爽膚水', '乳液', '面霜', '精華', '美容液',
+    '卸妝', '洗面', '潔面', '香水', '髮型', '染髮', '洗頭水', '護髮素', '美容', '透明感', '個人色彩',
+    '化粧水', '乳液', '美容液', '日焼け止め', 'リップ', 'マスクパック', 'スキンケア', 'クレンジング', 'シャンプー'
+  ],
+  '藥品': [
+    '藥', '眼藥水', '感冒藥', '止痛藥', '腸胃藥', '胃藥', '暈浪丸', '暈車藥', '喉糖', '潤喉糖', '退熱貼',
+    '鎮痛貼', '貼布', '膏藥', '膠布', '創可貼', '維他命', '保健品', '藥房', '藥局', '醫藥', '發燒', '頭痛', '頭暈', '生髮', '脫髮',
+    '目薬', '風邪薬', '鎮痛剤', '胃腸薬', '湿布', '絆創膏', 'のど飴', '薬局', '病院'
+  ],
+  '用品': [
+    '用品', '日用品', '行李', '行李箱', '背囊', '袋', '膠袋', '環保袋', '密封袋', '雨傘', '遮', '毛巾', '浴巾',
+    '牙刷', '牙膏', '風筒', '充電器', '行動電源', '尿袋', '插座', '轉換插', 'wi-fi', 'sim卡', '電話卡', '手機', '相機',
+    '手信', '紀念品', '鎖匙扣', '公仔', '爆谷桶', '筷子', '匙羹', '飲管', '紙巾', '濕紙巾', '口罩', '電器', '家電', '梳',
+    '荷物', 'スーツケース', 'レジ袋', 'エコバッグ', 'タオル', '歯ブラシ', 'コンセント', 'バッテリー', 'お土産', 'スマホ', '傘'
+  ],
+  '時裝': [
+    '時裝', '穿搭', '著衫', '衫', '衣服', '服裝', '外套', '大衣', '羽絨', '冷衫', '毛衣', '衛衣', '恤衫', 't恤',
+    '褲', '牛仔褲', '裙', '連身裙', '鞋', '波鞋', '靴', '拖鞋', '襪', '帽', '頭箍', '圍巾', '頸巾', '手袋', '銀包', '飾物',
+    '古著', '疊穿', '洋蔥式', '時尚', '買衫',
+    '服', '重ね着', 'カチューシャ', '財布', 'ファッション', '古着'
+  ]
+};
+
+window.classifyMisakiDiaryTags = function({ text = '', category = '', sourceType = '', existingTags = [] } = {}) {
+  const tagSet = new Set();
+  const raw = String(text || '');
+  const lower = raw.toLowerCase();
+
+  // Preserve valid explicit non-fallback tags
+  if (Array.isArray(existingTags)) {
+    existingTags.forEach(t => {
+      if (t && t !== '話題' && ['食物', '地點', '語音', '美妝', '藥品', '用品', '時裝'].includes(t)) {
+        tagSet.add(t);
+      }
+    });
+  }
+
+  if (sourceType === 'voice_jp' || category === '日文足跡' || category === '語音' || raw.includes('【已掌握】') || raw.includes('【待加強】')) {
+    tagSet.add('語音');
+  }
+
+  Object.entries(window.MISAKI_DIARY_TAG_RULES).forEach(([tagName, kwList]) => {
+    if (kwList.some(kw => lower.includes(String(kw).toLowerCase()))) {
+      tagSet.add(tagName);
+    }
+  });
+
+  if (tagSet.size === 0) {
+    tagSet.add('話題');
+  }
+  return Array.from(tagSet);
+};
+
+window.normalizeDiaryRecordTags = function(item) {
+  if (!item || typeof item !== 'object') return item;
+  const combinedText = `${item.summary || ''} ${item.jpPhrase || ''} ${(Array.isArray(item.keywords) ? item.keywords.join(' ') : '')}`;
+  const computedTags = window.classifyMisakiDiaryTags({
+    text: combinedText,
+    category: item.category || '',
+    existingTags: Array.isArray(item.tags) ? item.tags : []
+  });
+  return {
+    ...item,
+    tags: computedTags,
+    category: computedTags[0]
+  };
+};
+
+window.upsertMisakiDiaryEntry = function({ category = '', tags = [], sourceType = '', diaryText, tagKey = '', jpPhrase = '', status = '', keywords = [] }) {
   if (!window.isMisakiMemoryEnabled()) return null;
   const cleanDiary = String(diaryText || '').trim();
   if (!cleanDiary) return null;
 
   const list = window.getMisakiMemoryRecords();
   const timeStr = window._formatDiaryTimestamp();
+  const combinedSource = `${cleanDiary} ${jpPhrase} ${(Array.isArray(keywords) ? keywords.join(' ') : '')}`;
 
   if (tagKey) {
     const existingIdx = list.findIndex(item => item.tagKey === tagKey);
     if (existingIdx !== -1) {
+      const mergedTags = window.classifyMisakiDiaryTags({
+        text: combinedSource,
+        category,
+        sourceType,
+        existingTags: [...(list[existingIdx].tags || []), ...(Array.isArray(tags) ? tags : [])]
+      });
       const updated = {
         ...list[existingIdx],
-        category,
+        tags: mergedTags,
+        category: mergedTags[0],
         summary: cleanDiary,
         jpPhrase: jpPhrase || list[existingIdx].jpPhrase || '',
         status: status || list[existingIdx].status || '',
@@ -267,9 +361,17 @@ window.upsertMisakiDiaryEntry = function({ category, diaryText, tagKey = '', jpP
 
   if (list.some(item => item.summary === cleanDiary)) return null;
 
+  const finalTags = window.classifyMisakiDiaryTags({
+    text: combinedSource,
+    category,
+    sourceType,
+    existingTags: tags
+  });
+
   const newRecord = {
     id: 'diary_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    category,
+    tags: finalTags,
+    category: finalTags[0],
     summary: cleanDiary,
     tagKey,
     jpPhrase,
@@ -366,7 +468,8 @@ window.recordMisakiSpokenProgress = function(rawSpoken, evalResult) {
 
   if (evalResult.grade === 'A') {
     return window.upsertMisakiDiaryEntry({
-      category: '日文足跡',
+      category: '語音',
+      sourceType: 'voice_jp',
       tagKey: `jp_${targetJp}`,
       jpPhrase: targetJp,
       status: '已掌握',
@@ -377,7 +480,8 @@ window.recordMisakiSpokenProgress = function(rawSpoken, evalResult) {
 
   if (evalResult.grade === 'B' && cleanSpoken && !window._isNoisyOrTruncatedFragment(cleanSpoken)) {
     return window.upsertMisakiDiaryEntry({
-      category: '日文足跡',
+      category: '語音',
+      sourceType: 'voice_jp',
       tagKey: `jp_${targetJp}`,
       jpPhrase: targetJp,
       status: '待加強',
@@ -3840,7 +3944,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.8.0）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.8.1）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],

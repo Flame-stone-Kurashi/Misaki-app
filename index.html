@@ -1095,7 +1095,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.8.0</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 1.8.1</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1382,9 +1382,14 @@
       </div>
       <div id="diaryFilterBar" style="display:flex;flex-wrap:wrap;gap:6px;">
         <button type="button" class="diary-tab active" data-filter="all">全部</button>
-        <button type="button" class="diary-tab" data-filter="口味與行程">🍰 口味與行程</button>
-        <button type="button" class="diary-tab" data-filter="日文足跡">🗣️ 日文足跡</button>
-        <button type="button" class="diary-tab" data-filter="新學話題">💡 新學話題</button>
+        <button type="button" class="diary-tab" data-filter="話題">💡 話題</button>
+        <button type="button" class="diary-tab" data-filter="食物">🍰 食物</button>
+        <button type="button" class="diary-tab" data-filter="地點">📍 地點</button>
+        <button type="button" class="diary-tab" data-filter="語音">🎙️ 語音</button>
+        <button type="button" class="diary-tab" data-filter="美妝">💄 美妝</button>
+        <button type="button" class="diary-tab" data-filter="藥品">💊 藥品</button>
+        <button type="button" class="diary-tab" data-filter="用品">🎒 用品</button>
+        <button type="button" class="diary-tab" data-filter="時裝">👗 時裝</button>
       </div>
       <div id="memoryRecordList" style="display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow-y:auto;"></div>
     </div>
@@ -1548,8 +1553,8 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=1.8.0"></script>
-  <script src="./locations.js?v=1.8.0"></script>
-  <script src="./app.js?v=1.8.0"></script>
+  <script src="./brain.js?v=1.8.1"></script>
+  <script src="./locations.js?v=1.8.1"></script>
+  <script src="./app.js?v=1.8.1"></script>
 </body>
 </html>

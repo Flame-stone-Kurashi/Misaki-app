@@ -279,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.8.0';
-  const ASSET_VER_QUERY = 'v=1.8.0';
+  const APP_VERSION = '版本 1.8.1';
+  const ASSET_VER_QUERY = 'v=1.8.1';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2173,7 +2173,7 @@
     const allRecords = window.getMisakiMemoryRecords();
     const records = activeDiaryFilter === 'all'
       ? allRecords
-      : allRecords.filter(r => r.category === activeDiaryFilter);
+      : allRecords.filter(r => Array.isArray(r.tags) ? r.tags.includes(activeDiaryFilter) : r.category === activeDiaryFilter);
     updateLtmSwitchUI();
     memoryRecordList.innerHTML = '';
 
@@ -2181,11 +2181,22 @@
       const emptyEl = document.createElement('div');
       emptyEl.style.cssText = 'padding:14px;text-align:center;color:#94a3b8;font-size:12.5px;border-radius:10px;background:rgba(15,23,42,0.5);';
       emptyEl.textContent = activeDiaryFilter === 'all'
-        ? '美咲嘅小日記暫時仲係空白頁。開啟後傾偈提過口味行程、練過日文或者問過新話題，就會自動寫入呢度。'
-        : `「${activeDiaryFilter}」分類暫時未有日記紀錄。`;
+        ? '美咲嘅小日記暫時仲係空白頁。開啟後傾偈、問日文或者練發音，就會自動寫入呢度。'
+        : `「${activeDiaryFilter}」標籤暫時未有日記紀錄。`;
       memoryRecordList.appendChild(emptyEl);
       return;
     }
+
+    const TAG_COLORS = {
+      '話題': '#60a5fa',
+      '食物': '#fbbf24',
+      '地點': '#34d399',
+      '語音': '#a78bfa',
+      '美妝': '#f472b6',
+      '藥品': '#f87171',
+      '用品': '#38bdf8',
+      '時裝': '#fb923c'
+    };
 
     records.forEach(item => {
       const row = document.createElement('div');
@@ -2194,14 +2205,14 @@
       const info = document.createElement('div');
       info.style.cssText = 'flex:1;min-width:0;';
 
+      const itemTags = Array.isArray(item.tags) && item.tags.length ? item.tags : [item.category || '話題'];
+      const primaryTag = itemTags[0];
+      const catColor = TAG_COLORS[primaryTag] || '#60a5fa';
+      const tagsLabel = itemTags.map(t => `【${t}】`).join('');
+
       const meta = document.createElement('div');
-      const catColor = item.category === '日文足跡'
-        ? (item.status === '已掌握' ? '#34d399' : '#fbbf24')
-        : item.category === '新學話題'
-          ? '#60a5fa'
-          : '#f472b6';
       meta.style.cssText = `font-size:11px;color:${catColor};font-weight:700;margin-bottom:3px;`;
-      meta.textContent = `【${item.category}】 · ${item.time || ''}`;
+      meta.textContent = `${tagsLabel} · ${item.time || ''}`;
 
       const body = document.createElement('div');
       body.style.cssText = 'font-size:12.5px;color:#f1f5f9;line-height:1.45;word-break:break-word;';
