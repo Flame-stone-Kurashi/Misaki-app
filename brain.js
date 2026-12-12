@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.9.0）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.9.5）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -3603,6 +3603,51 @@ window.MISAKI_SCENE_360_VOCAB = {
   ]
 };
 
+window._misakiVocabIndexCache = null;
+
+window.getMisakiVocabIndex = function() {
+  if (window._misakiVocabIndexCache) return window._misakiVocabIndexCache;
+
+  const exactMap = new Map();
+  const allEntries = [];
+
+  const sceneObj = window.MISAKI_SCENE_360_VOCAB || {};
+  Object.keys(sceneObj).forEach(scKey => {
+    const scNum = Number(scKey);
+    const list = sceneObj[scKey] || [];
+    const locObj = (Array.isArray(window.MISAKI_LOCATIONS) ? window.MISAKI_LOCATIONS : []).find(l => l.scene === scNum);
+    const scName = (locObj && locObj.title) || `場景 ${scNum}`;
+    list.forEach(entry => {
+      const item = { entry, scene: scNum, sourceLabel: `${scName}常用詞` };
+      allEntries.push(item);
+      if (!exactMap.has(entry[0])) exactMap.set(entry[0], []);
+      exactMap.get(entry[0]).push(item);
+    });
+  });
+
+  const extraBatches = [
+    { arr: window.MISAKI_EXTRA_VOCAB, label: '港日生活擴充字庫' },
+    { arr: window.MISAKI_EXTRA_VOCAB_B2, label: '交通住宿詞庫' },
+    { arr: window.MISAKI_EXTRA_VOCAB_B3, label: '購物藥妝詞庫' },
+    { arr: window.MISAKI_EXTRA_VOCAB_B4, label: '醫療緊急詞庫' },
+    { arr: window.MISAKI_EXTRA_VOCAB_B5, label: '日常會話詞庫' }
+  ];
+
+  extraBatches.forEach(batch => {
+    if (Array.isArray(batch.arr)) {
+      batch.arr.forEach(entry => {
+        const item = { entry, scene: 0, sourceLabel: batch.label };
+        allEntries.push(item);
+        if (!exactMap.has(entry[0])) exactMap.set(entry[0], []);
+        exactMap.get(entry[0]).push(item);
+      });
+    }
+  });
+
+  window._misakiVocabIndexCache = { exactMap, allEntries };
+  return window._misakiVocabIndexCache;
+};
+
 window.lookupMisakiScene360Translation = function(queryText, sceneNum = 1) {
   const raw = String(queryText || '').trim();
   if (!raw) return null;
@@ -3616,36 +3661,39 @@ window.lookupMisakiScene360Translation = function(queryText, sceneNum = 1) {
 
   const candidates = [cleanedQuery, raw].filter(Boolean);
   const targetScene = Number(sceneNum) || 1;
-  const sceneOrder = [targetScene, ...Object.keys(window.MISAKI_SCENE_360_VOCAB).map(Number).filter(n => n !== targetScene)];
+  const { exactMap, allEntries } = window.getMisakiVocabIndex();
 
-  const allPool = [];
-  for (const sc of sceneOrder) {
-    const list = window.MISAKI_SCENE_360_VOCAB[sc] || [];
-    const locObj = (Array.isArray(window.MISAKI_LOCATIONS) ? window.MISAKI_LOCATIONS : []).find(l => l.scene === sc);
-    const scName = (locObj && locObj.title) || `場景 ${sc}`;
-    list.forEach(entry => {
-      allPool.push({ entry, sourceLabel: `${scName}常用詞` });
-    });
-  }
-  if (Array.isArray(window.MISAKI_EXTRA_VOCAB)) {
-    window.MISAKI_EXTRA_VOCAB.forEach(entry => {
-      allPool.push({ entry, sourceLabel: '港日生活擴充字庫' });
-    });
+  // 1. O(1) 毫秒級精準 Map 命中（優先匹配當前場景，其次匹配其他場景或擴充字庫）
+  for (const c of candidates) {
+    if (exactMap.has(c)) {
+      const hits = exactMap.get(c);
+      const chosen = hits.find(h => h.scene === targetScene) || hits[0];
+      const [term, jp, ro, meaning, exJp, exMeaning] = chosen.entry;
+      return {
+        emotion: 'happy',
+        cantonese_chat: `「${term}」（${chosen.sourceLabel}）日文可以講「${jp}」（${ro}），實戰時亦可以套用「${exJp}」！`,
+        japanese_demo: jp,
+        cantonese_meaning: `${meaning}；例句：${exJp}（${exMeaning}）`,
+        cantonese_followup: '想試下跟住讀一次上面句日文，定係再問其他詞彙？',
+        _fromBrain: true
+      };
+    }
   }
 
+  // 2. 加權模糊匹配（處理帶修飾詞或長句詢問）
   let bestHit = null;
   let bestScore = 0;
 
-  for (const item of allPool) {
+  for (let i = 0; i < allEntries.length; i++) {
+    const item = allEntries[i];
     const [term] = item.entry;
+    const sceneBonus = item.scene === targetScene ? 35 : 0;
     for (const c of candidates) {
       let score = 0;
-      if (c === term) {
-        score = 1000 + term.length;
-      } else if (c.length >= 2 && term.includes(c)) {
-        score = 600 - Math.abs(term.length - c.length) * 10;
+      if (c.length >= 2 && term.includes(c)) {
+        score = 600 - Math.abs(term.length - c.length) * 10 + sceneBonus;
       } else if (term.length >= 2 && c.includes(term)) {
-        score = 450 + term.length * 15;
+        score = 450 + term.length * 15 + sceneBonus;
       }
       if (score > bestScore) {
         bestScore = score;
@@ -3973,7 +4021,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.9.0）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.9.5）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],
