@@ -1,41 +1,41 @@
-// sw.js - Misaki-app v1.9.7 離線快取 Service Worker（全相對路徑，支援 GitHub Pages）
-const CACHE_NAME = 'misaki-app-cache-v1.9.7';
+// sw.js - Misaki-app v1.9.9 離線快取 Service Worker（全相對路徑，支援 GitHub Pages）
+const CACHE_NAME = 'misaki-app-cache-v1.9.9';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './brain.js?v=1.9.7',
-  './locations.js?v=1.9.7',
-  './vocab_extra.js?v=1.9.7',
-  './vocab_batch_2.js?v=1.9.7',
-  './vocab_batch_3.js?v=1.9.7',
-  './vocab_batch_4.js?v=1.9.7',
-  './vocab_batch_5.js?v=1.9.7',
-  './app.js?v=1.9.7',
+  './brain.js?v=1.9.9',
+  './locations.js?v=1.9.9',
+  './vocab_extra.js?v=1.9.9',
+  './vocab_batch_2.js?v=1.9.9',
+  './vocab_batch_3.js?v=1.9.9',
+  './vocab_batch_4.js?v=1.9.9',
+  './vocab_batch_5.js?v=1.9.9',
+  './app.js?v=1.9.9',
   './news.json'
 ];
 
 const OPTIONAL_MEDIA_ASSETS = [
-  './char_closed.png?v=1.9.7',
-  './char_open.png?v=1.9.7',
-  './char_happy.png?v=1.9.7',
-  './char_sad.png?v=1.9.7',
-  './char_angry.png?v=1.9.7',
-  './char_expectant.png?v=1.9.7',
-  './char_surprised.png?v=1.9.7',
-  './bg_1.jpg?v=1.9.7',
-  './bg_2.jpg?v=1.9.7',
-  './bg_3.jpg?v=1.9.7',
-  './bg_4.jpg?v=1.9.7',
-  './bg_5.jpg?v=1.9.7',
-  './bg_6.jpg?v=1.9.7',
-  './bg_7.jpg?v=1.9.7',
-  './bg_8.jpg?v=1.9.7',
-  './bg_9.jpg?v=1.9.7',
-  './bg_10.jpg?v=1.9.7',
-  './bg_11.jpg?v=1.9.7',
-  './bg_12.jpg?v=1.9.7'
+  './char_closed.png?v=1.9.9',
+  './char_open.png?v=1.9.9',
+  './char_happy.png?v=1.9.9',
+  './char_sad.png?v=1.9.9',
+  './char_angry.png?v=1.9.9',
+  './char_expectant.png?v=1.9.9',
+  './char_surprised.png?v=1.9.9',
+  './bg_1.jpg?v=1.9.9',
+  './bg_2.jpg?v=1.9.9',
+  './bg_3.jpg?v=1.9.9',
+  './bg_4.jpg?v=1.9.9',
+  './bg_5.jpg?v=1.9.9',
+  './bg_6.jpg?v=1.9.9',
+  './bg_7.jpg?v=1.9.9',
+  './bg_8.jpg?v=1.9.9',
+  './bg_9.jpg?v=1.9.9',
+  './bg_10.jpg?v=1.9.9',
+  './bg_11.jpg?v=1.9.9',
+  './bg_12.jpg?v=1.9.9'
 ];
 
 self.addEventListener('install', (event) => {

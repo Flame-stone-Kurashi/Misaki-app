@@ -1,4 +1,4 @@
-// vocab_batch_4.js (版本 1.9.7)
+// vocab_batch_4.js (版本 1.9.9)
 // 第 4 批：醫療診所症狀、牙科眼科、銀行郵局、報失求助與防災天氣詞庫（共 40 條）
 
 window.MISAKI_EXTRA_VOCAB_B4 = [

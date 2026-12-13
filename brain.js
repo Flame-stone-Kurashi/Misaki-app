@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.9.7）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.9.9）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -3673,7 +3673,7 @@ window.lookupMisakiScene360Translation = function(queryText, sceneNum = 1) {
       const [term, jp, ro, meaning, exJp, exMeaning] = chosen.entry;
       return {
         emotion: 'happy',
-        cantonese_chat: `「${term}」（${chosen.sourceLabel}）日文可以講「${jp}」（${ro}），實戰時亦可以套用「${exJp}」！`,
+        cantonese_chat: `「${term}」日文可以講「${jp}」（${ro}），實戰時亦可以套用「${exJp}」！`,
         japanese_demo: jp,
         cantonese_meaning: `${meaning}；例句：${exJp}（${exMeaning}）`,
         cantonese_followup: '想試下跟住讀一次上面句日文，定係再問其他詞彙？',
@@ -3708,7 +3708,7 @@ window.lookupMisakiScene360Translation = function(queryText, sceneNum = 1) {
     const [term, jp, ro, meaning, exJp, exMeaning] = bestHit.entry;
     return {
       emotion: 'happy',
-      cantonese_chat: `「${term}」（${bestHit.sourceLabel}）日文可以講「${jp}」（${ro}），實戰時亦可以套用「${exJp}」！`,
+      cantonese_chat: `「${term}」日文可以講「${jp}」（${ro}），實戰時亦可以套用「${exJp}」！`,
       japanese_demo: jp,
       cantonese_meaning: `${meaning}；例句：${exJp}（${exMeaning}）`,
       cantonese_followup: '想試下跟住讀一次上面句日文，定係再問其他詞彙？',
@@ -4023,7 +4023,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.9.7）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.9.9）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],

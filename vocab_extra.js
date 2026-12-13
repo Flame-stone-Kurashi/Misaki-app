@@ -1,4 +1,4 @@
-// vocab_extra.js (Batch 1 / 5 - 版本 1.9.7)
+// vocab_extra.js (Batch 1 / 5 - 版本 1.9.9)
 // 收錄 282 條港日飲食、日本料理、飲品口味、烘焙甜品與超市高頻詞彙
 
 window.MISAKI_EXTRA_VOCAB = [
@@ -2261,6 +2261,24 @@ window.MISAKI_EXTRA_VOCAB = [
 ];
 
 window.MISAKI_EXTRA_KANJI_LEXICON = {
+  "練乳入り": [
+    [
+      "練",
+      "ren"
+    ],
+    [
+      "乳",
+      "nyū"
+    ],
+    [
+      "入",
+      "i"
+    ],
+    [
+      "り",
+      "ri"
+    ]
+  ],
   "練乳": [
     [
       "練",
