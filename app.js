@@ -279,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.6';
-  const ASSET_VER_QUERY = 'v=2.0.6';
+  const APP_VERSION = '版本 2.0.7';
+  const ASSET_VER_QUERY = 'v=2.0.7';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -852,6 +852,7 @@
   const TRANSPORT_STORY_EPISODES = {
     nex: {
       key: 'nex',
+      shortName: "N'EX 成田特快",
       title: "🎬 劇情模式 · N'EX 成田特快",
       replayTitle: "N'EX 成田特快 · 晴空塔列車之旅",
       replayDesc: '乘搭成田特快前往市區，一邊欣賞沿途鐵道風景，一邊同 Misaki 遠眺東京晴空塔並學講「東京スカイツリー」。',
@@ -893,6 +894,7 @@
     },
     bus: {
       key: 'bus',
+      shortName: '利木津巴士',
       title: '🎬 劇情模式 · 利木津巴士',
       replayTitle: '利木津巴士 · 貼心蓋外套之旅',
       replayDesc: '乘搭利木津巴士前往市區途中，Misaki 少少暈車浪瞓著咗，你輕輕幫佢蓋上外套一路安穩到達酒店。',
@@ -1085,28 +1087,34 @@
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;gap:10px;';
 
-      const thumb = document.createElement('img');
-      thumb.src = ep.thumb;
-      thumb.alt = ep.replayTitle;
-      thumb.style.cssText = 'width:92px;height:52px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.16);flex-shrink:0;';
+      if (isUnlocked) {
+        const thumb = document.createElement('img');
+        thumb.src = ep.thumb;
+        thumb.alt = ep.replayTitle;
+        thumb.style.cssText = 'width:92px;height:52px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.16);flex-shrink:0;';
+        row.appendChild(thumb);
+      } else {
+        const mysteryBox = document.createElement('div');
+        mysteryBox.style.cssText = 'width:92px;height:52px;background:#000000;border-radius:8px;border:1px solid rgba(148,163,184,0.32);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:20px;font-weight:800;user-select:none;';
+        mysteryBox.textContent = '？';
+        row.appendChild(mysteryBox);
+      }
 
       const meta = document.createElement('div');
       meta.style.cssText = 'flex:1;min-width:0;';
 
       const titleEl = document.createElement('div');
       titleEl.style.cssText = 'font-size:13px;font-weight:700;color:#f8fafc;margin-bottom:2px;';
-      titleEl.textContent = isUnlocked ? ep.replayTitle : `🔒 ${ep.replayTitle}`;
-
-      const descEl = document.createElement('div');
-      descEl.style.cssText = 'font-size:11.5px;color:#cbd5e1;line-height:1.38;';
-      descEl.textContent = isUnlocked
-        ? ep.replayDesc
-        : '尚未解鎖：請於「機場交通櫃台」完成任務後選擇此路線即可永久解鎖回顧。';
-
+      titleEl.textContent = isUnlocked ? ep.replayTitle : (ep.shortName || ep.replayTitle);
       meta.appendChild(titleEl);
-      meta.appendChild(descEl);
 
-      row.appendChild(thumb);
+      if (isUnlocked) {
+        const descEl = document.createElement('div');
+        descEl.style.cssText = 'font-size:11.5px;color:#cbd5e1;line-height:1.38;';
+        descEl.textContent = ep.replayDesc;
+        meta.appendChild(descEl);
+      }
+
       row.appendChild(meta);
       card.appendChild(row);
 
