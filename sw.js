@@ -1,45 +1,49 @@
-// sw.js - Misaki-app v2.0.3 離線快取 Service Worker（全相對路徑，支援 GitHub Pages）
-const CACHE_NAME = 'misaki-app-cache-v2.0.3';
+// sw.js - Misaki-app v2.0.5 離線快取 Service Worker（全相對路徑，支援 GitHub Pages）
+const CACHE_NAME = 'misaki-app-cache-v2.0.5';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './brain.js?v=2.0.3',
-  './locations.js?v=2.0.3',
-  './vocab_extra.js?v=2.0.3',
-  './vocab_batch_2.js?v=2.0.3',
-  './vocab_batch_3.js?v=2.0.3',
-  './vocab_batch_4.js?v=2.0.3',
-  './vocab_batch_5.js?v=2.0.3',
-  './vocab_batch_6.js?v=2.0.3',
-  './vocab_batch_7.js?v=2.0.3',
-  './vocab_batch_8.js?v=2.0.3',
-  './vocab_batch_9.js?v=2.0.3',
-  './app.js?v=2.0.3',
+  './brain.js?v=2.0.5',
+  './locations.js?v=2.0.5',
+  './vocab_extra.js?v=2.0.5',
+  './vocab_batch_2.js?v=2.0.5',
+  './vocab_batch_3.js?v=2.0.5',
+  './vocab_batch_4.js?v=2.0.5',
+  './vocab_batch_5.js?v=2.0.5',
+  './vocab_batch_6.js?v=2.0.5',
+  './vocab_batch_7.js?v=2.0.5',
+  './vocab_batch_8.js?v=2.0.5',
+  './vocab_batch_9.js?v=2.0.5',
+  './app.js?v=2.0.5',
   './news.json'
 ];
 
 const OPTIONAL_MEDIA_ASSETS = [
-  './char_closed.png?v=2.0.3',
-  './char_open.png?v=2.0.3',
-  './char_happy.png?v=2.0.3',
-  './char_sad.png?v=2.0.3',
-  './char_angry.png?v=2.0.3',
-  './char_expectant.png?v=2.0.3',
-  './char_surprised.png?v=2.0.3',
-  './bg_1.jpg?v=2.0.3',
-  './bg_2.jpg?v=2.0.3',
-  './bg_3.jpg?v=2.0.3',
-  './bg_4.jpg?v=2.0.3',
-  './bg_5.jpg?v=2.0.3',
-  './bg_6.jpg?v=2.0.3',
-  './bg_7.jpg?v=2.0.3',
-  './bg_8.jpg?v=2.0.3',
-  './bg_9.jpg?v=2.0.3',
-  './bg_10.jpg?v=2.0.3',
-  './bg_11.jpg?v=2.0.3',
-  './bg_12.jpg?v=2.0.3'
+  './char_closed.png?v=2.0.5',
+  './char_open.png?v=2.0.5',
+  './char_happy.png?v=2.0.5',
+  './char_sad.png?v=2.0.5',
+  './char_angry.png?v=2.0.5',
+  './char_expectant.png?v=2.0.5',
+  './char_surprised.png?v=2.0.5',
+  './bg_1.jpg?v=2.0.5',
+  './bg_2.jpg?v=2.0.5',
+  './bg_3.jpg?v=2.0.5',
+  './bg_4.jpg?v=2.0.5',
+  './bg_5.jpg?v=2.0.5',
+  './bg_6.jpg?v=2.0.5',
+  './bg_7.jpg?v=2.0.5',
+  './bg_8.jpg?v=2.0.5',
+  './bg_9.jpg?v=2.0.5',
+  './bg_10.jpg?v=2.0.5',
+  './bg_11.jpg?v=2.0.5',
+  './bg_12.jpg?v=2.0.5',
+  './story_bus_1.jpg?v=2.0.5',
+  './story_bus_2.jpg?v=2.0.5',
+  './story_nex_1.jpg?v=2.0.5',
+  './story_nex_2.jpg?v=2.0.5'
 ];
 
 self.addEventListener('install', (event) => {

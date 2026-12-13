@@ -314,6 +314,81 @@
       padding-bottom: 24px;
     }
 
+    .story-ep-card {
+      width: 100%;
+      max-width: 740px;
+      background: linear-gradient(155deg, rgba(18, 24, 42, 0.99), rgba(10, 14, 24, 0.99));
+      border: 1.5px solid rgba(244, 114, 182, 0.65);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(251, 191, 36, 0.22);
+      border-radius: 16px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      animation: danmakuPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .story-ep-img-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 220px;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #0b0f19;
+      position: relative;
+    }
+
+    .story-ep-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .story-ep-step-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(11, 15, 25, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .story-ep-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .story-ep-next-btn {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 207, 232, 0.65);
+      background: linear-gradient(135deg, #ec4899, #9333ea);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+    }
+
+    .story-ep-next-btn:active {
+      transform: scale(0.98);
+    }
+
     .story-choice-row {
       display: flex;
       flex-wrap: wrap;
@@ -1178,7 +1253,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.3</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.5</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1272,6 +1347,37 @@
     />
     <button class="send-btn" id="sendBtn" type="button">送出</button>
   </footer>
+
+  <!-- 交通工具劇情模式彈幕浮層 -->
+  <div class="danmaku-backdrop" id="storyEpisodeBackdrop" style="z-index:118;">
+    <div class="story-ep-card">
+      <div class="danmaku-header">
+        <span class="danmaku-tag" id="storyEpTitleTag">🎬 劇情模式</span>
+        <span id="storyEpSubTag" style="font-size:11px;color:#fbcfe8;font-weight:600;"></span>
+      </div>
+      <div class="story-ep-img-wrap">
+        <img id="storyEpImg" class="story-ep-img" alt="劇情畫面" />
+        <span class="story-ep-step-badge" id="storyEpStepBadge">第 1 / 2 幕</span>
+      </div>
+      <div class="story-ep-text" id="storyEpText"></div>
+      <div class="jp-card" id="storyEpJpBox" style="display:none;margin-top:0;">
+        <div class="jp-line">
+          <span class="badge b-jp">五十音</span>
+          <div class="jp-aligned-wrap" id="storyEpAlignedWrap"></div>
+        </div>
+        <div class="jp-line">
+          <span class="badge b-cn">意思</span>
+          <span class="jp-cn" id="storyEpMeaning"></span>
+        </div>
+        <div class="voice-row">
+          <button type="button" class="v-btn v-norm" id="storyEpReplayNorm">🔊 重播</button>
+          <button type="button" class="v-btn v-slow" id="storyEpReplaySlow">🐢 慢速</button>
+          <button type="button" class="v-btn v-ultra" id="storyEpReplayUltra">🐌 超慢速</button>
+        </div>
+      </div>
+      <button type="button" class="story-ep-next-btn" id="storyEpNextBtn">繼續 ▶</button>
+    </div>
+  </div>
 
   <!-- 詞彙點擊彈幕解說浮層 -->
   <div class="danmaku-backdrop" id="danmakuBackdrop">
@@ -1650,18 +1756,18 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=2.0.3"></script>
-  <script src="./locations.js?v=2.0.3"></script>
-  <script src="./vocab_extra.js?v=2.0.3"></script>
-  <script src="./vocab_batch_2.js?v=2.0.3"></script>
-  <script src="./vocab_batch_3.js?v=2.0.3"></script>
-  <script src="./vocab_batch_4.js?v=2.0.3"></script>
-  <script src="./vocab_batch_5.js?v=2.0.3"></script>
-  <script src="./vocab_batch_6.js?v=2.0.3"></script>
-  <script src="./vocab_batch_7.js?v=2.0.3"></script>
-  <script src="./vocab_batch_8.js?v=2.0.3"></script>
-  <script src="./vocab_batch_9.js?v=2.0.3"></script>
-  <script src="./app.js?v=2.0.3"></script>
+  <script src="./brain.js?v=2.0.5"></script>
+  <script src="./locations.js?v=2.0.5"></script>
+  <script src="./vocab_extra.js?v=2.0.5"></script>
+  <script src="./vocab_batch_2.js?v=2.0.5"></script>
+  <script src="./vocab_batch_3.js?v=2.0.5"></script>
+  <script src="./vocab_batch_4.js?v=2.0.5"></script>
+  <script src="./vocab_batch_5.js?v=2.0.5"></script>
+  <script src="./vocab_batch_6.js?v=2.0.5"></script>
+  <script src="./vocab_batch_7.js?v=2.0.5"></script>
+  <script src="./vocab_batch_8.js?v=2.0.5"></script>
+  <script src="./vocab_batch_9.js?v=2.0.5"></script>
+  <script src="./app.js?v=2.0.5"></script>
   <script>
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       window.addEventListener("load", () => {

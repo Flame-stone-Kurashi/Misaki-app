@@ -279,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.3';
-  const ASSET_VER_QUERY = 'v=2.0.3';
+  const APP_VERSION = '版本 2.0.5';
+  const ASSET_VER_QUERY = 'v=2.0.5';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -782,22 +782,178 @@
     }
   }
 
+  const storyEpisodeBackdrop = document.getElementById('storyEpisodeBackdrop');
+  const storyEpTitleTag = document.getElementById('storyEpTitleTag');
+  const storyEpSubTag = document.getElementById('storyEpSubTag');
+  const storyEpImg = document.getElementById('storyEpImg');
+  const storyEpStepBadge = document.getElementById('storyEpStepBadge');
+  const storyEpText = document.getElementById('storyEpText');
+  const storyEpJpBox = document.getElementById('storyEpJpBox');
+  const storyEpAlignedWrap = document.getElementById('storyEpAlignedWrap');
+  const storyEpMeaning = document.getElementById('storyEpMeaning');
+  const storyEpNextBtn = document.getElementById('storyEpNextBtn');
+  const storyEpReplayNorm = document.getElementById('storyEpReplayNorm');
+  const storyEpReplaySlow = document.getElementById('storyEpReplaySlow');
+  const storyEpReplayUltra = document.getElementById('storyEpReplayUltra');
+
+  const TRANSPORT_STORY_EPISODES = {
+    bus: {
+      title: '🎬 劇情模式 · 利木津巴士',
+      sub: '前往東京市區酒店',
+      nextScene: 5,
+      steps: [
+        {
+          img: `./story_bus_1.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 1 / 2 幕',
+          text: 'Misaki 上車坐低無耐，輕輕按住額頭表示感覺有啲唔舒服、少少暈車浪，靠喺椅背慢慢就訓著咗……',
+          jp: 'ちょっと車酔いしたかも……少し寝るね。',
+          romaji: 'Chotto kurumayoi shita kamo…… sukoshi neru ne.',
+          kana_units: [
+            ['ちょ', 'cho'], ['っと', 'tto'],
+            ['車酔', 'kurumayo'], ['い', 'i'],
+            ['し', 'shi'], ['た', 'ta'], ['か', 'ka'], ['も', 'mo'], ['……', ''],
+            ['少', 'suko'], ['し', 'shi'],
+            ['寝', 'ne'], ['る', 'ru'], ['ね', 'ne'], ['。', '']
+          ],
+          meaning: '【同行口語】「好似有少少暈車浪……我小睡一陣呀。」（車酔い＝暈車浪）',
+          btnLabel: '🧥 輕輕幫佢蓋上外套 ▶'
+        },
+        {
+          img: `./story_bus_2.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 2 / 2 幕',
+          text: '你見車廂冷氣有啲凍，便輕輕咁幫佢蓋上外套。Misaki 蓋住外套安心咁一直熟睡到巴士落車。',
+          jp: '',
+          btnLabel: '🏨 落車到達酒店大堂前台 ▶'
+        }
+      ]
+    },
+    nex: {
+      title: "🎬 劇情模式 · N'EX 成田特快",
+      sub: '前往東京站轉乘至酒店',
+      nextScene: 5,
+      steps: [
+        {
+          img: `./story_nex_1.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 1 / 2 幕',
+          text: "坐上寬敞舒適嘅 N'EX 成田特快，Misaki 一邊望住窗外飛馳而過嘅日本街景，一邊興奮咁同你講好多東京生活趣事！",
+          jp: '車窓からの景色を見るのが大好きなんだ！',
+          romaji: 'Shasō kara no keshiki o miru no ga daisuki nanda!',
+          kana_units: [
+            ['車窓', 'shasō'], ['か', 'ka'], ['ら', 'ra'], ['の', 'no'],
+            ['景色', 'keshiki'], ['を', 'o'],
+            ['見', 'mi'], ['る', 'ru'], ['の', 'no'], ['が', 'ga'],
+            ['大好き', 'daisuki'], ['な', 'na'], ['ん', 'n'], ['だ', 'da'], ['！', '']
+          ],
+          meaning: '【同行口語】「我最鍾意望住車窗外面嘅風景㗎！」（車窓＝車窗）',
+          btnLabel: '▶ 繼續望出窗外'
+        },
+        {
+          img: `./story_nex_2.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 2 / 2 幕',
+          text: '列車駛近市區時，Misaki 突然眼睛一亮指住窗外，好開心咁講：「呢座就係晴空塔，我期待同你一齊上去睇下東京既風景。」跟住佢仲即場教你「晴空塔」嘅日文：',
+          jp: '東京スカイツリー',
+          romaji: 'Tōkyō Sukaitsurī',
+          kana_units: [
+            ['東京', 'Tōkyō'],
+            ['ス', 'su'], ['カ', 'ka'], ['イ', 'i'],
+            ['ツ', 'tsu'], ['リー', 'rī']
+          ],
+          meaning: '【東京地標】「東京晴空塔（Tokyo Skytree）」（東京＝Tōkyō；スカイツリー＝Skytree）',
+          btnLabel: '🏨 到達市區，前往酒店大堂前台 ▶'
+        }
+      ]
+    }
+  };
+
+  let activeStoryEpKey = '';
+  let activeStoryEpStepIdx = 0;
+
+  function renderStoryEpisodeStep() {
+    const ep = TRANSPORT_STORY_EPISODES[activeStoryEpKey];
+    if (!ep || !storyEpisodeBackdrop) return;
+    const step = ep.steps[activeStoryEpStepIdx];
+    if (!step) return;
+
+    if (storyEpTitleTag) storyEpTitleTag.textContent = ep.title;
+    if (storyEpSubTag) storyEpSubTag.textContent = ep.sub || '';
+    if (storyEpImg) storyEpImg.src = step.img;
+    if (storyEpStepBadge) storyEpStepBadge.textContent = step.badge || '';
+    if (storyEpText) storyEpText.innerHTML = formatInteractiveText(step.text);
+    if (storyEpNextBtn) storyEpNextBtn.textContent = step.btnLabel || '繼續 ▶';
+
+    if (step.jp && storyEpJpBox) {
+      storyEpJpBox.style.display = 'flex';
+      appendAlignedUnits(storyEpAlignedWrap, step.kana_units, step.jp, step.romaji || '');
+      if (storyEpMeaning) storyEpMeaning.textContent = step.meaning || '';
+      if (autoReadEnabled) {
+        playJapaneseOnly(step.jp, 0.85);
+      }
+    } else if (storyEpJpBox) {
+      storyEpJpBox.style.display = 'none';
+    }
+
+    storyEpisodeBackdrop.classList.add('open');
+  }
+
+  if (storyEpReplayNorm) {
+    storyEpReplayNorm.addEventListener('click', () => {
+      const ep = TRANSPORT_STORY_EPISODES[activeStoryEpKey];
+      const step = ep && ep.steps[activeStoryEpStepIdx];
+      if (step && step.jp) playJapaneseOnly(step.jp, 0.85);
+    });
+  }
+  if (storyEpReplaySlow) {
+    storyEpReplaySlow.addEventListener('click', () => {
+      const ep = TRANSPORT_STORY_EPISODES[activeStoryEpKey];
+      const step = ep && ep.steps[activeStoryEpStepIdx];
+      if (step && step.jp) playJapaneseOnly(step.jp, 0.68);
+    });
+  }
+  if (storyEpReplayUltra) {
+    storyEpReplayUltra.addEventListener('click', () => {
+      const ep = TRANSPORT_STORY_EPISODES[activeStoryEpKey];
+      const step = ep && ep.steps[activeStoryEpStepIdx];
+      if (step && step.jp) playJapaneseOnly(step.jp, 0.50);
+    });
+  }
+
+  if (storyEpNextBtn) {
+    storyEpNextBtn.addEventListener('click', () => {
+      const ep = TRANSPORT_STORY_EPISODES[activeStoryEpKey];
+      if (!ep) {
+        if (storyEpisodeBackdrop) storyEpisodeBackdrop.classList.remove('open');
+        return;
+      }
+      if (activeStoryEpStepIdx + 1 < ep.steps.length) {
+        activeStoryEpStepIdx += 1;
+        renderStoryEpisodeStep();
+      } else {
+        if (storyEpisodeBackdrop) storyEpisodeBackdrop.classList.remove('open');
+        const targetSceneNum = Number(ep.nextScene) || 5;
+        switchScene(targetSceneNum);
+        const destLoc = getLocationByScene(targetSceneNum);
+        if (destLoc && destLoc.openingTurn) {
+          presentVnTurn(destLoc.openingTurn, true);
+        }
+      }
+    });
+  }
+
   function handleStoryChoiceSelect(choiceObj) {
     if (!choiceObj) return;
-    // TODO: 交通工具劇情擴充點（userSelectedTransport: 'nex' | 'bus'）
-    airportQuestState.selectedTransport = choiceObj.value || '';
+    const chosenVal = choiceObj.value === 'bus' ? 'bus' : 'nex';
+    airportQuestState.selectedTransport = chosenVal;
     airportQuestState.completed = true;
     saveAirportQuestState();
 
-    const transportName = choiceObj.value === 'nex' ? "N'EX 成田特快" : '利木津巴士';
-    showToast(`已選擇乘搭${transportName}出發前往東京市區酒店！`);
-
-    const targetSceneNum = Number(choiceObj.nextScene) || 5;
-    switchScene(targetSceneNum);
-    const destLoc = getLocationByScene(targetSceneNum);
-    if (destLoc && destLoc.openingTurn) {
-      presentVnTurn(destLoc.openingTurn, true);
+    // 更新主畫面按鈕解鎖狀態
+    if (currentTurnData) {
+      presentVnTurn({ ...currentTurnData, storyChoices: [] }, false, true);
     }
+
+    activeStoryEpKey = chosenVal;
+    activeStoryEpStepIdx = 0;
+    renderStoryEpisodeStep();
   }
 
   const resetAirportQuestBtn = document.getElementById('resetAirportQuestBtn');

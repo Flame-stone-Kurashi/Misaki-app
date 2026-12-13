@@ -1,5 +1,5 @@
 // locations.js
-// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.3：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
+// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.5：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
 
 window.MISAKI_VOCAB_DICT = {
   'ございます': {
@@ -1779,8 +1779,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問下一班巴士幾點開出（出發）呀？」（次の＝下一個；出発＝出發）',
       cantonese_followup: '將「バス」換成「電車（densha）」就變成問下一班火車幾點開！',
       choices: [
-        { label: '💺 問可唔可以劃指定席（對號座位）', prompt: '機場劃指定席' },
-        { label: '🏨 到達市區，去酒店大堂前台辦理入住', prompt: '前往酒店前台辦理入住' }
+        { label: '💺 問可唔可以劃指定席（對號座位）', prompt: '機場劃指定席' }
       ]
     }
   },
@@ -1800,8 +1799,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「唔該幫我安排相鄰嘅指定席（對號座位）。」（指定席＝對號座；隣同士＝相鄰並排）',
       cantonese_followup: '「隣同士（tonari dōshi）」超級實用，買新幹線、特急列車或戲院飛都用得著！',
       choices: [
-        { label: '🧳 問大件行李可唔可以擺上車廂行李架', prompt: '機場問車廂行李' },
-        { label: '🏨 到達市區，去酒店大堂前台辦理入住', prompt: '前往酒店前台辦理入住' }
+        { label: '🧳 問大件行李可唔可以擺上車廂行李架', prompt: '機場問車廂行李' }
       ]
     }
   },
@@ -1822,8 +1820,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問大件行李箱可以放喺邊度呀？」（スーツケース＝行李箱；置けますか＝可以放置嗎）',
       cantonese_followup: '成田特快（N’EX）同 Skyliner 車廂出入口都有專用密碼鎖行李架！',
       choices: [
-        { label: '📶 問機場 Wi-Fi 租借櫃台喺邊個方向', prompt: '機場問Wi-Fi櫃台' },
-        { label: '🏨 到達市區，去酒店大堂前台辦理入住', prompt: '前往酒店前台辦理入住' }
+        { label: '📶 問機場 Wi-Fi 租借櫃台喺邊個方向', prompt: '機場問Wi-Fi櫃台' }
       ]
     }
   },
@@ -1843,8 +1840,6 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問 Wi-Fi 蛋（路由器）嘅領取櫃台喺邊度呀？」（受取＝領取；カウンター＝櫃台）',
       cantonese_followup: '交通同上網都搞掂晒，即刻出發入東京市區去酒店辦理入住！',
       choices: [
-        { label: '🏨 到達市區，去酒店大堂前台辦理入住', prompt: '前往酒店前台辦理入住' },
-        { label: '🧭 去東京街頭（池袋）練習問路與出口方向', prompt: '前往池袋街頭問路' }
       ]
     }
   },
