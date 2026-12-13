@@ -279,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.9.9';
-  const ASSET_VER_QUERY = 'v=1.9.9';
+  const APP_VERSION = '版本 2.0.0';
+  const ASSET_VER_QUERY = 'v=2.0.0';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -3390,7 +3390,7 @@
       if (savedMem && typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
     }
 
-    // 0. 專屬離線詞庫直查保護：只要問「日文／日本語／日語 ＋ 點講／點讀／點寫」，優先秒查 1,132 條全量詞庫
+    // 0. 專屬離線詞庫直查保護：只要問「日文／日本語／日語 ＋ 點講／點讀／點寫」，優先秒查全量詞庫
     if (!isNewsDiscussion && typeof window.isMisakiAskingJapaneseHowToSay === 'function' && window.isMisakiAskingJapaneseHowToSay(text)) {
       if (typeof window.lookupMisakiScene360Translation === 'function') {
         const directVocabRaw = window.lookupMisakiScene360Translation(text, activeBgIndex);
@@ -3403,6 +3403,29 @@
             jp: directVocabTurn.japanese_demo
           });
           presentVnTurn(directVocabTurn, true);
+          return;
+        }
+      }
+      if (typeof window.findLearnedTopicDirectReply === 'function') {
+        const learnedHit = window.findLearnedTopicDirectReply(text);
+        if (learnedHit) {
+          const learnedTurn = normalizeLlmTurn(learnedHit) || learnedHit;
+          llmChatHistory.push({ role: 'user', text });
+          llmChatHistory.push({
+            role: 'assistant',
+            text: `${learnedTurn.cantonese_chat} / ${learnedTurn.japanese_demo}`,
+            jp: learnedTurn.japanese_demo
+          });
+          presentVnTurn(learnedTurn, true);
+          return;
+        }
+      }
+      const canUseAiNow = Boolean(useLlmChat && hasValidLlmCredentials(llmProvider));
+      if (!canUseAiNow && typeof window.buildOfflineTeachJapaneseFallbackTurn === 'function') {
+        const offlineRaw = window.buildOfflineTeachJapaneseFallbackTurn(activeBgIndex);
+        const offlineTurn = normalizeLlmTurn(offlineRaw) || offlineRaw;
+        if (offlineTurn) {
+          presentVnTurn(offlineTurn, true);
           return;
         }
       }

@@ -1,4 +1,4 @@
-// vocab_batch_5.js (版本 1.9.9)
+// vocab_batch_5.js (版本 2.0.0)
 // 第 5 批：日常高頻動詞、形容詞、副詞、情感交流與動漫遊戲詞庫（共 204 條）
 
 window.MISAKI_EXTRA_VOCAB_B5 = [
@@ -1637,6 +1637,10 @@ window.MISAKI_EXTRA_VOCAB_B5 = [
 ];
 
 window.MISAKI_EXTRA_KANJI_LEXICON_V195 = {
+  "麦芽": [["麦", "bakuga"], ["芽", "ga"]],
+  "朱古力": [["朱", "cho"], ["古", "ko"], ["力", "ra"]],
+  "好立克": [["好", "hō"], ["立", "rik"], ["克", "ku"]],
+  "阿華田": [["阿", "o"], ["華", "baru"], ["田", "chin"]],
   "練乳入り": [
     [
       "練",
