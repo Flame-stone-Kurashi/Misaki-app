@@ -279,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 1.9.6';
-  const ASSET_VER_QUERY = 'v=1.9.6';
+  const APP_VERSION = '版本 1.9.7';
+  const ASSET_VER_QUERY = 'v=1.9.7';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -3383,6 +3383,24 @@
     if (!isNewsDiscussion && typeof window.recordMisakiUserMemory === 'function') {
       const savedMem = window.recordMisakiUserMemory(text, 'text');
       if (savedMem && typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
+    }
+
+    // 0. 專屬離線詞庫直查保護：只要問「日文／日本語／日語 ＋ 點講／點讀／點寫」，優先秒查 1,132 條全量詞庫
+    if (!isNewsDiscussion && typeof window.isMisakiAskingJapaneseHowToSay === 'function' && window.isMisakiAskingJapaneseHowToSay(text)) {
+      if (typeof window.lookupMisakiScene360Translation === 'function') {
+        const directVocabRaw = window.lookupMisakiScene360Translation(text, activeBgIndex);
+        if (directVocabRaw) {
+          const directVocabTurn = normalizeLlmTurn(directVocabRaw) || directVocabRaw;
+          llmChatHistory.push({ role: 'user', text });
+          llmChatHistory.push({
+            role: 'assistant',
+            text: `${directVocabTurn.cantonese_chat} / ${directVocabTurn.japanese_demo}`,
+            jp: directVocabTurn.japanese_demo
+          });
+          presentVnTurn(directVocabTurn, true);
+          return;
+        }
+      }
     }
 
     // 第一級：非新聞討論時，大腦先行思考與判斷；新聞討論專區直接進入深度時事討論流程

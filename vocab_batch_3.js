@@ -1,4 +1,4 @@
-// vocab_batch_3.js (版本 1.9.6)
+// vocab_batch_3.js (版本 1.9.7)
 // 第 3 批：藥妝護膚成分、彩妝美髮、潮流服飾、電器數碼與退稅詞庫（共 100 條）
 
 window.MISAKI_EXTRA_VOCAB_B3 = [
