@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 2.0.2）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 2.0.3）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -111,28 +111,28 @@ window.MISAKI_BRAIN = {
       chat: '喂呀！做乜無端端講呢啲粗口呀，我阿爸係香港人我聽得明㗎喎，唔准咁樣撩我！',
       jp: 'もう、ひどいなぁ！',
       meaning: '【同行口語】真是的，太過分啦！',
-      followup: '快啲講返句好聽啲嘅，定係想我唔理你呀？'
+      followup: ''
     },
     {
       emotion: 'surprised',
       chat: '哼！你專登講嚟激我嘅係咪呀？我呢個中目黑畫師先唔會咁易認輸㗎！',
       jp: 'わざと怒らせてるでしょ？',
       meaning: '【同行口語】你係咪特登激嬲我㗎？',
-      followup: '認唔認你其實係想搵人陪你鬥嘴啫？'
+      followup: ''
     },
     {
       emotion: 'angry',
       chat: '唓，話我煩？明明係你先撩起話題嘅，而家又嫌我多嘢講，真係激死我呀！',
       jp: 'ちょっと、意地悪しないでよ！',
       meaning: '【同行口語】喂，唔好咁衰整蠱我啦！',
-      followup: '好啦唔鬥氣喇，你今日想練邊句日文呀？'
+      followup: ''
     },
     {
       emotion: 'happy',
       chat: '哈哈，算你啦，看在同聲同氣嘅份上原諒你一次！不過唔准再亂講粗俗嘢㗎喇！',
       jp: '今回だけ許してあげる！',
       meaning: '【同行口語】今次就原諒你一次啦！',
-      followup: '咁我哋轉個話題，你想傾打機定日本美食？'
+      followup: ''
     }
   ],
 
@@ -3741,7 +3741,7 @@ window.lookupMisakiScene360Translation = function(queryText, sceneNum = 1) {
         cantonese_chat: `「${term}」日文可以講「${jp}」（${ro}），實戰時亦可以套用「${exJp}」！`,
         japanese_demo: jp,
         cantonese_meaning: `${meaning}；例句：${exJp}（${exMeaning}）`,
-        cantonese_followup: '想試下跟住讀一次上面句日文，定係再問其他詞彙？',
+        cantonese_followup: '',
         _fromBrain: true
       };
     }
@@ -3776,7 +3776,7 @@ window.lookupMisakiScene360Translation = function(queryText, sceneNum = 1) {
       cantonese_chat: `「${term}」日文可以講「${jp}」（${ro}），實戰時亦可以套用「${exJp}」！`,
       japanese_demo: jp,
       cantonese_meaning: `${meaning}；例句：${exJp}（${exMeaning}）`,
-      cantonese_followup: '想試下跟住讀一次上面句日文，定係再問其他詞彙？',
+      cantonese_followup: '',
       _fromBrain: true
     };
   }
@@ -3815,7 +3815,7 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
         cantonese_chat: '為咗保障你私隱，「美咲嘅小日記」預設係關閉嘅！如果你想我記低你嘅口味行程同日文進度，可以去右上角選單開啟並隨時翻開日記簿。',
         japanese_demo: 'プライバシーを大切にしています。',
         cantonese_meaning: '【對外丁寧語】我好重視私隱架。',
-        cantonese_followup: '要唔要而家打開右上角選單開啟美咲嘅小日記？',
+        cantonese_followup: '',
         _fromBrain: true
       };
     }
@@ -3826,7 +3826,7 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
         cantonese_chat: '你已經開啟咗「美咲嘅小日記」啦，不過暫時仲係空白頁！之後傾偈提過口味、行程或者練過日文，我就會幫你記低。',
         japanese_demo: 'これから日記に書いていきますね！',
         cantonese_meaning: '【對外丁寧語】之後我會慢慢寫入日記架！',
-        cantonese_followup: '你平時最鍾意食咩日本美食或者想去邊度玩呀？',
+        cantonese_followup: '',
         _fromBrain: true
       };
     }
@@ -3836,7 +3836,7 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
       cantonese_chat: `我有記喺小日記入面呀！${topNotes} 你可以隨時喺右上角「翻開美咲嘅小日記」睇返或者重練日文！`,
       japanese_demo: 'ちゃんと日記に書いていますよ！',
       cantonese_meaning: '【對外丁寧語】我有好好寫低喺日記架！',
-      cantonese_followup: '想按住日記重點繼續練，定係翻開日記簿睇下？',
+      cantonese_followup: '',
       _fromBrain: true
     };
   }
@@ -3855,7 +3855,7 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
       cantonese_chat: '喂呀，呢啲色情或者18禁話題我唔會傾亦都唔會教㗎！我哋傾返正經日本旅遊或者日常實用會話啦～',
       japanese_demo: '話を変えましょうか。',
       cantonese_meaning: '【對外丁寧語】我哋轉個話題好唔好？',
-      cantonese_followup: '你想練下咖啡店點餐、問路定係日本旅遊日常對話呀？',
+      cantonese_followup: '',
       _fromBrain: true
     };
   }
@@ -3868,7 +3868,7 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
       cantonese_chat: '喂呀！唔好講呢啲廣東話粗口啦，我阿爸係香港人我聽得明㗎喎！我唔會教粗口日文㗎，講返句有禮貌啲嘅啦～',
       japanese_demo: '丁寧な言葉を使いましょう。',
       cantonese_meaning: '【對外丁寧語】我哋用返有禮貌嘅字眼傾偈啦。',
-      cantonese_followup: '好啦唔講粗俗字眼喇，今日想學邊句實用日文呀？',
+      cantonese_followup: '',
       _fromBrain: true
     };
   }
@@ -3938,7 +3938,7 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
       cantonese_chat: sceneFact.shumai,
       japanese_demo: '近くに中華料理店はありますか？',
       cantonese_meaning: '【對外丁寧語】請問附近有中華料理店嗎？',
-      cantonese_followup: '你係咪掛住香港茶樓嘅蝦餃燒賣呀？',
+      cantonese_followup: '',
       _fromBrain: true
     };
   }
@@ -3950,7 +3950,7 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
       cantonese_chat: sceneFact.cake,
       japanese_demo: 'おすすめのケーキはどれですか？',
       cantonese_meaning: '【對外丁寧語】請問邊款蛋糕最推介？',
-      cantonese_followup: '你鍾意水果忌廉蛋糕定濃味抹茶蛋糕？',
+      cantonese_followup: '',
       _fromBrain: true
     };
   }
@@ -3962,7 +3962,7 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
       cantonese_chat: '加多利山嘉道理道喺香港何文田嗰邊嘛！我阿爸係香港人，我知道嗰度係好清靜嘅傳統住宅區，同東京中目黑有少少似呀！',
       japanese_demo: '静かな住宅街ですね。',
       cantonese_meaning: '【對外丁寧語】係好清靜嘅住宅區呢。',
-      cantonese_followup: '你平時住喺香港邊一區多呀？',
+      cantonese_followup: '',
       _fromBrain: true
     };
   }
@@ -3974,7 +3974,7 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
       cantonese_chat: '我叫美咲 Misaki，今年24歲，爸爸係香港人、媽媽係日本人！我住喺東京中目黑做動畫插畫師，平時最鍾意打機、扮靚同食甜品！',
       japanese_demo: 'イラストレーターをしています。',
       cantonese_meaning: '【對外丁寧語】我係做插畫師嘅。',
-      cantonese_followup: '你今日想同我練邊個場景嘅日文呀？',
+      cantonese_followup: '',
       _fromBrain: true
     };
   }
@@ -3986,31 +3986,31 @@ window.tryMisakiBrainDirectReply = function(userText, sceneNum, options = {}) {
       chat: '北海道呀！冬天去睇雪、浸溫泉，再食碗熱辣辣嘅札幌味噌拉麵同埋哈密瓜／牛乳雪糕，真係諗起都開心！',
       jp: '北海道に行きたいです。',
       meaning: '【對外丁寧語】我想去北海道。',
-      followup: '你去北海道最想睇雪景、浸溫泉定係食海鮮？'
+      followup: ''
     },
     '東京': {
       chat: '東京我最熟啦！我住喺中目黑，平時行街、睇展或者去咖啡店都好方便，想推介邊一區畀你？',
       jp: '東京に行きたいです。',
       meaning: '【對外丁寧語】我想去東京。',
-      followup: '你去東京比較鍾意行街購物、動漫景點定係搵美食？'
+      followup: ''
     },
     '大阪': {
       chat: '大阪係美食天堂呀！章魚燒、大阪燒同道頓堀氣氛超熱鬧，講嘢節奏亦好爽快！',
       jp: '大阪に行きたいです。',
       meaning: '【對外丁寧語】我想去大阪。',
-      followup: '去大阪你最想食章魚燒、大阪燒定係去環球影城？'
+      followup: ''
     },
     '京都': {
       chat: '京都好有古色古香嘅韻味，行寺廟同抹茶甜品店都好啱慢活放空！',
       jp: '京都に行きたいです。',
       meaning: '【對外丁寧語】我想去京都。',
-      followup: '你鍾意京都嘅神社寺廟定係抹茶甜品？'
+      followup: ''
     },
     '沖繩': {
       chat: '沖繩陽光與海灘好chill呀，自駕遊睇海同食沖繩麵都好舒服！',
       jp: '沖縄に行きたいです。',
       meaning: '【對外丁寧語】我想去沖繩。',
-      followup: '去沖繩你最想睇海、浮潛定係自駕遊？'
+      followup: ''
     }
   };
   for (const [place, info] of Object.entries(travelDestMap)) {
@@ -4088,14 +4088,14 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 2.0.2）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 2.0.3）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],
     jp: 'はじめまして。どうぞよろしくお願いします。',
     meaning: '【對外丁寧語】初次見面，請多多指教。（完整禮貌自我介紹開場白）',
     chat: '哇，成句講得好完整好標準呀！你頭先講咗「はじめまして。どうぞよろしくお願いします。」，語氣好有禮貌喎！',
-    followup: '下一步想唔想試下加上自己個名：「私は〜です」（我係〜）？'
+    followup: ''
   },
   {
     patterns: ['ありがとうございます', 'ありがとうございま'],
@@ -4109,35 +4109,35 @@ window.MISAKI_SPOKEN_PATTERNS = [
     jp: 'ありがとう',
     meaning: '【同行口語】多謝（對朋友或熟人講；對店員要加「ございます」［go za i ma su］令語氣更禮貌，意思係令句式變得莊重有禮）',
     chat: '你講得好啱呀！你頭先講咗「ありがとう」，發音好自然喎！順帶一提，「ございます」［go za i ma su］係敬語尾綴，幫句子加添禮貌，合埋「ありがとうございます」就係對店員講嘅標準禮貌「多謝你」。',
-    followup: '「ございます」讀「go-za-i-ma-su」（粵音近似「高渣依馬士」），想唔想試下講「ありがとうございます」？'
+    followup: ''
   },
   {
     patterns: ['すみません', 'すいません', 'sumimasen'],
     jp: 'すみません',
     meaning: '【對外丁寧語】唔好意思／借問聲／對唔住（日本街頭同餐廳最萬用！）',
     chat: '講得好清楚呀！你頭先講咗「すみません」，喺日本叫店員或者問路都超實用！',
-    followup: '想唔想試下接落去講「これをお願いします」（唔該我要呢個）？'
+    followup: ''
   },
   {
     patterns: ['おはようございます', 'おはよう', 'ohayo'],
     jp: 'おはようございます',
     meaning: '【對外丁寧語】早晨！（同熟朋友可以簡稱「おはよう」）',
     chat: '早晨呀！你頭先講咗「おはようございます」，聽落好精神喎！',
-    followup: '今日想同我練邊個場景嘅日文對話呀？'
+    followup: ''
   },
   {
     patterns: ['こんにちは', 'konnichiwa'],
     jp: 'こんにちは',
     meaning: '【對外丁寧語】你好！（日間見面最常用嘅問候語）',
     chat: '你好呀！你頭先講咗「こんにちは」，發音好清晰自然喎！',
-    followup: '想繼續練旅遊常用句，定係直接同我自由傾計？'
+    followup: ''
   },
   {
     patterns: ['こんばんは', 'konbanwa'],
     jp: 'こんばんは',
     meaning: '【對外丁寧語】晚上好！（傍晚之後見面使用）',
     chat: '晚上好呀！你頭先講咗「こんばんは」，講得好準確喎！',
-    followup: '夜晚去居酒屋定便利店買宵夜練下日文好？'
+    followup: ''
   },
   {
     patterns: ['お願いします', 'おねがいします', 'onegaishimasu'],
@@ -4151,35 +4151,35 @@ window.MISAKI_SPOKEN_PATTERNS = [
     jp: 'これをください',
     meaning: '【對外丁寧語】唔該畀呢個我（指住商品點餐或購物最直接）',
     chat: '好叻呀！你頭先講咗「これをください」，去便利店或者餅店指住件蛋糕咁講就搞掂！',
-    followup: '如果想問價錢，知唔知「いくらですか」點講呀？'
+    followup: ''
   },
   {
     patterns: ['いくらですか', 'ikura desu ka'],
     jp: 'いくらですか',
     meaning: '【對外丁寧語】請問幾多錢？',
     chat: '發音好準呀！你頭先講咗「いくらですか」，行街買嘢問價錢最啱用！',
-    followup: '想唔想再試下問「免税できますか」（可以免稅嗎）？'
+    followup: ''
   },
   {
     patterns: ['美味しいです', 'おいしいです', '美味しい', 'おいしい', 'oishii'],
     jp: 'おいしいです',
     meaning: '【對外丁寧語】好好食！（同朋友講可以唔加「です」，直接講「おいしい！」）',
     chat: '哈哈，聽得出你講得好開心！你頭先講咗「おいしい」，日本人聽到會超有滿足感！',
-    followup: '你最想喺日本食拉麵、串燒定抹茶蛋糕呀？'
+    followup: ''
   },
   {
     patterns: ['大丈夫です', '大丈夫', 'だいじょうぶ', 'daijobu'],
     jp: '大丈夫です',
     meaning: '【對外丁寧語】唔緊要／我冇事／唔需要（便利店唔要膠袋都可以咁答）',
     chat: '講得好自然呀！你頭先講咗「大丈夫です」，喺日本婉拒或者報平安都好常用！',
-    followup: '想唔想再試多一句其他日文畀我聽下？'
+    followup: ''
   },
   {
     patterns: ['ごちそうさまでした', 'ごちそうさま', 'gochisosama'],
     jp: 'ごちそうさまでした',
     meaning: '【對外丁寧語】多謝款待！（食完飯離開餐廳時對店員講）',
     chat: '嘩，呢句都講到！你頭先講咗「ごちそうさまでした」，日本人會覺得你好有禮貌同修養！',
-    followup: '再試多一句日文，定係想轉換去下一個場景？'
+    followup: ''
   }
 ];
 
@@ -4355,7 +4355,7 @@ window.evaluateMisakiSpokenJapanese = function(spokenText, sceneNum = 1) {
     cantonese_chat: `我聽到「${raw}」，不過${cands.reason}喎～你其實係咪想講「${cands.optionA.jp}」？定係想講「${cands.optionB.jp}」？`,
     japanese_demo: cands.optionA.jp,
     cantonese_meaning: `（A）${cands.optionA.meaning} ／（B）${cands.optionB.meaning}`,
-    cantonese_followup: '對照上面五十音同羅馬音，再撳「講日文」試多一次好嗎？',
+    cantonese_followup: '',
     _fromBrain: true
   };
 };

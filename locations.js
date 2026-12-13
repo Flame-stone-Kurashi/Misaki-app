@@ -1,5 +1,5 @@
 // locations.js
-// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.2：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
+// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.3：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
 
 window.MISAKI_VOCAB_DICT = {
   'ございます': {
@@ -860,8 +860,7 @@ window.MISAKI_LOCATIONS = [
       { label: '🕒 問下一班開往市區嘅巴士幾點開出', prompt: '機場問班次時間' },
       { label: '💺 問可唔可以劃指定席（對號座位）', prompt: '機場劃指定席' },
       { label: '🧳 問大件行李可唔可以擺上車廂行李架', prompt: '機場問車廂行李' },
-      { label: '📶 問機場 Wi-Fi 租借櫃台喺邊個方向', prompt: '機場問Wi-Fi櫃台' },
-      { label: '🏨 到達市區，去酒店大堂前台辦理入住', prompt: '前往酒店前台辦理入住' }
+      { label: '📶 問機場 Wi-Fi 租借櫃台喺邊個方向', prompt: '機場問Wi-Fi櫃台' }
     ],
     openingTurn: {
       emotion: 'expectant',
@@ -875,7 +874,7 @@ window.MISAKI_LOCATIONS = [
         ['ど', 'do'], ['こ', 'ko'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '【對外丁寧語】「請問機場利木津巴士嘅乘車處喺邊度呀？」（空港＝機場；乗り場＝乘車處）',
-      cantonese_followup: '你而家想問買車票、查特急列車月台，定係增值交通卡？撳「我想說...」可以揀更多對白！',
+      cantonese_followup: '',
       choices: [
         { label: '🎫 問職員去東京站嘅車票喺邊買', prompt: '機場買車票' },
         { label: '🚄 問 Skyliner 或 N’EX 特急列車月台喺邊', prompt: '機場問特急月台' },
@@ -918,7 +917,7 @@ window.MISAKI_LOCATIONS = [
         ['ど', 'do'], ['ち', 'chi'], ['ら', 'ra'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '【對外丁寧語】「唔好意思，請問池袋站嘅東口喺邊個方向呀？」（東口＝東出口；どちら＝哪邊／禮貌問方向）',
-      cantonese_followup: '喺池袋街頭，你想問步行時間、十字路口指路，定係搵升降機同地鐵入口？',
+      cantonese_followup: '',
       choices: [
         { label: '🚶 問路人去池袋東口要行幾耐', prompt: '池袋問步行時間' },
         { label: '🏢 問 Sunshine City 喺十字路口邊面', prompt: '池袋問地標方向' },
@@ -1378,7 +1377,7 @@ window.MISAKI_EPISODES = [
         ['話', 'hana'], ['そう', 'sō'], ['よ', 'yo'], ['！', '']
       ],
       cantonese_meaning: '【同行口語】「一齊散下步邊行邊傾啦！」（散歩＝散步；〜ながら＝一邊〜一邊〜）',
-      cantonese_followup: '你想繼續喺目黑川散步傾天氣、讚風景，定係去前面木系咖啡店坐低？',
+      cantonese_followup: '',
       choices: [
         { label: '🌤️ 傾下今日東京天氣好好、微風好舒服', prompt: '目黑川傾天氣' },
         { label: '🌸 讚嘆沿途街景同河邊風景好靚', prompt: '目黑川讚嘆風景' }
@@ -1488,7 +1487,7 @@ window.MISAKI_EPISODES = [
         ['素敵', 'suteki'], ['だ', 'da'], ['ね', 'ne'], ['。', '']
       ],
       cantonese_meaning: '【同行口語】「黃昏時分街道嘅氣氛真係好正（好有情調）呢。」（夕方＝黃昏；雰囲気＝氣氛；素敵＝極好／迷人）',
-      cantonese_followup: '行到有啲攰，不如轉入前面間木系咖啡店坐低歎杯咖啡？',
+      cantonese_followup: '',
       choices: [
         { label: '🦶 行到有啲攰，提議去前面木系咖啡店坐低', prompt: '轉去咖啡店' },
         { label: '💊 去藥妝店買眼藥水同辦理免稅退稅', prompt: '前往藥妝店購物退稅' }
@@ -1689,7 +1688,7 @@ window.MISAKI_EPISODES = [
         ['ど', 'do'], ['こ', 'ko'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '【對外丁寧語】「請問機場利木津巴士嘅乘車處喺邊度呀？」（空港＝機場；乗り場＝乘車處）',
-      cantonese_followup: '你平時去東京落機之後，鍾意搭特急列車定係利木津巴士出市區？',
+      cantonese_followup: '',
       choices: [
         { label: '🎫 問職員去東京站嘅車票喺邊買', prompt: '機場買車票' },
         { label: '🚄 問 Skyliner 或 N’EX 特急列車月台喺邊', prompt: '機場問特急月台' }
@@ -1710,7 +1709,11 @@ window.MISAKI_EPISODES = [
         ['二枚', 'nimai'], ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
       ],
       cantonese_meaning: '【對外丁寧語】「唔該畀兩張去東京站嘅車票我。」（切符＝車票；二枚＝兩張）',
-      cantonese_followup: '學識呢句，以後喺機場交通櫃台買飛就唔使怕雞同鴨講喇！',
+      cantonese_followup: '準備好出發去酒店，你要搭？',
+      storyChoices: [
+        { label: "(A) N'EX 成田特快", value: 'nex', nextScene: 5 },
+        { label: '(B) 利木津巴士', value: 'bus', nextScene: 5 }
+      ],
       choices: [
         { label: '🚄 問 Skyliner 或 N’EX 特急列車月台喺邊', prompt: '機場問特急月台' },
         { label: '💺 問可唔可以劃指定席（對號座位）', prompt: '機場劃指定席' }
@@ -1862,7 +1865,7 @@ window.MISAKI_EPISODES = [
         ['ど', 'do'], ['ち', 'chi'], ['ら', 'ra'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '【對外丁寧語】「唔好意思，請問池袋站嘅東口喺邊個方向呀？」（東口＝東出口；どちら＝哪邊／禮貌問方向）',
-      cantonese_followup: '用「どちら」代替「どこ」問方向會更加斯文得體！想再練埋問行幾耐定係問十字路口指路？',
+      cantonese_followup: '',
       choices: [
         { label: '🚶 問路人去池袋東口要行幾耐', prompt: '池袋問步行時間' },
         { label: '🏢 問 Sunshine City 喺十字路口邊面', prompt: '池袋問地標方向' }
@@ -2843,7 +2846,7 @@ window.MISAKI_EPISODES = [
         ['何分', 'nanpun'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '【對外丁寧語】「唔好意思，請問而家呢個遊樂設施嘅排隊時間係幾多分鐘呀？」（アトラクション＝遊樂設施；待ち時間＝排隊時間）',
-      cantonese_followup: '世界市集兩邊仲有好多精品店同氣球，想唔想再問埋巡遊表演幾點開始？',
+      cantonese_followup: '',
       choices: [
         { label: '🎉 問今日花車巡遊表演幾點開始', prompt: '樂園問巡遊時間' },
         { label: '📸 請工作人員幫手喺城堡前影合照', prompt: '樂園請人影相' }
@@ -3066,7 +3069,7 @@ window.MISAKI_EPISODES = [
         ['い', 'i'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '【對外丁寧語】「請問好似咁樣整啱唔啱呀？」（こんな感じ＝這種感覺／這樣子；合っていますか＝對嗎）',
-      cantonese_followup: '呢句「合っていますか？」無論學整手作、填表格定確認地址都超級萬用！',
+      cantonese_followup: '',
       choices: [
         { label: '✋ 問搓揉材料嗰陣力道係咪要輕手啲', prompt: '手作問塑形力度' },
         { label: '✨ 整好喇！讚嘆成品好精緻好靚', prompt: '手作讚嘆成品' }
@@ -3613,7 +3616,7 @@ window.MISAKI_EPISODES = [
         ['怒', 'oko'], ['った', 'tta'], ['よ', 'yo'], ['！', '']
       ],
       cantonese_meaning: '【同行口語】「真是的，我真係嬲㗎喇！」（本当に＝真的；怒った＝生氣了）',
-      cantonese_followup: '講笑啫～你平時同朋友開玩笑嘅時候會唔會咁樣激對方？',
+      cantonese_followup: '',
       choices: [
         { label: '🏰 帶佢去主題樂園（迪士尼）玩返轉賠罪', prompt: '前往主題樂園遊玩' },
         { label: '🏮 去居酒屋請佢食串燒賠罪', prompt: '前往居酒屋點菜' }
@@ -3634,7 +3637,7 @@ window.MISAKI_EPISODES = [
         ['し', 'shi'], ['た', 'ta'], ['！', '']
       ],
       cantonese_meaning: '【同行口語】「吓，真係㗎？嚇親我一跳呀！」（びっくりした＝嚇一跳／好驚訝）',
-      cantonese_followup: '呢句「びっくりした」喺日本日常對話超級常用，你試下跟住讀一次？',
+      cantonese_followup: '',
       choices: [
         { label: '🍰 傾下甜品同限定焙茶蛋糕', prompt: '今日傾新聞' },
         { label: '🏨 去酒店大堂前台練習辦理入住', prompt: '前往酒店前台辦理入住' }
@@ -3654,7 +3657,7 @@ window.MISAKI_EPISODES = [
         ['行', 'i'], ['き', 'ki'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '【對外丁寧語】「請問去車站要點樣行呀？」（駅＝車站；どうやって＝點樣）',
-      cantonese_followup: '你之前去東京或者大阪自由行，有冇試過喺大站入面蕩失路？',
+      cantonese_followup: '',
       choices: [
         { label: '🧭 去東京街頭（池袋）練習問出口方向', prompt: '前往池袋街頭問路' },
         { label: '🏪 順路去便利店買飲品休息', prompt: '前往便利店購物結帳' }
@@ -3674,7 +3677,7 @@ window.MISAKI_EPISODES = [
         ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']
       ],
       cantonese_meaning: '【對外丁寧語】「唔該畀一碗白飯我。」（一つ＝一個／一份；ください＝請給我）',
-      cantonese_followup: '你平時去日本旅行，最鍾意食拉麵定係燒肉多啲呀？',
+      cantonese_followup: '',
       choices: [
         { label: '🏮 去居酒屋問招牌推介串燒', prompt: '前往居酒屋點菜' },
         { label: '🍡 下午去手作工坊體驗', prompt: '前往手作工坊體驗' }
@@ -3709,7 +3712,7 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['料理', 'ryōri'], ['は', 'wa'], ['何', 'nan'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
     ],
     cantonese_meaning: '【對外丁寧語】「有咩招牌推介菜式呀？」（おすすめ＝推介；料理＝菜式）',
-    cantonese_followup: '你去日本最想食拉麵、壽司定係居酒屋串燒？'
+    cantonese_followup: ''
   },
   {
     tags: ['買', '平', '貴', '錢', '幾錢', '價格', '免稅', '退稅', '藥妝', '手信'],
@@ -3722,7 +3725,7 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['に', 'ni'], ['な', 'na'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
     ],
     cantonese_meaning: '【對外丁寧語】「呢件可唔可以做免稅呀？」（免税＝免稅）',
-    cantonese_followup: '你平時去日本最鍾意買藥妝、零食定係精品？'
+    cantonese_followup: ''
   },
   {
     tags: ['路', '點去', '車站', '地鐵', '新幹線', '迷路', '機場', '方向', '邊度'],
@@ -3736,7 +3739,7 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['行', 'i'], ['き', 'ki'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
     ],
     cantonese_meaning: '【對外丁寧語】「請問去車站要點樣行呀？」（どうやって＝點樣）',
-    cantonese_followup: '需要我帶你去「東京街頭（池袋）」或者「街頭警崗(交番)」實戰練下嗎？'
+    cantonese_followup: ''
   },
   {
     tags: ['攰', '累', '辛苦', '瞓', '休息', '忙', '壓力', '煩'],
@@ -3750,7 +3753,7 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['休', 'yasu'], ['ん', 'n'], ['で', 'de'], ['ね', 'ne'], ['。', '']
     ],
     cantonese_meaning: '【同行口語】「辛苦晒喇，好好休息下啦。」（お疲れ様＝辛苦晒）',
-    cantonese_followup: '趁住今日狀態好，我哋再順住練多句實用日文好唔好？'
+    cantonese_followup: ''
   },
   {
     tags: ['天氣', '凍', '熱', '落雨', '好天', '櫻花', '風景', '靚'],
@@ -3763,7 +3766,7 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['景色', 'keshiki'], ['だ', 'da'], ['ね', 'ne'], ['！', '']
     ],
     cantonese_meaning: '【同行口語】「真係好靚嘅風景呀！」（すごく＝非常；景色＝風景）',
-    cantonese_followup: '你想唔想去「東京街頭（目黑川）」散下步睇風景？'
+    cantonese_followup: ''
   },
   {
     tags: ['討厭', '嬲', '衰', '笨', '傻', '唔理你', '激氣'],
@@ -3777,7 +3780,7 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['プ', 'pu'], ['ン', 'n'], ['プ', 'pu'], ['ン', 'n'], ['！', '']
     ],
     cantonese_meaning: '【同行口語】「真是嘅，好過分呀！嬲嬲豬！」（ひどい＝過分／衰）',
-    cantonese_followup: '講笑定認真㗎？快啲同我講句「ごめんね（對唔住）」啦！'
+    cantonese_followup: ''
   },
   {
     tags: ['多謝', '謝謝', '感激', '幫手', '幫到'],
@@ -3792,7 +3795,7 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['頼', 'tayo'], ['っ', ''], ['て', 'tte'], ['ね', 'ne'], ['！', '']
     ],
     cantonese_meaning: '【同行口語】「唔使客氣，隨時都可以靠我呀！」',
-    cantonese_followup: '仲有冇邊句旅遊日文想即刻學埋？'
+    cantonese_followup: ''
   },
   {
     tags: [],
@@ -3806,7 +3809,7 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['わ', 'wa'], ['か', 'ka'], ['る', 'ru'], ['よ', 'yo'], ['！', '']
     ],
     cantonese_meaning: '【同行口語】「嗰樣嘢我超級明白呀！」（めっちゃ＝超級／好；わかる＝明白）',
-    cantonese_followup: '你平時睇日劇或者動漫嘅時候，有冇聽過呢個口頭禪？'
+    cantonese_followup: ''
   },
   {
     tags: [],
@@ -3820,7 +3823,7 @@ window.MISAKI_FREE_CHAT_POOL = [
       ['で', 'de'], ['い', 'i'], ['い', 'i'], ['よ', 'yo'], ['。', '']
     ],
     cantonese_meaning: '【同行口語】「唔好勉強自己，慢慢嚟就得㗎喇。」（無理しないで＝唔好勉強；ゆっくり＝慢慢）',
-    cantonese_followup: '想唔想試下轉去藥妝店、主題樂園（迪士尼）或者手作工坊練對話？'
+    cantonese_followup: ''
   }
 ];
 

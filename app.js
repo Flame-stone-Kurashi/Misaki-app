@@ -279,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.2';
-  const ASSET_VER_QUERY = 'v=2.0.2';
+  const APP_VERSION = '版本 2.0.3';
+  const ASSET_VER_QUERY = 'v=2.0.3';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -732,6 +732,88 @@
   const jpAlignedContainer = document.getElementById('jpAlignedContainer');
   const jpMeaning = document.getElementById('jpMeaning');
   const followupLineText = document.getElementById('followupLineText');
+  const storyChoicesContainer = document.getElementById('storyChoicesContainer');
+  const AIRPORT_QUEST_STORAGE_KEY = 'misaki_airport_quest_v1';
+  const AIRPORT_PREREQ_PROMPTS = [
+    '機場問特急月台',
+    '機場買交通卡',
+    '機場問班次時間',
+    '機場劃指定席',
+    '機場問車廂行李',
+    '機場問Wi-Fi櫃台'
+  ];
+  const AIRPORT_TARGET_PROMPT = '機場買車票';
+
+  function loadAirportQuestState() {
+    try {
+      const raw = localStorage.getItem(AIRPORT_QUEST_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          clickedPrompts: Array.isArray(parsed.clickedPrompts) ? parsed.clickedPrompts : [],
+          completed: Boolean(parsed.completed),
+          selectedTransport: parsed.selectedTransport || ''
+        };
+      }
+    } catch (e) {}
+    return { clickedPrompts: [], completed: false, selectedTransport: '' };
+  }
+
+  let airportQuestState = loadAirportQuestState();
+
+  function saveAirportQuestState() {
+    try {
+      localStorage.setItem(AIRPORT_QUEST_STORAGE_KEY, JSON.stringify(airportQuestState));
+    } catch (e) {}
+  }
+
+  function isAirportPrereqDone() {
+    return AIRPORT_PREREQ_PROMPTS.every(p => airportQuestState.clickedPrompts.includes(p));
+  }
+
+  function isAirportQuestCompleted() {
+    return Boolean(airportQuestState.completed);
+  }
+
+  function recordAirportDialogueClick(promptKey) {
+    if (AIRPORT_PREREQ_PROMPTS.includes(promptKey) && !airportQuestState.clickedPrompts.includes(promptKey)) {
+      airportQuestState.clickedPrompts.push(promptKey);
+      saveAirportQuestState();
+    }
+  }
+
+  function handleStoryChoiceSelect(choiceObj) {
+    if (!choiceObj) return;
+    // TODO: 交通工具劇情擴充點（userSelectedTransport: 'nex' | 'bus'）
+    airportQuestState.selectedTransport = choiceObj.value || '';
+    airportQuestState.completed = true;
+    saveAirportQuestState();
+
+    const transportName = choiceObj.value === 'nex' ? "N'EX 成田特快" : '利木津巴士';
+    showToast(`已選擇乘搭${transportName}出發前往東京市區酒店！`);
+
+    const targetSceneNum = Number(choiceObj.nextScene) || 5;
+    switchScene(targetSceneNum);
+    const destLoc = getLocationByScene(targetSceneNum);
+    if (destLoc && destLoc.openingTurn) {
+      presentVnTurn(destLoc.openingTurn, true);
+    }
+  }
+
+  const resetAirportQuestBtn = document.getElementById('resetAirportQuestBtn');
+  if (resetAirportQuestBtn) {
+    resetAirportQuestBtn.addEventListener('click', () => {
+      airportQuestState = { clickedPrompts: [], completed: false, selectedTransport: '' };
+      saveAirportQuestState();
+      switchScene(3);
+      const airportLoc = getLocationByScene(3);
+      if (airportLoc && airportLoc.openingTurn) {
+        presentVnTurn(airportLoc.openingTurn, false);
+      }
+      showToast('🔄 已重設機場交通櫃台任務進度');
+    });
+  }
+
   const choicesContainer = document.getElementById('choicesContainer');
 
   let currentTurnData = null;
@@ -746,6 +828,9 @@
     isTyping = false;
     chatLineText.innerHTML = formatInteractiveText(currentTurnData.cantonese_chat);
     followupLineText.innerHTML = formatInteractiveText(currentTurnData.cantonese_followup);
+    if (storyChoicesContainer && Array.isArray(currentTurnData.storyChoices) && currentTurnData.storyChoices.length) {
+      storyChoicesContainer.style.display = 'flex';
+    }
   }
 
   document.getElementById('dialogueBox').addEventListener('click', (e) => {
@@ -1103,11 +1188,20 @@
 
     choicesContainer.innerHTML = '';
 
+    const hubUnlocked = isAirportQuestCompleted();
     const hubBtn = document.createElement('button');
     hubBtn.type = 'button';
-    hubBtn.className = 'choice-item scene-hub-btn';
-    hubBtn.innerHTML = `<span>▶ 🗺️ 去其他地方吧！</span><span class="choice-arrow">地點清單</span>`;
-    hubBtn.addEventListener('click', () => openScenePickerDanmaku());
+    hubBtn.className = hubUnlocked ? 'choice-item scene-hub-btn' : 'choice-item scene-hub-btn locked-hub-btn';
+    hubBtn.innerHTML = hubUnlocked
+      ? `<span>▶ 🗺️ 去其他地方吧！</span><span class="choice-arrow">地點清單</span>`
+      : `<span>🔒 🗺️ 去其他地方吧！</span><span class="choice-arrow">完成任務解鎖</span>`;
+    hubBtn.addEventListener('click', () => {
+      if (!isAirportQuestCompleted()) {
+        showToast('請先喺「我想說...」完成機場交通櫃台全部對白任務，即可解鎖前往其他地點！');
+        return;
+      }
+      openScenePickerDanmaku();
+    });
     choicesContainer.appendChild(hubBtn);
 
     const curLoc = getLocationByScene(activeBgIndex);
@@ -1149,10 +1243,31 @@
     typingTimer = null;
     const fullChat = data.cantonese_chat;
 
+    if (storyChoicesContainer) {
+      storyChoicesContainer.innerHTML = '';
+      storyChoicesContainer.style.display = 'none';
+      if (Array.isArray(data.storyChoices) && data.storyChoices.length) {
+        data.storyChoices.forEach(scOpt => {
+          const scBtn = document.createElement('button');
+          scBtn.type = 'button';
+          scBtn.className = 'story-choice-btn';
+          scBtn.textContent = scOpt.label;
+          scBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            handleStoryChoiceSelect(scOpt);
+          });
+          storyChoicesContainer.appendChild(scBtn);
+        });
+      }
+    }
+
     if (skipTypingAnimation) {
       isTyping = false;
       chatLineText.innerHTML = formatInteractiveText(fullChat);
       followupLineText.innerHTML = formatInteractiveText(data.cantonese_followup);
+      if (storyChoicesContainer && Array.isArray(data.storyChoices) && data.storyChoices.length) {
+        storyChoicesContainer.style.display = 'flex';
+      }
     } else {
       isTyping = true;
       chatLineText.textContent = '';
@@ -1168,6 +1283,9 @@
           isTyping = false;
           chatLineText.innerHTML = formatInteractiveText(fullChat);
           followupLineText.innerHTML = formatInteractiveText(data.cantonese_followup);
+          if (storyChoicesContainer && Array.isArray(data.storyChoices) && data.storyChoices.length) {
+            storyChoicesContainer.style.display = 'flex';
+          }
         }
       }, 28);
     }
@@ -1183,19 +1301,62 @@
 
   function openDialoguePickerDanmaku() {
     dialoguePickerList.innerHTML = '';
+    const isAirportScene = Number(activeBgIndex) === 3;
+    const prereqReady = isAirportPrereqDone();
+    const questCompleted = isAirportQuestCompleted();
+
     currentDialogueOptions.forEach(opt => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'scene-option-btn';
-      btn.style.borderColor = 'rgba(244, 114, 182, 0.42)';
-      btn.innerHTML = `
-        <div style="padding-right:8px;">${opt.label}</div>
-        <span class="scene-option-badge" style="background:rgba(244,114,182,0.2);color:#fbcfe8;">選擇 ▶</span>
-      `;
-      btn.addEventListener('click', () => {
-        dialoguePickerBackdrop.classList.remove('open');
-        handlePlayerAction(opt.prompt);
-      });
+
+      if (isAirportScene && opt.prompt === AIRPORT_TARGET_PROMPT) {
+        if (questCompleted) {
+          btn.disabled = true;
+          btn.style.opacity = '0.52';
+          btn.style.cursor = 'not-allowed';
+          btn.style.borderColor = 'rgba(148, 163, 184, 0.35)';
+          btn.innerHTML = `
+            <div style="padding-right:8px;">${opt.label}</div>
+            <span class="scene-option-badge" style="background:rgba(148,163,184,0.22);color:#cbd5e1;">已完成</span>
+          `;
+        } else if (!prereqReady) {
+          btn.disabled = true;
+          btn.style.opacity = '0.62';
+          btn.style.cursor = 'not-allowed';
+          btn.style.borderColor = 'rgba(251, 191, 36, 0.35)';
+          btn.innerHTML = `
+            <div style="padding-right:8px;">${opt.label}</div>
+            <span class="scene-option-badge" style="background:rgba(251,191,36,0.18);color:#fde68a;">待觸發</span>
+          `;
+        } else {
+          btn.style.borderColor = 'rgba(52, 211, 153, 0.72)';
+          btn.style.background = 'rgba(16, 185, 129, 0.16)';
+          btn.innerHTML = `
+            <div style="padding-right:8px;">${opt.label}</div>
+            <span class="scene-option-badge" style="background:rgba(52,211,153,0.26);color:#6ee7b7;">可觸發</span>
+          `;
+          btn.addEventListener('click', () => {
+            dialoguePickerBackdrop.classList.remove('open');
+            handlePlayerAction(opt.prompt);
+          });
+        }
+      } else {
+        const alreadyClicked = isAirportScene && airportQuestState.clickedPrompts.includes(opt.prompt);
+        btn.style.borderColor = alreadyClicked ? 'rgba(52, 211, 153, 0.38)' : 'rgba(244, 114, 182, 0.42)';
+        btn.innerHTML = `
+          <div style="padding-right:8px;">${opt.label}</div>
+          <span class="scene-option-badge" style="${alreadyClicked ? 'background:rgba(52,211,153,0.2);color:#6ee7b7;' : 'background:rgba(244,114,182,0.2);color:#fbcfe8;'}">${alreadyClicked ? '已練 ✓' : '選擇 ▶'}</span>
+        `;
+        btn.addEventListener('click', () => {
+          if (isAirportScene) {
+            recordAirportDialogueClick(opt.prompt);
+          }
+          dialoguePickerBackdrop.classList.remove('open');
+          handlePlayerAction(opt.prompt);
+        });
+      }
+
       dialoguePickerList.appendChild(btn);
     });
     dialoguePickerBackdrop.classList.add('open');
@@ -1227,7 +1388,7 @@
             ['たくさん', 'takusan'], ['食', 'ta'], ['べよう', 'beyō'], ['！', '']
           ],
           cantonese_meaning: '「趁住日圓平嘅時候食多啲好嘢啦！」（円安＝日圓貶值／平水）',
-          cantonese_followup: '你今次換咗幾多算日圓？定係想喺下面輸入框貼段財經新聞同我一齊拆解？'
+          cantonese_followup: ''
         }
       },
       {
@@ -1246,7 +1407,7 @@
             ['お得', 'otoku'], ['だ', 'da'], ['ね', 'ne'], ['。', '']
           ],
           cantonese_meaning: '「雖然最近物價升咗，但呢度依然好抵食呢。」（物価＝物價；お得＝划算／抵）',
-          cantonese_followup: '你平時去日本旅行會唔會格價搵性價比高嘅小店？'
+          cantonese_followup: ''
         }
       },
       {
@@ -1263,7 +1424,7 @@
             ['もう', 'mō'], ['チェック', 'chekku'], ['した', 'shita'], ['？', '']
           ],
           cantonese_meaning: '「今年嘅流行語，你睇咗未呀？」（流行語＝流行語）',
-          cantonese_followup: '你想學多啲日本年輕人潮語，定係貼一則你想傾嘅日本新聞入嚟？'
+          cantonese_followup: ''
         }
       },
       {
@@ -1302,7 +1463,7 @@
             ['楽', 'tano'], ['しく', 'shiku'], ['なった', 'natta'], ['よ', 'yo'], ['！', '']
           ],
           cantonese_meaning: '「多得有 AI，學習變得超級有趣呀！」（〜のおかげで＝多虧了……）',
-          cantonese_followup: '你平時用 AI 幫手做嘢定係學外語多啲呀？'
+          cantonese_followup: ''
         }
       },
       {
@@ -1320,7 +1481,7 @@
             ['だ', 'da'], ['ね', 'ne'], ['。', '']
           ],
           cantonese_meaning: '「冬天去日本旅行預先預約會安心啲呢。」（事前予約＝預先預約）',
-          cantonese_followup: '你下次想去東京、大阪定係北海道玩呀？'
+          cantonese_followup: ''
         }
       },
       {
@@ -1338,7 +1499,7 @@
             ['おすすめ', 'osusume'], ['だ', 'da'], ['よ', 'yo'], ['。', '']
           ],
           cantonese_meaning: '「因為日夜溫差好大，建議用洋蔥式疊穿法呀。」（重ね着＝疊穿／洋蔥式穿法）',
-          cantonese_followup: '你鍾意凍凍地飲熱拿鐵，定係全年都飲凍啡？'
+          cantonese_followup: ''
         }
       },
       {
@@ -1578,6 +1739,10 @@
     const targetScene = (isExplicitSceneSwitch || !isBarePlaceName) ? (forcedScene || (matched && matched.scene)) : null;
     const didSwitchScene = Boolean(targetScene && targetScene !== activeBgIndex);
     if (didSwitchScene) {
+      if (!isAirportQuestCompleted()) {
+        showToast('請先喺機場交通櫃台完成全部對白任務，先可以前往其他地點！');
+        return;
+      }
       switchScene(targetScene);
     }
 
@@ -2928,7 +3093,7 @@
       'JP: 標準東京日文示範句（限8至22字，緊扣今輪話題，嚴禁關西腔）',
       'KANA: 上面 JP 句子嘅完整平假名讀音（將所有漢字及片假名轉為準確平假名，保留標點符號，嚴禁留有任何漢字或羅馬字）',
       'MEANING: 標明「【同行口語】」或「【對外丁寧語】」＋完整廣東話意思，並簡短拆解句中1至2個實用詞彙或語氣要點（約25至55字）',
-      'FOLLOWUP: 一句自然貼地、順住話題延伸嘅輕鬆廣東話追問或二選一引導（約18至45字，勿重複問過嘅問題）',
+      'FOLLOWUP: 一句自然貼地嘅簡短廣東話學習小貼士或鼓勵陳述（約15至38字，用陳述句結尾，嚴禁發問或使用問號）',
       '規則：6 行標籤必須全部輸出；KANA 必須與 JP 逐詞對應且全為平假名；JP 句尾用「です／ます／ください／ましょう」時 MEANING 必標「【對外丁寧語】」，用常體平語必標「【同行口語】」；EMOTION 限 neutral/happy/sad/angry/expectant/surprised。'
     );
     return promptLines.join('\n');
@@ -3014,7 +3179,7 @@
     const meaning = meaningRaw || `${defaultTag}自然日文表達示範`;
 
     const followupRaw = String(rawObj.cantonese_followup || rawObj.followup || '').trim();
-    const followup = followupRaw || '你想試下跟住講呢句，定係想再傾多啲呢個話題？';
+    const followup = followupRaw || '你可以撳上面重播或慢速按鈕，跟住節奏多讀幾次。';
 
     return {
       emotion,
@@ -3495,7 +3660,12 @@
     handlePlayerAction(text);
   }
 
-  // 啟動開局／Reload 同步：依目前儲存嘅場景（activeBgIndex）載入對應對白，不自動播聲
+  // 啟動開局／Reload 同步：若機場交通櫃台任務未完成，優先進入機場交通櫃台（Scene 3）；完成後依儲存場景載入
+  if (!isAirportQuestCompleted() && activeBgIndex !== 3) {
+    activeBgIndex = 3;
+    try { localStorage.setItem('vn_active_bg', '3'); } catch (e) {}
+    renderLayers();
+  }
   const activeLocInit = getLocationByScene(activeBgIndex);
   const initialTurn = (activeLocInit && activeLocInit.openingTurn) || openingTurn;
   if (initialTurn) {
