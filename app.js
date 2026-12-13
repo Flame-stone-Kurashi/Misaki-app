@@ -279,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.0';
-  const ASSET_VER_QUERY = 'v=2.0.0';
+  const APP_VERSION = '版本 2.0.1';
+  const ASSET_VER_QUERY = 'v=2.0.1';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2480,7 +2480,9 @@
       syncLlmInputsToState();
       const pLabel = getLlmProviderLabel(llmProvider);
       if (!useLlmChat && !hasValidLlmCredentials(llmProvider)) {
-        showToast(`請先填妥 ${pLabel} API Key 再開啟自由對話～`);
+        const advDetails = document.getElementById('advAiSettingsDetails');
+        if (advDetails) advDetails.open = true;
+        showToast(`請先展開下方進階設定並填妥 ${pLabel} API Key 再開啟～`);
         return;
       }
       useLlmChat = !useLlmChat;

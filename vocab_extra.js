@@ -1,4 +1,4 @@
-// vocab_extra.js (Batch 1 / 5 - 版本 2.0.0)
+// vocab_extra.js (Batch 1 / 5 - 版本 2.0.1)
 // 收錄 282 條港日飲食、日本料理、飲品口味、烘焙甜品與超市高頻詞彙
 
 window.MISAKI_EXTRA_VOCAB = [

@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 2.0.0）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 2.0.1）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -211,8 +211,25 @@ window.saveMisakiMemoryRecords = function(list) {
 };
 
 window.deleteMisakiMemoryRecord = function(recordId) {
-  const list = window.getMisakiMemoryRecords().filter(item => item.id !== recordId);
+  const all = window.getMisakiMemoryRecords();
+  const target = all.find(item => item.id === recordId);
+  const list = all.filter(item => item.id !== recordId);
   window.saveMisakiMemoryRecords(list);
+  if (target) {
+    try {
+      const rawCache = localStorage.getItem(window.MISAKI_LEARNED_CACHE_KEY);
+      const cache = rawCache ? JSON.parse(rawCache) : [];
+      if (Array.isArray(cache) && cache.length) {
+        const cleanTagTopic = String(target.tagKey || '').replace(/^topic_/, '');
+        const nextCache = cache.filter(c => {
+          if (cleanTagTopic && c.question === cleanTagTopic) return false;
+          if (target.jpPhrase && c.turn && c.turn.japanese_demo === target.jpPhrase) return false;
+          return true;
+        });
+        localStorage.setItem(window.MISAKI_LEARNED_CACHE_KEY, JSON.stringify(nextCache));
+      }
+    } catch (e) {}
+  }
   return list;
 };
 
@@ -558,6 +575,15 @@ window.recordMisakiLearnedTopic = function(userQuestion, aiTurn) {
   });
 };
 
+window._isSuspiciousHallucinatedTurn = function(turn) {
+  if (!turn || typeof turn !== 'object') return true;
+  const chat = String(turn.cantonese_chat || '');
+  const jp = String(turn.japanese_demo || '');
+  // 攔截常見 AI 錯譯幻覺（例如將檸檬茶亂譯做 レモンチャイ 或 熱レモン茶）
+  if (/(レモンチャイ|熱レモン茶|凍レモン茶)/.test(chat + jp)) return true;
+  return false;
+};
+
 window.findLearnedTopicDirectReply = function(userText) {
   if (!window.isMisakiMemoryEnabled()) return null;
   const q = String(userText || '').trim().replace(/[？?！!。．]+$/g, '');
@@ -566,7 +592,11 @@ window.findLearnedTopicDirectReply = function(userText) {
     const rawCache = localStorage.getItem(window.MISAKI_LEARNED_CACHE_KEY);
     const cache = rawCache ? JSON.parse(rawCache) : [];
     if (!Array.isArray(cache) || !cache.length) return null;
-    const hit = cache.find(item => item.question === q || (item.question.length >= 4 && q.includes(item.question)));
+    const validCache = cache.filter(item => item && item.turn && !window._isSuspiciousHallucinatedTurn(item.turn));
+    if (validCache.length !== cache.length) {
+      localStorage.setItem(window.MISAKI_LEARNED_CACHE_KEY, JSON.stringify(validCache));
+    }
+    const hit = validCache.find(item => item.question === q || (item.question.length >= 4 && q.includes(item.question)));
     if (hit && hit.turn) {
       return {
         ...hit.turn,
@@ -3650,6 +3680,26 @@ window.getMisakiVocabIndex = function() {
   return { exactMap, allEntries };
 };
 
+window.normalizeCantoneseVocabAlias = function(str) {
+  return String(str || '')
+    .replace(/檸檬茶/g, '檸茶')
+    .replace(/檸檬水/g, '檸水')
+    .replace(/冰檸檬茶/g, '凍檸茶')
+    .replace(/冰檸茶/g, '凍檸茶')
+    .replace(/熱檸檬茶/g, '熱檸茶')
+    .replace(/凍檸檬茶/g, '凍檸茶')
+    .replace(/熱檸檬水/g, '熱檸水')
+    .replace(/凍檸檬水/g, '凍檸水')
+    .replace(/冰淇淋/g, '雪糕')
+    .replace(/起司/g, '芝士')
+    .replace(/外帶/g, '外賣')
+    .replace(/內用/g, '堂食')
+    .replace(/行動電源/g, '尿袋')
+    .replace(/衛生紙/g, '紙巾')
+    .replace(/洗手間/g, '廁所')
+    .trim();
+};
+
 window.lookupMisakiScene360Translation = function(queryText, sceneNum = 1) {
   const raw = String(queryText || '').trim();
   if (!raw) return null;
@@ -3661,7 +3711,9 @@ window.lookupMisakiScene360Translation = function(queryText, sceneNum = 1) {
     .replace(/^(請問|唔該|我想知|我想問|幫我查|幫我睇)/g, '')
     .trim();
 
-  const candidates = [cleanedQuery, raw].filter(Boolean);
+  const aliasedCleaned = window.normalizeCantoneseVocabAlias(cleanedQuery);
+  const aliasedRaw = window.normalizeCantoneseVocabAlias(raw);
+  const candidates = Array.from(new Set([cleanedQuery, aliasedCleaned, raw, aliasedRaw].filter(Boolean)));
   const targetScene = Number(sceneNum) || 1;
   const { exactMap, allEntries } = window.getMisakiVocabIndex();
 
@@ -4023,7 +4075,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 2.0.0）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 2.0.1）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],
