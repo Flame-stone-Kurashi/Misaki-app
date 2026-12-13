@@ -314,19 +314,27 @@
       padding-bottom: 24px;
     }
 
+    #storyEpisodeBackdrop {
+      background: #000000 !important;
+      align-items: stretch;
+      padding: 44px 8px calc(var(--dock-height) + env(safe-area-inset-bottom, 0px) + 6px) 8px;
+      z-index: 55;
+    }
+
     .story-ep-card {
       width: 100%;
-      max-width: 740px;
-      height: min(74dvh, 520px);
-      background: linear-gradient(155deg, rgba(18, 24, 42, 0.99), rgba(10, 14, 24, 0.99));
-      border: 1.5px solid rgba(244, 114, 182, 0.65);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(251, 191, 36, 0.22);
+      max-width: 744px;
+      height: 100%;
+      margin: 0 auto;
+      background: linear-gradient(155deg, #101626, #090d16);
+      border: 1.5px solid rgba(244, 114, 182, 0.68);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(251, 191, 36, 0.24);
       border-radius: 16px;
       padding: 12px 13px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 9px;
+      gap: 10px;
       overflow: hidden;
       animation: danmakuPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -1277,7 +1285,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.7</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.8</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1373,7 +1381,7 @@
   </footer>
 
   <!-- 交通工具劇情模式彈幕浮層（固定尺寸＋雙層淡入淡出過場） -->
-  <div class="danmaku-backdrop" id="storyEpisodeBackdrop" style="z-index:118;">
+  <div class="danmaku-backdrop" id="storyEpisodeBackdrop">
     <div class="story-ep-card">
       <div class="danmaku-header" style="flex:0 0 auto;">
         <span class="danmaku-tag" id="storyEpTitleTag">🎬 劇情模式</span>
@@ -1799,18 +1807,18 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=2.0.7"></script>
-  <script src="./locations.js?v=2.0.7"></script>
-  <script src="./vocab_extra.js?v=2.0.7"></script>
-  <script src="./vocab_batch_2.js?v=2.0.7"></script>
-  <script src="./vocab_batch_3.js?v=2.0.7"></script>
-  <script src="./vocab_batch_4.js?v=2.0.7"></script>
-  <script src="./vocab_batch_5.js?v=2.0.7"></script>
-  <script src="./vocab_batch_6.js?v=2.0.7"></script>
-  <script src="./vocab_batch_7.js?v=2.0.7"></script>
-  <script src="./vocab_batch_8.js?v=2.0.7"></script>
-  <script src="./vocab_batch_9.js?v=2.0.7"></script>
-  <script src="./app.js?v=2.0.7"></script>
+  <script src="./brain.js?v=2.0.8"></script>
+  <script src="./locations.js?v=2.0.8"></script>
+  <script src="./vocab_extra.js?v=2.0.8"></script>
+  <script src="./vocab_batch_2.js?v=2.0.8"></script>
+  <script src="./vocab_batch_3.js?v=2.0.8"></script>
+  <script src="./vocab_batch_4.js?v=2.0.8"></script>
+  <script src="./vocab_batch_5.js?v=2.0.8"></script>
+  <script src="./vocab_batch_6.js?v=2.0.8"></script>
+  <script src="./vocab_batch_7.js?v=2.0.8"></script>
+  <script src="./vocab_batch_8.js?v=2.0.8"></script>
+  <script src="./vocab_batch_9.js?v=2.0.8"></script>
+  <script src="./app.js?v=2.0.8"></script>
   <script>
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       window.addEventListener("load", () => {
