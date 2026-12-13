@@ -279,8 +279,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.5';
-  const ASSET_VER_QUERY = 'v=2.0.5';
+  const APP_VERSION = '版本 2.0.6';
+  const ASSET_VER_QUERY = 'v=2.0.6';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -749,14 +749,19 @@
       const raw = localStorage.getItem(AIRPORT_QUEST_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
+        const unlocked = Array.isArray(parsed.unlockedEpisodes) ? parsed.unlockedEpisodes.slice() : [];
+        if (parsed.selectedTransport && !unlocked.includes(parsed.selectedTransport)) {
+          unlocked.push(parsed.selectedTransport);
+        }
         return {
           clickedPrompts: Array.isArray(parsed.clickedPrompts) ? parsed.clickedPrompts : [],
           completed: Boolean(parsed.completed),
-          selectedTransport: parsed.selectedTransport || ''
+          selectedTransport: parsed.selectedTransport || '',
+          unlockedEpisodes: unlocked
         };
       }
     } catch (e) {}
-    return { clickedPrompts: [], completed: false, selectedTransport: '' };
+    return { clickedPrompts: [], completed: false, selectedTransport: '', unlockedEpisodes: [] };
   }
 
   let airportQuestState = loadAirportQuestState();
@@ -785,7 +790,10 @@
   const storyEpisodeBackdrop = document.getElementById('storyEpisodeBackdrop');
   const storyEpTitleTag = document.getElementById('storyEpTitleTag');
   const storyEpSubTag = document.getElementById('storyEpSubTag');
-  const storyEpImg = document.getElementById('storyEpImg');
+  const closeStoryEpBtn = document.getElementById('closeStoryEpBtn');
+  const storyEpImgA = document.getElementById('storyEpImgA');
+  const storyEpImgB = document.getElementById('storyEpImgB');
+  const storyEpBodyScroll = document.getElementById('storyEpBodyScroll');
   const storyEpStepBadge = document.getElementById('storyEpStepBadge');
   const storyEpText = document.getElementById('storyEpText');
   const storyEpJpBox = document.getElementById('storyEpJpBox');
@@ -796,39 +804,58 @@
   const storyEpReplaySlow = document.getElementById('storyEpReplaySlow');
   const storyEpReplayUltra = document.getElementById('storyEpReplayUltra');
 
+  let activeStoryImgEl = storyEpImgA;
+  let currentStoryImgSrc = '';
+  let storyImgFadeToken = 0;
+
+  function crossfadeStoryEpisodeImage(targetSrc, instant = false) {
+    if (!targetSrc || !storyEpImgA || !storyEpImgB) return;
+    if (instant || !currentStoryImgSrc) {
+      storyImgFadeToken++;
+      currentStoryImgSrc = targetSrc;
+      storyEpImgA.src = targetSrc;
+      storyEpImgA.classList.add('active');
+      storyEpImgB.classList.remove('active');
+      activeStoryImgEl = storyEpImgA;
+      return;
+    }
+    if (currentStoryImgSrc === targetSrc) return;
+
+    const token = ++storyImgFadeToken;
+    const incomingEl = activeStoryImgEl === storyEpImgA ? storyEpImgB : storyEpImgA;
+    const outgoingEl = activeStoryImgEl;
+
+    const runFade = () => {
+      if (token !== storyImgFadeToken) return;
+      currentStoryImgSrc = targetSrc;
+      activeStoryImgEl = incomingEl;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (token !== storyImgFadeToken) return;
+          incomingEl.classList.add('active');
+          outgoingEl.classList.remove('active');
+        });
+      });
+    };
+
+    incomingEl.onload = () => {
+      incomingEl.onload = null;
+      runFade();
+    };
+    incomingEl.src = targetSrc;
+    if (incomingEl.complete) {
+      incomingEl.onload = null;
+      runFade();
+    }
+  }
+
   const TRANSPORT_STORY_EPISODES = {
-    bus: {
-      title: '🎬 劇情模式 · 利木津巴士',
-      sub: '前往東京市區酒店',
-      nextScene: 5,
-      steps: [
-        {
-          img: `./story_bus_1.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 1 / 2 幕',
-          text: 'Misaki 上車坐低無耐，輕輕按住額頭表示感覺有啲唔舒服、少少暈車浪，靠喺椅背慢慢就訓著咗……',
-          jp: 'ちょっと車酔いしたかも……少し寝るね。',
-          romaji: 'Chotto kurumayoi shita kamo…… sukoshi neru ne.',
-          kana_units: [
-            ['ちょ', 'cho'], ['っと', 'tto'],
-            ['車酔', 'kurumayo'], ['い', 'i'],
-            ['し', 'shi'], ['た', 'ta'], ['か', 'ka'], ['も', 'mo'], ['……', ''],
-            ['少', 'suko'], ['し', 'shi'],
-            ['寝', 'ne'], ['る', 'ru'], ['ね', 'ne'], ['。', '']
-          ],
-          meaning: '【同行口語】「好似有少少暈車浪……我小睡一陣呀。」（車酔い＝暈車浪）',
-          btnLabel: '🧥 輕輕幫佢蓋上外套 ▶'
-        },
-        {
-          img: `./story_bus_2.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 2 / 2 幕',
-          text: '你見車廂冷氣有啲凍，便輕輕咁幫佢蓋上外套。Misaki 蓋住外套安心咁一直熟睡到巴士落車。',
-          jp: '',
-          btnLabel: '🏨 落車到達酒店大堂前台 ▶'
-        }
-      ]
-    },
     nex: {
+      key: 'nex',
       title: "🎬 劇情模式 · N'EX 成田特快",
+      replayTitle: "N'EX 成田特快 · 晴空塔列車之旅",
+      replayDesc: '乘搭成田特快前往市區，一邊欣賞沿途鐵道風景，一邊同 Misaki 遠眺東京晴空塔並學講「東京スカイツリー」。',
+      thumb: `./story_nex_2.jpg?${ASSET_VER_QUERY}`,
       sub: '前往東京站轉乘至酒店',
       nextScene: 5,
       steps: [
@@ -859,7 +886,43 @@
             ['ツ', 'tsu'], ['リー', 'rī']
           ],
           meaning: '【東京地標】「東京晴空塔（Tokyo Skytree）」（東京＝Tōkyō；スカイツリー＝Skytree）',
-          btnLabel: '🏨 到達市區，前往酒店大堂前台 ▶'
+          btnLabel: '🏨 到達市區，前往酒店大堂前台 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
+    },
+    bus: {
+      key: 'bus',
+      title: '🎬 劇情模式 · 利木津巴士',
+      replayTitle: '利木津巴士 · 貼心蓋外套之旅',
+      replayDesc: '乘搭利木津巴士前往市區途中，Misaki 少少暈車浪瞓著咗，你輕輕幫佢蓋上外套一路安穩到達酒店。',
+      thumb: `./story_bus_2.jpg?${ASSET_VER_QUERY}`,
+      sub: '前往東京市區酒店',
+      nextScene: 5,
+      steps: [
+        {
+          img: `./story_bus_1.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 1 / 2 幕',
+          text: 'Misaki 上車坐低無耐，輕輕按住額頭表示感覺有啲唔舒服、少少暈車浪，靠喺椅背慢慢就訓著咗……',
+          jp: 'ちょっと車酔いしたかも……少し寝るね。',
+          romaji: 'Chotto kurumayoi shita kamo…… sukoshi neru ne.',
+          kana_units: [
+            ['ちょ', 'cho'], ['っと', 'tto'],
+            ['車酔', 'kurumayo'], ['い', 'i'],
+            ['し', 'shi'], ['た', 'ta'], ['か', 'ka'], ['も', 'mo'], ['……', ''],
+            ['少', 'suko'], ['し', 'shi'],
+            ['寝', 'ne'], ['る', 'ru'], ['ね', 'ne'], ['。', '']
+          ],
+          meaning: '【同行口語】「好似有少少暈車浪……我小睡一陣呀。」（車酔い＝暈車浪）',
+          btnLabel: '🧥 輕輕幫佢蓋上外套 ▶'
+        },
+        {
+          img: `./story_bus_2.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 2 / 2 幕',
+          text: '你見車廂冷氣有啲凍，便輕輕咁幫佢蓋上外套。Misaki 蓋住外套安心咁一直熟睡到巴士落車。',
+          jp: '',
+          btnLabel: '🏨 落車到達酒店大堂前台 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
         }
       ]
     }
@@ -867,19 +930,36 @@
 
   let activeStoryEpKey = '';
   let activeStoryEpStepIdx = 0;
+  let activeStoryIsReplayMode = false;
 
-  function renderStoryEpisodeStep() {
+  function renderStoryEpisodeStep(instantImage = false) {
     const ep = TRANSPORT_STORY_EPISODES[activeStoryEpKey];
     if (!ep || !storyEpisodeBackdrop) return;
     const step = ep.steps[activeStoryEpStepIdx];
     if (!step) return;
 
-    if (storyEpTitleTag) storyEpTitleTag.textContent = ep.title;
+    if (storyEpTitleTag) {
+      storyEpTitleTag.textContent = activeStoryIsReplayMode
+        ? ep.title.replace('🎬 劇情模式', '🎬 劇情回顧')
+        : ep.title;
+    }
     if (storyEpSubTag) storyEpSubTag.textContent = ep.sub || '';
-    if (storyEpImg) storyEpImg.src = step.img;
+    if (closeStoryEpBtn) {
+      closeStoryEpBtn.style.display = activeStoryIsReplayMode ? 'inline-block' : 'none';
+    }
+
+    crossfadeStoryEpisodeImage(step.img, instantImage);
+
     if (storyEpStepBadge) storyEpStepBadge.textContent = step.badge || '';
     if (storyEpText) storyEpText.innerHTML = formatInteractiveText(step.text);
-    if (storyEpNextBtn) storyEpNextBtn.textContent = step.btnLabel || '繼續 ▶';
+    if (storyEpBodyScroll) storyEpBodyScroll.scrollTop = 0;
+
+    const isLastStep = activeStoryEpStepIdx + 1 >= ep.steps.length;
+    if (storyEpNextBtn) {
+      storyEpNextBtn.textContent = (activeStoryIsReplayMode && isLastStep)
+        ? (step.replayEndLabel || '✅ 完成劇情回顧')
+        : (step.btnLabel || '繼續 ▶');
+    }
 
     if (step.jp && storyEpJpBox) {
       storyEpJpBox.style.display = 'flex';
@@ -893,6 +973,13 @@
     }
 
     storyEpisodeBackdrop.classList.add('open');
+  }
+
+  if (closeStoryEpBtn) {
+    closeStoryEpBtn.addEventListener('click', () => {
+      stopAllAudio();
+      if (storyEpisodeBackdrop) storyEpisodeBackdrop.classList.remove('open');
+    });
   }
 
   if (storyEpReplayNorm) {
@@ -926,9 +1013,14 @@
       }
       if (activeStoryEpStepIdx + 1 < ep.steps.length) {
         activeStoryEpStepIdx += 1;
-        renderStoryEpisodeStep();
+        renderStoryEpisodeStep(false);
       } else {
         if (storyEpisodeBackdrop) storyEpisodeBackdrop.classList.remove('open');
+        if (activeStoryIsReplayMode) {
+          stopAllAudio();
+          showToast('已結束劇情回顧');
+          return;
+        }
         const targetSceneNum = Number(ep.nextScene) || 5;
         switchScene(targetSceneNum);
         const destLoc = getLocationByScene(targetSceneNum);
@@ -939,11 +1031,25 @@
     });
   }
 
+  function startStoryEpisode(epKey, isReplay = false) {
+    if (!TRANSPORT_STORY_EPISODES[epKey]) return;
+    activeStoryEpKey = epKey;
+    activeStoryEpStepIdx = 0;
+    activeStoryIsReplayMode = Boolean(isReplay);
+    renderStoryEpisodeStep(true);
+  }
+
   function handleStoryChoiceSelect(choiceObj) {
     if (!choiceObj) return;
     const chosenVal = choiceObj.value === 'bus' ? 'bus' : 'nex';
     airportQuestState.selectedTransport = chosenVal;
     airportQuestState.completed = true;
+    if (!Array.isArray(airportQuestState.unlockedEpisodes)) {
+      airportQuestState.unlockedEpisodes = [];
+    }
+    if (!airportQuestState.unlockedEpisodes.includes(chosenVal)) {
+      airportQuestState.unlockedEpisodes.push(chosenVal);
+    }
     saveAirportQuestState();
 
     // 更新主畫面按鈕解鎖狀態
@@ -951,15 +1057,109 @@
       presentVnTurn({ ...currentTurnData, storyChoices: [] }, false, true);
     }
 
-    activeStoryEpKey = chosenVal;
-    activeStoryEpStepIdx = 0;
-    renderStoryEpisodeStep();
+    startStoryEpisode(chosenVal, false);
+  }
+
+  // 劇情回顧彈窗邏輯
+  const openStoryReplayBtn = document.getElementById('openStoryReplayBtn');
+  const storyReplayModal = document.getElementById('storyReplayModal');
+  const closeStoryReplayModalBtn = document.getElementById('closeStoryReplayModalBtn');
+  const storyReplayList = document.getElementById('storyReplayList');
+
+  function renderStoryReplayList() {
+    if (!storyReplayList) return;
+    storyReplayList.innerHTML = '';
+    const unlocked = Array.isArray(airportQuestState.unlockedEpisodes) ? airportQuestState.unlockedEpisodes : [];
+    const episodeOrder = ['nex', 'bus'];
+
+    episodeOrder.forEach(epKey => {
+      const ep = TRANSPORT_STORY_EPISODES[epKey];
+      if (!ep) return;
+      const isUnlocked = unlocked.includes(epKey) || airportQuestState.selectedTransport === epKey;
+
+      const card = document.createElement('div');
+      card.className = 'fav-item-card';
+      card.style.opacity = isUnlocked ? '1' : '0.62';
+      card.style.borderColor = isUnlocked ? 'rgba(244, 114, 182, 0.48)' : 'rgba(148, 163, 184, 0.28)';
+
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:10px;';
+
+      const thumb = document.createElement('img');
+      thumb.src = ep.thumb;
+      thumb.alt = ep.replayTitle;
+      thumb.style.cssText = 'width:92px;height:52px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.16);flex-shrink:0;';
+
+      const meta = document.createElement('div');
+      meta.style.cssText = 'flex:1;min-width:0;';
+
+      const titleEl = document.createElement('div');
+      titleEl.style.cssText = 'font-size:13px;font-weight:700;color:#f8fafc;margin-bottom:2px;';
+      titleEl.textContent = isUnlocked ? ep.replayTitle : `🔒 ${ep.replayTitle}`;
+
+      const descEl = document.createElement('div');
+      descEl.style.cssText = 'font-size:11.5px;color:#cbd5e1;line-height:1.38;';
+      descEl.textContent = isUnlocked
+        ? ep.replayDesc
+        : '尚未解鎖：請於「機場交通櫃台」完成任務後選擇此路線即可永久解鎖回顧。';
+
+      meta.appendChild(titleEl);
+      meta.appendChild(descEl);
+
+      row.appendChild(thumb);
+      row.appendChild(meta);
+      card.appendChild(row);
+
+      const actionWrap = document.createElement('div');
+      actionWrap.style.cssText = 'display:flex;justify-content:flex-end;margin-top:2px;';
+
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'log-play-btn';
+      if (isUnlocked) {
+        playBtn.style.cssText = 'background:linear-gradient(135deg,rgba(236,72,153,0.32),rgba(147,51,234,0.36));border-color:rgba(251,207,232,0.55);color:#ffffff;padding:5px 12px;';
+        playBtn.textContent = '▶ 開始回顧劇情';
+        playBtn.addEventListener('click', () => {
+          if (storyReplayModal) storyReplayModal.classList.remove('open');
+          startStoryEpisode(epKey, true);
+        });
+      } else {
+        playBtn.disabled = true;
+        playBtn.style.cssText = 'background:rgba(148,163,184,0.15);border-color:rgba(148,163,184,0.3);color:#94a3b8;cursor:not-allowed;';
+        playBtn.textContent = '🔒 未解鎖';
+      }
+      actionWrap.appendChild(playBtn);
+      card.appendChild(actionWrap);
+
+      storyReplayList.appendChild(card);
+    });
+  }
+
+  if (openStoryReplayBtn && storyReplayModal) {
+    openStoryReplayBtn.addEventListener('click', () => {
+      settingsModal.classList.remove('open');
+      renderStoryReplayList();
+      storyReplayModal.classList.add('open');
+    });
+  }
+  if (closeStoryReplayModalBtn && storyReplayModal) {
+    closeStoryReplayModalBtn.addEventListener('click', () => {
+      storyReplayModal.classList.remove('open');
+    });
+  }
+  if (storyReplayModal) {
+    storyReplayModal.addEventListener('click', (e) => {
+      if (e.target === storyReplayModal) {
+        storyReplayModal.classList.remove('open');
+      }
+    });
   }
 
   const resetAirportQuestBtn = document.getElementById('resetAirportQuestBtn');
   if (resetAirportQuestBtn) {
     resetAirportQuestBtn.addEventListener('click', () => {
-      airportQuestState = { clickedPrompts: [], completed: false, selectedTransport: '' };
+      const keptUnlocked = Array.isArray(airportQuestState.unlockedEpisodes) ? airportQuestState.unlockedEpisodes.slice() : [];
+      airportQuestState = { clickedPrompts: [], completed: false, selectedTransport: '', unlockedEpisodes: keptUnlocked };
       saveAirportQuestState();
       switchScene(3);
       const airportLoc = getLocationByScene(3);
@@ -1074,7 +1274,7 @@
   function syncFavoritesCountUI() {
     const count = getSavedFavorites().length;
     if (openFavoritesBtn) {
-      openFavoritesBtn.textContent = `⭐ 已收藏內容（${count} 則）`;
+      openFavoritesBtn.textContent = `⭐ 已收藏（${count} 則）`;
     }
     if (favoritesCountLabel) {
       favoritesCountLabel.textContent = `共 ${count} 則收藏（儲存於本機瀏覽器）`;
