@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 1.9.5）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 1.9.6）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -3644,8 +3644,10 @@ window.getMisakiVocabIndex = function() {
     }
   });
 
-  window._misakiVocabIndexCache = { exactMap, allEntries };
-  return window._misakiVocabIndexCache;
+  if (allEntries.length > 0) {
+    window._misakiVocabIndexCache = { exactMap, allEntries };
+  }
+  return { exactMap, allEntries };
 };
 
 window.lookupMisakiScene360Translation = function(queryText, sceneNum = 1) {
@@ -3663,7 +3665,7 @@ window.lookupMisakiScene360Translation = function(queryText, sceneNum = 1) {
   const targetScene = Number(sceneNum) || 1;
   const { exactMap, allEntries } = window.getMisakiVocabIndex();
 
-  // 1. O(1) 毫秒級精準 Map 命中（優先匹配當前場景，其次匹配其他場景或擴充字庫）
+  // 1. O(1) 毫秒級精準 Map 命中
   for (const c of candidates) {
     if (exactMap.has(c)) {
       const hits = exactMap.get(c);
@@ -3680,7 +3682,7 @@ window.lookupMisakiScene360Translation = function(queryText, sceneNum = 1) {
     }
   }
 
-  // 2. 加權模糊匹配（處理帶修飾詞或長句詢問）
+  // 2. 加權模糊匹配
   let bestHit = null;
   let bestScore = 0;
 
@@ -4021,7 +4023,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.9.5）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 1.9.6）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],
