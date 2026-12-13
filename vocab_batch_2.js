@@ -1,4 +1,4 @@
-// vocab_batch_2.js (版本 2.0.1)
+// vocab_batch_2.js (版本 2.0.2)
 // 第 2 批：交通鐵路、新幹線、機場、酒店住宿與方位時間詞庫（共 158 條）
 
 window.MISAKI_EXTRA_VOCAB_B2 = [

@@ -1,5 +1,5 @@
 // brain.js
-// 美咲 Misaki 專屬角色大腦（版本 2.0.1）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
+// 美咲 Misaki 專屬角色大腦（版本 2.0.2）：大腦行先思考與直接回應 → 唔識先講「咦？我都唔係好知，你等我上網Check 下先」並上網查（AI）
 
 window.MISAKI_BRAIN = {
   identity: {
@@ -3660,7 +3660,11 @@ window.getMisakiVocabIndex = function() {
     { arr: window.MISAKI_EXTRA_VOCAB_B2, label: '交通住宿詞庫' },
     { arr: window.MISAKI_EXTRA_VOCAB_B3, label: '購物藥妝詞庫' },
     { arr: window.MISAKI_EXTRA_VOCAB_B4, label: '醫療緊急詞庫' },
-    { arr: window.MISAKI_EXTRA_VOCAB_B5, label: '日常會話詞庫' }
+    { arr: window.MISAKI_EXTRA_VOCAB_B5, label: '日常會話詞庫' },
+    { arr: window.MISAKI_EXTRA_VOCAB_B6, label: 'N4核心動詞與句型庫' },
+    { arr: window.MISAKI_EXTRA_VOCAB_B7, label: 'N4敬語與謙讓語庫' },
+    { arr: window.MISAKI_EXTRA_VOCAB_B8, label: '美容零售護膚詞庫' },
+    { arr: window.MISAKI_EXTRA_VOCAB_B9, label: '家庭親子與港式日常庫' }
   ];
 
   extraBatches.forEach(batch => {
@@ -3697,6 +3701,15 @@ window.normalizeCantoneseVocabAlias = function(str) {
     .replace(/行動電源/g, '尿袋')
     .replace(/衛生紙/g, '紙巾')
     .replace(/洗手間/g, '廁所')
+    .replace(/化妝水/g, '爽膚水／化妝水')
+    .replace(/bb車/gi, '嬰兒車／BB車')
+    .replace(/推車/g, '嬰兒車／BB車')
+    .replace(/紙尿褲/g, '尿片／紙尿褲')
+    .replace(/紙尿片/g, '尿片／紙尿褲')
+    .replace(/ot/gi, '加班 OT')
+    .replace(/上班/g, '返工／上班')
+    .replace(/下班/g, '放工／下班')
+    .replace(/性價比/g, '格價／性價比')
     .trim();
 };
 
@@ -4075,7 +4088,7 @@ window.queryMisakiBrain = function(userText, sceneNum, lastAssistantJp) {
 };
 
 
-// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 2.0.1）
+// 語音「講日文」三級評估判斷系統（PASS / PARTIAL / UNCLEAR）＋ B/C 級雙候選（A / B）反問確認機制（版本 2.0.2）
 window.MISAKI_SPOKEN_PATTERNS = [
   {
     patterns: ['はじめましてどうぞよろしくお願いします', 'はじめましてよろしくお願いします', 'はじめましてどうぞよろしくおねがいします'],

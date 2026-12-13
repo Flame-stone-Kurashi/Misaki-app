@@ -1,4 +1,4 @@
-// vocab_batch_5.js (版本 2.0.1)
+// vocab_batch_5.js (版本 2.0.2)
 // 第 5 批：日常高頻動詞、形容詞、副詞、情感交流與動漫遊戲詞庫（共 204 條）
 
 window.MISAKI_EXTRA_VOCAB_B5 = [
