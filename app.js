@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.17';
-  const ASSET_VER_QUERY = 'v=2.0.17';
+  const APP_VERSION = '版本 2.0.18';
+  const ASSET_VER_QUERY = 'v=2.0.18';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1030,7 +1030,7 @@
           img: `./story_aquarium_1.jpg?${ASSET_VER_QUERY}`,
           sprite: 'sad',
           badge: '第 1 / 3 幕',
-          text: 'Misaki 說：「唔好意思~ 應該差唔多到架啦……」',
+          text: '池袋東口十字路口人來人往，高樓招牌林立。你留意到 Misaki 已經帶住你喺同一個街口轉咗兩個圈，佢停低腳步，眉頭微皺望住前方指示牌，雙手緊緊抓實手袋肩帶，眼神有啲閃躲咁望向你。\n\nMisaki 說：「唔好意思~ 應該差唔多到架啦……」',
           narrator: 'Misaki 原來係一個路痴，但因為應承左由自己帶用戶去玩，所以一直唔敢講自己蕩失路。',
           choices: [
             { label: '(A) 想辦法化解 Misaki 的不安', targetEp: 'aquarium_a', targetStepIdx: 1 },
@@ -1087,7 +1087,7 @@
           img: `./story_aquarium_1.jpg?${ASSET_VER_QUERY}`,
           sprite: 'sad',
           badge: '第 1 / 3 幕',
-          text: 'Misaki 說：「唔好意思~ 應該差唔多到架啦……」',
+          text: '池袋東口十字路口人來人往，高樓招牌林立。你留意到 Misaki 已經帶住你喺同一個街口轉咗兩個圈，佢停低腳步，眉頭微皺望住前方指示牌，雙手緊緊抓實手袋肩帶，眼神有啲閃躲咁望向你。\n\nMisaki 說：「唔好意思~ 應該差唔多到架啦……」',
           narrator: 'Misaki 原來係一個路痴，但因為應承左由自己帶用戶去玩，所以一直唔敢講自己蕩失路。',
           choices: [
             { label: '(A) 想辦法化解 Misaki 的不安', targetEp: 'aquarium_a', targetStepIdx: 1 },
@@ -1099,7 +1099,7 @@
           img: `./story_aquarium_1.jpg?${ASSET_VER_QUERY}`,
           sprite: 'closed',
           badge: '第 2 / 3 幕',
-          text: 'Misaki 微笑說：「果然還是用手機方便~」',
+          text: '你見佢企喺原地猶豫，便直接拎出手機打開地圖 App 定位，好快就搵到前往 Sunshine 水族館嘅正確方向。Misaki 望住螢幕上面清晰嘅藍色導航路線，輕輕吐咗一口氣，勉強擠出一個禮貌又帶點拘謹嘅微笑，收起原本想開口問路嘅念頭。\n\nMisaki 微笑說：「果然還是用手機方便~」',
           jp: '',
           btnLabel: '🐠 跟住 GPS 行去水族館 ▶'
         },
