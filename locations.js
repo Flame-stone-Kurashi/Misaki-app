@@ -1,5 +1,5 @@
 // locations.js
-// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.18：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
+// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.19：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
 
 window.MISAKI_VOCAB_DICT = {
   'ございます': {
@@ -1069,6 +1069,7 @@ window.MISAKI_LOCATIONS = [
     defaultCanvasTitle: '16:9 橫向背景圖層（藥妝店）',
     fullWidthSlot: false,
     defaultChoices: [
+      { label: '🧴 問店員呢款保濕精華液有冇貨', prompt: '藥妝店問保濕精華液', isDrugstoreQuest: true },
       { label: '🛂 買滿額度，去櫃台辦理免稅退稅手續', prompt: '藥妝店辦理退稅手續' },
       { label: '👁️ 問店員人氣眼藥水放喺邊個貨架', prompt: '藥妝店搵商品' },
       { label: '📦 問呢款面膜仲有冇新貨／存貨', prompt: '藥妝店問存貨' },

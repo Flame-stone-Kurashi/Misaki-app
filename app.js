@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.18';
-  const ASSET_VER_QUERY = 'v=2.0.18';
+  const APP_VERSION = '版本 2.0.19';
+  const ASSET_VER_QUERY = 'v=2.0.19';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -861,6 +861,56 @@
     }
   }
 
+
+  const DRUGSTORE_QUEST_STORAGE_KEY = 'misaki_drugstore_quest_v1';
+  const DRUGSTORE_TARGET_PROMPT = '藥妝店問保濕精華液';
+  const DRUGSTORE_MIN_WARMUP = 2;
+
+  function loadDrugstoreQuestState() {
+    try {
+      const raw = localStorage.getItem(DRUGSTORE_QUEST_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const clicked = Array.isArray(parsed.clickedPrompts) ? parsed.clickedPrompts : [];
+        const unlocked = Array.isArray(parsed.unlockedEpisodes) ? parsed.unlockedEpisodes.slice() : [];
+        return {
+          clickedPrompts: clicked,
+          completed: Boolean(parsed.completed),
+          chosenRoute: parsed.chosenRoute || '',
+          unlockedEpisodes: unlocked
+        };
+      }
+    } catch (e) {}
+    return { clickedPrompts: [], completed: false, chosenRoute: '', unlockedEpisodes: [] };
+  }
+
+  let drugstoreQuestState = loadDrugstoreQuestState();
+
+  function saveDrugstoreQuestState() {
+    try {
+      localStorage.setItem(DRUGSTORE_QUEST_STORAGE_KEY, JSON.stringify(drugstoreQuestState));
+    } catch (e) {}
+  }
+
+  function isDrugstoreQuestTriggered() {
+    return Array.isArray(drugstoreQuestState.clickedPrompts) && drugstoreQuestState.clickedPrompts.length >= DRUGSTORE_MIN_WARMUP;
+  }
+
+  function isDrugstoreQuestCompleted() {
+    return Boolean(drugstoreQuestState.completed);
+  }
+
+  function recordDrugstoreDialogueClick(promptKey) {
+    if (!promptKey || promptKey === DRUGSTORE_TARGET_PROMPT) return;
+    if (!Array.isArray(drugstoreQuestState.clickedPrompts)) {
+      drugstoreQuestState.clickedPrompts = [];
+    }
+    if (!drugstoreQuestState.clickedPrompts.includes(promptKey)) {
+      drugstoreQuestState.clickedPrompts.push(promptKey);
+      saveDrugstoreQuestState();
+    }
+  }
+
   const storyEpisodeBackdrop = document.getElementById('storyEpisodeBackdrop');
   const storyEpTitleTag = document.getElementById('storyEpTitleTag');
   const storyEpSubTag = document.getElementById('storyEpSubTag');
@@ -1113,6 +1163,115 @@
           replayEndLabel: '✅ 完成劇情回顧'
         }
       ]
+    },
+    drugstore_a: {
+      key: 'drugstore_a',
+      category: 'drugstore',
+      shortName: '藥妝店掃貨（路線 A）',
+      title: '🎬 劇情模式 · 與 Misaki 嘅藥妝店掃貨攻略',
+      replayTitle: '藥妝店掃貨攻略 · 親自問店員庫存（路線 A）',
+      replayDesc: '喺日文母語級嘅 Misaki 鼓勵下，你親自開口用日文向店員查詢展示空盒嘅保濕精華液庫存，大豐收拎住一袋二袋戰利品。',
+      thumb: `./story_drugstore_a.jpg?${ASSET_VER_QUERY}`,
+      sub: '藥妝店',
+      nextScene: 8,
+      steps: [
+        {
+          id: 'ds_intro',
+          img: `./bg_8.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'expectant',
+          badge: '第 1 / 3 幕',
+          text: '藥妝店貨架琳瑯滿目，Misaki 熟練咁幫你揀好兩款日本女生最追捧嘅保濕精華液，但層架上只擺咗「展示空盒」。佢眨眨眼笑住將空盒遞俾你，鼓勵你親自開口用日文問店員拎真貨，自己就企喺隔離幫你打氣。
+
+Misaki 微笑說：「呢個係展示用嘅空盒嚟㗎。試下問店員有冇存貨啦！我喺隔離陪住你，唔使驚！」',
+          narrator: 'Misaki 係日文母語級嘅美妝達人，今次特登將實戰開口問店員嘅機會讓俾你練習。',
+          choices: [
+            { label: '(A) 接受挑戰！親自向店員查詢庫存', targetEp: 'drugstore_a', targetStepIdx: 1 },
+            { label: '(B) 怕醜退縮，請 Misaki 代勞問店員', targetEp: 'drugstore_b', targetStepIdx: 1 }
+          ]
+        },
+        {
+          id: 'ds_a_voice',
+          img: `./bg_8.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'expectant',
+          badge: '第 2 / 3 幕 · 實戰練習',
+          userLine: '你說：「好，等我試下用日文問店員呢款保濕精華液有冇貨！」',
+          text: '試下撳下方「🎙️ 講日文」向店員查詢商品庫存（最多 3 次機會）：',
+          jp: 'すみません、この商品の在庫はありますか？',
+          romaji: 'Sumimasen, kono shōhin no zaiko wa arimasu ka?',
+          kana_units: [
+            ['す', 'su'], ['み', 'mi'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
+            ['こ', 'ko'], ['の', 'no'],
+            ['商品', 'shōhin'], ['の', 'no'],
+            ['在庫', 'zaiko'], ['は', 'wa'],
+            ['あ', 'a'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
+          ],
+          meaning: '【對外丁寧語】「唔好意思，請問呢款商品仲有冇存貨呀？」（商品＝shōhin；在庫＝zaiko 庫存）',
+          requireVoicePractice: true,
+          voiceMatchType: 'drugstore',
+          maxAttempts: 3,
+          successReply: '好叻呀！發音好自然，店員完全聽得明！',
+          failReply: '唔緊要！個關鍵字『在庫』已經講得好清楚，我幫你同店員確認好喇！',
+          btnLabel: '🛍️ 順利拎到真貨，去結帳掃貨 ▶'
+        },
+        {
+          id: 'ds_a_end',
+          img: `./story_drugstore_a.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 3 / 3 幕 · 戰利品大豐收',
+          text: '店員聽完即刻去倉庫拎出最後兩盒真貨！辦理完免稅結帳後，Misaki 開心到雙眼發光，雙手拎住一袋二袋免稅戰利品，自豪咁讚你表現滿分，仲順手教你認清包裝上嘅「詰め替え用（補充裝）」字眼，以後掃貨絕對唔會買錯。
+
+Misaki：「大豐收呀！你頭先問得好自然，下次去邊間藥妝店都難唔倒你喇！」',
+          jp: '',
+          btnLabel: '💊 回到藥妝店場景 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
+    },
+    drugstore_b: {
+      key: 'drugstore_b',
+      category: 'drugstore',
+      shortName: '藥妝店掃貨（路線 B）',
+      title: '🎬 劇情模式 · 與 Misaki 嘅藥妝店掃貨攻略',
+      replayTitle: '藥妝店掃貨攻略 · Misaki 調皮代勞（路線 B）',
+      replayDesc: '因為唔好意思喺人多嘅藥妝店開口，交由日文母語級嘅 Misaki 出馬三兩句搞掂店員，之後被佢掩嘴哈哈大笑取笑膽子細。',
+      thumb: `./story_drugstore_b.jpg?${ASSET_VER_QUERY}`,
+      sub: '藥妝店',
+      nextScene: 8,
+      steps: [
+        {
+          id: 'ds_intro_b',
+          img: `./bg_8.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'expectant',
+          badge: '第 1 / 3 幕',
+          text: '藥妝店貨架琳瑯滿目，Misaki 熟練咁幫你揀好兩款日本女生最追捧嘅保濕精華液，但層架上只擺咗「展示空盒」。佢眨眨眼笑住將空盒遞俾你，鼓勵你親自開口用日文問店員拎真貨，自己就企喺隔離幫你打氣。
+
+Misaki 微笑說：「呢個係展示用嘅空盒嚟㗎。試下問店員有冇存貨啦！我喺隔離陪住你，唔使驚！」',
+          narrator: 'Misaki 係日文母語級嘅美妝達人，今次特登將實戰開口問店員嘅機會讓俾你練習。',
+          choices: [
+            { label: '(A) 接受挑戰！親自向店員查詢庫存', targetEp: 'drugstore_a', targetStepIdx: 1 },
+            { label: '(B) 怕醜退縮，請 Misaki 代勞問店員', targetEp: 'drugstore_b', targetStepIdx: 1 }
+          ]
+        },
+        {
+          id: 'ds_b_mid',
+          img: `./bg_8.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'happy',
+          badge: '第 2 / 3 幕',
+          text: '你望住隔離 busy 緊補貨嘅店員有啲怕醜，細細聲請日文超勁嘅 Misaki 代勞。Misaki 爽快行前一步，用流利又自然嘅東京腔日文三兩句就同店員確認好倉底存貨同埋免稅櫃台位置，全程唔使三十秒就搞掂。
+
+Misaki 眨眨眼說：「交俾我啦，包喺我身上！」',
+          jp: '',
+          btnLabel: '🛍️ 拎齊貨品，睇下 Misaki 講咩 ▶'
+        },
+        {
+          id: 'ds_b_end',
+          img: `./story_drugstore_b.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 3 / 3 幕 · 被取笑膽子細',
+          text: '順利買到心水保濕精華液之後，Misaki 轉過頭望住你，忍唔住掩嘴哈哈大笑，眼神帶住幾分調皮取笑你膽子細：「哈哈！頭先仲見你咁淡定，點知喺藥妝店問句嘢都面紅耳熱咁細膽！好啦，今次我幫你搞掂，下次一定要輪到你親自開口講日文㗎！」',
+          jp: '',
+          btnLabel: '💊 回到藥妝店場景 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
     }
   };
 
@@ -1196,6 +1355,22 @@
     return hitCount >= 2 || clean.includes('水族館') || clean.includes('すいぞくかん') || clean.includes('いきかた');
   }
 
+  function evaluateDrugstoreVoiceMatch(transcript) {
+    const clean = String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
+    if (!clean) return false;
+    const keywords = [
+      'すみません', 'すいません',
+      'この商品', 'しょうひん', '商品',
+      '在庫', 'ざいこ',
+      'ありますか'
+    ];
+    let hitCount = 0;
+    keywords.forEach(kw => {
+      if (clean.includes(kw)) hitCount += 1;
+    });
+    return hitCount >= 2 || clean.includes('在庫') || clean.includes('ざいこ');
+  }
+
   function completeStoryVoiceAttempt(transcript) {
     const ep = STORY_EPISODES[activeStoryEpKey];
     const step = ep && ep.steps[activeStoryEpStepIdx];
@@ -1207,7 +1382,9 @@
       storyEpVoiceHeardText.textContent = heard ? `聽到：「${heard}」` : '未聽清楚發音';
     }
 
-    const passed = evaluateAquariumVoiceMatch(heard);
+    const passed = step.voiceMatchType === 'drugstore'
+      ? evaluateDrugstoreVoiceMatch(heard)
+      : evaluateAquariumVoiceMatch(heard);
     if (passed) {
       storyVoiceDone = true;
       if (storyEpSpriteOverlay && sprites.surprised) {
@@ -1548,6 +1725,34 @@
           showToast('已結束劇情回顧');
           return;
         }
+        if (ep.category === 'drugstore') {
+          drugstoreQuestState.completed = true;
+          drugstoreQuestState.chosenRoute = ep.key;
+          if (!Array.isArray(drugstoreQuestState.unlockedEpisodes)) {
+            drugstoreQuestState.unlockedEpisodes = [];
+          }
+          if (!drugstoreQuestState.unlockedEpisodes.includes(ep.key)) {
+            drugstoreQuestState.unlockedEpisodes.push(ep.key);
+          }
+          saveDrugstoreQuestState();
+          if (typeof window.upsertMisakiDiaryEntry === 'function') {
+            window.upsertMisakiDiaryEntry({
+              category: '美妝',
+              tags: ['美妝', '地點'],
+              tagKey: 'story_drugstore_v2019',
+              jpPhrase: 'すみません、この商品の在庫はありますか？',
+              diaryText: '同 Misaki 喺藥妝店完成掃貨攻略！學識用「在庫はありますか？」問店員庫存，仲認得「詰め替え用（補充裝）」。'
+            });
+            if (typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
+          }
+          const dsLoc = getLocationByScene(8);
+          if (activeBgIndex !== 8) switchScene(8);
+          if (dsLoc && dsLoc.openingTurn) {
+            presentVnTurn(dsLoc.openingTurn, false, true);
+          }
+          showToast('💄 已完成「與 Misaki 嘅藥妝店掃貨攻略」劇情！');
+          return;
+        }
         if (ep.category === 'ikebukuro') {
           ikebukuroQuestState.completed = true;
           ikebukuroQuestState.chosenRoute = ep.key;
@@ -1616,14 +1821,17 @@
     storyReplayList.innerHTML = '';
     const airportUnlocked = Array.isArray(airportQuestState.unlockedEpisodes) ? airportQuestState.unlockedEpisodes : [];
     const ikeUnlocked = Array.isArray(ikebukuroQuestState.unlockedEpisodes) ? ikebukuroQuestState.unlockedEpisodes : [];
-    const episodeOrder = ['nex', 'bus', 'aquarium_a', 'aquarium_b'];
+    const dsUnlocked = Array.isArray(drugstoreQuestState.unlockedEpisodes) ? drugstoreQuestState.unlockedEpisodes : [];
+    const episodeOrder = ['nex', 'bus', 'aquarium_a', 'aquarium_b', 'drugstore_a', 'drugstore_b'];
 
     episodeOrder.forEach(epKey => {
       const ep = STORY_EPISODES[epKey];
       if (!ep) return;
       const isUnlocked = ep.category === 'ikebukuro'
         ? (ikeUnlocked.includes(epKey) || ikebukuroQuestState.chosenRoute === epKey)
-        : (airportUnlocked.includes(epKey) || airportQuestState.selectedTransport === epKey);
+        : ep.category === 'drugstore'
+          ? (dsUnlocked.includes(epKey) || drugstoreQuestState.chosenRoute === epKey)
+          : (airportUnlocked.includes(epKey) || airportQuestState.selectedTransport === epKey);
 
       const card = document.createElement('div');
       card.className = 'fav-item-card';
@@ -1737,6 +1945,23 @@
         }
       }
       showToast('🔄 已重設池袋水族館任務進度');
+    });
+  }
+
+
+  const resetDrugstoreQuestBtn = document.getElementById('resetDrugstoreQuestBtn');
+  if (resetDrugstoreQuestBtn) {
+    resetDrugstoreQuestBtn.addEventListener('click', () => {
+      const keptUnlocked = Array.isArray(drugstoreQuestState.unlockedEpisodes) ? drugstoreQuestState.unlockedEpisodes.slice() : [];
+      drugstoreQuestState = { clickedPrompts: [], completed: false, chosenRoute: '', unlockedEpisodes: keptUnlocked };
+      saveDrugstoreQuestState();
+      if (activeBgIndex === 8) {
+        const dsLoc = getLocationByScene(8);
+        if (dsLoc && dsLoc.openingTurn) {
+          presentVnTurn(dsLoc.openingTurn, false);
+        }
+      }
+      showToast('🔄 已重設藥妝店任務進度');
     });
   }
 
@@ -2230,10 +2455,13 @@
     dialoguePickerList.innerHTML = '';
     const isAirportScene = Number(activeBgIndex) === 3;
     const isIkebukuroScene = Number(activeBgIndex) === 4;
+    const isDrugstoreScene = Number(activeBgIndex) === 8;
     const prereqReady = isAirportPrereqDone();
     const questCompleted = isAirportQuestCompleted();
     const ikeTriggered = isIkebukuroAquariumTriggered();
     const ikeCompleted = isIkebukuroAquariumCompleted();
+    const dsTriggered = isDrugstoreQuestTriggered();
+    const dsCompleted = isDrugstoreQuestCompleted();
 
     let orderedOpts = currentDialogueOptions.slice();
     if (isIkebukuroScene) {
@@ -2243,6 +2471,15 @@
         const aqOpt = orderedOpts.find(o => o.prompt === IKEBUKURO_TARGET_PROMPT);
         const others = orderedOpts.filter(o => o.prompt !== IKEBUKURO_TARGET_PROMPT);
         if (aqOpt) orderedOpts = [aqOpt, ...others];
+      }
+    }
+    if (isDrugstoreScene) {
+      if (!dsTriggered && !dsCompleted) {
+        orderedOpts = orderedOpts.filter(o => o.prompt !== DRUGSTORE_TARGET_PROMPT);
+      } else {
+        const dsOpt = orderedOpts.find(o => o.prompt === DRUGSTORE_TARGET_PROMPT);
+        const others = orderedOpts.filter(o => o.prompt !== DRUGSTORE_TARGET_PROMPT);
+        if (dsOpt) orderedOpts = [dsOpt, ...others];
       }
     }
 
@@ -2271,6 +2508,28 @@
           btn.addEventListener('click', () => {
             dialoguePickerBackdrop.classList.remove('open');
             startStoryEpisode('aquarium_a', false);
+          });
+        }
+      } else if (isDrugstoreScene && opt.prompt === DRUGSTORE_TARGET_PROMPT) {
+        if (dsCompleted) {
+          btn.disabled = true;
+          btn.style.opacity = '0.52';
+          btn.style.cursor = 'not-allowed';
+          btn.style.borderColor = 'rgba(148, 163, 184, 0.35)';
+          btn.innerHTML = `
+            <div style="padding-right:8px;">${opt.label}</div>
+            <span class="scene-option-badge" style="background:rgba(148,163,184,0.22);color:#cbd5e1;">已完成</span>
+          `;
+        } else {
+          btn.style.borderColor = 'rgba(244, 114, 182, 0.85)';
+          btn.style.background = 'rgba(236, 72, 153, 0.2)';
+          btn.innerHTML = `
+            <div style="padding-right:8px;">${opt.label}</div>
+            <span class="scene-option-badge" style="background:rgba(244,114,182,0.3);color:#fbcfe8;">可觸發 ▶</span>
+          `;
+          btn.addEventListener('click', () => {
+            dialoguePickerBackdrop.classList.remove('open');
+            startStoryEpisode('drugstore_a', false);
           });
         }
       } else if (isAirportScene && opt.prompt === AIRPORT_TARGET_PROMPT) {
@@ -2305,7 +2564,7 @@
           });
         }
       } else {
-        const alreadyClicked = isAirportScene && airportQuestState.clickedPrompts.includes(opt.prompt);
+        const alreadyClicked = (isAirportScene && airportQuestState.clickedPrompts.includes(opt.prompt)) || (isDrugstoreScene && drugstoreQuestState.clickedPrompts.includes(opt.prompt));
         btn.style.borderColor = alreadyClicked ? 'rgba(52, 211, 153, 0.38)' : 'rgba(244, 114, 182, 0.42)';
         btn.innerHTML = `
           <div style="padding-right:8px;">${opt.label}</div>
@@ -2317,6 +2576,9 @@
           }
           if (isIkebukuroScene) {
             recordIkebukuroDialogueClick(opt.prompt);
+          }
+          if (isDrugstoreScene) {
+            recordDrugstoreDialogueClick(opt.prompt);
           }
           dialoguePickerBackdrop.classList.remove('open');
           handlePlayerAction(opt.prompt);
