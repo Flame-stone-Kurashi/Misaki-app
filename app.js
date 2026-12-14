@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.9';
-  const ASSET_VER_QUERY = 'v=2.0.9';
+  const APP_VERSION = '版本 2.0.11';
+  const ASSET_VER_QUERY = 'v=2.0.11';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1222,7 +1222,7 @@
     isTyping = false;
     chatLineText.innerHTML = formatInteractiveText(currentTurnData.cantonese_chat);
     followupLineText.innerHTML = formatInteractiveText(currentTurnData.cantonese_followup);
-    if (storyChoicesContainer && Array.isArray(currentTurnData.storyChoices) && currentTurnData.storyChoices.length) {
+    if (storyChoicesContainer && !isAirportQuestCompleted() && Array.isArray(currentTurnData.storyChoices) && currentTurnData.storyChoices.length) {
       storyChoicesContainer.style.display = 'flex';
     }
   }
@@ -1640,8 +1640,9 @@
     if (storyChoicesContainer) {
       storyChoicesContainer.innerHTML = '';
       storyChoicesContainer.style.display = 'none';
-      if (Array.isArray(data.storyChoices) && data.storyChoices.length) {
-        data.storyChoices.forEach(scOpt => {
+      const activeStoryChoices = (!isAirportQuestCompleted() && Array.isArray(data.storyChoices)) ? data.storyChoices : [];
+      if (activeStoryChoices.length) {
+        activeStoryChoices.forEach(scOpt => {
           const scBtn = document.createElement('button');
           scBtn.type = 'button';
           scBtn.className = 'story-choice-btn';
@@ -1659,7 +1660,7 @@
       isTyping = false;
       chatLineText.innerHTML = formatInteractiveText(fullChat);
       followupLineText.innerHTML = formatInteractiveText(data.cantonese_followup);
-      if (storyChoicesContainer && Array.isArray(data.storyChoices) && data.storyChoices.length) {
+      if (storyChoicesContainer && activeStoryChoices.length) {
         storyChoicesContainer.style.display = 'flex';
       }
     } else {
@@ -1677,7 +1678,7 @@
           isTyping = false;
           chatLineText.innerHTML = formatInteractiveText(fullChat);
           followupLineText.innerHTML = formatInteractiveText(data.cantonese_followup);
-          if (storyChoicesContainer && Array.isArray(data.storyChoices) && data.storyChoices.length) {
+          if (storyChoicesContainer && activeStoryChoices.length) {
             storyChoicesContainer.style.display = 'flex';
           }
         }
@@ -2078,6 +2079,13 @@
       `;
       btn.addEventListener('click', () => {
         scenePickerBackdrop.classList.remove('open');
+        if (Number(dest.scene) === 3 && isAirportQuestCompleted()) {
+          if (activeBgIndex !== 3) switchScene(3);
+          if (dest.openingTurn) {
+            presentVnTurn({ ...dest.openingTurn, storyChoices: [] }, true);
+          }
+          return;
+        }
         handlePlayerAction(dest.prompt, dest.scene);
       });
       scenePickerList.appendChild(btn);
