@@ -317,7 +317,7 @@
     #storyEpisodeBackdrop {
       background: #000000 !important;
       align-items: stretch;
-      padding: 44px 8px calc(var(--dock-height) + env(safe-area-inset-bottom, 0px) + 6px) 8px;
+      padding: 40px 8px calc(var(--dock-height) + env(safe-area-inset-bottom, 0px) + 4px) 8px;
       z-index: 55;
     }
 
@@ -325,16 +325,17 @@
       width: 100%;
       max-width: 744px;
       height: 100%;
+      max-height: 100%;
       margin: 0 auto;
       background: linear-gradient(155deg, #101626, #090d16);
       border: 1.5px solid rgba(244, 114, 182, 0.68);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(251, 191, 36, 0.24);
       border-radius: 16px;
-      padding: 12px 13px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
       overflow: hidden;
       animation: danmakuPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -342,19 +343,20 @@
     .story-ep-body-scroll {
       flex: 1 1 auto;
       min-height: 0;
-      overflow-y: auto;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      padding-right: 1px;
+      justify-content: space-between;
+      gap: 5px;
     }
 
     .story-ep-img-wrap {
-      flex: 0 0 auto;
+      flex: 0 1 auto;
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 205px;
-      border-radius: 11px;
+      max-height: 23dvh;
+      min-height: 112px;
+      border-radius: 10px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: #0b0f19;
@@ -392,17 +394,17 @@
     }
 
     .story-ep-text {
-      font-size: 13.5px;
-      line-height: 1.5;
+      font-size: 12.5px;
+      line-height: 1.38;
       color: #f8fafc;
       background: rgba(255, 255, 255, 0.04);
-      border-radius: 10px;
-      padding: 9px 11px;
+      border-radius: 9px;
+      padding: 6px 9px;
     }
 
     .story-ep-next-btn {
       width: 100%;
-      height: 38px;
+      height: 36px;
       border-radius: 10px;
       border: 1px solid rgba(251, 207, 232, 0.65);
       background: linear-gradient(135deg, #ec4899, #9333ea);
@@ -437,40 +439,76 @@
     }
 
     .story-ep-narrator {
-      font-size: 12.5px;
-      line-height: 1.48;
+      font-size: 12px;
+      line-height: 1.38;
       color: #fde68a;
       background: rgba(251, 191, 36, 0.1);
       border-left: 3px solid #fbbf24;
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 6px 9px;
     }
 
     .story-ep-user-line {
-      font-size: 13px;
-      line-height: 1.46;
+      font-size: 12px;
+      line-height: 1.36;
       color: #bae6fd;
       background: rgba(56, 189, 248, 0.12);
       border-left: 3px solid #38bdf8;
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 6px 9px;
+    }
+
+    #storyEpJpBox {
+      padding: 6px 8px;
+      gap: 4px;
+    }
+
+    #storyEpJpBox .jp-aligned-wrap {
+      gap: 3px 3px;
+      line-height: 1.15;
+    }
+
+    #storyEpJpBox .kana-unit {
+      padding: 1px 3px 2px 3px;
+      min-width: 17px;
+    }
+
+    #storyEpJpBox .kana-char {
+      font-size: 13.5px;
+      line-height: 1.15;
+    }
+
+    #storyEpJpBox .kana-ro {
+      font-size: 9.5px;
+      line-height: 1.1;
+      margin-top: 1px;
+    }
+
+    #storyEpJpBox .jp-cn {
+      font-size: 11px;
+      line-height: 1.28;
+    }
+
+    #storyEpJpBox .v-btn {
+      padding: 3.5px 3px;
+      font-size: 10.5px;
     }
 
     .story-ep-choices {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .story-ep-choice-btn {
       width: 100%;
       text-align: left;
-      padding: 9px 12px;
+      padding: 8px 11px;
       border-radius: 10px;
       border: 1px solid rgba(251, 207, 232, 0.55);
       background: linear-gradient(135deg, rgba(236, 72, 153, 0.22), rgba(147, 51, 234, 0.28));
       color: #ffffff;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -486,9 +524,9 @@
     .story-ep-voice-panel {
       display: none;
       flex-direction: column;
-      gap: 7px;
-      padding: 9px 10px;
-      border-radius: 10px;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 9px;
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(52, 211, 153, 0.5);
     }
@@ -1358,7 +1396,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.14</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.15</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1490,10 +1528,14 @@
         </div>
         <div class="story-ep-voice-panel" id="storyEpVoicePanel">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <span id="storyEpVoiceAttemptBadge" style="font-size:11.5px;font-weight:700;color:#6ee7b7;">🎙️ 語音練習（剩餘 3 次機會）</span>
-            <span id="storyEpVoiceHeardText" style="font-size:11px;color:#cbd5e1;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+            <span id="storyEpVoiceAttemptBadge" style="font-size:11px;font-weight:700;color:#6ee7b7;">🎙️ 語音練習（剩餘 3 次機會）</span>
+            <span id="storyEpVoiceHeardText" style="font-size:10.5px;color:#cbd5e1;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
           </div>
-          <button type="button" class="mic-btn" id="storyEpMicBtn" style="width:100%;height:36px;border-radius:10px;font-size:13px;">🎙️ 講日文</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="mic-btn" id="storyEpMicBtn" style="flex:1;height:34px;border-radius:9px;font-size:12.5px;">🎙️ 講日文</button>
+            <button type="button" id="storyEpVoiceSendBtn" style="display:none;flex:0 0 auto;height:34px;padding:0 12px;border-radius:9px;border:none;background:#10b981;color:#ffffff;font-weight:700;font-size:12.5px;cursor:pointer;">✅ 發出</button>
+            <button type="button" id="storyEpVoiceCancelBtn" style="display:none;flex:0 0 auto;height:34px;padding:0 9px;border-radius:9px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.12);color:#e2e8f0;font-size:12px;cursor:pointer;">✖</button>
+          </div>
         </div>
         <div class="story-ep-choices" id="storyEpChoices" style="display:none;"></div>
       </div>
@@ -1919,18 +1961,18 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=2.0.14"></script>
-  <script src="./locations.js?v=2.0.14"></script>
-  <script src="./vocab_extra.js?v=2.0.14"></script>
-  <script src="./vocab_batch_2.js?v=2.0.14"></script>
-  <script src="./vocab_batch_3.js?v=2.0.14"></script>
-  <script src="./vocab_batch_4.js?v=2.0.14"></script>
-  <script src="./vocab_batch_5.js?v=2.0.14"></script>
-  <script src="./vocab_batch_6.js?v=2.0.14"></script>
-  <script src="./vocab_batch_7.js?v=2.0.14"></script>
-  <script src="./vocab_batch_8.js?v=2.0.14"></script>
-  <script src="./vocab_batch_9.js?v=2.0.14"></script>
-  <script src="./app.js?v=2.0.14"></script>
+  <script src="./brain.js?v=2.0.15"></script>
+  <script src="./locations.js?v=2.0.15"></script>
+  <script src="./vocab_extra.js?v=2.0.15"></script>
+  <script src="./vocab_batch_2.js?v=2.0.15"></script>
+  <script src="./vocab_batch_3.js?v=2.0.15"></script>
+  <script src="./vocab_batch_4.js?v=2.0.15"></script>
+  <script src="./vocab_batch_5.js?v=2.0.15"></script>
+  <script src="./vocab_batch_6.js?v=2.0.15"></script>
+  <script src="./vocab_batch_7.js?v=2.0.15"></script>
+  <script src="./vocab_batch_8.js?v=2.0.15"></script>
+  <script src="./vocab_batch_9.js?v=2.0.15"></script>
+  <script src="./app.js?v=2.0.15"></script>
   <script>
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       window.addEventListener("load", () => {

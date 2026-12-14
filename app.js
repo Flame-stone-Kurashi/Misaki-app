@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.14';
-  const ASSET_VER_QUERY = 'v=2.0.14';
+  const APP_VERSION = '版本 2.0.15';
+  const ASSET_VER_QUERY = 'v=2.0.15';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -880,6 +880,8 @@
   const storyEpVoiceAttemptBadge = document.getElementById('storyEpVoiceAttemptBadge');
   const storyEpVoiceHeardText = document.getElementById('storyEpVoiceHeardText');
   const storyEpMicBtn = document.getElementById('storyEpMicBtn');
+  const storyEpVoiceSendBtn = document.getElementById('storyEpVoiceSendBtn');
+  const storyEpVoiceCancelBtn = document.getElementById('storyEpVoiceCancelBtn');
   const storyEpChoices = document.getElementById('storyEpChoices');
   const storyEpNextBtn = document.getElementById('storyEpNextBtn');
   const storyEpReplayNorm = document.getElementById('storyEpReplayNorm');
@@ -1120,17 +1122,60 @@
   let storyVoiceAttemptsUsed = 0;
   let storyVoiceDone = false;
   let activeStoryRec = null;
-  let isStoryRecording = false;
+  let keepStoryRecording = false;
+  let storyCommittedTranscript = '';
+  let storySegmentTranscript = '';
+  let storyRestartTimerId = null;
+
+  function getStoryRecordedJapanese() {
+    return (storyCommittedTranscript + ' ' + storySegmentTranscript).replace(/\s+/g, ' ').trim();
+  }
+
+  function clearStoryRestartTimer() {
+    if (storyRestartTimerId) {
+      clearTimeout(storyRestartTimerId);
+      storyRestartTimerId = null;
+    }
+  }
+
+  function resetStoryVoiceControlsUI() {
+    if (storyEpMicBtn) {
+      storyEpMicBtn.textContent = '🎙️ 講日文';
+      storyEpMicBtn.disabled = false;
+    }
+    if (storyEpVoiceSendBtn) {
+      storyEpVoiceSendBtn.style.display = 'none';
+    }
+    if (storyEpVoiceCancelBtn) {
+      storyEpVoiceCancelBtn.style.display = 'none';
+    }
+  }
 
   function stopStoryVoiceRec() {
-    isStoryRecording = false;
+    keepStoryRecording = false;
+    clearStoryRestartTimer();
+    storyCommittedTranscript = '';
+    storySegmentTranscript = '';
     if (activeStoryRec) {
       try { activeStoryRec.abort(); } catch (e) {}
       activeStoryRec = null;
     }
+    resetStoryVoiceControlsUI();
+  }
+
+  function updateStoryContinuousVoiceUI() {
+    const fullTxt = getStoryRecordedJapanese();
     if (storyEpMicBtn) {
-      storyEpMicBtn.textContent = '🎙️ 講日文';
-      storyEpMicBtn.disabled = false;
+      storyEpMicBtn.textContent = '🔴 錄音中（唔會斷線）';
+    }
+    if (storyEpVoiceSendBtn) {
+      storyEpVoiceSendBtn.style.display = 'inline-block';
+    }
+    if (storyEpVoiceCancelBtn) {
+      storyEpVoiceCancelBtn.style.display = 'inline-block';
+    }
+    if (storyEpVoiceHeardText) {
+      storyEpVoiceHeardText.textContent = fullTxt ? `即時：「${fullTxt}」` : '請慢慢講日文…';
     }
   }
 
@@ -1156,6 +1201,7 @@
     const step = ep && ep.steps[activeStoryEpStepIdx];
     if (!step || !step.requireVoicePractice || storyVoiceDone) return;
 
+    resetStoryVoiceControlsUI();
     const heard = String(transcript || '').trim();
     if (storyEpVoiceHeardText) {
       storyEpVoiceHeardText.textContent = heard ? `聽到：「${heard}」` : '未聽清楚發音';
@@ -1209,11 +1255,100 @@
       if (storyEpVoiceAttemptBadge) {
         storyEpVoiceAttemptBadge.textContent = `🎙️ 未聽清楚，請再試一次（剩餘 ${left} 次機會）`;
       }
-      if (storyEpMicBtn) {
-        storyEpMicBtn.textContent = '🎙️ 講日文';
-        storyEpMicBtn.disabled = false;
+    }
+  }
+
+  function startStorySpeechRecognitionSession() {
+    if (!keepStoryRecording || !SpeechRec) return;
+    clearStoryRestartTimer();
+
+    try {
+      const rec = new SpeechRec();
+      activeStoryRec = rec;
+      rec.lang = 'ja-JP';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      storySegmentTranscript = '';
+
+      updateStoryContinuousVoiceUI();
+
+      rec.onresult = (ev) => {
+        if (!keepStoryRecording) return;
+        let segFinal = '';
+        let segInterim = '';
+        for (let i = 0; i < ev.results.length; i++) {
+          const piece = (ev.results[i][0] && ev.results[i][0].transcript) || '';
+          if (ev.results[i].isFinal) {
+            segFinal += piece;
+          } else {
+            segInterim += piece;
+          }
+        }
+        storySegmentTranscript = (segFinal + segInterim).trim();
+        updateStoryContinuousVoiceUI();
+      };
+
+      rec.onerror = (ev) => {
+        const errCode = ev && ev.error;
+        if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+          stopStoryVoiceRec();
+          showToast('請先允許瀏覽器使用咪高峰權限～');
+        }
+      };
+
+      rec.onend = () => {
+        activeStoryRec = null;
+        if (storySegmentTranscript) {
+          storyCommittedTranscript = (storyCommittedTranscript + ' ' + storySegmentTranscript).replace(/\s+/g, ' ').trim();
+          storySegmentTranscript = '';
+        }
+        if (keepStoryRecording) {
+          updateStoryContinuousVoiceUI();
+          storyRestartTimerId = setTimeout(() => {
+            if (keepStoryRecording) {
+              startStorySpeechRecognitionSession();
+            }
+          }, 120);
+        }
+      };
+
+      rec.start();
+    } catch (e) {
+      if (keepStoryRecording) {
+        storyRestartTimerId = setTimeout(() => {
+          if (keepStoryRecording) startStorySpeechRecognitionSession();
+        }, 250);
       }
     }
+  }
+
+  async function finishAndSendStoryVoiceRecording() {
+    keepStoryRecording = false;
+    clearStoryRestartTimer();
+    const toSend = getStoryRecordedJapanese();
+    storyCommittedTranscript = '';
+    storySegmentTranscript = '';
+    if (activeStoryRec) {
+      try { activeStoryRec.stop(); } catch (e) {}
+      activeStoryRec = null;
+    }
+    completeStoryVoiceAttempt(toSend);
+  }
+
+  if (storyEpVoiceSendBtn) {
+    storyEpVoiceSendBtn.addEventListener('click', () => {
+      finishAndSendStoryVoiceRecording();
+    });
+  }
+
+  if (storyEpVoiceCancelBtn) {
+    storyEpVoiceCancelBtn.addEventListener('click', () => {
+      stopStoryVoiceRec();
+      if (storyEpVoiceHeardText) {
+        storyEpVoiceHeardText.textContent = '已取消本次錄音';
+      }
+    });
   }
 
   if (storyEpMicBtn) {
@@ -1224,43 +1359,15 @@
         completeStoryVoiceAttempt('');
         return;
       }
-      if (isStoryRecording && activeStoryRec) {
-        try { activeStoryRec.stop(); } catch (e) {}
+      if (keepStoryRecording) {
+        finishAndSendStoryVoiceRecording();
         return;
       }
       stopAllAudio();
-      try {
-        const rec = new SpeechRec();
-        activeStoryRec = rec;
-        isStoryRecording = true;
-        rec.lang = 'ja-JP';
-        rec.continuous = false;
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        storyEpMicBtn.textContent = '🔴 聆聽中…（講完自動判定）';
-
-        let captured = '';
-        rec.onresult = (ev) => {
-          if (ev.results && ev.results[0] && ev.results[0][0]) {
-            captured = ev.results[0][0].transcript || '';
-          }
-        };
-        rec.onerror = () => {
-          isStoryRecording = false;
-          activeStoryRec = null;
-          completeStoryVoiceAttempt('');
-        };
-        rec.onend = () => {
-          isStoryRecording = false;
-          activeStoryRec = null;
-          completeStoryVoiceAttempt(captured);
-        };
-        rec.start();
-      } catch (e) {
-        isStoryRecording = false;
-        activeStoryRec = null;
-        completeStoryVoiceAttempt('');
-      }
+      storyCommittedTranscript = '';
+      storySegmentTranscript = '';
+      keepStoryRecording = true;
+      startStorySpeechRecognitionSession();
     });
   }
 
