@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.11';
-  const ASSET_VER_QUERY = 'v=2.0.11';
+  const APP_VERSION = '版本 2.0.12';
+  const ASSET_VER_QUERY = 'v=2.0.12';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2070,6 +2070,12 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = isCurrent ? 'scene-option-btn current-loc' : 'scene-option-btn';
+      if (isCurrent) {
+        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+        btn.style.opacity = '0.68';
+        btn.style.cursor = 'not-allowed';
+      }
       btn.innerHTML = `
         <div>
           <div>${dest.icon} ${dest.title}</div>
@@ -2077,17 +2083,19 @@
         </div>
         <span class="scene-option-badge">${isCurrent ? '身處此地' : '前往 ▶'}</span>
       `;
-      btn.addEventListener('click', () => {
-        scenePickerBackdrop.classList.remove('open');
-        if (Number(dest.scene) === 3 && isAirportQuestCompleted()) {
-          if (activeBgIndex !== 3) switchScene(3);
-          if (dest.openingTurn) {
-            presentVnTurn({ ...dest.openingTurn, storyChoices: [] }, true);
+      if (!isCurrent) {
+        btn.addEventListener('click', () => {
+          scenePickerBackdrop.classList.remove('open');
+          if (Number(dest.scene) === 3 && isAirportQuestCompleted()) {
+            if (activeBgIndex !== 3) switchScene(3);
+            if (dest.openingTurn) {
+              presentVnTurn({ ...dest.openingTurn, storyChoices: [] }, true);
+            }
+            return;
           }
-          return;
-        }
-        handlePlayerAction(dest.prompt, dest.scene);
-      });
+          handlePlayerAction(dest.prompt, dest.scene);
+        });
+      }
       scenePickerList.appendChild(btn);
     });
     scenePickerBackdrop.classList.add('open');
