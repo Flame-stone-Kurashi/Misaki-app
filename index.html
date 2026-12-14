@@ -1285,7 +1285,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.8</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.9</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1533,32 +1533,57 @@
         </div>
       </div>
 
-      <div style="font-size:12px;color:#93c5fd;font-weight:600;margin-top:2px;">三、5 款情緒表情差分（自動去背＋劇情自動切換）</div>
+      <div style="font-size:12px;color:#93c5fd;font-weight:600;margin-top:2px;">三、5 款情緒表情差分（閉嘴＋開口嘴型動畫）</div>
       <div class="expr-grid">
         <div class="asset-slot" data-sprite-key="happy">
           <img id="prev_happy" class="thumb-char" alt="開心" />
-          <div class="slot-title">1. 開心</div>
+          <div class="slot-title">1. 開心（閉）</div>
           <span class="preview-chip" data-preview-key="happy">👁️ 預覽</span>
+        </div>
+        <div class="asset-slot" data-sprite-key="happy_open">
+          <img id="prev_happy_open" class="thumb-char" alt="開心開口" />
+          <div class="slot-title">1. 開心（開）</div>
+          <span class="preview-chip" data-preview-key="happy_open">👁️ 預覽</span>
         </div>
         <div class="asset-slot" data-sprite-key="sad">
           <img id="prev_sad" class="thumb-char" alt="唔開心" />
-          <div class="slot-title">2. 唔開心</div>
+          <div class="slot-title">2. 唔開心（閉）</div>
           <span class="preview-chip" data-preview-key="sad">👁️ 預覽</span>
+        </div>
+        <div class="asset-slot" data-sprite-key="sad_open">
+          <img id="prev_sad_open" class="thumb-char" alt="唔開心開口" />
+          <div class="slot-title">2. 唔開心（開）</div>
+          <span class="preview-chip" data-preview-key="sad_open">👁️ 預覽</span>
         </div>
         <div class="asset-slot" data-sprite-key="angry">
           <img id="prev_angry" class="thumb-char" alt="憤怒" />
-          <div class="slot-title">3. 憤怒</div>
+          <div class="slot-title">3. 憤怒（閉）</div>
           <span class="preview-chip" data-preview-key="angry">👁️ 預覽</span>
+        </div>
+        <div class="asset-slot" data-sprite-key="angry_open">
+          <img id="prev_angry_open" class="thumb-char" alt="憤怒開口" />
+          <div class="slot-title">3. 憤怒（開）</div>
+          <span class="preview-chip" data-preview-key="angry_open">👁️ 預覽</span>
         </div>
         <div class="asset-slot" data-sprite-key="expectant">
           <img id="prev_expectant" class="thumb-char" alt="期待" />
-          <div class="slot-title">4. 期待</div>
+          <div class="slot-title">4. 期待（閉）</div>
           <span class="preview-chip" data-preview-key="expectant">👁️ 預覽</span>
+        </div>
+        <div class="asset-slot" data-sprite-key="expectant_open">
+          <img id="prev_expectant_open" class="thumb-char" alt="期待開口" />
+          <div class="slot-title">4. 期待（開）</div>
+          <span class="preview-chip" data-preview-key="expectant_open">👁️ 預覽</span>
         </div>
         <div class="asset-slot" data-sprite-key="surprised">
           <img id="prev_surprised" class="thumb-char" alt="驚訝" />
-          <div class="slot-title">5. 驚訝</div>
+          <div class="slot-title">5. 驚訝（閉）</div>
           <span class="preview-chip" data-preview-key="surprised">👁️ 預覽</span>
+        </div>
+        <div class="asset-slot" data-sprite-key="surprised_open">
+          <img id="prev_surprised_open" class="thumb-char" alt="驚訝開口" />
+          <div class="slot-title">5. 驚訝（開）</div>
+          <span class="preview-chip" data-preview-key="surprised_open">👁️ 預覽</span>
         </div>
       </div>
 
@@ -1807,18 +1832,18 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=2.0.8"></script>
-  <script src="./locations.js?v=2.0.8"></script>
-  <script src="./vocab_extra.js?v=2.0.8"></script>
-  <script src="./vocab_batch_2.js?v=2.0.8"></script>
-  <script src="./vocab_batch_3.js?v=2.0.8"></script>
-  <script src="./vocab_batch_4.js?v=2.0.8"></script>
-  <script src="./vocab_batch_5.js?v=2.0.8"></script>
-  <script src="./vocab_batch_6.js?v=2.0.8"></script>
-  <script src="./vocab_batch_7.js?v=2.0.8"></script>
-  <script src="./vocab_batch_8.js?v=2.0.8"></script>
-  <script src="./vocab_batch_9.js?v=2.0.8"></script>
-  <script src="./app.js?v=2.0.8"></script>
+  <script src="./brain.js?v=2.0.9"></script>
+  <script src="./locations.js?v=2.0.9"></script>
+  <script src="./vocab_extra.js?v=2.0.9"></script>
+  <script src="./vocab_batch_2.js?v=2.0.9"></script>
+  <script src="./vocab_batch_3.js?v=2.0.9"></script>
+  <script src="./vocab_batch_4.js?v=2.0.9"></script>
+  <script src="./vocab_batch_5.js?v=2.0.9"></script>
+  <script src="./vocab_batch_6.js?v=2.0.9"></script>
+  <script src="./vocab_batch_7.js?v=2.0.9"></script>
+  <script src="./vocab_batch_8.js?v=2.0.9"></script>
+  <script src="./vocab_batch_9.js?v=2.0.9"></script>
+  <script src="./app.js?v=2.0.9"></script>
   <script>
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       window.addEventListener("load", () => {

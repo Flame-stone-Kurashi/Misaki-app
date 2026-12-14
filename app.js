@@ -68,10 +68,15 @@
     closed: 'vn_char_closed',
     open: 'vn_char_open',
     happy: 'vn_char_happy',
+    happy_open: 'vn_char_happy_open',
     sad: 'vn_char_sad',
+    sad_open: 'vn_char_sad_open',
     angry: 'vn_char_angry',
+    angry_open: 'vn_char_angry_open',
     expectant: 'vn_char_expectant',
-    surprised: 'vn_char_surprised'
+    expectant_open: 'vn_char_expectant_open',
+    surprised: 'vn_char_surprised',
+    surprised_open: 'vn_char_surprised_open'
   };
 
   const EMOTION_LABELS = {
@@ -79,10 +84,15 @@
     closed: '😊 微笑',
     open: '🗣️ 說話',
     happy: '😄 開心',
+    happy_open: '😄 開心（開口）',
     sad: '😢 唔開心',
+    sad_open: '😢 唔開心（開口）',
     angry: '😠 憤怒',
+    angry_open: '😠 憤怒（開口）',
     expectant: '✨ 期待',
-    surprised: '😲 驚訝'
+    expectant_open: '✨ 期待（開口）',
+    surprised: '😲 驚訝',
+    surprised_open: '😲 驚訝（開口）'
   };
 
   function appendAlignedUnits(container, units, fallbackJp, fallbackRo) {
@@ -272,15 +282,20 @@
     closed: '',
     open: '',
     happy: '',
+    happy_open: '',
     sad: '',
+    sad_open: '',
     angry: '',
+    angry_open: '',
     expectant: '',
-    surprised: ''
+    expectant_open: '',
+    surprised: '',
+    surprised_open: ''
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.8';
-  const ASSET_VER_QUERY = 'v=2.0.8';
+  const APP_VERSION = '版本 2.0.9';
+  const ASSET_VER_QUERY = 'v=2.0.9';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -291,10 +306,15 @@
     closed: `./char_closed.png?${ASSET_VER_QUERY}`,
     open: `./char_open.png?${ASSET_VER_QUERY}`,
     happy: `./char_happy.png?${ASSET_VER_QUERY}`,
+    happy_open: `./char_happy_open.png?${ASSET_VER_QUERY}`,
     sad: `./char_sad.png?${ASSET_VER_QUERY}`,
+    sad_open: `./char_sad_open.png?${ASSET_VER_QUERY}`,
     angry: `./char_angry.png?${ASSET_VER_QUERY}`,
+    angry_open: `./char_angry_open.png?${ASSET_VER_QUERY}`,
     expectant: `./char_expectant.png?${ASSET_VER_QUERY}`,
-    surprised: `./char_surprised.png?${ASSET_VER_QUERY}`
+    expectant_open: `./char_expectant_open.png?${ASSET_VER_QUERY}`,
+    surprised: `./char_surprised.png?${ASSET_VER_QUERY}`,
+    surprised_open: `./char_surprised_open.png?${ASSET_VER_QUERY}`
   };
 
   const validSceneNums = LOCATIONS.map(l => l.scene);
@@ -349,12 +369,16 @@
   charImg.addEventListener('error', () => {
     const curSrc = charImg.getAttribute('src') || '';
     if (!curSrc.startsWith('data:')) {
-      if (currentEmotion !== 'neutral' && sprites.closed && curSrc !== sprites.closed) {
+      Object.keys(BUILTIN_SPRITE_PATHS).forEach(k => {
+        if (sprites[k] === curSrc) sprites[k] = '';
+      });
+      if (currentEmotion !== 'neutral' && sprites[currentEmotion] && curSrc !== sprites[currentEmotion]) {
+        charImg.src = sprites[currentEmotion];
+      } else if (sprites.open && curSrc !== sprites.open && curSrc.includes('_open')) {
+        charImg.src = sprites.open;
+      } else if (currentEmotion !== 'neutral' && sprites.closed && curSrc !== sprites.closed) {
         charImg.src = sprites.closed;
       } else {
-        Object.keys(BUILTIN_SPRITE_PATHS).forEach(k => {
-          if (sprites[k] === curSrc) sprites[k] = '';
-        });
         charImg.src = defaultChar;
         setupBanner.style.display = 'inline-block';
       }
@@ -693,21 +717,27 @@
   let isSpeakingAnim = false;
   let mouthFlag = false;
 
+  function getEmotionMouthPair(emotionKey) {
+    const emo = emotionKey || 'neutral';
+    if (emo !== 'neutral') {
+      const closedSrc = sprites[emo] || sprites.closed || sprites.open || defaultChar;
+      const openKey = `${emo}_open`;
+      const openSrc = sprites[openKey] || sprites.open || closedSrc;
+      return { closedSrc, openSrc };
+    }
+    const closedSrc = sprites.closed || sprites.open || defaultChar;
+    const openSrc = sprites.open || closedSrc;
+    return { closedSrc, openSrc };
+  }
+
   function startCharSpeak() {
     if (isSpeakingAnim) return;
     isSpeakingAnim = true;
 
-    if (currentEmotion !== 'neutral' && sprites[currentEmotion]) {
-      charImg.src = sprites[currentEmotion];
-      return;
-    }
-
-    const closedSrc = sprites.closed || sprites.open || defaultChar;
-    const openSrc = sprites.open || closedSrc;
-
     function stepMouth() {
       if (!isSpeakingAnim) return;
       mouthFlag = !mouthFlag;
+      const { closedSrc, openSrc } = getEmotionMouthPair(currentEmotion);
       charImg.src = mouthFlag ? openSrc : closedSrc;
       const nextDelay = mouthFlag
         ? 110 + Math.floor(Math.random() * 90)
