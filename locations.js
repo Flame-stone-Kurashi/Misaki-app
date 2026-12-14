@@ -1,5 +1,5 @@
 // locations.js
-// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.12：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
+// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.13：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
 
 window.MISAKI_VOCAB_DICT = {
   'ございます': {
@@ -902,9 +902,8 @@ window.MISAKI_LOCATIONS = [
       { label: '🚇 問地鐵丸之內線入口喺邊個方向', prompt: '池袋問地鐵入口' },
       { label: '🛗 推住行李或 BB 車，問邊度有升降機', prompt: '池袋問升降機位置' },
       { label: '🛍️ 問附近邊度有大型百貨公司或電器鋪', prompt: '池袋問商場位置' },
-      { label: '🚕 問最近的士站（タクシー乗り場）喺邊', prompt: '池袋問的士站' },
-      { label: '💊 順路入藥妝店買眼藥水同退稅', prompt: '前往藥妝店購物退稅' }
-    ],
+      { label: '🚕 問最近的士站（タクシー乗り場）喺邊', prompt: '池袋問的士站' }
+],
     openingTurn: {
       emotion: 'expectant',
       cantonese_chat: '池袋街頭人來人往好熱鬧，大站出口多又容易行錯邊，想向路人問清楚東口喺邊個方向，可以咁講：',
@@ -1208,9 +1207,8 @@ window.MISAKI_LOCATIONS = [
       { label: '📲 唔見咗一部白色外殼嘅智能手機', prompt: '求助遺失手機' },
       { label: '👶 同屋企人／小朋友失散咗，請警察幫手搵', prompt: '求助家人走散' },
       { label: '📝 填寫遺失物申報表，留低聯絡電話', prompt: '求助填寫報失表' },
-      { label: '🏥 身體好唔舒服，問最近嘅醫院或診所喺邊', prompt: '求助尋找醫院' },
-      { label: '🛫 平安無事，出發去機場離境大堂', prompt: '前往機場離境與免稅店' }
-    ],
+      { label: '🏥 身體好唔舒服，問最近嘅醫院或診所喺邊', prompt: '求助尋找醫院' }
+],
     openingTurn: {
       emotion: 'surprised',
       cantonese_chat: '喺街頭警崗(交番)前面，萬一旅途中唔見咗銀包、手機或者身體唔舒服，千祈唔好慌張，可以咁樣求助：',
@@ -1251,10 +1249,8 @@ window.MISAKI_LOCATIONS = [
       { label: '🌸 讚嘆沿途街景同河邊風景好靚', prompt: '目黑川讚嘆風景' },
       { label: '📸 問 Misaki 想唔想喺橋邊影張合照', prompt: '目黑川影相留念' },
       { label: '🍰 問附近有冇隱世精品小店或甜品鋪', prompt: '目黑川搵小店' },
-      { label: '🦶 行到有啲攰，提議去前面木系咖啡店坐低', prompt: '轉去咖啡店' },
-      { label: '🌆 講呢度黃昏氣氛好浪漫、好寫意', prompt: '目黑川黃昏氣氛' },
-      { label: '💊 去藥妝店買眼藥水同辦理免稅退稅', prompt: '前往藥妝店購物退稅' }
-    ],
+      { label: '🌆 講呢度黃昏氣氛好浪漫、好寫意', prompt: '目黑川黃昏氣氛' }
+],
     openingTurn: {
       emotion: 'happy',
       cantonese_chat: '沿住目黑川河岸吹住微風好舒服，隨時都可以陪你輕鬆練日文，今日過得點樣呀？',
@@ -1294,9 +1290,8 @@ window.MISAKI_LOCATIONS = [
       { label: '😋 讚嘆件蛋糕唔會太甜、好好味', prompt: '咖啡店讚嘆甜品' },
       { label: '🥛 點咖啡時問可唔可以轉燕麥奶或少甜', prompt: '咖啡店客製口味' },
       { label: '🔌 問座位旁邊有冇插座可以用電腦／手機', prompt: '咖啡店問插座' },
-      { label: '🎶 傾下店內木系裝潢同輕音樂好治癒', prompt: '咖啡店傾環境氣氛' },
-      { label: '🍡 下午去手作工坊體驗', prompt: '前往手作工坊體驗' }
-    ],
+      { label: '🎶 傾下店內木系裝潢同輕音樂好治癒', prompt: '咖啡店傾環境氣氛' }
+],
     openingTurn: {
       emotion: 'happy',
       cantonese_chat: '木系咖啡店入面飄住陣陣烘焙咖啡香，環境好舒服，啱晒坐低慢慢練日文：',
@@ -1336,9 +1331,8 @@ window.MISAKI_LOCATIONS = [
       { label: '🕒 問幾點開始登機（搭乗開始時刻）', prompt: '機場離境問登機時間' },
       { label: '🛂 問安檢同出境審查通道喺邊個方向', prompt: '機場離境問安檢通道' },
       { label: '🔋 確認行動電源（尿袋）必須隨身手提上機', prompt: '機場離境問行動電源' },
-      { label: '🛃 問海關退稅單據檢查櫃台喺邊度', prompt: '機場離境問海關退稅' },
-      { label: '🌸 返去東京街頭（目黑川）行下', prompt: '前往東京中目黑街角' }
-    ],
+      { label: '🛃 問海關退稅單據檢查櫃台喺邊度', prompt: '機場離境問海關退稅' }
+],
     openingTurn: {
       emotion: 'expectant',
       cantonese_chat: '喺機場離境大堂呢度，無論係辦理登機寄艙定係查詢登機閘口係幾號，都可以預先練熟點同職員溝通：',
@@ -1443,9 +1437,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【同行口語】「我哋一齊影張相啦！」（一緒に＝一齊；撮ろう＝影吧）',
       cantonese_followup: '講完「はい、チーズ！（1、2、3 笑！）」就大功告成！',
       choices: [
-        { label: '🍰 問附近有冇隱世精品小店或甜品鋪', prompt: '目黑川搵小店' },
-        { label: '🦶 行到有啲攰，提議去前面木系咖啡店坐低', prompt: '轉去咖啡店' }
-      ]
+        { label: '🍰 問附近有冇隱世精品小店或甜品鋪', prompt: '目黑川搵小店' }
+]
     }
   },
   {
@@ -1465,9 +1458,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【同行口語】「呢附近唔知有冇好嘅鋪頭呢？」（近く＝附近；〜かな＝唔知〜呢）',
       cantonese_followup: '用「〜かな」自言自語或同同行朋友商量，語氣好溫柔自然！',
       choices: [
-        { label: '🌆 講呢度黃昏氣氛好浪漫、好寫意', prompt: '目黑川黃昏氣氛' },
-        { label: '🦶 行到有啲攰，提議去前面木系咖啡店坐低', prompt: '轉去咖啡店' }
-      ]
+        { label: '🌆 講呢度黃昏氣氛好浪漫、好寫意', prompt: '目黑川黃昏氣氛' }
+]
     }
   },
   {
@@ -1488,8 +1480,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【同行口語】「黃昏時分街道嘅氣氛真係好正（好有情調）呢。」（夕方＝黃昏；雰囲気＝氣氛；素敵＝極好／迷人）',
       cantonese_followup: '',
       choices: [
-{ label: '💊 去藥妝店買眼藥水同辦理免稅退稅', prompt: '前往藥妝店購物退稅' }
-      ]
+]
     }
   },
 
@@ -1598,9 +1589,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【同行口語】「唔會太甜，真係好好味呢！」（甘すぎる＝太甜；美味しい＝好味）',
       cantonese_followup: '形容食物「甘すぎない（唔會太甜）」係日本食評最高級嘅稱讚！',
       choices: [
-        { label: '🎶 傾下店內木系裝潢同輕音樂好治癒', prompt: '咖啡店傾環境氣氛' },
-        { label: '🍡 下午去手作工坊體驗', prompt: '前往手作工坊體驗' }
-      ]
+        { label: '🎶 傾下店內木系裝潢同輕音樂好治癒', prompt: '咖啡店傾環境氣氛' }
+]
     }
   },
   {
@@ -1641,9 +1631,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問有冇可以用電源插座嘅座位呀？」（コンセント＝電源插座）',
       cantonese_followup: '留意日文「コンセント（konsento）」指牆身電源插座，唔係英文「同意」嘅意思！',
       choices: [
-        { label: '🎶 傾下店內木系裝潢同輕音樂好治癒', prompt: '咖啡店傾環境氣氛' },
-        { label: '🍡 下午去手作工坊體驗', prompt: '前往手作工坊體驗' }
-      ]
+        { label: '🎶 傾下店內木系裝潢同輕音樂好治癒', prompt: '咖啡店傾環境氣氛' }
+]
     }
   },
   {
@@ -1664,8 +1653,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【同行口語】「氣氛好令人平靜放鬆，令人想一直留喺度呢。」（落ち着く＝平靜／舒適）',
       cantonese_followup: '歎完咖啡充好電，下午一齊去手作工坊體驗整和菓子啦！',
       choices: [
-{ label: '🏮 夜晚肚餓，轉去居酒屋點串燒', prompt: '前往居酒屋點菜' }
-      ]
+]
     }
   },
 
@@ -1993,9 +1981,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問大型電器連鎖店喺邊個方向呀？」（家電量販店＝大型電器鋪）',
       cantonese_followup: '如果直接講店名「ビックカメラ（Bic Camera）」或「ヨドバシカメラ（Yodobashi）」就更直接！',
       choices: [
-        { label: '🚕 問最近的士站（タクシー乗り場）喺邊', prompt: '池袋問的士站' },
-        { label: '💊 順路入藥妝店買眼藥水同退稅', prompt: '前往藥妝店購物退稅' }
-      ]
+        { label: '🚕 問最近的士站（タクシー乗り場）喺邊', prompt: '池袋問的士站' }
+]
     }
   },
   {
@@ -2015,8 +2002,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問最近的士站喺邊度呀？」（一番近い＝最近；タクシー乗り場＝的士站）',
       cantonese_followup: '日本的士後座車門係自動開關，等司機開門再上車就得，唔使自己拉門！',
       choices: [
-{ label: '🏨 返酒店大堂前台休息', prompt: '前往酒店前台辦理入住' }
-      ]
+]
     }
   },
 
@@ -2195,9 +2181,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問聽朝九點可唔可以幫我預約一部的士呀？」（一台＝一輛／一部）',
       cantonese_followup: '前一日夜晚同前台預約，第二朝準時落大堂就上得車！',
       choices: [
-        { label: '❄️ 講房內冷氣／暖氣唔太夠，請職員檢查', prompt: '酒店反映空調問題' },
-        { label: '🏮 安頓好行李，夜晚去居酒屋食飯', prompt: '前往居酒屋點菜' }
-      ]
+        { label: '❄️ 講房內冷氣／暖氣唔太夠，請職員檢查', prompt: '酒店反映空調問題' }
+]
     }
   },
   {
@@ -2218,8 +2203,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【同行口語】「間房部冷氣唔係好涼（唔太有效），可唔可以幫我睇下呀？」（エアコン＝冷氣／空調；効かない＝無效）',
       cantonese_followup: '如果中央暖氣太焗，仲可以問職員借部風扇（扇風機／senpūki）！',
       choices: [
-{ label: '🏪 落樓下便利店買宵夜同飲品', prompt: '前往便利店購物結帳' }
-      ]
+]
     }
   },
 
@@ -2390,9 +2374,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問有冇禁煙座位呀？」（禁煙席＝非吸煙座位）',
       cantonese_followup: '帶住家人或小朋友去食飯，入座前先問呢句最安心！',
       choices: [
-        { label: '🧾 食飽埋單，練習結帳講法', prompt: '居酒屋埋單' },
-        { label: '🏪 返酒店前順路去便利店買飲品', prompt: '前往便利店購物結帳' }
-      ]
+        { label: '🧾 食飽埋單，練習結帳講法', prompt: '居酒屋埋單' }
+]
     }
   },
   {
@@ -2411,8 +2394,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「唔好意思，唔該埋單。」（お会計＝結帳／埋單）',
       cantonese_followup: '有時店員會遞個牌仔畀你行去收銀處埋單，有時就喺座位直接收款。',
       choices: [
-{ label: '🏨 返酒店大堂前台休息啦', prompt: '前往酒店前台辦理入住' }
-      ]
+]
     }
   },
 
@@ -2586,9 +2568,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「唔該要一杯細杯（R Size）熱咖啡。請問應該撳邊個掣呀？」（ボタン＝按鈕）',
       cantonese_followup: '日本便利店咖啡分 R（細杯）同 L（大杯），放好杯蓋好蓋再撳對應色掣就得！',
       choices: [
-        { label: '🧾 問可唔可以畀張收據（レシート）', prompt: '便利店要收據' },
-        { label: '🏨 買完下午茶或小食去下一個地點啦', prompt: '前往酒店前台辦理入住' }
-      ]
+        { label: '🧾 問可唔可以畀張收據（レシート）', prompt: '便利店要收據' }
+]
     }
   },
   {
@@ -2606,8 +2587,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「唔該畀張收據我。」（レシート＝收據／Receipt；領収書＝正式發票）',
       cantonese_followup: '搞掂晒便利店購物，返酒店休息啦！',
       choices: [
-{ label: '💊 順路去藥妝店行下', prompt: '前往藥妝店購物退稅' }
-      ]
+]
     }
   },
 
@@ -2788,9 +2768,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問喺離開日本出境之前，呢個袋係咪唔可以拆開呀？」（出国＝出境；〜てはいけません＝不可以〜）',
       cantonese_followup: '要即刻用嘅物品記得同店員講「これは今使います（呢件我而家要用）」分開計！',
       choices: [
-        { label: '💳 問可唔可以用信用卡或 AlipayHK 付款', prompt: '藥妝店問付款方式' },
-        { label: '🏰 出發去主題樂園（迪士尼）世界市集', prompt: '前往主題樂園遊玩' }
-      ]
+        { label: '💳 問可唔可以用信用卡或 AlipayHK 付款', prompt: '藥妝店問付款方式' }
+]
     }
   },
   {
@@ -2810,8 +2789,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問信用卡或者支付寶（Alipay）可唔可以用呀？」（使えますか＝可以使用嗎）',
       cantonese_followup: '買完藥妝戰利品，聽日一齊去主題樂園（迪士尼）玩成日！',
       choices: [
-{ label: '🏨 拎住戰利品返酒店大堂前台放低先', prompt: '前往酒店前台辦理入住' }
-      ]
+]
     }
   },
 
@@ -2989,9 +2967,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「唔好意思，請問最近嘅洗手間喺邊度呀？」（トイレ＝洗手間；お手洗い＝更文雅嘅講法）',
       cantonese_followup: '日本洗手間亦常稱為「お手洗い（otearai）」，商場同餐廳用呢個詞更得體！',
       choices: [
-        { label: '🚪 問中途離場再入園要唔要蓋手印', prompt: '樂園問再入園規則' },
-        { label: '🍡 接著去手作工坊體驗', prompt: '前往手作工坊體驗' }
-      ]
+        { label: '🚪 問中途離場再入園要唔要蓋手印', prompt: '樂園問再入園規則' }
+]
     }
   },
   {
@@ -3010,8 +2987,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「我想中途離場再入園，請問需唔需要蓋透明手印呀？」（再入園＝再次入園；必要＝需要）',
       cantonese_followup: '喺出口處向職員講呢句，蓋好手印並保留當日門票就可以自由進出！',
       choices: [
-{ label: '💊 離開前順路去藥妝店買嘢退稅', prompt: '前往藥妝店購物退稅' }
-      ]
+]
     }
   },
 
@@ -3106,8 +3082,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【同行口語】「多謝你咁細心教我哋。請問可唔可以影張相呀？」（丁寧に＝細心／禮貌地；〜てもいいですか＝可以〜嗎）',
       cantonese_followup: '整完手作充滿成就感，夜晚一齊去居酒屋食串燒慶祝啦！',
       choices: [
-{ label: '🏰 再去主題樂園（迪士尼）世界市集行下', prompt: '前往主題樂園遊玩' }
-      ]
+]
     }
   },
   {
@@ -3217,9 +3192,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問可唔可以配埋抹茶喺呢度即場食呀？」（抹茶＝抹茶；一緒に＝一齊）',
       cantonese_followup: '微苦回甘嘅抹茶配清甜和菓子，係最正宗嘅日式茶道體驗！',
       choices: [
-        { label: '🍵 多謝導師耐心指導並問可唔可以影相', prompt: '手作感謝與拍照' },
-        { label: '🏮 去居酒屋食串燒慶祝', prompt: '前往居酒屋點菜' }
-      ]
+        { label: '🍵 多謝導師耐心指導並問可唔可以影相', prompt: '手作感謝與拍照' }
+]
     }
   },
 
@@ -3311,9 +3285,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「唔好意思，請問有冇可以幫手機充電嘅地方呀？」（スマホ＝智能手機；充電できる＝可以充電）',
       cantonese_followup: '日本好多便利店同車站都有 ChargeSPOT 共享充電器租借機，問呢句即刻搵到！',
       choices: [
-        { label: '👛 練習唔見銀包去街頭警崗(交番)報失講法', prompt: '求助遺失銀包' },
-        { label: '🛫 準備出發去機場離境大堂', prompt: '前往機場離境與免稅店' }
-      ]
+        { label: '👛 練習唔見銀包去街頭警崗(交番)報失講法', prompt: '求助遺失銀包' }
+]
     }
   },
   {
@@ -3379,9 +3352,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問聯絡方式填酒店嘅電話號碼可唔可以呀？」（連絡先＝聯絡方式；電話番号＝電話號碼）',
       cantonese_followup: '如果用數據卡無日本電話號碼，填酒店電話同房號警察一樣聯絡到你！',
       choices: [
-        { label: '🏥 身體好唔舒服，問最近嘅醫院或診所喺邊', prompt: '求助尋找醫院' },
-        { label: '🛫 平安無事，出發去機場離境大堂', prompt: '前往機場離境與免稅店' }
-      ]
+        { label: '🏥 身體好唔舒服，問最近嘅醫院或診所喺邊', prompt: '求助尋找醫院' }
+]
     }
   },
   {
@@ -3402,9 +3374,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「我發燒。請問最近嘅醫院喺邊度呀？」（熱がある＝發燒；病院＝醫院）',
       cantonese_followup: '平時買定旅遊保險同記低支援熱線，萬一需要睇醫生就更加安心！',
       choices: [
-        { label: '💊 唔舒服想買感冒藥，問附近藥房喺邊', prompt: '求助尋找藥房' },
-        { label: '🛫 平安無事，出發去機場離境大堂', prompt: '前往機場離境與免稅店' }
-      ]
+        { label: '💊 唔舒服想買感冒藥，問附近藥房喺邊', prompt: '求助尋找藥房' }
+]
     }
   },
 
@@ -3559,9 +3530,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「行動電源（尿袋）我已經放入手提行李入面喇。」（モバイルバッテリー＝行動電源；手荷物＝手提行李）',
       cantonese_followup: '講出呢句，地勤人員即刻知你熟規矩，Check-in 速度快好多！',
       choices: [
-        { label: '🛃 問海關退稅單據檢查櫃台喺邊度', prompt: '機場離境問海關退稅' },
-        { label: '🌸 返去東京街頭（目黑川）行下', prompt: '前往東京中目黑街角' }
-      ]
+        { label: '🛃 問海關退稅單據檢查櫃台喺邊度', prompt: '機場離境問海關退稅' }
+]
     }
   },
   {
@@ -3602,8 +3572,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【同行口語】「真是的，我真係嬲㗎喇！」（本当に＝真的；怒った＝生氣了）',
       cantonese_followup: '',
       choices: [
-{ label: '🏮 去居酒屋請佢食串燒賠罪', prompt: '前往居酒屋點菜' }
-      ]
+]
     }
   },
   {
@@ -3622,9 +3591,8 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【同行口語】「吓，真係㗎？嚇親我一跳呀！」（びっくりした＝嚇一跳／好驚訝）',
       cantonese_followup: '',
       choices: [
-        { label: '🍰 傾下甜品同限定焙茶蛋糕', prompt: '今日傾新聞' },
-        { label: '🏨 去酒店大堂前台練習辦理入住', prompt: '前往酒店前台辦理入住' }
-      ]
+        { label: '🍰 傾下甜品同限定焙茶蛋糕', prompt: '今日傾新聞' }
+]
     }
   },
   {
@@ -3642,8 +3610,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問去車站要點樣行呀？」（駅＝車站；どうやって＝點樣）',
       cantonese_followup: '',
       choices: [
-{ label: '🏪 順路去便利店買飲品休息', prompt: '前往便利店購物結帳' }
-      ]
+]
     }
   },
   {
@@ -3661,8 +3628,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「唔該畀一碗白飯我。」（一つ＝一個／一份；ください＝請給我）',
       cantonese_followup: '',
       choices: [
-{ label: '🍡 下午去手作工坊體驗', prompt: '前往手作工坊體驗' }
-      ]
+]
     }
   }
 ];
