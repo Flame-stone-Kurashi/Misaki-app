@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.13';
-  const ASSET_VER_QUERY = 'v=2.0.13';
+  const APP_VERSION = '版本 2.0.14';
+  const ASSET_VER_QUERY = 'v=2.0.14';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -817,18 +817,70 @@
     }
   }
 
+  const IKEBUKURO_QUEST_STORAGE_KEY = 'misaki_ikebukuro_aquarium_quest_v1';
+  const IKEBUKURO_TRIGGER_PROMPT = '池袋問地標方向';
+  const IKEBUKURO_TARGET_PROMPT = '池袋去水族館';
+
+  function loadIkebukuroQuestState() {
+    try {
+      const raw = localStorage.getItem(IKEBUKURO_QUEST_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const unlocked = Array.isArray(parsed.unlockedEpisodes) ? parsed.unlockedEpisodes.slice() : [];
+        return {
+          triggered: Boolean(parsed.triggered),
+          completed: Boolean(parsed.completed),
+          chosenRoute: parsed.chosenRoute || '',
+          unlockedEpisodes: unlocked
+        };
+      }
+    } catch (e) {}
+    return { triggered: false, completed: false, chosenRoute: '', unlockedEpisodes: [] };
+  }
+
+  let ikebukuroQuestState = loadIkebukuroQuestState();
+
+  function saveIkebukuroQuestState() {
+    try {
+      localStorage.setItem(IKEBUKURO_QUEST_STORAGE_KEY, JSON.stringify(ikebukuroQuestState));
+    } catch (e) {}
+  }
+
+  function isIkebukuroAquariumTriggered() {
+    return Boolean(ikebukuroQuestState.triggered);
+  }
+
+  function isIkebukuroAquariumCompleted() {
+    return Boolean(ikebukuroQuestState.completed);
+  }
+
+  function recordIkebukuroDialogueClick(promptKey) {
+    if (promptKey === IKEBUKURO_TRIGGER_PROMPT && !ikebukuroQuestState.triggered) {
+      ikebukuroQuestState.triggered = true;
+      saveIkebukuroQuestState();
+    }
+  }
+
   const storyEpisodeBackdrop = document.getElementById('storyEpisodeBackdrop');
   const storyEpTitleTag = document.getElementById('storyEpTitleTag');
   const storyEpSubTag = document.getElementById('storyEpSubTag');
   const closeStoryEpBtn = document.getElementById('closeStoryEpBtn');
   const storyEpImgA = document.getElementById('storyEpImgA');
   const storyEpImgB = document.getElementById('storyEpImgB');
+  const storyEpSpriteOverlay = document.getElementById('storyEpSpriteOverlay');
   const storyEpBodyScroll = document.getElementById('storyEpBodyScroll');
   const storyEpStepBadge = document.getElementById('storyEpStepBadge');
+  const storyEpUserLine = document.getElementById('storyEpUserLine');
   const storyEpText = document.getElementById('storyEpText');
+  const storyEpNarrator = document.getElementById('storyEpNarrator');
   const storyEpJpBox = document.getElementById('storyEpJpBox');
   const storyEpAlignedWrap = document.getElementById('storyEpAlignedWrap');
   const storyEpMeaning = document.getElementById('storyEpMeaning');
+  const storyEpVoicePanel = document.getElementById('storyEpVoicePanel');
+  const storyEpVoiceAttemptBadge = document.getElementById('storyEpVoiceAttemptBadge');
+  const storyEpVoiceHeardText = document.getElementById('storyEpVoiceHeardText');
+  const storyEpMicBtn = document.getElementById('storyEpMicBtn');
+  const storyEpChoices = document.getElementById('storyEpChoices');
   const storyEpNextBtn = document.getElementById('storyEpNextBtn');
   const storyEpReplayNorm = document.getElementById('storyEpReplayNorm');
   const storyEpReplaySlow = document.getElementById('storyEpReplaySlow');
@@ -879,9 +931,10 @@
     }
   }
 
-  const TRANSPORT_STORY_EPISODES = {
+  const STORY_EPISODES = {
     nex: {
       key: 'nex',
+      category: 'airport',
       shortName: "N'EX 成田特快",
       title: "🎬 劇情模式 · N'EX 成田特快",
       replayTitle: "N'EX 成田特快 · 晴空塔列車之旅",
@@ -924,6 +977,7 @@
     },
     bus: {
       key: 'bus',
+      category: 'airport',
       shortName: '利木津巴士',
       title: '🎬 劇情模式 · 利木津巴士',
       replayTitle: '利木津巴士 · 貼心蓋外套之旅',
@@ -957,15 +1011,262 @@
           replayEndLabel: '✅ 完成劇情回顧'
         }
       ]
+    },
+    aquarium_a: {
+      key: 'aquarium_a',
+      category: 'ikebukuro',
+      shortName: '池袋水族館（路線 A）',
+      title: '🎬 劇情模式 · 與 Misaki 去水族館',
+      replayTitle: '池袋水族館 · 溫柔問路同行（路線 A）',
+      replayDesc: '發現路痴 Misaki 喺池袋街頭蕩失路後，你主動用日文向路人問路化解佢嘅不安，一齊開開心心參觀水族館。',
+      thumb: `./story_aquarium_2.jpg?${ASSET_VER_QUERY}`,
+      sub: '東京街頭（池袋）',
+      nextScene: 4,
+      steps: [
+        {
+          id: 'aq_intro',
+          img: `./story_aquarium_1.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'sad',
+          badge: '第 1 / 3 幕',
+          text: 'Misaki 說：「唔好意思~ 應該差唔多到架啦……」',
+          narrator: 'Misaki 原來係一個路痴，但因為應承左由自己帶用戶去玩，所以一直唔敢講自己蕩失路。',
+          choices: [
+            { label: '(A) 想辦法化解 Misaki 的不安', targetEp: 'aquarium_a', targetStepIdx: 1 },
+            { label: '(B) 拿出手機看 GPS 地圖', targetEp: 'aquarium_b', targetStepIdx: 1 }
+          ]
+        },
+        {
+          id: 'aq_a_voice',
+          img: `./story_aquarium_1.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'sad',
+          badge: '第 2 / 3 幕 · 實戰練習',
+          userLine: '你說：「剛才你教咗我少少問路既日文，不如等我試下練習下~」',
+          text: '試下撳下方「🎙️ 講日文」向路人問去水族館嘅路（最多 3 次機會）：',
+          jp: 'すみません、水族館への行き方を教えていただけますか？',
+          romaji: 'Sumimasen, suizokukan e no ikikata o oshiete itadakemasu ka?',
+          kana_units: [
+            ['す', 'su'], ['み', 'mi'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
+            ['水族館', 'suizokukan'], ['へ', 'e'], ['の', 'no'],
+            ['行', 'i'], ['き', 'ki'], ['方', 'kata'], ['を', 'o'],
+            ['教', 'oshi'], ['え', 'e'], ['て', 'te'],
+            ['い', 'i'], ['た', 'ta'], ['だ', 'da'], ['け', 'ke'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
+          ],
+          meaning: '【對外丁寧語】「唔好意思，可唔可以話我知去水族館嘅方法？」（水族館＝suizokukan；行き方＝前往方法）',
+          requireVoicePractice: true,
+          maxAttempts: 3,
+          successReply: '唔錯喎！講得幾好呀！',
+          failReply: '唔緊要呀！遲啲等我再教你呀！',
+          btnLabel: '🐠 問到路喇，一齊出發去水族館 ▶'
+        },
+        {
+          id: 'aq_a_end',
+          img: `./story_aquarium_2.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 3 / 3 幕 · 水族館之旅',
+          text: 'Misaki 開心說：「我真係好開心呀！多謝你！」',
+          jp: '',
+          btnLabel: '🏙️ 回到池袋場景 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
+    },
+    aquarium_b: {
+      key: 'aquarium_b',
+      category: 'ikebukuro',
+      shortName: '池袋水族館（路線 B）',
+      title: '🎬 劇情模式 · 與 Misaki 去水族館',
+      replayTitle: '池袋水族館 · 手機導航同行（路線 B）',
+      replayDesc: '直接拿出手機開 GPS 地圖帶路去水族館，Misaki 雖然順利到達但心裡有少少失落。',
+      thumb: `./story_aquarium_3.jpg?${ASSET_VER_QUERY}`,
+      sub: '東京街頭（池袋）',
+      nextScene: 4,
+      steps: [
+        {
+          id: 'aq_intro_b',
+          img: `./story_aquarium_1.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'sad',
+          badge: '第 1 / 3 幕',
+          text: 'Misaki 說：「唔好意思~ 應該差唔多到架啦……」',
+          narrator: 'Misaki 原來係一個路痴，但因為應承左由自己帶用戶去玩，所以一直唔敢講自己蕩失路。',
+          choices: [
+            { label: '(A) 想辦法化解 Misaki 的不安', targetEp: 'aquarium_a', targetStepIdx: 1 },
+            { label: '(B) 拿出手機看 GPS 地圖', targetEp: 'aquarium_b', targetStepIdx: 1 }
+          ]
+        },
+        {
+          id: 'aq_b_mid',
+          img: `./story_aquarium_1.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'closed',
+          badge: '第 2 / 3 幕',
+          text: 'Misaki 微笑說：「果然還是用手機方便~」',
+          jp: '',
+          btnLabel: '🐠 跟住 GPS 行去水族館 ▶'
+        },
+        {
+          id: 'aq_b_end',
+          img: `./story_aquarium_3.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 3 / 3 幕 · 水族館休息區',
+          text: 'Misaki 輕輕地說：「如果參觀完，我地就返去池袋……」',
+          jp: '',
+          btnLabel: '🏙️ 回到池袋場景 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
     }
   };
 
   let activeStoryEpKey = '';
   let activeStoryEpStepIdx = 0;
   let activeStoryIsReplayMode = false;
+  let storyVoiceAttemptsUsed = 0;
+  let storyVoiceDone = false;
+  let activeStoryRec = null;
+  let isStoryRecording = false;
+
+  function stopStoryVoiceRec() {
+    isStoryRecording = false;
+    if (activeStoryRec) {
+      try { activeStoryRec.abort(); } catch (e) {}
+      activeStoryRec = null;
+    }
+    if (storyEpMicBtn) {
+      storyEpMicBtn.textContent = '🎙️ 講日文';
+      storyEpMicBtn.disabled = false;
+    }
+  }
+
+  function evaluateAquariumVoiceMatch(transcript) {
+    const clean = String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
+    if (!clean) return false;
+    const keywords = [
+      'すみません', 'すいません',
+      '水族館', 'すいぞくかん',
+      '行き方', 'いきかた',
+      '教えて', 'おしえて',
+      'いただけますか'
+    ];
+    let hitCount = 0;
+    keywords.forEach(kw => {
+      if (clean.includes(kw)) hitCount += 1;
+    });
+    return hitCount >= 2 || clean.includes('水族館') || clean.includes('すいぞくかん') || clean.includes('いきかた');
+  }
+
+  function completeStoryVoiceAttempt(transcript) {
+    const ep = STORY_EPISODES[activeStoryEpKey];
+    const step = ep && ep.steps[activeStoryEpStepIdx];
+    if (!step || !step.requireVoicePractice || storyVoiceDone) return;
+
+    const heard = String(transcript || '').trim();
+    if (storyEpVoiceHeardText) {
+      storyEpVoiceHeardText.textContent = heard ? `聽到：「${heard}」` : '未聽清楚發音';
+    }
+
+    const passed = evaluateAquariumVoiceMatch(heard);
+    if (passed) {
+      storyVoiceDone = true;
+      if (storyEpSpriteOverlay && sprites.surprised) {
+        storyEpSpriteOverlay.src = sprites.surprised;
+        storyEpSpriteOverlay.style.display = 'block';
+      }
+      if (storyEpText) {
+        storyEpText.innerHTML = formatInteractiveText(`Misaki 驚訝說：「${step.successReply || '唔錯喎！講得幾好呀！'}」`);
+      }
+      if (storyEpVoiceAttemptBadge) {
+        storyEpVoiceAttemptBadge.textContent = '✅ 練習成功！';
+      }
+      if (storyEpMicBtn) {
+        storyEpMicBtn.style.display = 'none';
+      }
+      if (storyEpNextBtn) {
+        storyEpNextBtn.style.display = 'flex';
+      }
+      return;
+    }
+
+    storyVoiceAttemptsUsed += 1;
+    const maxTry = Number(step.maxAttempts) || 3;
+    const left = Math.max(0, maxTry - storyVoiceAttemptsUsed);
+
+    if (left <= 0) {
+      storyVoiceDone = true;
+      if (storyEpSpriteOverlay && sprites.surprised) {
+        storyEpSpriteOverlay.src = sprites.surprised;
+        storyEpSpriteOverlay.style.display = 'block';
+      }
+      if (storyEpText) {
+        storyEpText.innerHTML = formatInteractiveText(`Misaki 驚訝說：「${step.failReply || '唔緊要呀！遲啲等我再教你呀！'}」`);
+      }
+      if (storyEpVoiceAttemptBadge) {
+        storyEpVoiceAttemptBadge.textContent = '💡 已完成 3 次練習';
+      }
+      if (storyEpMicBtn) {
+        storyEpMicBtn.style.display = 'none';
+      }
+      if (storyEpNextBtn) {
+        storyEpNextBtn.style.display = 'flex';
+      }
+    } else {
+      if (storyEpVoiceAttemptBadge) {
+        storyEpVoiceAttemptBadge.textContent = `🎙️ 未聽清楚，請再試一次（剩餘 ${left} 次機會）`;
+      }
+      if (storyEpMicBtn) {
+        storyEpMicBtn.textContent = '🎙️ 講日文';
+        storyEpMicBtn.disabled = false;
+      }
+    }
+  }
+
+  if (storyEpMicBtn) {
+    storyEpMicBtn.addEventListener('click', () => {
+      if (storyVoiceDone) return;
+      if (!SpeechRec || window.location.protocol === 'file:') {
+        showToast('目前環境未能啟動咪高峰，自動計入一次練習嘗試');
+        completeStoryVoiceAttempt('');
+        return;
+      }
+      if (isStoryRecording && activeStoryRec) {
+        try { activeStoryRec.stop(); } catch (e) {}
+        return;
+      }
+      stopAllAudio();
+      try {
+        const rec = new SpeechRec();
+        activeStoryRec = rec;
+        isStoryRecording = true;
+        rec.lang = 'ja-JP';
+        rec.continuous = false;
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        storyEpMicBtn.textContent = '🔴 聆聽中…（講完自動判定）';
+
+        let captured = '';
+        rec.onresult = (ev) => {
+          if (ev.results && ev.results[0] && ev.results[0][0]) {
+            captured = ev.results[0][0].transcript || '';
+          }
+        };
+        rec.onerror = () => {
+          isStoryRecording = false;
+          activeStoryRec = null;
+          completeStoryVoiceAttempt('');
+        };
+        rec.onend = () => {
+          isStoryRecording = false;
+          activeStoryRec = null;
+          completeStoryVoiceAttempt(captured);
+        };
+        rec.start();
+      } catch (e) {
+        isStoryRecording = false;
+        activeStoryRec = null;
+        completeStoryVoiceAttempt('');
+      }
+    });
+  }
 
   function renderStoryEpisodeStep(instantImage = false) {
-    const ep = TRANSPORT_STORY_EPISODES[activeStoryEpKey];
+    stopStoryVoiceRec();
+    const ep = STORY_EPISODES[activeStoryEpKey];
     if (!ep || !storyEpisodeBackdrop) return;
     const step = ep.steps[activeStoryEpStepIdx];
     if (!step) return;
@@ -982,15 +1283,93 @@
 
     crossfadeStoryEpisodeImage(step.img, instantImage);
 
+    if (storyEpSpriteOverlay) {
+      if (step.sprite && sprites[step.sprite]) {
+        storyEpSpriteOverlay.src = sprites[step.sprite];
+        storyEpSpriteOverlay.style.display = 'block';
+      } else {
+        storyEpSpriteOverlay.style.display = 'none';
+      }
+    }
+
     if (storyEpStepBadge) storyEpStepBadge.textContent = step.badge || '';
-    if (storyEpText) storyEpText.innerHTML = formatInteractiveText(step.text);
+
+    if (storyEpUserLine) {
+      if (step.userLine) {
+        storyEpUserLine.textContent = step.userLine;
+        storyEpUserLine.style.display = 'block';
+      } else {
+        storyEpUserLine.style.display = 'none';
+      }
+    }
+
+    if (storyEpText) storyEpText.innerHTML = formatInteractiveText(step.text || '');
+
+    if (storyEpNarrator) {
+      if (step.narrator) {
+        storyEpNarrator.textContent = step.narrator;
+        storyEpNarrator.style.display = 'block';
+      } else {
+        storyEpNarrator.style.display = 'none';
+      }
+    }
+
     if (storyEpBodyScroll) storyEpBodyScroll.scrollTop = 0;
+
+    // 語音練習步驟（路線 A 第 2 幕）
+    const needVoice = Boolean(step.requireVoicePractice) && !activeStoryIsReplayMode;
+    if (storyEpVoicePanel) {
+      if (needVoice) {
+        storyVoiceAttemptsUsed = 0;
+        storyVoiceDone = false;
+        storyEpVoicePanel.style.display = 'flex';
+        if (storyEpVoiceAttemptBadge) {
+          storyEpVoiceAttemptBadge.textContent = `🎙️ 語音練習（剩餘 ${step.maxAttempts || 3} 次機會）`;
+        }
+        if (storyEpVoiceHeardText) storyEpVoiceHeardText.textContent = '';
+        if (storyEpMicBtn) {
+          storyEpMicBtn.style.display = 'inline-block';
+          storyEpMicBtn.textContent = '🎙️ 講日文';
+          storyEpMicBtn.disabled = false;
+        }
+      } else {
+        storyEpVoicePanel.style.display = 'none';
+      }
+    }
+
+    // 分歧選項按鈕（例如水族館路線 A / B）
+    const hasChoices = Array.isArray(step.choices) && step.choices.length > 0 && !activeStoryIsReplayMode;
+    if (storyEpChoices) {
+      storyEpChoices.innerHTML = '';
+      if (hasChoices) {
+        storyEpChoices.style.display = 'flex';
+        step.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'story-ep-choice-btn';
+          btn.innerHTML = `<span>${ch.label}</span><span style="color:#fde68a;font-size:11.5px;">選擇 ▶</span>`;
+          btn.addEventListener('click', () => {
+            activeStoryEpKey = ch.targetEp;
+            activeStoryEpStepIdx = Number(ch.targetStepIdx) || 0;
+            renderStoryEpisodeStep(false);
+          });
+          storyEpChoices.appendChild(btn);
+        });
+      } else {
+        storyEpChoices.style.display = 'none';
+      }
+    }
 
     const isLastStep = activeStoryEpStepIdx + 1 >= ep.steps.length;
     if (storyEpNextBtn) {
-      storyEpNextBtn.textContent = (activeStoryIsReplayMode && isLastStep)
-        ? (step.replayEndLabel || '✅ 完成劇情回顧')
-        : (step.btnLabel || '繼續 ▶');
+      if (hasChoices || needVoice) {
+        storyEpNextBtn.style.display = 'none';
+      } else {
+        storyEpNextBtn.style.display = 'flex';
+        storyEpNextBtn.textContent = (activeStoryIsReplayMode && isLastStep)
+          ? (step.replayEndLabel || '✅ 完成劇情回顧')
+          : (step.btnLabel || '繼續 ▶');
+      }
     }
 
     if (step.jp && storyEpJpBox) {
@@ -1009,6 +1388,7 @@
 
   if (closeStoryEpBtn) {
     closeStoryEpBtn.addEventListener('click', () => {
+      stopStoryVoiceRec();
       stopAllAudio();
       if (storyEpisodeBackdrop) storyEpisodeBackdrop.classList.remove('open');
     });
@@ -1016,21 +1396,21 @@
 
   if (storyEpReplayNorm) {
     storyEpReplayNorm.addEventListener('click', () => {
-      const ep = TRANSPORT_STORY_EPISODES[activeStoryEpKey];
+      const ep = STORY_EPISODES[activeStoryEpKey];
       const step = ep && ep.steps[activeStoryEpStepIdx];
       if (step && step.jp) playJapaneseOnly(step.jp, 0.85);
     });
   }
   if (storyEpReplaySlow) {
     storyEpReplaySlow.addEventListener('click', () => {
-      const ep = TRANSPORT_STORY_EPISODES[activeStoryEpKey];
+      const ep = STORY_EPISODES[activeStoryEpKey];
       const step = ep && ep.steps[activeStoryEpStepIdx];
       if (step && step.jp) playJapaneseOnly(step.jp, 0.68);
     });
   }
   if (storyEpReplayUltra) {
     storyEpReplayUltra.addEventListener('click', () => {
-      const ep = TRANSPORT_STORY_EPISODES[activeStoryEpKey];
+      const ep = STORY_EPISODES[activeStoryEpKey];
       const step = ep && ep.steps[activeStoryEpStepIdx];
       if (step && step.jp) playJapaneseOnly(step.jp, 0.50);
     });
@@ -1038,7 +1418,8 @@
 
   if (storyEpNextBtn) {
     storyEpNextBtn.addEventListener('click', () => {
-      const ep = TRANSPORT_STORY_EPISODES[activeStoryEpKey];
+      stopStoryVoiceRec();
+      const ep = STORY_EPISODES[activeStoryEpKey];
       if (!ep) {
         if (storyEpisodeBackdrop) storyEpisodeBackdrop.classList.remove('open');
         return;
@@ -1053,6 +1434,24 @@
           showToast('已結束劇情回顧');
           return;
         }
+        if (ep.category === 'ikebukuro') {
+          ikebukuroQuestState.completed = true;
+          ikebukuroQuestState.chosenRoute = ep.key;
+          if (!Array.isArray(ikebukuroQuestState.unlockedEpisodes)) {
+            ikebukuroQuestState.unlockedEpisodes = [];
+          }
+          if (!ikebukuroQuestState.unlockedEpisodes.includes(ep.key)) {
+            ikebukuroQuestState.unlockedEpisodes.push(ep.key);
+          }
+          saveIkebukuroQuestState();
+          const ikeLoc = getLocationByScene(4);
+          if (activeBgIndex !== 4) switchScene(4);
+          if (ikeLoc && ikeLoc.openingTurn) {
+            presentVnTurn(ikeLoc.openingTurn, false, true);
+          }
+          showToast('🐠 已完成「與 Misaki 去水族館」劇情！');
+          return;
+        }
         const targetSceneNum = Number(ep.nextScene) || 5;
         switchScene(targetSceneNum);
         const destLoc = getLocationByScene(targetSceneNum);
@@ -1064,7 +1463,7 @@
   }
 
   function startStoryEpisode(epKey, isReplay = false) {
-    if (!TRANSPORT_STORY_EPISODES[epKey]) return;
+    if (!STORY_EPISODES[epKey]) return;
     activeStoryEpKey = epKey;
     activeStoryEpStepIdx = 0;
     activeStoryIsReplayMode = Boolean(isReplay);
@@ -1101,13 +1500,16 @@
   function renderStoryReplayList() {
     if (!storyReplayList) return;
     storyReplayList.innerHTML = '';
-    const unlocked = Array.isArray(airportQuestState.unlockedEpisodes) ? airportQuestState.unlockedEpisodes : [];
-    const episodeOrder = ['nex', 'bus'];
+    const airportUnlocked = Array.isArray(airportQuestState.unlockedEpisodes) ? airportQuestState.unlockedEpisodes : [];
+    const ikeUnlocked = Array.isArray(ikebukuroQuestState.unlockedEpisodes) ? ikebukuroQuestState.unlockedEpisodes : [];
+    const episodeOrder = ['nex', 'bus', 'aquarium_a', 'aquarium_b'];
 
     episodeOrder.forEach(epKey => {
-      const ep = TRANSPORT_STORY_EPISODES[epKey];
+      const ep = STORY_EPISODES[epKey];
       if (!ep) return;
-      const isUnlocked = unlocked.includes(epKey) || airportQuestState.selectedTransport === epKey;
+      const isUnlocked = ep.category === 'ikebukuro'
+        ? (ikeUnlocked.includes(epKey) || ikebukuroQuestState.chosenRoute === epKey)
+        : (airportUnlocked.includes(epKey) || airportQuestState.selectedTransport === epKey);
 
       const card = document.createElement('div');
       card.className = 'fav-item-card';
@@ -1205,6 +1607,22 @@
         presentVnTurn(airportLoc.openingTurn, false);
       }
       showToast('🔄 已重設機場交通櫃台任務進度');
+    });
+  }
+
+  const resetIkebukuroQuestBtn = document.getElementById('resetIkebukuroQuestBtn');
+  if (resetIkebukuroQuestBtn) {
+    resetIkebukuroQuestBtn.addEventListener('click', () => {
+      const keptUnlocked = Array.isArray(ikebukuroQuestState.unlockedEpisodes) ? ikebukuroQuestState.unlockedEpisodes.slice() : [];
+      ikebukuroQuestState = { triggered: false, completed: false, chosenRoute: '', unlockedEpisodes: keptUnlocked };
+      saveIkebukuroQuestState();
+      if (activeBgIndex === 4) {
+        const ikeLoc = getLocationByScene(4);
+        if (ikeLoc && ikeLoc.openingTurn) {
+          presentVnTurn(ikeLoc.openingTurn, false);
+        }
+      }
+      showToast('🔄 已重設池袋水族館任務進度');
     });
   }
 
@@ -1697,15 +2115,51 @@
   function openDialoguePickerDanmaku() {
     dialoguePickerList.innerHTML = '';
     const isAirportScene = Number(activeBgIndex) === 3;
+    const isIkebukuroScene = Number(activeBgIndex) === 4;
     const prereqReady = isAirportPrereqDone();
     const questCompleted = isAirportQuestCompleted();
+    const ikeTriggered = isIkebukuroAquariumTriggered();
+    const ikeCompleted = isIkebukuroAquariumCompleted();
 
-    currentDialogueOptions.forEach(opt => {
+    let orderedOpts = currentDialogueOptions.slice();
+    if (isIkebukuroScene) {
+      if (!ikeTriggered && !ikeCompleted) {
+        orderedOpts = orderedOpts.filter(o => o.prompt !== IKEBUKURO_TARGET_PROMPT);
+      } else {
+        const aqOpt = orderedOpts.find(o => o.prompt === IKEBUKURO_TARGET_PROMPT);
+        const others = orderedOpts.filter(o => o.prompt !== IKEBUKURO_TARGET_PROMPT);
+        if (aqOpt) orderedOpts = [aqOpt, ...others];
+      }
+    }
+
+    orderedOpts.forEach(opt => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'scene-option-btn';
 
-      if (isAirportScene && opt.prompt === AIRPORT_TARGET_PROMPT) {
+      if (isIkebukuroScene && opt.prompt === IKEBUKURO_TARGET_PROMPT) {
+        if (ikeCompleted) {
+          btn.disabled = true;
+          btn.style.opacity = '0.52';
+          btn.style.cursor = 'not-allowed';
+          btn.style.borderColor = 'rgba(148, 163, 184, 0.35)';
+          btn.innerHTML = `
+            <div style="padding-right:8px;">${opt.label}</div>
+            <span class="scene-option-badge" style="background:rgba(148,163,184,0.22);color:#cbd5e1;">已完成</span>
+          `;
+        } else {
+          btn.style.borderColor = 'rgba(56, 189, 248, 0.78)';
+          btn.style.background = 'rgba(14, 165, 233, 0.18)';
+          btn.innerHTML = `
+            <div style="padding-right:8px;">${opt.label}</div>
+            <span class="scene-option-badge" style="background:rgba(56,189,248,0.28);color:#bae6fd;">可觸發 ▶</span>
+          `;
+          btn.addEventListener('click', () => {
+            dialoguePickerBackdrop.classList.remove('open');
+            startStoryEpisode('aquarium_a', false);
+          });
+        }
+      } else if (isAirportScene && opt.prompt === AIRPORT_TARGET_PROMPT) {
         if (questCompleted) {
           btn.disabled = true;
           btn.style.opacity = '0.52';
@@ -1746,6 +2200,9 @@
         btn.addEventListener('click', () => {
           if (isAirportScene) {
             recordAirportDialogueClick(opt.prompt);
+          }
+          if (isIkebukuroScene) {
+            recordIkebukuroDialogueClick(opt.prompt);
           }
           dialoguePickerBackdrop.classList.remove('open');
           handlePlayerAction(opt.prompt);

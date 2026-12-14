@@ -421,6 +421,79 @@
       transform: scale(0.98);
     }
 
+    .story-ep-sprite {
+      position: absolute;
+      bottom: -2%;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 94%;
+      width: auto;
+      object-fit: contain;
+      object-position: bottom center;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
+      z-index: 2;
+      pointer-events: none;
+      display: none;
+    }
+
+    .story-ep-narrator {
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.1);
+      border-left: 3px solid #fbbf24;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .story-ep-user-line {
+      font-size: 13px;
+      line-height: 1.46;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.12);
+      border-left: 3px solid #38bdf8;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .story-ep-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .story-ep-choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 207, 232, 0.55);
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.22), rgba(147, 51, 234, 0.28));
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .story-ep-choice-btn:active {
+      transform: scale(0.985);
+    }
+
+    .story-ep-voice-panel {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+    }
+
+
     .story-choice-row {
       display: flex;
       flex-wrap: wrap;
@@ -1285,7 +1358,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.13</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.14</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1380,7 +1453,7 @@
     <button class="send-btn" id="sendBtn" type="button">送出</button>
   </footer>
 
-  <!-- 交通工具劇情模式彈幕浮層（固定尺寸＋雙層淡入淡出過場） -->
+  <!-- 劇情模式彈幕浮層（固定尺寸＋雙層淡入淡出過場＋語音互動） -->
   <div class="danmaku-backdrop" id="storyEpisodeBackdrop">
     <div class="story-ep-card">
       <div class="danmaku-header" style="flex:0 0 auto;">
@@ -1393,10 +1466,13 @@
       <div class="story-ep-img-wrap">
         <img id="storyEpImgA" class="story-ep-img active" alt="劇情畫面A" />
         <img id="storyEpImgB" class="story-ep-img" alt="劇情畫面B" />
+        <img id="storyEpSpriteOverlay" class="story-ep-sprite" alt="美咲劇情表情" />
         <span class="story-ep-step-badge" id="storyEpStepBadge" style="z-index:3;">第 1 / 2 幕</span>
       </div>
       <div class="story-ep-body-scroll" id="storyEpBodyScroll">
+        <div class="story-ep-user-line" id="storyEpUserLine" style="display:none;"></div>
         <div class="story-ep-text" id="storyEpText"></div>
+        <div class="story-ep-narrator" id="storyEpNarrator" style="display:none;"></div>
         <div class="jp-card" id="storyEpJpBox" style="display:none;margin-top:0;">
           <div class="jp-line">
             <span class="badge b-jp">五十音</span>
@@ -1412,6 +1488,14 @@
             <button type="button" class="v-btn v-ultra" id="storyEpReplayUltra">🐌 超慢速</button>
           </div>
         </div>
+        <div class="story-ep-voice-panel" id="storyEpVoicePanel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span id="storyEpVoiceAttemptBadge" style="font-size:11.5px;font-weight:700;color:#6ee7b7;">🎙️ 語音練習（剩餘 3 次機會）</span>
+            <span id="storyEpVoiceHeardText" style="font-size:11px;color:#cbd5e1;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+          </div>
+          <button type="button" class="mic-btn" id="storyEpMicBtn" style="width:100%;height:36px;border-radius:10px;font-size:13px;">🎙️ 講日文</button>
+        </div>
+        <div class="story-ep-choices" id="storyEpChoices" style="display:none;"></div>
       </div>
       <button type="button" class="story-ep-next-btn" id="storyEpNextBtn" style="flex:0 0 auto;">繼續 ▶</button>
     </div>
@@ -1611,7 +1695,7 @@
         <span>🎬 劇情回顧</span>
         <button type="button" id="closeStoryReplayModalBtn" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
       </div>
-      <div style="font-size:12px;color:#cbd5e1;line-height:1.45;">重溫已解鎖嘅交通工具專屬劇情動畫與同行日文教學（回顧模式唔會影響目前身處場景）：</div>
+      <div style="font-size:12px;color:#cbd5e1;line-height:1.45;">重溫已解鎖嘅專屬劇情動畫與同行日文教學（回顧模式唔會影響目前身處場景）：</div>
       <div id="storyReplayList" style="display:flex;flex-direction:column;gap:9px;"></div>
     </div>
   </div>
@@ -1802,9 +1886,12 @@
               <button type="button" class="m-btn m-sec" id="stopLlmModalBtn" style="display:none;flex:0 0 auto;padding:0 10px;height:32px;font-size:12px;border:1px solid rgba(248,113,113,0.6);background:rgba(225,29,72,0.25);color:#fecdd3;">⏹ 停止</button>
               <span id="llmDiagStatus" style="font-size:11px;color:#94a3b8;flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">尚未測試連線</span>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.1);">
-              <span style="font-size:11px;color:#94a3b8;">機場劇情任務測試</span>
-              <button type="button" class="m-btn m-sec" id="resetAirportQuestBtn" style="flex:0 0 auto;padding:0 10px;height:28px;font-size:11.5px;border:1px solid rgba(251,191,36,0.4);color:#fde68a;">🔄 重設機場任務進度</button>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.1);flex-wrap:wrap;">
+              <span style="font-size:11px;color:#94a3b8;">劇情任務進度重設</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="m-btn m-sec" id="resetAirportQuestBtn" style="flex:0 0 auto;padding:0 9px;height:28px;font-size:11.5px;border:1px solid rgba(251,191,36,0.4);color:#fde68a;">🔄 重設機場任務</button>
+                <button type="button" class="m-btn m-sec" id="resetIkebukuroQuestBtn" style="flex:0 0 auto;padding:0 9px;height:28px;font-size:11.5px;border:1px solid rgba(56,189,248,0.45);color:#bae6fd;">🔄 重設池袋任務</button>
+              </div>
             </div>
           </div>
         </details>
@@ -1832,18 +1919,18 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=2.0.13"></script>
-  <script src="./locations.js?v=2.0.13"></script>
-  <script src="./vocab_extra.js?v=2.0.13"></script>
-  <script src="./vocab_batch_2.js?v=2.0.13"></script>
-  <script src="./vocab_batch_3.js?v=2.0.13"></script>
-  <script src="./vocab_batch_4.js?v=2.0.13"></script>
-  <script src="./vocab_batch_5.js?v=2.0.13"></script>
-  <script src="./vocab_batch_6.js?v=2.0.13"></script>
-  <script src="./vocab_batch_7.js?v=2.0.13"></script>
-  <script src="./vocab_batch_8.js?v=2.0.13"></script>
-  <script src="./vocab_batch_9.js?v=2.0.13"></script>
-  <script src="./app.js?v=2.0.13"></script>
+  <script src="./brain.js?v=2.0.14"></script>
+  <script src="./locations.js?v=2.0.14"></script>
+  <script src="./vocab_extra.js?v=2.0.14"></script>
+  <script src="./vocab_batch_2.js?v=2.0.14"></script>
+  <script src="./vocab_batch_3.js?v=2.0.14"></script>
+  <script src="./vocab_batch_4.js?v=2.0.14"></script>
+  <script src="./vocab_batch_5.js?v=2.0.14"></script>
+  <script src="./vocab_batch_6.js?v=2.0.14"></script>
+  <script src="./vocab_batch_7.js?v=2.0.14"></script>
+  <script src="./vocab_batch_8.js?v=2.0.14"></script>
+  <script src="./vocab_batch_9.js?v=2.0.14"></script>
+  <script src="./app.js?v=2.0.14"></script>
   <script>
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       window.addEventListener("load", () => {

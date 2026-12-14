@@ -1,5 +1,5 @@
 // locations.js
-// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.13：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
+// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.14：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
 
 window.MISAKI_VOCAB_DICT = {
   'ございます': {
@@ -896,6 +896,7 @@ window.MISAKI_LOCATIONS = [
     defaultCanvasTitle: '16:9 橫向背景圖層（東京街頭・池袋）',
     fullWidthSlot: false,
     defaultChoices: [
+      { label: '🐠 與 Misaki 去水族館', prompt: '池袋去水族館', isAquariumQuest: true },
       { label: '🚶 問路人去池袋東口要行幾耐', prompt: '池袋問步行時間' },
       { label: '🏢 問 Sunshine City 喺十字路口邊面', prompt: '池袋問地標方向' },
       { label: '🗺️ 遞手機地圖請路人指明而家喺邊度', prompt: '池袋指地圖問位置' },
