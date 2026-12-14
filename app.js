@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.15';
-  const ASSET_VER_QUERY = 'v=2.0.15';
+  const APP_VERSION = '版本 2.0.17';
+  const ASSET_VER_QUERY = 'v=2.0.17';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1064,7 +1064,7 @@
           id: 'aq_a_end',
           img: `./story_aquarium_2.jpg?${ASSET_VER_QUERY}`,
           badge: '第 3 / 3 幕 · 水族館之旅',
-          text: 'Misaki 開心說：「我真係好開心呀！多謝你！」',
+          text: '穿過熱鬧嘅池袋街頭，你哋終於順利嚟到 Sunshine 水族館。幽藍柔和嘅燈光映照住成群輕盈漂浮嘅水母，彷彿置身海底夢境。頭先仲因為蕩失路而緊張到面紅耳熱嘅 Misaki，此刻雙眼閃閃發光，完全忘記咗剛才嘅窘迫，轉過身露出燦爛笑容望住你。\n\nMisaki：「我真係好開心呀！多謝你！」',
           jp: '',
           btnLabel: '🏙️ 回到池袋場景 ▶',
           replayEndLabel: '✅ 完成劇情回顧'
@@ -1107,7 +1107,7 @@
           id: 'aq_b_end',
           img: `./story_aquarium_3.jpg?${ASSET_VER_QUERY}`,
           badge: '第 3 / 3 幕 · 水族館休息區',
-          text: 'Misaki 輕輕地說：「如果參觀完，我地就返去池袋……」',
+          text: '跟住手機地圖嘅指示，你哋好快就抵達咗水族館。雖然順利入到場館，但因為無機會親口向路人問路，Misaki 坐喺休息區低頭望住手中嘅館內地圖單張，嘴角微微抿起，心入面仲有少少介意自己頭先帶錯路幫唔上忙。\n\nMisaki 輕輕地說：「如果參觀完，我地就返去池袋……」',
           jp: '',
           btnLabel: '🏙️ 回到池袋場景 ▶',
           replayEndLabel: '✅ 完成劇情回顧'
@@ -1224,6 +1224,7 @@
         storyEpMicBtn.style.display = 'none';
       }
       if (storyEpNextBtn) {
+        storyEpNextBtn.textContent = step.btnLabel || '繼續 ▶';
         storyEpNextBtn.style.display = 'flex';
       }
       return;
@@ -1249,6 +1250,7 @@
         storyEpMicBtn.style.display = 'none';
       }
       if (storyEpNextBtn) {
+        storyEpNextBtn.textContent = step.btnLabel || '繼續 ▶';
         storyEpNextBtn.style.display = 'flex';
       }
     } else {
@@ -1469,13 +1471,13 @@
 
     const isLastStep = activeStoryEpStepIdx + 1 >= ep.steps.length;
     if (storyEpNextBtn) {
+      storyEpNextBtn.textContent = (activeStoryIsReplayMode && isLastStep)
+        ? (step.replayEndLabel || '✅ 完成劇情回顧')
+        : (step.btnLabel || '繼續 ▶');
       if (hasChoices || needVoice) {
         storyEpNextBtn.style.display = 'none';
       } else {
         storyEpNextBtn.style.display = 'flex';
-        storyEpNextBtn.textContent = (activeStoryIsReplayMode && isLastStep)
-          ? (step.replayEndLabel || '✅ 完成劇情回顧')
-          : (step.btnLabel || '繼續 ▶');
       }
     }
 
@@ -1490,6 +1492,8 @@
       storyEpJpBox.style.display = 'none';
     }
 
+    if (bottomDock) bottomDock.style.setProperty('display', 'none', 'important');
+    if (voiceConfirmBar) voiceConfirmBar.style.display = 'none';
     storyEpisodeBackdrop.classList.add('open');
   }
 
@@ -1498,6 +1502,7 @@
       stopStoryVoiceRec();
       stopAllAudio();
       if (storyEpisodeBackdrop) storyEpisodeBackdrop.classList.remove('open');
+      if (bottomDock) bottomDock.style.removeProperty('display');
     });
   }
 
@@ -1529,6 +1534,7 @@
       const ep = STORY_EPISODES[activeStoryEpKey];
       if (!ep) {
         if (storyEpisodeBackdrop) storyEpisodeBackdrop.classList.remove('open');
+      if (bottomDock) bottomDock.style.removeProperty('display');
         return;
       }
       if (activeStoryEpStepIdx + 1 < ep.steps.length) {
@@ -1536,6 +1542,7 @@
         renderStoryEpisodeStep(false);
       } else {
         if (storyEpisodeBackdrop) storyEpisodeBackdrop.classList.remove('open');
+      if (bottomDock) bottomDock.style.removeProperty('display');
         if (activeStoryIsReplayMode) {
           stopAllAudio();
           showToast('已結束劇情回顧');
