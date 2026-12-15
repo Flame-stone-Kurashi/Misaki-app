@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.24';
-  const ASSET_VER_QUERY = 'v=2.0.24';
+  const APP_VERSION = '版本 2.0.25';
+  const ASSET_VER_QUERY = 'v=2.0.25';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -2708,10 +2708,11 @@
     typingTimer = null;
     const fullChat = data.cantonese_chat;
 
+    const activeStoryChoices = (!isAirportQuestCompleted() && Array.isArray(data.storyChoices)) ? data.storyChoices : [];
+
     if (storyChoicesContainer) {
       storyChoicesContainer.innerHTML = '';
       storyChoicesContainer.style.display = 'none';
-      const activeStoryChoices = (!isAirportQuestCompleted() && Array.isArray(data.storyChoices)) ? data.storyChoices : [];
       if (activeStoryChoices.length) {
         activeStoryChoices.forEach(scOpt => {
           const scBtn = document.createElement('button');
