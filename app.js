@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.21';
-  const ASSET_VER_QUERY = 'v=2.0.21';
+  const APP_VERSION = '版本 2.0.22';
+  const ASSET_VER_QUERY = 'v=2.0.22';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -952,16 +952,25 @@
   let pendingSuddenEpKey = '';
 
   function openSuddenStoryPrompt(epKey) {
+    stopAllAudio();
+    if (typingTimer) {
+      clearInterval(typingTimer);
+      typingTimer = null;
+      isTyping = false;
+    }
     if (!suddenStoryBackdrop) {
       startStoryEpisode(epKey, false);
       return;
     }
     pendingSuddenEpKey = epKey;
+    if (bottomDock) bottomDock.style.setProperty('display', 'none', 'important');
+    if (voiceConfirmBar) voiceConfirmBar.style.display = 'none';
     suddenStoryBackdrop.classList.add('open');
   }
 
   if (enterSuddenStoryBtn) {
     enterSuddenStoryBtn.addEventListener('click', () => {
+      stopAllAudio();
       if (suddenStoryBackdrop) suddenStoryBackdrop.classList.remove('open');
       const targetKey = pendingSuddenEpKey || 'koban_a';
       pendingSuddenEpKey = '';
@@ -3202,11 +3211,12 @@
             }
             return;
           }
-          handlePlayerAction(dest.prompt, dest.scene);
           if (Number(dest.scene) === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
-            setTimeout(() => {
-              openSuddenStoryPrompt('koban_a');
-            }, 750);
+            switchScene(4);
+            stopAllAudio();
+            openSuddenStoryPrompt('koban_a');
+          } else {
+            handlePlayerAction(dest.prompt, dest.scene);
           }
         });
       }
@@ -3269,9 +3279,9 @@
       }
       switchScene(targetScene);
       if (Number(targetScene) === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
-        setTimeout(() => {
-          openSuddenStoryPrompt('koban_a');
-        }, 750);
+        stopAllAudio();
+        openSuddenStoryPrompt('koban_a');
+        return;
       }
     }
 

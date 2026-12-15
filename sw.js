@@ -1,5 +1,5 @@
-// sw.js - Misaki-app v2.0.21 離線快取 Service Worker（全相對路徑，支援 GitHub Pages）
-const CACHE_NAME = 'misaki-app-cache-v2.0.21';
+// sw.js - Misaki-app v2.0.22 離線快取 Service Worker（全相對路徑，支援 GitHub Pages）
+const CACHE_NAME = 'misaki-app-cache-v2.0.22';
 
 const CORE_ASSETS = [
   './',
