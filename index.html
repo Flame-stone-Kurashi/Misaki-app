@@ -1402,7 +1402,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.20</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.21</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1496,6 +1496,18 @@
     />
     <button class="send-btn" id="sendBtn" type="button">送出</button>
   </footer>
+
+  <!-- 突發劇情提示彈幕浮層 -->
+  <div class="danmaku-backdrop" id="suddenStoryBackdrop" style="z-index: 125;">
+    <div class="danmaku-card" style="border-color: rgba(244, 114, 182, 0.85); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(251, 191, 36, 0.35);">
+      <div class="danmaku-header">
+        <span class="danmaku-tag" style="background: rgba(236, 72, 153, 0.24); border-color: rgba(244, 114, 182, 0.65); color: #fbcfe8;">⚡ 突發劇情</span>
+      </div>
+      <div style="font-size: 13.5px; font-weight: 700; color: #f8fafc; line-height: 1.45;" id="suddenStoryTitle">Misaki 嘅畫稿危機與失蹤手機</div>
+      <div class="danmaku-desc" id="suddenStoryDesc">又再嚟到熱鬧嘅池袋街頭，Misaki 突然面色一變，似乎發生咗緊急突發狀況！</div>
+      <button type="button" class="story-ep-next-btn" id="enterSuddenStoryBtn" style="margin-top: 2px;">進入 ▶</button>
+    </div>
+  </div>
 
   <!-- 劇情模式彈幕浮層（固定尺寸＋雙層淡入淡出過場＋語音互動） -->
   <div class="danmaku-backdrop" id="storyEpisodeBackdrop">
@@ -1969,18 +1981,18 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=2.0.20"></script>
-  <script src="./locations.js?v=2.0.20"></script>
-  <script src="./vocab_extra.js?v=2.0.20"></script>
-  <script src="./vocab_batch_2.js?v=2.0.20"></script>
-  <script src="./vocab_batch_3.js?v=2.0.20"></script>
-  <script src="./vocab_batch_4.js?v=2.0.20"></script>
-  <script src="./vocab_batch_5.js?v=2.0.20"></script>
-  <script src="./vocab_batch_6.js?v=2.0.20"></script>
-  <script src="./vocab_batch_7.js?v=2.0.20"></script>
-  <script src="./vocab_batch_8.js?v=2.0.20"></script>
-  <script src="./vocab_batch_9.js?v=2.0.20"></script>
-  <script src="./app.js?v=2.0.20"></script>
+  <script src="./brain.js?v=2.0.21"></script>
+  <script src="./locations.js?v=2.0.21"></script>
+  <script src="./vocab_extra.js?v=2.0.21"></script>
+  <script src="./vocab_batch_2.js?v=2.0.21"></script>
+  <script src="./vocab_batch_3.js?v=2.0.21"></script>
+  <script src="./vocab_batch_4.js?v=2.0.21"></script>
+  <script src="./vocab_batch_5.js?v=2.0.21"></script>
+  <script src="./vocab_batch_6.js?v=2.0.21"></script>
+  <script src="./vocab_batch_7.js?v=2.0.21"></script>
+  <script src="./vocab_batch_8.js?v=2.0.21"></script>
+  <script src="./vocab_batch_9.js?v=2.0.21"></script>
+  <script src="./app.js?v=2.0.21"></script>
   <script>
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       window.addEventListener("load", () => {

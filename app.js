@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.20';
-  const ASSET_VER_QUERY = 'v=2.0.20';
+  const APP_VERSION = '版本 2.0.21';
+  const ASSET_VER_QUERY = 'v=2.0.21';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -944,6 +944,29 @@
 
   function canTriggerKobanQuestOnIkebukuroEnter() {
     return isIkebukuroAquariumCompleted() && isDrugstoreQuestCompleted() && !isKobanQuestCompleted();
+  }
+
+
+  const suddenStoryBackdrop = document.getElementById('suddenStoryBackdrop');
+  const enterSuddenStoryBtn = document.getElementById('enterSuddenStoryBtn');
+  let pendingSuddenEpKey = '';
+
+  function openSuddenStoryPrompt(epKey) {
+    if (!suddenStoryBackdrop) {
+      startStoryEpisode(epKey, false);
+      return;
+    }
+    pendingSuddenEpKey = epKey;
+    suddenStoryBackdrop.classList.add('open');
+  }
+
+  if (enterSuddenStoryBtn) {
+    enterSuddenStoryBtn.addEventListener('click', () => {
+      if (suddenStoryBackdrop) suddenStoryBackdrop.classList.remove('open');
+      const targetKey = pendingSuddenEpKey || 'koban_a';
+      pendingSuddenEpKey = '';
+      startStoryEpisode(targetKey, false);
+    });
   }
 
   const storyEpisodeBackdrop = document.getElementById('storyEpisodeBackdrop');
@@ -2212,7 +2235,7 @@
       kobanQuestState = { completed: false, chosenRoute: '', unlockedEpisodes: keptUnlocked };
       saveKobanQuestState();
       if (activeBgIndex === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
-        startStoryEpisode('koban_a', false);
+        openSuddenStoryPrompt('koban_a');
       }
       showToast('🔄 已重設手機失蹤任務進度');
     });
@@ -3182,8 +3205,8 @@
           handlePlayerAction(dest.prompt, dest.scene);
           if (Number(dest.scene) === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
             setTimeout(() => {
-              startStoryEpisode('koban_a', false);
-            }, 350);
+              openSuddenStoryPrompt('koban_a');
+            }, 750);
           }
         });
       }
@@ -3247,8 +3270,8 @@
       switchScene(targetScene);
       if (Number(targetScene) === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
         setTimeout(() => {
-          startStoryEpisode('koban_a', false);
-        }, 350);
+          openSuddenStoryPrompt('koban_a');
+        }, 750);
       }
     }
 
