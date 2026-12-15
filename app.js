@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.29';
-  const ASSET_VER_QUERY = 'v=2.0.29';
+  const APP_VERSION = '版本 2.0.30';
+  const ASSET_VER_QUERY = 'v=2.0.30';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1420,7 +1420,7 @@
       title: '🎬 劇情模式 · 同 Misaki 整季節和菓子',
       replayTitle: '手作工坊 · 創意小貓塑形與請教導師（路線 A）',
       replayDesc: '花瓣邊緣意外壓扁後，你同 Misaki 靈機一動改整小貓造型，並用日文向導師請教輕手按壓技巧，整出一對超吸睛和菓子。',
-      thumb: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+      thumb: `./story_workshop_cat.jpg?${ASSET_VER_QUERY}`,
       sub: '手作工坊',
       nextScene: 10,
       steps: [
@@ -1462,8 +1462,7 @@
         },
         {
           id: 'ws_shape_a_end',
-          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
-          sprite: 'happy',
+          img: `./story_workshop_cat.jpg?${ASSET_VER_QUERY}`,
           badge: '第 3 / 3 幕 · 創意和菓子完成',
           text: '經過一番細心塑形，一對圓碌碌、耳仔尖尖嘅小貓和菓子終於誕生！Misaki 雙眼發光咁舉起作品：\n\nMisaki 講：「嘩～改整做小貓反而仲得意呀！你頭先執生超快，呢對和菓子簡直係限定版藝術品！」',
           jp: '',
@@ -1479,7 +1478,7 @@
       title: '🎬 劇情模式 · 同 Misaki 整季節和菓子',
       replayTitle: '手作工坊 · 工具補救花紋（路線 B）',
       replayDesc: '花瓣壓扁後選擇照原定花紋用工具慢慢修整，成品工整穩陣，Misaki 笑住鼓勵下次可以大膽啲試新造型。',
-      thumb: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+      thumb: `./story_workshop_flower.jpg?${ASSET_VER_QUERY}`,
       sub: '手作工坊',
       nextScene: 10,
       steps: [
@@ -1506,8 +1505,7 @@
         },
         {
           id: 'ws_shape_b_end',
-          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
-          sprite: 'happy',
+          img: `./story_workshop_flower.jpg?${ASSET_VER_QUERY}`,
           badge: '第 3 / 3 幕 · 端正和菓子完成',
           text: '花紋修好之後，件和菓子睇起嚟斯文大方。Misaki 拎住件作品眨眨眼同你講：\n\nMisaki 講：「今次走穩陣路線都幾靚㗎！不過下次再遇到小突發，我哋可以大膽啲試新造型，一定更好玩！」',
           jp: '',
