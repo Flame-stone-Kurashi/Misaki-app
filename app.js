@@ -1555,7 +1555,24 @@
         : ep.title;
     }
     if (storyEpSubTag) storyEpSubTag.textContent = ep.sub || '';
-    if (closeStoryEpBtn) {
+    if (storyEpisodeBackdrop) {
+    storyEpisodeBackdrop.addEventListener('click', (e) => {
+      const vocabEl = e.target.closest('.vocab-term');
+      if (vocabEl) {
+        e.stopPropagation();
+        openVocabDanmaku(vocabEl.getAttribute('data-vocab'));
+        return;
+      }
+      const jpInlineEl = e.target.closest('.jp-inline-term');
+      if (jpInlineEl) {
+        e.stopPropagation();
+        openJpPhraseDanmaku(jpInlineEl.getAttribute('data-jp'));
+        return;
+      }
+    });
+  }
+
+  if (closeStoryEpBtn) {
       closeStoryEpBtn.style.display = activeStoryIsReplayMode ? 'inline-block' : 'none';
     }
 
@@ -1574,7 +1591,7 @@
 
     if (storyEpUserLine) {
       if (step.userLine) {
-        storyEpUserLine.textContent = step.userLine;
+        storyEpUserLine.innerHTML = formatInteractiveText(step.userLine);
         storyEpUserLine.style.display = 'block';
       } else {
         storyEpUserLine.style.display = 'none';
@@ -1585,7 +1602,7 @@
 
     if (storyEpNarrator) {
       if (step.narrator) {
-        storyEpNarrator.textContent = step.narrator;
+        storyEpNarrator.innerHTML = formatInteractiveText(step.narrator);
         storyEpNarrator.style.display = 'block';
       } else {
         storyEpNarrator.style.display = 'none';
@@ -1664,6 +1681,23 @@
     if (bottomDock) bottomDock.style.setProperty('display', 'none', 'important');
     if (voiceConfirmBar) voiceConfirmBar.style.display = 'none';
     storyEpisodeBackdrop.classList.add('open');
+  }
+
+  if (storyEpisodeBackdrop) {
+    storyEpisodeBackdrop.addEventListener('click', (e) => {
+      const vocabEl = e.target.closest('.vocab-term');
+      if (vocabEl) {
+        e.stopPropagation();
+        openVocabDanmaku(vocabEl.getAttribute('data-vocab'));
+        return;
+      }
+      const jpInlineEl = e.target.closest('.jp-inline-term');
+      if (jpInlineEl) {
+        e.stopPropagation();
+        openJpPhraseDanmaku(jpInlineEl.getAttribute('data-jp'));
+        return;
+      }
+    });
   }
 
   if (closeStoryEpBtn) {
