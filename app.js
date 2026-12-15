@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.30';
-  const ASSET_VER_QUERY = 'v=2.0.30';
+  const APP_VERSION = '版本 2.0.31';
+  const ASSET_VER_QUERY = 'v=2.0.31';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1521,7 +1521,7 @@
       title: '🎬 劇情模式 · 抹茶茶席與外帶手信抉擇',
       replayTitle: '手作工坊 · 茶席配抹茶即場品嚐（路線 A）',
       replayDesc: '和菓子整好後，你同 Misaki 坐喺茶席配手打抹茶即場享用，並練習用日文問可唔可以一齊食同影相。',
-      thumb: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+      thumb: `./story_workshop_matcha.jpg?${ASSET_VER_QUERY}`,
       sub: '手作工坊 · 茶席區',
       nextScene: 10,
       steps: [
@@ -1562,8 +1562,7 @@
         },
         {
           id: 'ws_tea_a_end',
-          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
-          sprite: 'happy',
+          img: `./story_workshop_matcha.jpg?${ASSET_VER_QUERY}`,
           badge: '第 3 / 3 幕 · 茶席悠閒時光',
           text: '茶碗入面嘅抹茶泛住翠綠泡沫，配埋清甜和菓子，成個下晝都好寫意。Misaki 細細啖食完之後滿足咁笑：\n\nMisaki 講：「微苦嘅抹茶配埋和菓子真係絕配！喺茶席坐陣抖下，成個人都叉滿電喇～」',
           jp: '',
@@ -1579,7 +1578,7 @@
       title: '🎬 劇情模式 · 抹茶茶席與外帶手信抉擇',
       replayTitle: '手作工坊 · 打包外帶盒帶走（路線 B）',
       replayDesc: '決定將親手整嘅和菓子放入外帶盒帶走，練習問外帶盒講法並留住完整造型。',
-      thumb: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+      thumb: `./story_workshop_takeout.jpg?${ASSET_VER_QUERY}`,
       sub: '手作工坊 · 外帶打包',
       nextScene: 10,
       steps: [
@@ -1606,8 +1605,7 @@
         },
         {
           id: 'ws_tea_b_end',
-          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
-          sprite: 'happy',
+          img: `./story_workshop_takeout.jpg?${ASSET_VER_QUERY}`,
           badge: '第 3 / 3 幕 · 帶住手信出發',
           text: '雙手拎住裝好和菓子嘅小禮盒，你哋準備離開手作工坊。Misaki 开心咁同你講：\n\nMisaki 講：「拎住自己親手整嘅和菓子返去，今次手作體驗真係好有紀念價值！我哋去下一個行程啦～」',
           jp: '',
