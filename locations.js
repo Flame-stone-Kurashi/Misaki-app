@@ -1,5 +1,5 @@
 // locations.js
-// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.28：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
+// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.29：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
 
 window.MISAKI_VOCAB_DICT = {
   'ございます': {
@@ -1181,6 +1181,8 @@ window.MISAKI_LOCATIONS = [
     defaultCanvasTitle: '16:9 橫向背景圖層（手作工坊）',
     fullWidthSlot: false,
     defaultChoices: [
+      { label: '🍡 同 Misaki 整季節和菓子', prompt: '手作整季節和菓子', isWorkshopShapeQuest: true },
+      { label: '🍵 抹茶茶席與外帶手信抉擇', prompt: '手作茶席與手信抉擇', isWorkshopTeaQuest: true },
       { label: '🙋 請教導師好似咁樣塑形啱唔啱', prompt: '手作問下一步' },
       { label: '✨ 讚嘆自己同 Misaki 整嘅和菓子好靚', prompt: '手作讚嘆成品' },
       { label: '🍵 多謝導師耐心指導並問可唔可以影相', prompt: '手作感謝與拍照' },

@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.28';
-  const ASSET_VER_QUERY = 'v=2.0.28';
+  const APP_VERSION = '版本 2.0.29';
+  const ASSET_VER_QUERY = 'v=2.0.29';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -912,6 +912,72 @@
   }
 
 
+
+  const WORKSHOP_QUEST_STORAGE_KEY = 'misaki_workshop_quests_v1';
+  const WORKSHOP_SHAPE_PROMPT = '手作整季節和菓子';
+  const WORKSHOP_TEA_PROMPT = '手作茶席與手信抉擇';
+  const WORKSHOP_MIN_WARMUP = 2;
+
+  function loadWorkshopQuestState() {
+    try {
+      const raw = localStorage.getItem(WORKSHOP_QUEST_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          clickedPrompts: Array.isArray(parsed.clickedPrompts) ? parsed.clickedPrompts : [],
+          shapeCompleted: Boolean(parsed.shapeCompleted),
+          shapeRoute: parsed.shapeRoute || '',
+          teaCompleted: Boolean(parsed.teaCompleted),
+          teaRoute: parsed.teaRoute || '',
+          unlockedEpisodes: Array.isArray(parsed.unlockedEpisodes) ? parsed.unlockedEpisodes.slice() : []
+        };
+      }
+    } catch (e) {}
+    return {
+      clickedPrompts: [],
+      shapeCompleted: false,
+      shapeRoute: '',
+      teaCompleted: false,
+      teaRoute: '',
+      unlockedEpisodes: []
+    };
+  }
+
+  let workshopQuestState = loadWorkshopQuestState();
+
+  function saveWorkshopQuestState() {
+    try {
+      localStorage.setItem(WORKSHOP_QUEST_STORAGE_KEY, JSON.stringify(workshopQuestState));
+    } catch (e) {}
+  }
+
+  function isWorkshopShapeTriggered() {
+    return Array.isArray(workshopQuestState.clickedPrompts) && workshopQuestState.clickedPrompts.length >= WORKSHOP_MIN_WARMUP;
+  }
+
+  function isWorkshopShapeCompleted() {
+    return Boolean(workshopQuestState.shapeCompleted);
+  }
+
+  function isWorkshopTeaTriggered() {
+    return Boolean(workshopQuestState.shapeCompleted);
+  }
+
+  function isWorkshopTeaCompleted() {
+    return Boolean(workshopQuestState.teaCompleted);
+  }
+
+  function recordWorkshopDialogueClick(promptKey) {
+    if (!promptKey || promptKey === WORKSHOP_SHAPE_PROMPT || promptKey === WORKSHOP_TEA_PROMPT) return;
+    if (!Array.isArray(workshopQuestState.clickedPrompts)) {
+      workshopQuestState.clickedPrompts = [];
+    }
+    if (!workshopQuestState.clickedPrompts.includes(promptKey)) {
+      workshopQuestState.clickedPrompts.push(promptKey);
+      saveWorkshopQuestState();
+    }
+  }
+
   const KOBAN_QUEST_STORAGE_KEY = 'misaki_koban_phone_quest_v1';
 
   function loadKobanQuestState() {
@@ -1347,6 +1413,212 @@
         }
       ]
     },
+    workshop_shape_a: {
+      key: 'workshop_shape_a',
+      category: 'workshop_shape',
+      shortName: '季節和菓子·創意貓型（路線 A）',
+      title: '🎬 劇情模式 · 同 Misaki 整季節和菓子',
+      replayTitle: '手作工坊 · 創意小貓塑形與請教導師（路線 A）',
+      replayDesc: '花瓣邊緣意外壓扁後，你同 Misaki 靈機一動改整小貓造型，並用日文向導師請教輕手按壓技巧，整出一對超吸睛和菓子。',
+      thumb: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+      sub: '手作工坊',
+      nextScene: 10,
+      steps: [
+        {
+          id: 'ws_shape_intro',
+          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'expectant',
+          badge: '第 1 / 3 幕',
+          text: '木桌上面擺好紅豆餡、白豆餡同天然色素麵團。Misaki 一臉認真幫你哋件和菓子設計花紋，點知搓到一半突然手滑壓扁咗花瓣邊緣，眉頭微皺望住件作品：\n\nMisaki 講：「死火……個花瓣扁咗少少，而家整成咩造型好呢？」',
+          narrator: 'Misaki 係動畫插畫師，對色彩同造型好有要求，遇上小失誤時最鍾意臨場執生諗新點子。',
+          choices: [
+            { label: '(A) 發揮創意改整「小貓」造型，再向導師請教塑形日文', targetEp: 'workshop_shape_a', targetStepIdx: 1 },
+            { label: '(B) 照原定花紋用工具補救，請導師睇下啱唔啱', targetEp: 'workshop_shape_b', targetStepIdx: 1 }
+          ]
+        },
+        {
+          id: 'ws_shape_a_voice',
+          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'expectant',
+          badge: '第 2 / 3 幕 · 實戰練習',
+          userLine: '你講：「不如順勢改整成得意小貓造型！等我用日文問下導師輕手按壓啱唔啱～」',
+          text: '試下撳下方「🗣️ 講日文」向導師請教輕輕力按壓塑形（最多 3 次機會）：',
+          jp: 'ここは優しく押さえたほうがいいですか？',
+          romaji: 'Koko wa yasashiku osaeta hō ga ii desu ka?',
+          kana_units: [
+            ['こ', 'ko'], ['こ', 'ko'], ['は', 'wa'],
+            ['優', 'yasa'], ['し', 'shi'], ['く', 'ku'],
+            ['押', 'o'], ['さ', 'sa'], ['え', 'e'], ['た', 'ta'],
+            ['ほ', 'hō'], ['う', 'u'], ['が', 'ga'],
+            ['い', 'i'], ['い', 'i'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
+          ],
+          meaning: '【對外丁寧語】「請問呢個位係咪輕輕力按壓會好啲呀？」（優しく＝輕柔地；押さえたほうがいい＝按壓比較好）',
+          requireVoicePractice: true,
+          voiceMatchType: 'workshop_shape',
+          maxAttempts: 3,
+          successReply: '導師笑住點頭話輕輕力壓出貓耳輪廓就啱晒！Misaki 喺隔離拍手讚你發音好自然！',
+          failReply: '唔緊要！導師已經明白你想問力度，即刻示範點樣用指腹輕手修出小貓耳仔！',
+          btnLabel: '🐱 搞掂小貓造型，睇下成品 ▶'
+        },
+        {
+          id: 'ws_shape_a_end',
+          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'happy',
+          badge: '第 3 / 3 幕 · 創意和菓子完成',
+          text: '經過一番細心塑形，一對圓碌碌、耳仔尖尖嘅小貓和菓子終於誕生！Misaki 雙眼發光咁舉起作品：\n\nMisaki 講：「嘩～改整做小貓反而仲得意呀！你頭先執生超快，呢對和菓子簡直係限定版藝術品！」',
+          jp: '',
+          btnLabel: '🍡 回到手作工坊場景 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
+    },
+    workshop_shape_b: {
+      key: 'workshop_shape_b',
+      category: 'workshop_shape',
+      shortName: '季節和菓子·穩陣補救（路線 B）',
+      title: '🎬 劇情模式 · 同 Misaki 整季節和菓子',
+      replayTitle: '手作工坊 · 工具補救花紋（路線 B）',
+      replayDesc: '花瓣壓扁後選擇照原定花紋用工具慢慢修整，成品工整穩陣，Misaki 笑住鼓勵下次可以大膽啲試新造型。',
+      thumb: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+      sub: '手作工坊',
+      nextScene: 10,
+      steps: [
+        {
+          id: 'ws_shape_intro_b',
+          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'expectant',
+          badge: '第 1 / 3 幕',
+          text: '木桌上面擺好紅豆餡、白豆餡同天然色素麵團。Misaki 一臉認真幫你哋件和菓子設計花紋，點知搓到一半突然手滑壓扁咗花瓣邊緣，眉頭微皺望住件作品：\n\nMisaki 講：「死火……個花瓣扁咗少少，而家整成咩造型好呢？」',
+          narrator: 'Misaki 係動畫插畫師，對色彩同造型好有要求，遇上小失誤時最鍾意臨場執生諗新點子。',
+          choices: [
+            { label: '(A) 發揮創意改整「小貓」造型，再向導師請教塑形日文', targetEp: 'workshop_shape_a', targetStepIdx: 1 },
+            { label: '(B) 照原定花紋用工具補救，請導師睇下啱唔啱', targetEp: 'workshop_shape_b', targetStepIdx: 1 }
+          ]
+        },
+        {
+          id: 'ws_shape_b_mid',
+          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'closed',
+          badge: '第 2 / 3 幕 · 細心修補花紋',
+          text: '你揀咗最穩陣嘅做法，拎起竹籤同木模慢慢將壓扁嘅花瓣邊緣推返勻稱，再請導師幫手確認線條。雖然花咗唔少心機，但花紋總算修得端正企理。\n\nMisaki 微笑講：「好穩陣呀，至少花紋仲認得出原本個款！」',
+          jp: '',
+          btnLabel: '🍡 睇下修補後嘅和菓子 ▶'
+        },
+        {
+          id: 'ws_shape_b_end',
+          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'happy',
+          badge: '第 3 / 3 幕 · 端正和菓子完成',
+          text: '花紋修好之後，件和菓子睇起嚟斯文大方。Misaki 拎住件作品眨眨眼同你講：\n\nMisaki 講：「今次走穩陣路線都幾靚㗎！不過下次再遇到小突發，我哋可以大膽啲試新造型，一定更好玩！」',
+          jp: '',
+          btnLabel: '🍡 回到手作工坊場景 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
+    },
+    workshop_tea_a: {
+      key: 'workshop_tea_a',
+      category: 'workshop_tea',
+      shortName: '茶席與手信·抹茶即場食（路線 A）',
+      title: '🎬 劇情模式 · 抹茶茶席與外帶手信抉擇',
+      replayTitle: '手作工坊 · 茶席配抹茶即場品嚐（路線 A）',
+      replayDesc: '和菓子整好後，你同 Misaki 坐喺茶席配手打抹茶即場享用，並練習用日文問可唔可以一齊食同影相。',
+      thumb: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+      sub: '手作工坊 · 茶席區',
+      nextScene: 10,
+      steps: [
+        {
+          id: 'ws_tea_intro',
+          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'expectant',
+          badge: '第 1 / 3 幕',
+          text: '和菓子終於整好喇！導師問你哋想即場坐喺茶席配手打抹茶食，定係打包做手信盒帶走。Misaki 望住件靚到唔捨得食嘅和菓子陷入兩難：\n\nMisaki 講：「好靚呀，真係唔捨得一啖食晒……你話我哋即場配抹茶食，定係打包帶走好呢？」',
+          narrator: '和菓子配現打抹茶係最傳統嘅日式茶席體驗，亦可以揀外帶盒帶返酒店慢慢影相。',
+          choices: [
+            { label: '(A) 坐低配手打抹茶即場食，並練習問導師可唔可以一齊食', targetEp: 'workshop_tea_a', targetStepIdx: 1 },
+            { label: '(B) 要求打包放入外帶盒帶返酒店慢慢影相', targetEp: 'workshop_tea_b', targetStepIdx: 1 }
+          ]
+        },
+        {
+          id: 'ws_tea_a_voice',
+          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'expectant',
+          badge: '第 2 / 3 幕 · 茶席日文練習',
+          userLine: '你講：「不如坐喺茶席配抹茶即場食！等我用日文問下導師可唔可以喺度食先～」',
+          text: '試下撳下方「🗣️ 講日文」向導師確認可唔可以配抹茶即場食（最多 3 次機會）：',
+          jp: '抹茶と一緒にここで食べてもいいですか？',
+          romaji: 'Matcha to issho ni koko de tabete mo ii desu ka?',
+          kana_units: [
+            ['抹茶', 'matcha'], ['と', 'to'], ['一緒', 'issho'], ['に', 'ni'],
+            ['こ', 'ko'], ['こ', 'ko'], ['で', 'de'],
+            ['食', 'ta'], ['べ', 'be'], ['て', 'te'], ['も', 'mo'],
+            ['い', 'i'], ['い', 'i'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
+          ],
+          meaning: '【對外丁寧語】「請問可唔可以配埋抹茶喺呢度即場食呀？」（抹茶＝抹茶；一緒に＝一齊）',
+          requireVoicePractice: true,
+          voiceMatchType: 'workshop_tea',
+          maxAttempts: 3,
+          successReply: '導師笑住歡迎你哋坐低嘆茶！抹茶香氣同甜味啱啱好，Misaki 已經準備好影相打卡。',
+          failReply: '導師聽得明你哋想喺茶席即場食，已經幫你哋準備好茶碗同茶點！',
+          btnLabel: '🍵 坐低嘆抹茶，睇下 Misaki 講咩 ▶'
+        },
+        {
+          id: 'ws_tea_a_end',
+          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'happy',
+          badge: '第 3 / 3 幕 · 茶席悠閒時光',
+          text: '茶碗入面嘅抹茶泛住翠綠泡沫，配埋清甜和菓子，成個下晝都好寫意。Misaki 細細啖食完之後滿足咁笑：\n\nMisaki 講：「微苦嘅抹茶配埋和菓子真係絕配！喺茶席坐陣抖下，成個人都叉滿電喇～」',
+          jp: '',
+          btnLabel: '🍡 回到手作工坊場景 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
+    },
+    workshop_tea_b: {
+      key: 'workshop_tea_b',
+      category: 'workshop_tea',
+      shortName: '茶席與手信·外帶盒帶走（路線 B）',
+      title: '🎬 劇情模式 · 抹茶茶席與外帶手信抉擇',
+      replayTitle: '手作工坊 · 打包外帶盒帶走（路線 B）',
+      replayDesc: '決定將親手整嘅和菓子放入外帶盒帶走，練習問外帶盒講法並留住完整造型。',
+      thumb: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+      sub: '手作工坊 · 外帶打包',
+      nextScene: 10,
+      steps: [
+        {
+          id: 'ws_tea_intro_b',
+          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'expectant',
+          badge: '第 1 / 3 幕',
+          text: '和菓子終於整好喇！導師問你哋想即場坐喺茶席配手打抹茶食，定係打包做手信盒帶走。Misaki 望住件靚到唔捨得食嘅和菓子陷入兩難：\n\nMisaki 講：「好靚呀，真係唔捨得一啖食晒……你話我哋即場配抹茶食，定係打包帶走好呢？」',
+          narrator: '和菓子配現打抹茶係最傳統嘅日式茶席體驗，亦可以揀外帶盒帶返酒店慢慢影相。',
+          choices: [
+            { label: '(A) 坐低配手打抹茶即場食，並練習問導師可唔可以一齊食', targetEp: 'workshop_tea_a', targetStepIdx: 1 },
+            { label: '(B) 要求打包放入外帶盒帶返酒店慢慢影相', targetEp: 'workshop_tea_b', targetStepIdx: 1 }
+          ]
+        },
+        {
+          id: 'ws_tea_b_mid',
+          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'closed',
+          badge: '第 2 / 3 幕 · 放入外帶手信盒',
+          text: '你揀咗幫和菓子放入外帶盒帶走，方便返酒店慢慢影相留念。導師細心幫你哋將和菓子排好入盒，仲提醒要留意保存時間。\n\nMisaki 微笑講：「入咗盒之後好似精品禮盒咁靚喎！」',
+          jp: '',
+          btnLabel: '🎁 拎住和菓子禮盒，睇下 Misaki 講咩 ▶'
+        },
+        {
+          id: 'ws_tea_b_end',
+          img: `./bg_10.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'happy',
+          badge: '第 3 / 3 幕 · 帶住手信出發',
+          text: '雙手拎住裝好和菓子嘅小禮盒，你哋準備離開手作工坊。Misaki 开心咁同你講：\n\nMisaki 講：「拎住自己親手整嘅和菓子返去，今次手作體驗真係好有紀念價值！我哋去下一個行程啦～」',
+          jp: '',
+          btnLabel: '🍡 回到手作工坊場景 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
+    },
+
     koban_a: {
       key: 'koban_a',
       category: 'koban',
@@ -1587,6 +1859,24 @@
     return hitCount >= 2 || clean.includes('スマホ') || clean.includes('スマートフォン') || clean.includes('なくし');
   }
 
+  function evaluateWorkshopShapeVoiceMatch(transcript) {
+    const clean = String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
+    if (!clean) return false;
+    const keywords = ['ここ', '優しく', 'やさしく', '押さえ', 'おさえ', 'ほうがいい'];
+    let hitCount = 0;
+    keywords.forEach(kw => { if (clean.includes(kw)) hitCount += 1; });
+    return hitCount >= 2 || clean.includes('優しく') || clean.includes('やさしく') || clean.includes('押さえ');
+  }
+
+  function evaluateWorkshopTeaVoiceMatch(transcript) {
+    const clean = String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
+    if (!clean) return false;
+    const keywords = ['抹茶', 'まっちゃ', '一緒', 'いっしょ', 'ここ', '食べ', 'たべ', 'いいですか'];
+    let hitCount = 0;
+    keywords.forEach(kw => { if (clean.includes(kw)) hitCount += 1; });
+    return hitCount >= 2 || clean.includes('抹茶') || clean.includes('まっちゃ') || clean.includes('食べ');
+  }
+
   function completeStoryVoiceAttempt(transcript) {
     const ep = STORY_EPISODES[activeStoryEpKey];
     const step = ep && ep.steps[activeStoryEpStepIdx];
@@ -1603,7 +1893,11 @@
       ? evaluateDrugstoreVoiceMatch(heard)
       : step.voiceMatchType === 'koban'
         ? evaluateKobanVoiceMatch(heard)
-        : evaluateAquariumVoiceMatch(heard);
+        : step.voiceMatchType === 'workshop_shape'
+          ? evaluateWorkshopShapeVoiceMatch(heard)
+          : step.voiceMatchType === 'workshop_tea'
+            ? evaluateWorkshopTeaVoiceMatch(heard)
+            : evaluateAquariumVoiceMatch(heard);
     if (passed) {
       storyVoiceDone = true;
       if (isKobanSolo) {
@@ -1992,6 +2286,60 @@
           showToast('已結束劇情回顧');
           return;
         }
+        if (ep.category === 'workshop_shape') {
+          workshopQuestState.shapeCompleted = true;
+          workshopQuestState.shapeRoute = ep.key;
+          if (!workshopQuestState.unlockedEpisodes.includes(ep.key)) {
+            workshopQuestState.unlockedEpisodes.push(ep.key);
+          }
+          saveWorkshopQuestState();
+          if (typeof window.upsertMisakiDiaryEntry === 'function') {
+            window.upsertMisakiDiaryEntry({
+              category: '食物',
+              tags: ['食物', '地點'],
+              tagKey: 'story_workshop_shape_v2029',
+              jpPhrase: 'ここは優しく押さえたほうがいいですか？',
+              diaryText: ep.key === 'workshop_shape_a'
+                ? '喺手作工坊整和菓子時花瓣壓扁，靈機一動改整小貓造型並向導師請教輕手按壓日文。'
+                : '喺手作工坊整和菓子時花瓣壓扁，照原定花紋細心用工具修整補救。'
+            });
+            if (typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
+          }
+          const wsLoc = getLocationByScene(10);
+          if (activeBgIndex !== 10) switchScene(10);
+          if (wsLoc && wsLoc.openingTurn) {
+            presentVnTurn(wsLoc.openingTurn, false, true);
+          }
+          showToast('🍡 已完成「同 Misaki 整季節和菓子」劇情！已解鎖茶席與手信抉擇');
+          return;
+        }
+        if (ep.category === 'workshop_tea') {
+          workshopQuestState.teaCompleted = true;
+          workshopQuestState.teaRoute = ep.key;
+          if (!workshopQuestState.unlockedEpisodes.includes(ep.key)) {
+            workshopQuestState.unlockedEpisodes.push(ep.key);
+          }
+          saveWorkshopQuestState();
+          if (typeof window.upsertMisakiDiaryEntry === 'function') {
+            window.upsertMisakiDiaryEntry({
+              category: '食物',
+              tags: ['食物', '地點'],
+              tagKey: 'story_workshop_tea_v2029',
+              jpPhrase: ep.key === 'workshop_tea_a' ? '抹茶と一緒にここで食べてもいいですか？' : '持ち帰り用の箱に入れていただけますか？',
+              diaryText: ep.key === 'workshop_tea_a'
+                ? '喺手作工坊完成和菓子後，坐喺茶席配抹茶即場品嚐並練習茶席日文。'
+                : '喺手作工坊完成和菓子後，揀咗放入外帶盒帶返酒店留念。'
+            });
+            if (typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
+          }
+          const wsLoc = getLocationByScene(10);
+          if (activeBgIndex !== 10) switchScene(10);
+          if (wsLoc && wsLoc.openingTurn) {
+            presentVnTurn(wsLoc.openingTurn, false, true);
+          }
+          showToast('🍵 已完成「抹茶茶席與外帶手信抉擇」劇情！');
+          return;
+        }
         if (ep.category === 'koban') {
           kobanQuestState.completed = true;
           kobanQuestState.chosenRoute = ep.key;
@@ -2120,7 +2468,8 @@
     const ikeUnlocked = Array.isArray(ikebukuroQuestState.unlockedEpisodes) ? ikebukuroQuestState.unlockedEpisodes : [];
     const dsUnlocked = Array.isArray(drugstoreQuestState.unlockedEpisodes) ? drugstoreQuestState.unlockedEpisodes : [];
     const kbUnlocked = Array.isArray(kobanQuestState.unlockedEpisodes) ? kobanQuestState.unlockedEpisodes : [];
-    const episodeOrder = ['nex', 'bus', 'aquarium_a', 'aquarium_b', 'drugstore_a', 'drugstore_b', 'koban_a', 'koban_b'];
+    const wsUnlocked = Array.isArray(workshopQuestState.unlockedEpisodes) ? workshopQuestState.unlockedEpisodes : [];
+    const episodeOrder = ['nex', 'bus', 'aquarium_a', 'aquarium_b', 'drugstore_a', 'drugstore_b', 'workshop_shape_a', 'workshop_shape_b', 'workshop_tea_a', 'workshop_tea_b', 'koban_a', 'koban_b'];
 
     episodeOrder.forEach(epKey => {
       const ep = STORY_EPISODES[epKey];
@@ -2131,7 +2480,9 @@
           ? (dsUnlocked.includes(epKey) || drugstoreQuestState.chosenRoute === epKey)
           : ep.category === 'koban'
             ? (kbUnlocked.includes(epKey) || kobanQuestState.chosenRoute === epKey)
-            : (airportUnlocked.includes(epKey) || airportQuestState.selectedTransport === epKey);
+            : (ep.category === 'workshop_shape' || ep.category === 'workshop_tea')
+              ? (wsUnlocked.includes(epKey) || workshopQuestState.shapeRoute === epKey || workshopQuestState.teaRoute === epKey)
+              : (airportUnlocked.includes(epKey) || airportQuestState.selectedTransport === epKey);
 
       const card = document.createElement('div');
       card.className = 'fav-item-card';
@@ -2276,6 +2627,29 @@
         openSuddenStoryPrompt('koban_a');
       }
       showToast('🔄 已重設手機失蹤任務進度');
+    });
+  }
+
+  const resetWorkshopQuestBtn = document.getElementById('resetWorkshopQuestBtn');
+  if (resetWorkshopQuestBtn) {
+    resetWorkshopQuestBtn.addEventListener('click', () => {
+      const keptUnlocked = Array.isArray(workshopQuestState.unlockedEpisodes) ? workshopQuestState.unlockedEpisodes.slice() : [];
+      workshopQuestState = {
+        clickedPrompts: [],
+        shapeCompleted: false,
+        shapeRoute: '',
+        teaCompleted: false,
+        teaRoute: '',
+        unlockedEpisodes: keptUnlocked
+      };
+      saveWorkshopQuestState();
+      if (activeBgIndex === 10) {
+        const wsLoc = getLocationByScene(10);
+        if (wsLoc && wsLoc.openingTurn) {
+          presentVnTurn(wsLoc.openingTurn, false);
+        }
+      }
+      showToast('🔄 已重設手作工坊任務進度');
     });
   }
 
@@ -2771,12 +3145,17 @@
     const isAirportScene = Number(activeBgIndex) === 3;
     const isIkebukuroScene = Number(activeBgIndex) === 4;
     const isDrugstoreScene = Number(activeBgIndex) === 8;
+    const isWorkshopScene = Number(activeBgIndex) === 10;
     const prereqReady = isAirportPrereqDone();
     const questCompleted = isAirportQuestCompleted();
     const ikeTriggered = isIkebukuroAquariumTriggered();
     const ikeCompleted = isIkebukuroAquariumCompleted();
     const dsTriggered = isDrugstoreQuestTriggered();
     const dsCompleted = isDrugstoreQuestCompleted();
+    const wsShapeTriggered = isWorkshopShapeTriggered();
+    const wsShapeCompleted = isWorkshopShapeCompleted();
+    const wsTeaTriggered = isWorkshopTeaTriggered();
+    const wsTeaCompleted = isWorkshopTeaCompleted();
 
     let orderedOpts = currentDialogueOptions.slice();
     if (isIkebukuroScene) {
@@ -2797,13 +3176,71 @@
         if (dsOpt) orderedOpts = [dsOpt, ...others];
       }
     }
+    if (isWorkshopScene) {
+      orderedOpts = orderedOpts.filter(o => {
+        if (o.prompt === WORKSHOP_SHAPE_PROMPT) return wsShapeTriggered || wsShapeCompleted;
+        if (o.prompt === WORKSHOP_TEA_PROMPT) return wsTeaTriggered || wsTeaCompleted;
+        return true;
+      });
+      const teaOpt = orderedOpts.find(o => o.prompt === WORKSHOP_TEA_PROMPT);
+      const shapeOpt = orderedOpts.find(o => o.prompt === WORKSHOP_SHAPE_PROMPT);
+      const others = orderedOpts.filter(o => o.prompt !== WORKSHOP_SHAPE_PROMPT && o.prompt !== WORKSHOP_TEA_PROMPT);
+      const pinned = [];
+      if (teaOpt && (wsTeaTriggered || wsTeaCompleted)) pinned.push(teaOpt);
+      if (shapeOpt && (wsShapeTriggered || wsShapeCompleted)) pinned.push(shapeOpt);
+      orderedOpts = [...pinned, ...others];
+    }
 
     orderedOpts.forEach(opt => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'scene-option-btn';
 
-      if (isIkebukuroScene && opt.prompt === IKEBUKURO_TARGET_PROMPT) {
+      if (isWorkshopScene && opt.prompt === WORKSHOP_SHAPE_PROMPT) {
+        if (wsShapeCompleted) {
+          btn.disabled = true;
+          btn.style.opacity = '0.52';
+          btn.style.cursor = 'not-allowed';
+          btn.style.borderColor = 'rgba(148, 163, 184, 0.35)';
+          btn.innerHTML = `
+            <div style="padding-right:8px;">${opt.label}</div>
+            <span class="scene-option-badge" style="background:rgba(148,163,184,0.22);color:#cbd5e1;">已完成</span>
+          `;
+        } else {
+          btn.style.borderColor = 'rgba(251, 191, 36, 0.85)';
+          btn.style.background = 'rgba(245, 158, 11, 0.18)';
+          btn.innerHTML = `
+            <div style="padding-right:8px;">${opt.label}</div>
+            <span class="scene-option-badge" style="background:rgba(251,191,36,0.28);color:#fde68a;">可觸發 ▶</span>
+          `;
+          btn.addEventListener('click', () => {
+            dialoguePickerBackdrop.classList.remove('open');
+            startStoryEpisode('workshop_shape_a', false);
+          });
+        }
+      } else if (isWorkshopScene && opt.prompt === WORKSHOP_TEA_PROMPT) {
+        if (wsTeaCompleted) {
+          btn.disabled = true;
+          btn.style.opacity = '0.52';
+          btn.style.cursor = 'not-allowed';
+          btn.style.borderColor = 'rgba(148, 163, 184, 0.35)';
+          btn.innerHTML = `
+            <div style="padding-right:8px;">${opt.label}</div>
+            <span class="scene-option-badge" style="background:rgba(148,163,184,0.22);color:#cbd5e1;">已完成</span>
+          `;
+        } else {
+          btn.style.borderColor = 'rgba(52, 211, 153, 0.85)';
+          btn.style.background = 'rgba(16, 185, 129, 0.18)';
+          btn.innerHTML = `
+            <div style="padding-right:8px;">${opt.label}</div>
+            <span class="scene-option-badge" style="background:rgba(52,211,153,0.28);color:#6ee7b7;">可觸發 ▶</span>
+          `;
+          btn.addEventListener('click', () => {
+            dialoguePickerBackdrop.classList.remove('open');
+            startStoryEpisode('workshop_tea_a', false);
+          });
+        }
+      } else if (isIkebukuroScene && opt.prompt === IKEBUKURO_TARGET_PROMPT) {
         if (ikeCompleted) {
           btn.disabled = true;
           btn.style.opacity = '0.52';
@@ -2894,6 +3331,9 @@
           }
           if (isDrugstoreScene) {
             recordDrugstoreDialogueClick(opt.prompt);
+          }
+          if (isWorkshopScene) {
+            recordWorkshopDialogueClick(opt.prompt);
           }
           dialoguePickerBackdrop.classList.remove('open');
           handlePlayerAction(opt.prompt);
