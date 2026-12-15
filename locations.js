@@ -1,5 +1,5 @@
 // locations.js
-// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.26：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
+// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.0.28：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
 
 window.MISAKI_VOCAB_DICT = {
   'ございます': {
@@ -922,11 +922,11 @@ window.MISAKI_LOCATIONS = [
       { label: '🐠 與 Misaki 去水族館', prompt: '池袋去水族館', isAquariumQuest: true },
       { label: '🚶 問路人去池袋東口要行幾耐', prompt: '池袋問步行時間' },
       { label: '🏢 問 Sunshine City 喺十字路口邊面', prompt: '池袋問地標方向' },
-      { label: '🗺️ 遞手機地圖請路人指明而家喺邊度', prompt: '池袋指地圖問位置' },
+      { label: '🗺️ 拎部電話地圖請路人指明而家喺邊度', prompt: '池袋指地圖問位置' },
       { label: '🚇 問地鐵丸之內線入口喺邊個方向', prompt: '池袋問地鐵入口' },
       { label: '🛗 推住行李或 BB 車，問邊度有升降機', prompt: '池袋問升降機位置' },
       { label: '🛍️ 問附近邊度有大型百貨公司或電器鋪', prompt: '池袋問商場位置' },
-      { label: '🚕 問最近的士站（タクシー乗り場）喺邊', prompt: '池袋問的士站' }
+      { label: '🚕 問最近嘅的士站（タクシー乗り場）喺邊', prompt: '池袋問的士站' }
 ],
     openingTurn: {
       emotion: 'expectant',
@@ -944,7 +944,7 @@ window.MISAKI_LOCATIONS = [
       choices: [
         { label: '🚶 問路人去池袋東口要行幾耐', prompt: '池袋問步行時間' },
         { label: '🏢 問 Sunshine City 喺十字路口邊面', prompt: '池袋問地標方向' },
-        { label: '🗺️ 遞手機地圖請路人指明而家喺邊度', prompt: '池袋指地圖問位置' }
+        { label: '🗺️ 拎部電話地圖請路人指明而家喺邊度', prompt: '池袋指地圖問位置' }
       ]
     }
   },
@@ -962,11 +962,11 @@ window.MISAKI_LOCATIONS = [
     defaultCanvasTitle: '16:9 橫向背景圖層（酒店大堂前台）',
     fullWidthSlot: false,
     defaultChoices: [
-      { label: '🧳 問前台未夠鐘可唔可以寄存行李', prompt: '酒店寄存行李' },
+      { label: '🧳 問前台未夠鐘可唔可以放低行李', prompt: '酒店寄存行李' },
       { label: '🤫 要求遠離電梯嘅安靜非吸煙房', prompt: '酒店安靜房間需求' },
       { label: '📶 問房內 Wi-Fi 密碼同早餐時間', prompt: '酒店客房設施查詢' },
       { label: '🍳 問早餐餐廳喺幾樓同幾點開始供應', prompt: '酒店問早餐時間' },
-      { label: '🪥 問可唔可以多拎一套牙刷同毛巾', prompt: '酒店索取備品' },
+      { label: '🪥 問可唔可以拎多一套牙刷同毛巾', prompt: '酒店索取備品' },
       { label: '⏰ 問聽日退房（Check-out）最遲幾點', prompt: '酒店問退房時間' },
       { label: '🚕 請前台幫忙預約聽朝去車站嘅的士', prompt: '酒店代叫的士' },
       { label: '❄️ 講房內冷氣／暖氣唔太夠，請職員檢查', prompt: '酒店反映空調問題' }
@@ -985,7 +985,7 @@ window.MISAKI_LOCATIONS = [
       cantonese_meaning: '【對外丁寧語】「唔該我想辦理入住。我係有預約嘅梁先生。」（チェックイン＝Check-in；予約した＝已預約的）',
       cantonese_followup: '喺酒店大堂前台，你可以練習寄存行李、要求安靜非吸煙房、問早餐時間或索取備品！',
       choices: [
-        { label: '🧳 問前台未夠鐘可唔可以寄存行李', prompt: '酒店寄存行李' },
+        { label: '🧳 問前台未夠鐘可唔可以放低行李', prompt: '酒店寄存行李' },
         { label: '🤫 要求遠離電梯嘅安靜非吸煙房', prompt: '酒店安靜房間需求' },
         { label: '📶 問房內 Wi-Fi 密碼同早餐時間', prompt: '酒店客房設施查詢' }
       ]
@@ -1220,7 +1220,7 @@ window.MISAKI_LOCATIONS = [
     tagText: '📍 街頭警崗(交番)',
     slotTitle: '場景 11：街頭警崗(交番)',
     slotSub: '點擊選取 16:9 橫圖（日本街頭交番警崗場景圖）',
-    pickerSub: '唔見銀包或手機報失、唔舒服搵藥房、緊急求助……',
+    pickerSub: '唔見銀包或電話報失、唔舒服搵藥房、緊急求助……',
     prompt: '前往突發狀況求助',
     defaultColors: ['#3b2438', '#1d101b'],
     defaultCanvasTitle: '16:9 橫向背景圖層（街頭警崗(交番)）',
@@ -1228,10 +1228,10 @@ window.MISAKI_LOCATIONS = [
     defaultChoices: [
       { label: '👛 描述唔見咗黑色銀包，入面有護照同卡', prompt: '求助遺失銀包' },
       { label: '💊 唔舒服想買感冒藥，問附近藥房喺邊', prompt: '求助尋找藥房' },
-      { label: '📱 手機無電，問職員可唔可以借充電器', prompt: '求助手機充電' },
-      { label: '📲 唔見咗一部白色外殼嘅智能手機', prompt: '求助遺失手機' },
+      { label: '📱 部電話無電，問職員可唔可以借充電器', prompt: '求助手機充電' },
+      { label: '📲 唔見咗一部白色外殼嘅電話', prompt: '求助遺失手機' },
       { label: '👶 同屋企人／小朋友失散咗，請警察幫手搵', prompt: '求助家人走散' },
-      { label: '📝 填寫遺失物申報表，留低聯絡電話', prompt: '求助填寫報失表' },
+      { label: '📝 填好遺失物申報表，留低聯絡電話', prompt: '求助填寫報失表' },
       { label: '🏥 身體好唔舒服，問最近嘅醫院或診所喺邊', prompt: '求助尋找醫院' }
 ],
     openingTurn: {
@@ -1251,7 +1251,7 @@ window.MISAKI_LOCATIONS = [
       cantonese_followup: '喺街頭警崗(交番)，你可以練習報失銀包或手機、填報失表、問藥房定醫院位置！',
       choices: [
         { label: '👛 描述唔見咗黑色銀包，入面有護照同卡', prompt: '求助遺失銀包' },
-        { label: '📲 唔見咗一部白色外殼嘅智能手機', prompt: '求助遺失手機' },
+        { label: '📲 唔見咗一部白色外殼嘅電話', prompt: '求助遺失手機' },
         { label: '💊 唔舒服想買感冒藥，問附近藥房喺邊', prompt: '求助尋找藥房' }
       ]
     }
@@ -1350,7 +1350,7 @@ window.MISAKI_LOCATIONS = [
     defaultCanvasTitle: '16:9 橫向背景圖層（機場離境大堂）',
     fullWidthSlot: false,
     defaultChoices: [
-      { label: '🧳 辦理寄艙行李並請職員貼易碎標籤', prompt: '機場離境寄艙' },
+      { label: '🧳 寄艙行李並請職員貼易碎標籤', prompt: '機場離境寄艙' },
       { label: '🪟 辦理登機手續時要求靠窗（窓側）座位', prompt: '機場離境揀靠窗位' },
       { label: '⚖️ 問寄艙行李有冇超重（重量制限）', prompt: '機場離境問行李重量' },
       { label: '🕒 問幾點開始登機（搭乗開始時刻）', prompt: '機場離境問登機時間' },
@@ -1371,7 +1371,7 @@ window.MISAKI_LOCATIONS = [
       cantonese_meaning: '【對外丁寧語】「唔好意思，請問登機閘口係幾號呀？」（搭乗口＝登機口；何番＝幾號）',
       cantonese_followup: '喺機場離境大堂，你可以練習揀靠窗位、貼易碎標籤、問行李重量同登機時間！',
       choices: [
-        { label: '🧳 辦理寄艙行李並請職員貼易碎標籤', prompt: '機場離境寄艙' },
+        { label: '🧳 寄艙行李並請職員貼易碎標籤', prompt: '機場離境寄艙' },
         { label: '🪟 辦理登機手續時要求靠窗（窓側）座位', prompt: '機場離境揀靠窗位' },
         { label: '⚖️ 問寄艙行李有冇超重（重量制限）', prompt: '機場離境問行李重量' }
       ]
@@ -1895,7 +1895,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '如果對方答「五分ぐらいです（大約五分鐘）」，即係好近好快到喇！',
       choices: [
         { label: '🏢 問 Sunshine City 喺十字路口邊面', prompt: '池袋問地標方向' },
-        { label: '🗺️ 遞手機地圖請路人指明而家喺邊度', prompt: '池袋指地圖問位置' }
+        { label: '🗺️ 拎部電話地圖請路人指明而家喺邊度', prompt: '池袋指地圖問位置' }
       ]
     }
   },
@@ -1917,7 +1917,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「係咪喺下一個十字路口轉右就到呀？」（交差点＝十字路口；右に曲がる＝向右轉）',
       cantonese_followup: '轉左就將「右（migi）」換成「左（hidari）」，直行就係「まっすぐ（massugu）」！',
       choices: [
-        { label: '🗺️ 遞手機地圖請路人指明而家喺邊度', prompt: '池袋指地圖問位置' },
+        { label: '🗺️ 拎部電話地圖請路人指明而家喺邊度', prompt: '池袋指地圖問位置' },
         { label: '🚇 問地鐵丸之內線入口喺邊個方向', prompt: '池袋問地鐵入口' }
       ]
     }
@@ -1927,7 +1927,7 @@ window.MISAKI_EPISODES = [
     scene: 4,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '喺大站出口出嚟 GPS 有時會漂移，直接開 Google Maps 遞畀路人指住問最準：',
+      cantonese_chat: '喺大站出口出嚟 GPS 有時會漂移，直接開 Google Maps 拎畀路人指住問最準：',
       japanese_demo: 'すみません、今この地図のどこにいますか？',
       romaji: 'Sumimasen, ima kono chizu no doko ni imasu ka?',
       kana_units: [
@@ -1985,7 +1985,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '注意分清楚：エレベーター（Elevator）係升降機，エスカレーター（Escalator）係扶手電梯！',
       choices: [
         { label: '🛍️ 問附近邊度有大型百貨公司或電器鋪', prompt: '池袋問商場位置' },
-        { label: '🚕 問最近的士站（タクシー乗り場）喺邊', prompt: '池袋問的士站' }
+        { label: '🚕 問最近嘅的士站（タクシー乗り場）喺邊', prompt: '池袋問的士站' }
       ]
     }
   },
@@ -1994,7 +1994,7 @@ window.MISAKI_EPISODES = [
     scene: 4,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '池袋東口有西武百貨、PARCO 同 Bic Camera，想問電器鋪喺邊個方向：',
+      cantonese_chat: '池袋東口有西武百貨、PARCO 同 Bic Camera，想問電器舖喺邊個方向：',
       japanese_demo: '大きな家電量販店はどちらにありますか？',
       romaji: 'Ōkina kaden ryōhanten wa dochira ni arimasu ka?',
       kana_units: [
@@ -2006,7 +2006,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問大型電器連鎖店喺邊個方向呀？」（家電量販店＝大型電器鋪）',
       cantonese_followup: '如果直接講店名「ビックカメラ（Bic Camera）」或「ヨドバシカメラ（Yodobashi）」就更直接！',
       choices: [
-        { label: '🚕 問最近的士站（タクシー乗り場）喺邊', prompt: '池袋問的士站' }
+        { label: '🚕 問最近嘅的士站（タクシー乗り場）喺邊', prompt: '池袋問的士站' }
 ]
     }
   },
@@ -2049,7 +2049,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「唔該我想辦理入住。我係有預約嘅梁先生。」（チェックイン＝Check-in；予約した＝已預約的）',
       cantonese_followup: '辦入住時仲可以順便練習寄存行李，或者要求遠離電梯嘅安靜房間同 Wi-Fi！',
       choices: [
-        { label: '🧳 問前台未夠鐘可唔可以寄存行李', prompt: '酒店寄存行李' },
+        { label: '🧳 問前台未夠鐘可唔可以放低行李', prompt: '酒店寄存行李' },
         { label: '🤫 要求遠離電梯嘅安靜非吸煙房', prompt: '酒店安靜房間需求' }
       ]
     }
@@ -2119,7 +2119,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '有時密碼會直接顯示喺房內電視主畫面上面！',
       choices: [
         { label: '🍳 問早餐餐廳喺幾樓同幾點開始供應', prompt: '酒店問早餐時間' },
-        { label: '🪥 問可唔可以多拎一套牙刷同毛巾', prompt: '酒店索取備品' }
+        { label: '🪥 問可唔可以拎多一套牙刷同毛巾', prompt: '酒店索取備品' }
       ]
     }
   },
@@ -2140,7 +2140,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「請問早餐喺幾樓，同埋幾點開始呀？」（朝食＝早餐；何階＝幾樓）',
       cantonese_followup: '日本酒店早餐通常 6:30 或 7:00 開始，早啲落去食最齊款式！',
       choices: [
-        { label: '🪥 問可唔可以多拎一套牙刷同毛巾', prompt: '酒店索取備品' },
+        { label: '🪥 問可唔可以拎多一套牙刷同毛巾', prompt: '酒店索取備品' },
         { label: '⏰ 問聽日退房（Check-out）最遲幾點', prompt: '酒店問退房時間' }
       ]
     }
@@ -3241,7 +3241,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '日本車站同警崗嘅失物認領系統好完善，接著要清楚講出件物品嘅顏色同特徵！',
       choices: [
         { label: '👛 描述唔見咗黑色銀包，入面有護照同卡', prompt: '求助遺失銀包' },
-        { label: '📲 唔見咗一部白色外殼嘅智能手機', prompt: '求助遺失手機' }
+        { label: '📲 唔見咗一部白色外殼嘅電話', prompt: '求助遺失手機' }
       ]
     }
   },
@@ -3264,7 +3264,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「係黑色皮製嘅銀包。入面仲裝住護照。」（黒い＝黑色的；革＝皮革；入っています＝裝在裡面）',
       cantonese_followup: '好彩好快就搵返！唔見嘢真係嚇一跳，好在學識點用日文溝通。',
       choices: [
-        { label: '📝 填寫遺失物申報表，留低聯絡電話', prompt: '求助填寫報失表' },
+        { label: '📝 填好遺失物申報表，留低聯絡電話', prompt: '求助填寫報失表' },
         { label: '💊 順便學埋唔舒服點樣搵藥房買藥', prompt: '求助尋找藥房' }
       ]
     }
@@ -3288,7 +3288,7 @@ window.MISAKI_EPISODES = [
       cantonese_followup: '去到藥房仲可以同藥劑師講「風邪薬をください（唔該畀盒感冒藥我）」！',
       choices: [
         { label: '🏥 身體好唔舒服，問最近嘅醫院或診所喺邊', prompt: '求助尋找醫院' },
-        { label: '📱 手機無電，問職員可唔可以借充電器', prompt: '求助手機充電' }
+        { label: '📱 部電話無電，問職員可唔可以借充電器', prompt: '求助手機充電' }
       ]
     }
   },
@@ -3297,7 +3297,7 @@ window.MISAKI_EPISODES = [
     scene: 11,
     data: {
       emotion: 'neutral',
-      cantonese_chat: '影相影到手機無晒電又搵唔到路，去便利店或咖啡店服務台可以問：',
+      cantonese_chat: '影相影到部電話無晒電又搵唔到路，去便利店或咖啡店服務台可以問：',
       japanese_demo: 'すみません、スマホを充電できる場所はありますか？',
       romaji: 'Sumimasen, sumaho o jūden dekiru basho wa arimasu ka?',
       kana_units: [
@@ -3319,7 +3319,7 @@ window.MISAKI_EPISODES = [
     scene: 11,
     data: {
       emotion: 'sad',
-      cantonese_chat: '唔見咗電話最心急，去交番警崗清楚講出手機顏色同外殼特徵：',
+      cantonese_chat: '唔見咗電話最心急，去交番警崗清楚講出部電話顏色同外殼特徵：',
       japanese_demo: '白いケースのスマートフォンをなくしました。',
       romaji: 'Shiroi kēsu no sumātofon o nakushimashita.',
       kana_units: [
@@ -3328,10 +3328,10 @@ window.MISAKI_EPISODES = [
         ['ス', 'su'], ['マー', 'mā'], ['ト', 'to'], ['フォ', 'fo'], ['ン', 'n'], ['を', 'o'],
         ['な', 'na'], ['く', 'ku'], ['し', 'shi'], ['ま', 'ma'], ['し', 'shi'], ['た', 'ta'], ['。', '']
       ],
-      cantonese_meaning: '【同行口語】「我唔見咗一部白色外殼嘅智能手機。」（白い＝白色的；なくしました＝弄丟了）',
+      cantonese_meaning: '【同行口語】「我唔見咗一部白色外殼嘅電話。」（白い＝白色的；なくしました＝弄丟了）',
       cantonese_followup: '警察會幫你致電你嘅號碼或者查詢車站失物中心！',
       choices: [
-        { label: '📝 填寫遺失物申報表，留低聯絡電話', prompt: '求助填寫報失表' },
+        { label: '📝 填好遺失物申報表，留低聯絡電話', prompt: '求助填寫報失表' },
         { label: '👶 同屋企人／小朋友失散咗，請警察幫手搵', prompt: '求助家人走散' }
       ]
     }
@@ -3355,7 +3355,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【同行口語】「唔好意思，我同屋企人失散咗。可唔可以幫我搵呀？」（家族＝家人；はぐれる＝走散）',
       cantonese_followup: '開手機相簿畀警察睇家人今日著咩衫，搵得最快！',
       choices: [
-        { label: '📝 填寫遺失物申報表，留低聯絡電話', prompt: '求助填寫報失表' },
+        { label: '📝 填好遺失物申報表，留低聯絡電話', prompt: '求助填寫報失表' },
         { label: '🏥 身體好唔舒服，問最近嘅醫院或診所喺邊', prompt: '求助尋找醫院' }
       ]
     }
@@ -3375,7 +3375,7 @@ window.MISAKI_EPISODES = [
         ['い', 'i'], ['い', 'i'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '【對外丁寧語】「請問聯絡方式填酒店嘅電話號碼可唔可以呀？」（連絡先＝聯絡方式；電話番号＝電話號碼）',
-      cantonese_followup: '如果用數據卡無日本電話號碼，填酒店電話同房號警察一樣聯絡到你！',
+      cantonese_followup: '如果用數據卡無日本電話號碼，寫低酒店電話同房號警察一樣聯絡到你！',
       choices: [
         { label: '🏥 身體好唔舒服，問最近嘅醫院或診所喺邊', prompt: '求助尋找醫院' }
 ]
@@ -3421,7 +3421,7 @@ window.MISAKI_EPISODES = [
       cantonese_meaning: '【對外丁寧語】「唔好意思，請問登機閘口係幾號呀？」（搭乗口＝登機閘口；何番＝幾號）',
       cantonese_followup: '喺機場離境大堂，你可以練習寄艙貼易碎標籤、揀靠窗位、問行李重量同登機時間！',
       choices: [
-        { label: '🧳 辦理寄艙行李並請職員貼易碎標籤', prompt: '機場離境寄艙' },
+        { label: '🧳 寄艙行李並請職員貼易碎標籤', prompt: '機場離境寄艙' },
         { label: '🪟 辦理登機手續時要求靠窗（窓側）座位', prompt: '機場離境揀靠窗位' }
       ]
     }

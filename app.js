@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.26';
-  const ASSET_VER_QUERY = 'v=2.0.26';
+  const APP_VERSION = '版本 2.0.28';
+  const ASSET_VER_QUERY = 'v=2.0.28';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1166,7 +1166,7 @@
           narrator: 'Misaki 原來係一個路痴，但因為應承咗由自己帶你去玩，所以一直唔敢講自己蕩失路。',
           choices: [
             { label: '(A) 想辦法化解 Misaki 的不安', targetEp: 'aquarium_a', targetStepIdx: 1 },
-            { label: '(B) 拿出手機看 GPS 地圖', targetEp: 'aquarium_b', targetStepIdx: 1 }
+            { label: '(B) 拎部電話出嚟睇 GPS 地圖', targetEp: 'aquarium_b', targetStepIdx: 1 }
           ]
         },
         {
@@ -1208,8 +1208,8 @@
       category: 'ikebukuro',
       shortName: '池袋水族館（路線 B）',
       title: '🎬 劇情模式 · 與 Misaki 去水族館',
-      replayTitle: '池袋水族館 · 手機導航同行（路線 B）',
-      replayDesc: '直接拿出手機開 GPS 地圖帶路去水族館，Misaki 雖然順利到達但心裡有少少失落。',
+      replayTitle: '池袋水族館 · 電話導航同行（路線 B）',
+      replayDesc: '直接拎部電話開 GPS 地圖帶路去水族館，Misaki 雖然順利到達但心裡有少少失落。',
       thumb: `./story_aquarium_3.jpg?${ASSET_VER_QUERY}`,
       sub: '東京街頭（池袋）',
       nextScene: 4,
@@ -1223,7 +1223,7 @@
           narrator: 'Misaki 原來係一個路痴，但因為應承咗由自己帶你去玩，所以一直唔敢講自己蕩失路。',
           choices: [
             { label: '(A) 想辦法化解 Misaki 的不安', targetEp: 'aquarium_a', targetStepIdx: 1 },
-            { label: '(B) 拿出手機看 GPS 地圖', targetEp: 'aquarium_b', targetStepIdx: 1 }
+            { label: '(B) 拎部電話出嚟睇 GPS 地圖', targetEp: 'aquarium_b', targetStepIdx: 1 }
           ]
         },
         {
@@ -1231,7 +1231,7 @@
           img: `./story_aquarium_1.jpg?${ASSET_VER_QUERY}`,
           sprite: 'closed',
           badge: '第 2 / 3 幕',
-          text: '你見佢企喺原地猶豫，就直接拎出手機打開地圖 App 定位，好快就搵到前往 Sunshine 水族館嘅正確方向。Misaki 望住螢幕上面清晰嘅藍色導航路線，輕輕吐咗一啖氣，勉強擠出一個禮貌又帶點拘謹嘅微笑，收起原本想開口問路嘅念頭。\n\nMisaki 微笑講：「果然都係用手機方便～」',
+          text: '你見佢企喺原地猶豫，就直接拎部電話打開地圖 App 定位，好快就搵到前往 Sunshine 水族館嘅正確方向。Misaki 望住螢幕上面清晰嘅藍色導航路線，輕輕吐咗一啖氣，勉強擠出一個禮貌又帶點拘謹嘅微笑，收起原本想開口問路嘅念頭。\n\nMisaki 微笑講：「果然都係用電話方便～」',
           jp: '',
           btnLabel: '🐠 跟住 GPS 行去水族館 ▶'
         },
@@ -1239,7 +1239,7 @@
           id: 'aq_b_end',
           img: `./story_aquarium_3.jpg?${ASSET_VER_QUERY}`,
           badge: '第 3 / 3 幕 · 水族館休息區',
-          text: '跟住手機地圖嘅指示，你哋好快就抵達咗水族館。雖然順利入到場館，但因為無機會親口向路人問路，Misaki 坐喺休息區低頭望住手中嘅館內地圖單張，嘴角微微抿起，心入面仲有少少介意自己頭先帶錯路幫唔上忙。\n\nMisaki 輕輕講：「如果參觀完，我哋就返去池袋……」',
+          text: '跟住電話地圖嘅指示，你哋好快就抵達咗水族館。雖然順利入到場館，但因為無機會親口向路人問路，Misaki 坐喺休息區低頭望住手中嘅館內地圖單張，嘴角微微抿起，心入面仲有少少介意自己頭先帶錯路幫唔上忙。\n\nMisaki 輕輕講：「如果參觀完，我哋就返去池袋……」',
           jp: '',
           btnLabel: '🏙️ 回到池袋場景 ▶',
           replayEndLabel: '✅ 完成劇情回顧'
@@ -1274,7 +1274,7 @@
           img: `./bg_8.jpg?${ASSET_VER_QUERY}`,
           sprite: 'expectant',
           badge: '第 2 / 3 幕 · 實戰練習',
-          userLine: '你說：「好，等我試下用日文問店員呢款保濕精華液有冇貨！」',
+          userLine: '你講：「好，等我試下用日文問店員呢款保濕精華液有冇貨！」',
           text: '試下撳下方「🎙️ 講日文」向店員查詢商品庫存（最多 3 次機會）：',
           jp: 'すみません、この商品の在庫はありますか？',
           romaji: 'Sumimasen, kono shōhin no zaiko wa arimasu ka?',
@@ -1310,7 +1310,7 @@
       shortName: '藥妝店掃貨（路線 B）',
       title: '🎬 劇情模式 · 與 Misaki 嘅藥妝店掃貨攻略',
       replayTitle: '藥妝店掃貨攻略 · Misaki 調皮代勞（路線 B）',
-      replayDesc: '因為唔好意思喺人多嘅藥妝店開口，交由日文母語級嘅 Misaki 出馬三兩句搞掂店員，之後被佢掩嘴哈哈大笑取笑膽子細。',
+      replayDesc: '因為唔好意思喺人多嘅藥妝店開口，交由日文母語級嘅 Misaki 出馬三兩句搞掂店員，之後被佢掩嘴哈哈大笑笑你細膽。',
       thumb: `./story_drugstore_b.jpg?${ASSET_VER_QUERY}`,
       sub: '藥妝店',
       nextScene: 8,
@@ -1353,7 +1353,7 @@
       shortName: '交番尋回手機（路線 A）',
       title: '🎬 劇情模式 · Misaki 嘅畫稿危機與失蹤手機',
       replayTitle: '池袋交番報失 · 尋回舊手機感動重逢（路線 A）',
-      replayDesc: 'Misaki 趕畫稿 Deadline 匆忙道別並遺失手機，你獨自走入街頭警崗（交番）用日文成功報失尋回舊手機，晚上 8 點半喺池袋駅東口感動重逢。',
+      replayDesc: 'Misaki 趕畫稿 Deadline 匆忙道別並唔見咗部電話，你獨自走入街頭警崗（交番）用日文成功報失尋回舊電話，晚上 8 點半喺池袋駅東口感動重逢。',
       thumb: `./story_koban_a.jpg?${ASSET_VER_QUERY}`,
       sub: '池袋 → 街頭警崗(交番)',
       nextScene: 4,
@@ -1399,7 +1399,7 @@
           badge: '第 3 / 4 幕 · 晚上 8 點半池袋駅東口',
           text: '時間已經差唔多去到 8 點半……你一直都喺度等。\n\nMisaki 講：「Sorry～唔好意思呀！我遲咗，因為無電話所以打唔到俾你……好彩你仲有等我……」',
           jp: '',
-          btnLabel: '📱 遞出幫佢搵返嘅白色外殼手機 ▶'
+          btnLabel: '📱 遞出幫佢搵返嘅白色外殼舊電話 ▶'
         },
         {
           id: 'kb_a_end',
@@ -1418,10 +1418,10 @@
       category: 'koban',
       shortName: '購買新手機（路線 B）',
       title: '🎬 劇情模式 · Misaki 嘅畫稿危機與失蹤手機',
-      replayTitle: '池袋電器鋪 · 買新手機驚喜解圍（路線 B）',
-      replayDesc: '擔心趕 Deadline 嘅 Misaki 聯絡唔方便，你直接衝去池袋電器鋪買咗部全新手機，晚上 8 點半喺池袋駅東口送俾佢，Misaki 強顏大笑隱藏住想搵返舊手機嘅失落。',
+      replayTitle: '池袋電器舖 · 買新電話驚喜解圍（路線 B）',
+      replayDesc: '擔心趕 Deadline 嘅 Misaki 聯絡唔方便，你直接衝去池袋電器舖買咗部全新電話，晚上 8 點半喺池袋駅東口送俾佢，Misaki 強顏大笑隱藏住想搵返舊電話嘅失落。',
       thumb: `./story_koban_b.jpg?${ASSET_VER_QUERY}`,
-      sub: '池袋 → 電器鋪 → 夜晚池袋東口',
+      sub: '池袋 → 電器舖 → 夜晚池袋東口',
       nextScene: 4,
       steps: [
         {
@@ -1439,7 +1439,7 @@
         {
           id: 'kb_b_shop',
           img: `./bg_4.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 2 / 4 幕 · 池袋電器鋪買新機',
+          badge: '第 2 / 4 幕 · 池袋電器舖買新機',
           userLine: '心聲：「Misaki 趕 Deadline 一定無時間慢慢等報失，不如直接買部新電話俾佢頂住先！」',
           text: '你即刻衝去池袋東口嘅大型電器舖（家電量販店），揀咗一部同佢原本同款嘅全新無鎖版電話：',
           jp: 'SIMフリーのスマホはありますか？',
@@ -1617,7 +1617,7 @@
           storyEpSpriteOverlay.style.display = 'block';
         }
         if (storyEpText) {
-          storyEpText.innerHTML = formatInteractiveText(`Misaki 驚訝說：「${step.successReply || '唔錯喎！講得幾好呀！'}」`);
+          storyEpText.innerHTML = formatInteractiveText(`Misaki 驚訝講：「${step.successReply || '唔錯喎！講得幾好呀！'}」`);
         }
       }
       if (storyEpVoiceAttemptBadge) {
@@ -1650,7 +1650,7 @@
           storyEpSpriteOverlay.style.display = 'block';
         }
         if (storyEpText) {
-          storyEpText.innerHTML = formatInteractiveText(`Misaki 驚訝說：「${step.failReply || '唔緊要呀！遲啲等我再教你呀！'}」`);
+          storyEpText.innerHTML = formatInteractiveText(`Misaki 驚訝講：「${step.failReply || '唔緊要呀！遲啲等我再教你呀！'}」`);
         }
       }
       if (storyEpVoiceAttemptBadge) {
@@ -2010,7 +2010,7 @@
               jpPhrase: ep.key === 'koban_a' ? 'すみません、友達がスマホをなくしました。' : 'SIMフリーのスマホはありますか？',
               diaryText: ep.key === 'koban_a'
                 ? '同 Misaki 經歷池袋畫稿 Deadline 危機！獨自去交番用日文幫佢尋回舊手機，晚上喺池袋駅東口感動重逢。'
-                : 'Misaki 趕畫稿 Deadline 唔見手機，特登喺池袋電器鋪買咗部新電話俾佢，晚上喺池袋駅東口會合。'
+                : 'Misaki 趕畫稿 Deadline 唔見咗部電話，特登喺池袋電器舖買咗部新電話俾佢，晚上喺池袋駅東口會合。'
             });
             if (typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
           }
