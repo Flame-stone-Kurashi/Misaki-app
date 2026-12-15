@@ -1,5 +1,5 @@
-// sw.js - Misaki-app v2.0.22 離線快取 Service Worker（全相對路徑，支援 GitHub Pages）
-const CACHE_NAME = 'misaki-app-cache-v2.0.22';
+// sw.js - Misaki-app v2.0.23 離線快取 Service Worker（全相對路徑，支援 GitHub Pages）
+const CACHE_NAME = 'misaki-app-cache-v2.0.23';
 
 const CORE_ASSETS = [
   './',
@@ -51,7 +51,10 @@ const OPTIONAL_MEDIA_ASSETS = [
   './story_nex_2.jpg?v=2.0.18',
   './story_aquarium_1.jpg?v=2.0.18',
   './story_aquarium_2.jpg?v=2.0.18',
-  './story_aquarium_3.jpg?v=2.0.18'
+  './story_aquarium_3.jpg?v=2.0.18',
+  './bg_4_night.jpg?v=2.0.23',
+  './story_koban_a.jpg?v=2.0.23',
+  './story_koban_b.jpg?v=2.0.23'
 ];
 
 self.addEventListener('install', (event) => {

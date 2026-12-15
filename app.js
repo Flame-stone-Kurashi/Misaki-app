@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.22';
-  const ASSET_VER_QUERY = 'v=2.0.22';
+  const APP_VERSION = '版本 2.0.23';
+  const ASSET_VER_QUERY = 'v=2.0.23';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -1039,13 +1039,28 @@
       });
     };
 
+    let triedPngFallback = false;
+    incomingEl.onerror = () => {
+      const cur = incomingEl.getAttribute('src') || '';
+      if (!triedPngFallback && cur.includes('.jpg')) {
+        triedPngFallback = true;
+        incomingEl.src = cur.replace('.jpg', '.png');
+      } else if (!cur.includes('./bg_4.jpg')) {
+        incomingEl.onerror = null;
+        incomingEl.src = `./bg_4.jpg?${ASSET_VER_QUERY}`;
+      } else {
+        incomingEl.onerror = null;
+      }
+    };
     incomingEl.onload = () => {
       incomingEl.onload = null;
+      incomingEl.onerror = null;
       runFade();
     };
     incomingEl.src = targetSrc;
-    if (incomingEl.complete) {
+    if (incomingEl.complete && incomingEl.naturalWidth > 0) {
       incomingEl.onload = null;
+      incomingEl.onerror = null;
       runFade();
     }
   }
@@ -1584,6 +1599,7 @@
       storyEpVoiceHeardText.textContent = heard ? `聽到：「${heard}」` : '未聽清楚發音';
     }
 
+    const isKobanSolo = step.voiceMatchType === 'koban' || Boolean(step.hideCharacterInVoiceFeedback);
     const passed = step.voiceMatchType === 'drugstore'
       ? evaluateDrugstoreVoiceMatch(heard)
       : step.voiceMatchType === 'koban'
@@ -1591,12 +1607,19 @@
         : evaluateAquariumVoiceMatch(heard);
     if (passed) {
       storyVoiceDone = true;
-      if (storyEpSpriteOverlay && sprites.surprised) {
-        storyEpSpriteOverlay.src = sprites.surprised;
-        storyEpSpriteOverlay.style.display = 'block';
-      }
-      if (storyEpText) {
-        storyEpText.innerHTML = formatInteractiveText(`Misaki 驚訝說：「${step.successReply || '唔錯喎！講得幾好呀！'}」`);
+      if (isKobanSolo) {
+        if (storyEpSpriteOverlay) storyEpSpriteOverlay.style.display = 'none';
+        if (storyEpText) {
+          storyEpText.innerHTML = formatInteractiveText(step.successReply || '警察聽完即刻點頭明白，打開失物登記櫃幫你核對白色外殼手機嘅特徵！');
+        }
+      } else {
+        if (storyEpSpriteOverlay && sprites.surprised) {
+          storyEpSpriteOverlay.src = sprites.surprised;
+          storyEpSpriteOverlay.style.display = 'block';
+        }
+        if (storyEpText) {
+          storyEpText.innerHTML = formatInteractiveText(`Misaki 驚訝說：「${step.successReply || '唔錯喎！講得幾好呀！'}」`);
+        }
       }
       if (storyEpVoiceAttemptBadge) {
         storyEpVoiceAttemptBadge.textContent = '✅ 練習成功！';
@@ -1617,12 +1640,19 @@
 
     if (left <= 0) {
       storyVoiceDone = true;
-      if (storyEpSpriteOverlay && sprites.surprised) {
-        storyEpSpriteOverlay.src = sprites.surprised;
-        storyEpSpriteOverlay.style.display = 'block';
-      }
-      if (storyEpText) {
-        storyEpText.innerHTML = formatInteractiveText(`Misaki 驚訝說：「${step.failReply || '唔緊要呀！遲啲等我再教你呀！'}」`);
+      if (isKobanSolo) {
+        if (storyEpSpriteOverlay) storyEpSpriteOverlay.style.display = 'none';
+        if (storyEpText) {
+          storyEpText.innerHTML = formatInteractiveText(step.failReply || '雖然講得有啲結巴，但關鍵字『スマホ（手機）』同『なくしました』警察依然聽得明，好細心地幫你翻查失物！');
+        }
+      } else {
+        if (storyEpSpriteOverlay && sprites.surprised) {
+          storyEpSpriteOverlay.src = sprites.surprised;
+          storyEpSpriteOverlay.style.display = 'block';
+        }
+        if (storyEpText) {
+          storyEpText.innerHTML = formatInteractiveText(`Misaki 驚訝說：「${step.failReply || '唔緊要呀！遲啲等我再教你呀！'}」`);
+        }
       }
       if (storyEpVoiceAttemptBadge) {
         storyEpVoiceAttemptBadge.textContent = '💡 已完成 3 次練習';
