@@ -294,8 +294,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.19';
-  const ASSET_VER_QUERY = 'v=2.0.19';
+  const APP_VERSION = '版本 2.0.20';
+  const ASSET_VER_QUERY = 'v=2.0.20';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -911,6 +911,41 @@
     }
   }
 
+
+  const KOBAN_QUEST_STORAGE_KEY = 'misaki_koban_phone_quest_v1';
+
+  function loadKobanQuestState() {
+    try {
+      const raw = localStorage.getItem(KOBAN_QUEST_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const unlocked = Array.isArray(parsed.unlockedEpisodes) ? parsed.unlockedEpisodes.slice() : [];
+        return {
+          completed: Boolean(parsed.completed),
+          chosenRoute: parsed.chosenRoute || '',
+          unlockedEpisodes: unlocked
+        };
+      }
+    } catch (e) {}
+    return { completed: false, chosenRoute: '', unlockedEpisodes: [] };
+  }
+
+  let kobanQuestState = loadKobanQuestState();
+
+  function saveKobanQuestState() {
+    try {
+      localStorage.setItem(KOBAN_QUEST_STORAGE_KEY, JSON.stringify(kobanQuestState));
+    } catch (e) {}
+  }
+
+  function isKobanQuestCompleted() {
+    return Boolean(kobanQuestState.completed);
+  }
+
+  function canTriggerKobanQuestOnIkebukuroEnter() {
+    return isIkebukuroAquariumCompleted() && isDrugstoreQuestCompleted() && !isKobanQuestCompleted();
+  }
+
   const storyEpisodeBackdrop = document.getElementById('storyEpisodeBackdrop');
   const storyEpTitleTag = document.getElementById('storyEpTitleTag');
   const storyEpSubTag = document.getElementById('storyEpSubTag');
@@ -1264,6 +1299,133 @@
           replayEndLabel: '✅ 完成劇情回顧'
         }
       ]
+    },
+    koban_a: {
+      key: 'koban_a',
+      category: 'koban',
+      shortName: '交番尋回手機（路線 A）',
+      title: '🎬 劇情模式 · Misaki 嘅畫稿危機與失蹤手機',
+      replayTitle: '池袋交番報失 · 尋回舊手機感動重逢（路線 A）',
+      replayDesc: 'Misaki 趕畫稿 Deadline 匆忙道別並遺失手機，你獨自走入街頭警崗（交番）用日文成功報失尋回舊手機，晚上 8 點半喺池袋駅東口感動重逢。',
+      thumb: `./story_koban_a.jpg?${ASSET_VER_QUERY}`,
+      sub: '池袋 → 街頭警崗(交番)',
+      nextScene: 4,
+      steps: [
+        {
+          id: 'kb_intro',
+          img: `./bg_4.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'surprised',
+          badge: '第 1 / 4 幕',
+          text: '又再嚟到熱鬧嘅池袋街頭，企喺隔離嘅 Misaki 突然拍一拍額頭，臉色一變：「死火！我啱啱醒起今日有份動畫插畫稿要交（Deadline），但仲差少少未畫完！」佢急急腳打開手袋想拎手機打電話同編輯商量延期，點知翻遍成個袋同外套口袋都搵唔到部電話。Misaki 急到額頭冒汗，望住手錶再匆匆忙忙咁同你道別。\n\nMisaki :「對唔住呀！我一定要即刻趕返中目黑屋企開 iPad 趕稿先得，手機遲啲先算，我走先喇，今晚8點係池袋駅東口等，拜拜！」',
+          narrator: '望住 Misaki 急匆匆跑向池袋站嘅背影，你知道佢部手機應該係啱啱喺池袋附近唔小心遺失咗。決定點樣幫佢？',
+          choices: [
+            { label: '(A) 幫 Misaki 去交番問！', targetEp: 'koban_a', targetStepIdx: 1 },
+            { label: '(B) 去買一部新手機', targetEp: 'koban_b', targetStepIdx: 1 }
+          ]
+        },
+        {
+          id: 'kb_a_voice',
+          img: `./bg_11.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 2 / 4 幕 · 單槍匹馬入交番',
+          userLine: '你心想：「無咗 Misaki 喺身邊做翻譯，今次要靠我自己用日文同警察溝通！」',
+          text: '你第一時間衝去附近嘅街頭警崗（交番）碰下運氣！值班嘅日本警察叔叔親切地行過嚟點頭致意，試下撳下方「🎙️ 講日文」向警察報失（最多 3 次機會）：',
+          jp: 'すみません、友達がスマホをなくしました。',
+          romaji: 'Sumimasen, tomodachi ga sumaho o nakushimashita.',
+          kana_units: [
+            ['す', 'su'], ['み', 'mi'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
+            ['友達', 'tomodachi'], ['が', 'ga'],
+            ['ス', 'su'], ['マ', 'ma'], ['ホ', 'ho'], ['を', 'o'],
+            ['な', 'na'], ['く', 'ku'], ['し', 'shi'], ['ま', 'ma'], ['し', 'shi'], ['た', 'ta'], ['。', '']
+          ],
+          meaning: '【對外丁寧語】「唔好意思，我朋友唔見咗部智能手機。」（友達＝朋友；スマホ＝智能手機；なくしました＝弄丟了）',
+          requireVoicePractice: true,
+          voiceMatchType: 'koban',
+          maxAttempts: 3,
+          successReply: '警察聽完即刻點頭明白，打開失物登記櫃幫你核對白色外殼手機嘅特徵！',
+          failReply: '雖然講得有啲結巴，但關鍵字『スマホ（手機）』同『なくしました』警察依然聽得明，好細心地幫你翻查失物！',
+          btnLabel: '🌃 順利拎返手機，前往晚上池袋駅東口 ▶'
+        },
+        {
+          id: 'kb_a_wait',
+          img: `./bg_4_night.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'sad',
+          badge: '第 3 / 4 幕 · 晚上 8 點半池袋駅東口',
+          text: '時間已經差唔多去到 8 點半……你一直還在等。\n\nMisaki :「Sorry~ 唔好意思呀！我遲左，因為無電話所以打唔到比你……好彩你仲有等我……」',
+          jp: '',
+          btnLabel: '📱 遞出幫佢搵返嘅白色外殼手機 ▶'
+        },
+        {
+          id: 'kb_a_end',
+          img: `./story_koban_a.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 4 / 4 幕 · 失而復得嘅感動',
+          userLine: '你說：「同警察核對完資料後，好快就喺熱心路人交嚟嘅失物入面搵返你部白色外殼手機！」',
+          text: '晚上 8 點燈火通明嘅池袋駅東口站前廣場，趕完畫稿嘅 Misaki 氣喘喘咁趕到嚟，你雙手遞出你幫佢搵返嘅白色外殼舊手機，佢即時露出超感動又開心到想哭嘅表情。\n\nMisaki：「真係搵得返呀？！好開心呀~！你一個人居然識去交番用日文幫我問返部電話？真係好勁呀！嚟緊我要請你食大餐。」',
+          jp: '',
+          btnLabel: '🏙️ 回到池袋場景 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
+    },
+    koban_b: {
+      key: 'koban_b',
+      category: 'koban',
+      shortName: '購買新手機（路線 B）',
+      title: '🎬 劇情模式 · Misaki 嘅畫稿危機與失蹤手機',
+      replayTitle: '池袋電器鋪 · 買新手機驚喜解圍（路線 B）',
+      replayDesc: '擔心趕 Deadline 嘅 Misaki 聯絡唔方便，你直接衝去池袋電器鋪買咗部全新手機，晚上 8 點半喺池袋駅東口送俾佢，Misaki 強顏大笑隱藏住想搵返舊手機嘅失落。',
+      thumb: `./story_koban_b.jpg?${ASSET_VER_QUERY}`,
+      sub: '池袋 → 電器鋪 → 夜晚池袋東口',
+      nextScene: 4,
+      steps: [
+        {
+          id: 'kb_intro_b',
+          img: `./bg_4.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'surprised',
+          badge: '第 1 / 4 幕',
+          text: '又再嚟到熱鬧嘅池袋街頭，企喺隔離嘅 Misaki 突然拍一拍額頭，臉色一變：「死火！我啱啱醒起今日有份動畫插畫稿要交（Deadline），但仲差少少未畫完！」佢急急腳打開手袋想拎手機打電話同編輯商量延期，點知翻遍成個袋同外套口袋都搵唔到部電話。Misaki 急到額頭冒汗，望住手錶再匆匆忙忙咁同你道別。\n\nMisaki :「對唔住呀！我一定要即刻趕返中目黑屋企開 iPad 趕稿先得，手機遲啲先算，我走先喇，今晚8點係池袋駅東口等，拜拜！」',
+          narrator: '望住 Misaki 急匆匆跑向池袋站嘅背影，你知道佢部手機應該係啱啱喺池袋附近唔小心遺失咗。決定點樣幫佢？',
+          choices: [
+            { label: '(A) 幫 Misaki 去交番問！', targetEp: 'koban_a', targetStepIdx: 1 },
+            { label: '(B) 去買一部新手機', targetEp: 'koban_b', targetStepIdx: 1 }
+          ]
+        },
+        {
+          id: 'kb_b_shop',
+          img: `./bg_4.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 2 / 4 幕 · 池袋電器鋪買新機',
+          userLine: '你心想：「Misaki 趕 Deadline 一定無時間慢慢等報失，不如直接買部新手機俾佢頂住先！」',
+          text: '你即刻衝去池袋東口嘅大型電器鋪（家電量販店），揀咗一部同佢原本同款嘅全新無鎖版智能手機：',
+          jp: 'SIMフリーのスマホはありますか？',
+          romaji: 'Shimu furī no sumaho wa arimasu ka?',
+          kana_units: [
+            ['SIM', 'shimu'], ['フ', 'fu'], ['リー', 'rī'], ['の', 'no'],
+            ['ス', 'su'], ['マ', 'ma'], ['ホ', 'ho'], ['は', 'wa'],
+            ['あ', 'a'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
+          ],
+          meaning: '【對外丁寧語】「請問有冇無網絡鎖版（SIM-Free）嘅智能手機呀？」（SIMフリー＝無鎖版手機）',
+          btnLabel: '🌃 拎住全新手機盒，前往晚上池袋駅東口 ▶'
+        },
+        {
+          id: 'kb_b_wait',
+          img: `./bg_4_night.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'sad',
+          badge: '第 3 / 4 幕 · 晚上 8 點半池袋駅東口',
+          text: '時間已經差唔多去到 8 點半……你一直還在等。\n\nMisaki :「Sorry~ 唔好意思呀！我遲左，因為無電話所以打唔到比你……好彩你仲有等我……」',
+          jp: '',
+          btnLabel: '🎁 遞出剛買好嘅全新手機盒 ▶'
+        },
+        {
+          id: 'kb_b_end',
+          img: `./story_koban_b.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 4 / 4 幕 · 強顏大笑嘅心意',
+          userLine: '你說：「怕你趕稿無電話唔方便，我頭先去電器鋪幫你買咗部同款新電話！」',
+          text: '晚上 8 點燈火通明嘅池袋駅東口站前廣場，你雙手遞出全新手機盒。Misaki 雙手捧住新手機盒，先係瞪大雙眼露出驚訝表情，隨後即刻爆出一陣爽朗大笑：「吓？！你竟然特登去買咗部新電話俾我？！哈哈……你真係太誇張啦！雖然好破費，但你咁緊張我真係好感動呀……嚟緊我一定要請你食大餐多謝你！」',
+          narrator: '其實 Misaki 心底唔係咁開心，因為舊手機入面仲存住好多未備份嘅靈感草圖同回憶，佢係想要返部舊電話——呢陣大笑，只係為咗隱藏真實嘅失落心情、唔想辜負你嘅一番好意。',
+          jp: '',
+          btnLabel: '🏙️ 回到池袋場景 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
     }
   };
 
@@ -1363,6 +1525,22 @@
     return hitCount >= 2 || clean.includes('在庫') || clean.includes('ざいこ');
   }
 
+  function evaluateKobanVoiceMatch(transcript) {
+    const clean = String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
+    if (!clean) return false;
+    const keywords = [
+      'すみません', 'すいません',
+      '友達', 'ともだち',
+      'スマホ', 'スマートフォン', '携帯', 'けいたい',
+      'なくし'
+    ];
+    let hitCount = 0;
+    keywords.forEach(kw => {
+      if (clean.includes(kw)) hitCount += 1;
+    });
+    return hitCount >= 2 || clean.includes('スマホ') || clean.includes('スマートフォン') || clean.includes('なくし');
+  }
+
   function completeStoryVoiceAttempt(transcript) {
     const ep = STORY_EPISODES[activeStoryEpKey];
     const step = ep && ep.steps[activeStoryEpStepIdx];
@@ -1376,7 +1554,9 @@
 
     const passed = step.voiceMatchType === 'drugstore'
       ? evaluateDrugstoreVoiceMatch(heard)
-      : evaluateAquariumVoiceMatch(heard);
+      : step.voiceMatchType === 'koban'
+        ? evaluateKobanVoiceMatch(heard)
+        : evaluateAquariumVoiceMatch(heard);
     if (passed) {
       storyVoiceDone = true;
       if (storyEpSpriteOverlay && sprites.surprised) {
@@ -1751,6 +1931,36 @@
           showToast('已結束劇情回顧');
           return;
         }
+        if (ep.category === 'koban') {
+          kobanQuestState.completed = true;
+          kobanQuestState.chosenRoute = ep.key;
+          if (!Array.isArray(kobanQuestState.unlockedEpisodes)) {
+            kobanQuestState.unlockedEpisodes = [];
+          }
+          if (!kobanQuestState.unlockedEpisodes.includes(ep.key)) {
+            kobanQuestState.unlockedEpisodes.push(ep.key);
+          }
+          saveKobanQuestState();
+          if (typeof window.upsertMisakiDiaryEntry === 'function') {
+            window.upsertMisakiDiaryEntry({
+              category: '地點',
+              tags: ['地點', '用品'],
+              tagKey: 'story_koban_v2020',
+              jpPhrase: ep.key === 'koban_a' ? 'すみません、友達がスマホをなくしました。' : 'SIMフリーのスマホはありますか？',
+              diaryText: ep.key === 'koban_a'
+                ? '同 Misaki 經歷池袋畫稿 Deadline 危機！獨自去交番用日文幫佢尋回舊手機，晚上喺池袋駅東口感動重逢。'
+                : 'Misaki 趕畫稿 Deadline 唔見手機，特登喺池袋電器鋪買咗部新電話俾佢，晚上喺池袋駅東口會合。'
+            });
+            if (typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
+          }
+          const ikeLoc = getLocationByScene(4);
+          if (activeBgIndex !== 4) switchScene(4);
+          if (ikeLoc && ikeLoc.openingTurn) {
+            presentVnTurn(ikeLoc.openingTurn, false, true);
+          }
+          showToast('📱 已完成「Misaki 嘅畫稿危機與失蹤手機」劇情！');
+          return;
+        }
         if (ep.category === 'drugstore') {
           drugstoreQuestState.completed = true;
           drugstoreQuestState.chosenRoute = ep.key;
@@ -1848,7 +2058,8 @@
     const airportUnlocked = Array.isArray(airportQuestState.unlockedEpisodes) ? airportQuestState.unlockedEpisodes : [];
     const ikeUnlocked = Array.isArray(ikebukuroQuestState.unlockedEpisodes) ? ikebukuroQuestState.unlockedEpisodes : [];
     const dsUnlocked = Array.isArray(drugstoreQuestState.unlockedEpisodes) ? drugstoreQuestState.unlockedEpisodes : [];
-    const episodeOrder = ['nex', 'bus', 'aquarium_a', 'aquarium_b', 'drugstore_a', 'drugstore_b'];
+    const kbUnlocked = Array.isArray(kobanQuestState.unlockedEpisodes) ? kobanQuestState.unlockedEpisodes : [];
+    const episodeOrder = ['nex', 'bus', 'aquarium_a', 'aquarium_b', 'drugstore_a', 'drugstore_b', 'koban_a', 'koban_b'];
 
     episodeOrder.forEach(epKey => {
       const ep = STORY_EPISODES[epKey];
@@ -1857,7 +2068,9 @@
         ? (ikeUnlocked.includes(epKey) || ikebukuroQuestState.chosenRoute === epKey)
         : ep.category === 'drugstore'
           ? (dsUnlocked.includes(epKey) || drugstoreQuestState.chosenRoute === epKey)
-          : (airportUnlocked.includes(epKey) || airportQuestState.selectedTransport === epKey);
+          : ep.category === 'koban'
+            ? (kbUnlocked.includes(epKey) || kobanQuestState.chosenRoute === epKey)
+            : (airportUnlocked.includes(epKey) || airportQuestState.selectedTransport === epKey);
 
       const card = document.createElement('div');
       card.className = 'fav-item-card';
@@ -1988,6 +2201,20 @@
         }
       }
       showToast('🔄 已重設藥妝店任務進度');
+    });
+  }
+
+
+  const resetKobanQuestBtn = document.getElementById('resetKobanQuestBtn');
+  if (resetKobanQuestBtn) {
+    resetKobanQuestBtn.addEventListener('click', () => {
+      const keptUnlocked = Array.isArray(kobanQuestState.unlockedEpisodes) ? kobanQuestState.unlockedEpisodes.slice() : [];
+      kobanQuestState = { completed: false, chosenRoute: '', unlockedEpisodes: keptUnlocked };
+      saveKobanQuestState();
+      if (activeBgIndex === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
+        startStoryEpisode('koban_a', false);
+      }
+      showToast('🔄 已重設手機失蹤任務進度');
     });
   }
 
@@ -2953,6 +3180,11 @@
             return;
           }
           handlePlayerAction(dest.prompt, dest.scene);
+          if (Number(dest.scene) === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
+            setTimeout(() => {
+              startStoryEpisode('koban_a', false);
+            }, 350);
+          }
         });
       }
       scenePickerList.appendChild(btn);
@@ -3013,6 +3245,11 @@
         return;
       }
       switchScene(targetScene);
+      if (Number(targetScene) === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
+        setTimeout(() => {
+          startStoryEpisode('koban_a', false);
+        }, 350);
+      }
     }
 
     let nextData;
