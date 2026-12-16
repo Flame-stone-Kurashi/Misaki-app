@@ -86,9 +86,16 @@
   function advanceGameHourByTwo() {
     if (currentGameHour >= 22) {
       setGameHour(22);
-      return;
+    } else {
+      setGameHour(Math.min(22, currentGameHour + 2));
     }
-    setGameHour(Math.min(22, currentGameHour + 2));
+    if (Number(activeBgIndex) === 10 && isNightHours() && !isWorkshopNightRedirectRunning) {
+      setTimeout(() => {
+        if (Number(activeBgIndex) === 10 && isNightHours()) {
+          triggerWorkshopNightClosedRedirect();
+        }
+      }, 0);
+    }
   }
   const setupBanner = document.getElementById('setupBanner');
   const emotionBadge = document.getElementById('emotionBadge');
@@ -369,8 +376,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.35';
-  const ASSET_VER_QUERY = 'v=2.0.35';
+  const APP_VERSION = '版本 2.0.36';
+  const ASSET_VER_QUERY = 'v=2.0.36';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -3297,10 +3304,25 @@
       orderedOpts = [...pinned, ...others];
     }
 
+    const isWorkshopNightClosed = isWorkshopScene && isNightHours();
+
     orderedOpts.forEach(opt => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'scene-option-btn';
+
+      if (isWorkshopNightClosed) {
+        btn.disabled = true;
+        btn.style.opacity = '0.48';
+        btn.style.cursor = 'not-allowed';
+        btn.style.borderColor = 'rgba(148, 163, 184, 0.32)';
+        btn.innerHTML = `
+          <div style="padding-right:8px;">${opt.label}</div>
+          <span class="scene-option-badge" style="background:rgba(148,163,184,0.22);color:#cbd5e1;">已打烊</span>
+        `;
+        dialoguePickerList.appendChild(btn);
+        return;
+      }
 
       if (isWorkshopScene && opt.prompt === WORKSHOP_SHAPE_PROMPT) {
         if (wsShapeCompleted) {
@@ -3861,7 +3883,9 @@
     '早晨呀！我地又嚟迎接開心既一日。'
   ];
 
-  function setNextDayInputLock(locked) {
+  let isWorkshopNightRedirectRunning = false;
+
+  function setTransitionInputLock(locked) {
     const sendBtnEl = document.getElementById('sendBtn');
     const micBtnEl = document.getElementById('micBtn');
     if (locked) {
@@ -3906,8 +3930,63 @@
     }
   }
 
+  function setNextDayInputLock(locked) {
+    setTransitionInputLock(locked);
+  }
+
+  async function triggerWorkshopNightClosedRedirect() {
+    if (isWorkshopNightRedirectRunning) return;
+    isWorkshopNightRedirectRunning = true;
+    setTransitionInputLock(true);
+
+    try {
+      if (Number(activeBgIndex) !== 10) {
+        switchScene(10);
+      }
+
+      const closedTurn = {
+        emotion: 'sad',
+        cantonese_chat: '手作工坊夜晚已經閂咗啦！我哋去其他地方逛下啦～想整和菓子或者手作嘅話，要日頭早啲再嚟先得！',
+        japanese_demo: 'もう閉店時間だね。昼間のうちにまた来よう！',
+        romaji: 'Mō heiten jikan da ne. Hiruma no uchi ni mata koyō!',
+        kana_units: [
+          ['も', 'mo'], ['う', 'u'],
+          ['閉店', 'heiten'], ['時間', 'jikan'], ['だ', 'da'], ['ね', 'ne'], ['。', ''],
+          ['昼間', 'hiruma'], ['の', 'no'], ['う', 'u'], ['ち', 'chi'], ['に', 'ni'],
+          ['ま', 'ma'], ['た', 'ta'],
+          ['来', 'ko'], ['よ', 'yo'], ['う', 'u'], ['！', '']
+        ],
+        cantonese_meaning: '【同行口語】「已經過咗營業時間（打烊）呢。趁日頭時段再嚟啦！」（閉店時間＝打烊時間；昼間＝白天）',
+        cantonese_followup: '',
+        _skipBacklog: true
+      };
+
+      presentVnTurn(closedTurn, false, false);
+      setTransitionInputLock(true);
+
+      if (autoReadEnabled) {
+        await playJapaneseOnly(closedTurn.japanese_demo, 0.85);
+        await waitMs(550);
+      } else {
+        await waitMs(2400);
+      }
+
+      // 講完之後直接帶路去東京街頭（池袋，Scene 4），保留當前夜晚鐘數
+      switchScene(4);
+      const ikeLoc = getLocationByScene(4);
+      if (ikeLoc && ikeLoc.openingTurn) {
+        presentVnTurn(ikeLoc.openingTurn, true);
+      } else if (ikeLoc && ikeLoc.prompt) {
+        handlePlayerAction(ikeLoc.prompt, 4, true);
+      }
+    } finally {
+      isWorkshopNightRedirectRunning = false;
+      setTransitionInputLock(false);
+    }
+  }
+
   async function triggerNextDayMorningArrival(destSceneNum) {
-    if (isNextDayTransitionRunning) return;
+    if (isNextDayTransitionRunning || isWorkshopNightRedirectRunning) return;
     isNextDayTransitionRunning = true;
     setNextDayInputLock(true);
 
@@ -4012,7 +4091,7 @@
   }
 
   function handlePlayerAction(rawText, forcedScene, timeAlreadyHandled = false) {
-    if (isNextDayTransitionRunning && !timeAlreadyHandled) return;
+    if ((isNextDayTransitionRunning || isWorkshopNightRedirectRunning) && !timeAlreadyHandled) return;
     const text = rawText.trim();
     if (!text) return;
 
@@ -4061,6 +4140,10 @@
         advanceGameHourByTwo();
       }
       switchScene(targetScene);
+      if (Number(targetScene) === 10 && isNightHours()) {
+        triggerWorkshopNightClosedRedirect();
+        return;
+      }
       if (Number(targetScene) === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
         stopAllAudio();
         openSuddenStoryPrompt('koban_a');
@@ -4484,7 +4567,7 @@
   }
 
   micBtn.addEventListener('click', async () => {
-    if (isNextDayTransitionRunning) return;
+    if (isNextDayTransitionRunning || isWorkshopNightRedirectRunning) return;
     if (!SpeechRec || window.location.protocol === 'file:') {
       showToast('目前環境未能直接啟動日文咪高峰，請直接輸入中文自由對話～');
       textInputEl.focus();
@@ -5866,7 +5949,7 @@
   const FREE_CHAT_MAX_CHARS = 60;
 
   async function submitFreeUserText(rawText, fallbackTurn = null, submitOpts = {}) {
-    if (isNextDayTransitionRunning) return;
+    if (isNextDayTransitionRunning || isWorkshopNightRedirectRunning) return;
     let text = (rawText || '').trim();
     if (!text) return;
     const isNewsDiscussion = Boolean(submitOpts && submitOpts.isNewsDiscussion);
@@ -5992,7 +6075,9 @@
   }
   const activeLocInit = getLocationByScene(activeBgIndex);
   const initialTurn = (activeLocInit && activeLocInit.openingTurn) || openingTurn;
-  if (initialTurn) {
+  if (Number(activeBgIndex) === 10 && isNightHours()) {
+    triggerWorkshopNightClosedRedirect();
+  } else if (initialTurn) {
     presentVnTurn(initialTurn, false);
   }
   syncFavoritesCountUI();
