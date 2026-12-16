@@ -361,8 +361,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.33';
-  const ASSET_VER_QUERY = 'v=2.0.33';
+  const APP_VERSION = '版本 2.0.34';
+  const ASSET_VER_QUERY = 'v=2.0.34';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -3089,7 +3089,7 @@
     if (data.cantonese_followup) {
       window._misakiLastFollowup = String(data.cantonese_followup);
     }
-    backlogHistory.push(data);
+    if (!data._skipBacklog) backlogHistory.push(data);
     setEmotion(data.emotion || 'neutral');
     if (data._isNewsDiscussion && emotionBadge) {
       emotionBadge.textContent = `📰 新聞討論 · ${EMOTION_LABELS[data.emotion || 'neutral'] || '✨ 期待'}`;
@@ -3821,9 +3821,62 @@
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
+  const MORNING_GREETING_POOL = [
+    '早晨！又係新嘅一日，希望你今日少啲煩事，多啲開心嘢！',
+    '早晨，新一日又開始啦，今日都要順順利利呀！',
+    '早晨呀！又係美好嘅一日，希望你今日由朝開心到晚！',
+    '早晨呀！我地又嚟迎接開心既一日。'
+  ];
+
+  function setNextDayInputLock(locked) {
+    const sendBtnEl = document.getElementById('sendBtn');
+    const micBtnEl = document.getElementById('micBtn');
+    if (locked) {
+      if (keepVoiceRecording) {
+        keepVoiceRecording = false;
+        clearVoiceRestartTimer();
+        if (activeSpeechRec) {
+          try { activeSpeechRec.abort(); } catch (e) {}
+          activeSpeechRec = null;
+        }
+        hideVoiceConfirmBar();
+      }
+      if (textInputEl) {
+        textInputEl.blur();
+        textInputEl.disabled = true;
+      }
+      if (sendBtnEl) sendBtnEl.disabled = true;
+      if (micBtnEl) micBtnEl.disabled = true;
+      if (bottomDock) {
+        bottomDock.style.opacity = '0.45';
+        bottomDock.style.pointerEvents = 'none';
+      }
+      if (choicesContainer) {
+        choicesContainer.style.opacity = '0.5';
+        choicesContainer.style.pointerEvents = 'none';
+      }
+    } else {
+      if (textInputEl) textInputEl.disabled = false;
+      if (sendBtnEl) sendBtnEl.disabled = false;
+      if (micBtnEl) {
+        micBtnEl.disabled = false;
+        micBtnEl.textContent = '🎙️ 講日文';
+      }
+      if (bottomDock) {
+        bottomDock.style.opacity = '';
+        bottomDock.style.pointerEvents = '';
+      }
+      if (choicesContainer) {
+        choicesContainer.style.opacity = '';
+        choicesContainer.style.pointerEvents = '';
+      }
+    }
+  }
+
   async function triggerNextDayMorningArrival(destSceneNum) {
     if (isNextDayTransitionRunning) return;
     isNextDayTransitionRunning = true;
+    setNextDayInputLock(true);
 
     try {
       const destLoc = getLocationByScene(destSceneNum);
@@ -3849,7 +3902,8 @@
           ['バ', 'ba'], ['イ', 'i'], ['バ', 'ba'], ['イ', 'i'], ['！', '']
         ],
         cantonese_meaning: '【同行口語】「已經好夜喇，我哋聽日十點見啦，拜拜！」（遅い＝夜了／晚了；十時＝10點）',
-        cantonese_followup: ''
+        cantonese_followup: '',
+        _skipBacklog: true
       };
 
       // 顯示道別對白並等待語音／打字完成
@@ -3865,16 +3919,43 @@
       if (charWrapper) charWrapper.classList.add('faded-out');
       await waitMs(750);
 
-      // 第 3 步：切換至新場景並重設為 ☀️ 10:00，黑幕淡出顯示新場景
+      // 第 3 步：切換至新場景並重設為 ☀️ 10:00，黑幕淡出先出現場景
       setGameHour(10);
       switchScene(destSceneNum);
       if (stageBlackoutCurtain) stageBlackoutCurtain.classList.remove('active');
       await waitMs(850);
 
-      // 第 4 步：美咲立繪重新淡入，再講出新場景嘅開場對白
+      // 第 4 步：美咲立繪淡入，先講隨機指定「早晨打招呼語句」
       if (charWrapper) charWrapper.classList.remove('faded-out');
-      await waitMs(550);
+      await waitMs(450);
 
+      const randomGreeting = MORNING_GREETING_POOL[Math.floor(Math.random() * MORNING_GREETING_POOL.length)];
+      const morningTurn = {
+        emotion: 'happy',
+        cantonese_chat: randomGreeting,
+        japanese_demo: 'おはようございます！今日も一緒に楽しもうね！',
+        romaji: 'Ohayō gozaimasu! Kyō mo issho ni tanoshimō ne!',
+        kana_units: [
+          ['お', 'o'], ['は', 'ha'], ['よ', 'yo'], ['う', 'u'],
+          ['ご', 'go'], ['ざ', 'za'], ['い', 'i'], ['ま', 'ma'], ['す', 'su'], ['！', ''],
+          ['今日', 'kyō'], ['も', 'mo'],
+          ['一緒', 'issho'], ['に', 'ni'],
+          ['楽', 'tano'], ['し', 'shi'], ['も', 'mo'], ['う', 'u'], ['ね', 'ne'], ['！', '']
+        ],
+        cantonese_meaning: '【對外丁寧語／同行口語】「早晨！今日都要一齊開開心心咁玩呀！」',
+        cantonese_followup: '',
+        _skipBacklog: true
+      };
+
+      presentVnTurn(morningTurn, false, false);
+      if (autoReadEnabled) {
+        await playJapaneseOnly(morningTurn.japanese_demo, 0.85);
+        await waitMs(550);
+      } else {
+        await waitMs(2300);
+      }
+
+      // 第 5 步：自動切換成新場景原本嘅開場對白，並解除輸入鎖定
       if (Number(destSceneNum) === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
         stopAllAudio();
         openSuddenStoryPrompt('koban_a');
@@ -3893,10 +3974,12 @@
       }
     } finally {
       isNextDayTransitionRunning = false;
+      setNextDayInputLock(false);
     }
   }
 
   function handlePlayerAction(rawText, forcedScene, timeAlreadyHandled = false) {
+    if (isNextDayTransitionRunning && !timeAlreadyHandled) return;
     const text = rawText.trim();
     if (!text) return;
 
@@ -4368,6 +4451,7 @@
   }
 
   micBtn.addEventListener('click', async () => {
+    if (isNextDayTransitionRunning) return;
     if (!SpeechRec || window.location.protocol === 'file:') {
       showToast('目前環境未能直接啟動日文咪高峰，請直接輸入中文自由對話～');
       textInputEl.focus();
@@ -5749,6 +5833,7 @@
   const FREE_CHAT_MAX_CHARS = 60;
 
   async function submitFreeUserText(rawText, fallbackTurn = null, submitOpts = {}) {
+    if (isNextDayTransitionRunning) return;
     let text = (rawText || '').trim();
     if (!text) return;
     const isNewsDiscussion = Boolean(submitOpts && submitOpts.isNewsDiscussion);
