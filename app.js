@@ -15,6 +15,67 @@
   let bgTransitionToken = 0;
   const charImg = document.getElementById('charImg');
   const sceneTag = document.getElementById('sceneTag');
+  const timeTag = document.getElementById('timeTag');
+  const stageTimeTint = document.getElementById('stageTimeTint');
+
+  const GAME_TIME_STORAGE_KEY = 'misaki_game_time_hour_v1';
+  const VALID_GAME_HOURS = [10, 12, 14, 16, 18, 20, 22];
+  let currentGameHour = (() => {
+    try {
+      const saved = Number(localStorage.getItem(GAME_TIME_STORAGE_KEY));
+      if (VALID_GAME_HOURS.includes(saved)) return saved;
+    } catch (e) {}
+    return 10;
+  })();
+
+  function formatGameHourStr(h = currentGameHour) {
+    return `${String(h).padStart(2, '0')}:00`;
+  }
+
+  function getGameTimeIcon(h = currentGameHour) {
+    if (h >= 20) return '🌙';
+    if (h === 18) return '🌇';
+    return '☀️';
+  }
+
+  function isDaytimeHours(h = currentGameHour) {
+    return h >= 10 && h <= 16;
+  }
+
+  window.getMisakiFormattedTime = function() {
+    return `${getGameTimeIcon(currentGameHour)} ${formatGameHourStr(currentGameHour)}`;
+  };
+
+  function renderGameTimeUI() {
+    if (timeTag) {
+      timeTag.textContent = `${getGameTimeIcon(currentGameHour)} ${formatGameHourStr(currentGameHour)}`;
+    }
+    if (stageTimeTint) {
+      stageTimeTint.classList.remove('dusk', 'night');
+      if (currentGameHour === 18) {
+        stageTimeTint.classList.add('dusk');
+      } else if (currentGameHour >= 20) {
+        stageTimeTint.classList.add('night');
+      }
+    }
+  }
+
+  function setGameHour(nextHour) {
+    const valid = VALID_GAME_HOURS.includes(nextHour) ? nextHour : 10;
+    currentGameHour = valid;
+    try {
+      localStorage.setItem(GAME_TIME_STORAGE_KEY, String(currentGameHour));
+    } catch (e) {}
+    renderGameTimeUI();
+  }
+
+  function advanceGameHourByTwo() {
+    if (currentGameHour >= 22) {
+      setGameHour(22);
+      return;
+    }
+    setGameHour(Math.min(22, currentGameHour + 2));
+  }
   const setupBanner = document.getElementById('setupBanner');
   const emotionBadge = document.getElementById('emotionBadge');
 
@@ -294,8 +355,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.31';
-  const ASSET_VER_QUERY = 'v=2.0.31';
+  const APP_VERSION = '版本 2.0.32';
+  const ASSET_VER_QUERY = 'v=2.0.32';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -490,6 +551,7 @@
     crossfadeBackground(targetBg);
 
     sceneTag.textContent = (loc && loc.tagText) || '📍 東京街頭（目黑川）';
+    renderGameTimeUI();
     charImg.src = getBaseSprite();
 
     LOCATIONS.forEach(item => {
@@ -1009,7 +1071,7 @@
   }
 
   function canTriggerKobanQuestOnIkebukuroEnter() {
-    return isIkebukuroAquariumCompleted() && isDrugstoreQuestCompleted() && !isKobanQuestCompleted();
+    return isDaytimeHours() && isIkebukuroAquariumCompleted() && isDrugstoreQuestCompleted() && !isKobanQuestCompleted();
   }
 
 
@@ -2358,12 +2420,13 @@
             });
             if (typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
           }
+          setGameHour(22);
           const ikeLoc = getLocationByScene(4);
           if (activeBgIndex !== 4) switchScene(4);
           if (ikeLoc && ikeLoc.openingTurn) {
             presentVnTurn(ikeLoc.openingTurn, false, true);
           }
-          showToast('📱 已完成「Misaki 嘅畫稿危機與失蹤手機」劇情！');
+          showToast('📱 已完成「Misaki 嘅畫稿危機與失蹤手機」劇情！（時間已來到 22:00）');
           return;
         }
         if (ep.category === 'drugstore') {
@@ -2646,6 +2709,14 @@
         }
       }
       showToast('🔄 已重設手作工坊任務進度');
+    });
+  }
+
+  const resetGameTimeBtn = document.getElementById('resetGameTimeBtn');
+  if (resetGameTimeBtn) {
+    resetGameTimeBtn.addEventListener('click', () => {
+      setGameHour(10);
+      showToast('🕙 已將時間重設為 10:00（白天）');
     });
   }
 
@@ -3211,6 +3282,22 @@
           `;
           btn.addEventListener('click', () => {
             dialoguePickerBackdrop.classList.remove('open');
+            if (!isDaytimeHours()) {
+              presentVnTurn({
+                emotion: 'neutral',
+                cantonese_chat: `而家已經 ${formatGameHourStr()} 喇，日本嘅手作工坊只有白天（10:00–16:00）先有開門營業呀！我哋聽朝早啲再過嚟整季節和菓子啦～`,
+                japanese_demo: '体験の受付はもう終わりました。また明日来ようね！',
+                romaji: 'Taiken no uketsuke wa mō owarimashita. Mata ashita koyō ne!',
+                kana_units: [
+                  ['体験', 'taiken'], ['の', 'no'], ['受付', 'uketsuke'], ['は', 'wa'],
+                  ['もう', 'mō'], ['終', 'o'], ['わ', 'wa'], ['り', 'ri'], ['ま', 'ma'], ['し', 'shi'], ['た', 'ta'], ['。', ''],
+                  ['また', 'mata'], ['明日', 'ashita'], ['来', 'ko'], ['よう', 'yō'], ['ね', 'ne'], ['！', '']
+                ],
+                cantonese_meaning: '【同行口語】「體驗報名已經結束（打烊）喇。我哋聽日再嚟啦！」',
+                cantonese_followup: ''
+              }, true);
+              return;
+            }
             startStoryEpisode('workshop_shape_a', false);
           });
         }
@@ -3233,6 +3320,23 @@
           `;
           btn.addEventListener('click', () => {
             dialoguePickerBackdrop.classList.remove('open');
+            if (!isDaytimeHours()) {
+              presentVnTurn({
+                emotion: 'neutral',
+                cantonese_chat: `而家已經 ${formatGameHourStr()} 喇，手作工坊同茶席體驗夜晚已經打烊休息啦！我哋聽朝白天時段再嚟慢慢嘆抹茶啦～`,
+                japanese_demo: 'お茶席の時間はもう終了しました。また明日の昼に来ようね！',
+                romaji: 'Ochaseki no jikan wa mō shūryō shimashita. Mata ashita no hiru ni koyō ne!',
+                kana_units: [
+                  ['お', 'o'], ['茶席', 'chaseki'], ['の', 'no'], ['時間', 'jikan'], ['は', 'wa'],
+                  ['もう', 'mō'], ['終了', 'shūryō'], ['し', 'shi'], ['ま', 'ma'], ['し', 'shi'], ['た', 'ta'], ['。', ''],
+                  ['また', 'mata'], ['明日', 'ashita'], ['の', 'no'], ['昼', 'hiru'], ['に', 'ni'],
+                  ['来', 'ko'], ['よう', 'yō'], ['ね', 'ne'], ['！', '']
+                ],
+                cantonese_meaning: '【同行口語】「茶席時間已經結束喇。我哋聽日下晝再嚟啦！」',
+                cantonese_followup: ''
+              }, true);
+              return;
+            }
             startStoryEpisode('workshop_tea_a', false);
           });
         }
@@ -3670,6 +3774,11 @@
       if (!isCurrent) {
         btn.addEventListener('click', () => {
           scenePickerBackdrop.classList.remove('open');
+          if (currentGameHour >= 22) {
+            triggerNextDayMorningArrival(dest.scene);
+            return;
+          }
+          advanceGameHourByTwo();
           if (Number(dest.scene) === 3 && isAirportQuestCompleted()) {
             if (activeBgIndex !== 3) switchScene(3);
             if (dest.openingTurn) {
@@ -3682,7 +3791,7 @@
             stopAllAudio();
             openSuddenStoryPrompt('koban_a');
           } else {
-            handlePlayerAction(dest.prompt, dest.scene);
+            handlePlayerAction(dest.prompt, dest.scene, true);
           }
         });
       }
@@ -3702,7 +3811,32 @@
 
   let freeIdx = 0;
 
-  function handlePlayerAction(rawText, forcedScene) {
+  function triggerNextDayMorningArrival(destSceneNum) {
+    const destLoc = getLocationByScene(destSceneNum);
+    const destTitle = (destLoc && destLoc.title) || '東京街頭';
+    setGameHour(10);
+    switchScene(destSceneNum);
+    const farewellTurn = {
+      emotion: 'happy',
+      cantonese_chat: `已經好夜了，我地明天${destTitle}10：00見啦，拜拜~`,
+      japanese_demo: 'もう遅いから、また明日十時に会おうね、バイバイ！',
+      romaji: 'Mō osoi kara, mata ashita jūji ni aō ne, baibai!',
+      kana_units: [
+        ['も', 'mo'], ['う', 'u'],
+        ['遅', 'oso'], ['い', 'i'], ['か', 'ka'], ['ら', 'ra'], ['、', ''],
+        ['ま', 'ma'], ['た', 'ta'],
+        ['明日', 'ashita'],
+        ['十時', 'jūji'], ['に', 'ni'],
+        ['会', 'a'], ['お', 'o'], ['う', 'u'], ['ね', 'ne'], ['、', ''],
+        ['バ', 'ba'], ['イ', 'i'], ['バ', 'ba'], ['イ', 'i'], ['！', '']
+      ],
+      cantonese_meaning: '【同行口語】「已經好夜喇，我哋聽日十點見啦，拜拜！」（遅い＝夜了／晚了；十時＝10點）',
+      cantonese_followup: `（新一日 10:00，我哋已經嚟到「${destTitle}」啦！）`
+    };
+    presentVnTurn(farewellTurn, true);
+  }
+
+  function handlePlayerAction(rawText, forcedScene, timeAlreadyHandled = false) {
     const text = rawText.trim();
     if (!text) return;
 
@@ -3742,6 +3876,13 @@
       if (!isAirportQuestCompleted()) {
         showToast('請先喺機場交通櫃台完成全部對白任務，先可以前往其他地點！');
         return;
+      }
+      if (!timeAlreadyHandled) {
+        if (currentGameHour >= 22) {
+          triggerNextDayMorningArrival(targetScene);
+          return;
+        }
+        advanceGameHourByTwo();
       }
       switchScene(targetScene);
       if (Number(targetScene) === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
