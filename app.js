@@ -66,13 +66,21 @@
     }
   }
 
+  function isNightHours(h = currentGameHour) {
+    return h >= 20;
+  }
+
   function setGameHour(nextHour) {
     const valid = VALID_GAME_HOURS.includes(nextHour) ? nextHour : 10;
     currentGameHour = valid;
     try {
       localStorage.setItem(GAME_TIME_STORAGE_KEY, String(currentGameHour));
     } catch (e) {}
-    renderGameTimeUI();
+    if (typeof renderLayers === 'function') {
+      renderLayers();
+    } else {
+      renderGameTimeUI();
+    }
   }
 
   function advanceGameHourByTwo() {
@@ -361,12 +369,15 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.34';
-  const ASSET_VER_QUERY = 'v=2.0.34';
+  const APP_VERSION = '版本 2.0.35';
+  const ASSET_VER_QUERY = 'v=2.0.35';
 
   const BUILTIN_BG_PATHS = {};
+  const BUILTIN_EVENING_BG_PATHS = {};
+  const missingEveningScenes = new Set();
   LOCATIONS.forEach(loc => {
     BUILTIN_BG_PATHS[loc.scene] = `./bg_${loc.scene}.jpg?${ASSET_VER_QUERY}`;
+    BUILTIN_EVENING_BG_PATHS[loc.scene] = `./bg_${loc.scene}_evening.jpg?${ASSET_VER_QUERY}`;
   });
 
   const BUILTIN_SPRITE_PATHS = {
@@ -419,10 +430,23 @@
     }
   });
 
-  // 圖片載入失敗回退保護（若根目錄某張圖不存在，自動回退預設佔位圖）
+  // 圖片載入失敗回退保護（若夜晚圖 _evening 尚未上傳，自動靜默回退至同場景日間原圖；若日間原圖亦不存在才回退佔位圖）
   [bgImgA, bgImgB].forEach(bgEl => {
     bgEl.addEventListener('error', () => {
       const curSrc = bgEl.getAttribute('src') || '';
+      const eveningMatch = curSrc.match(/bg_(\d+)_evening\.(jpg|png)/);
+      if (eveningMatch) {
+        const scNum = Number(eveningMatch[1]);
+        if (eveningMatch[2] === 'jpg') {
+          bgEl.src = curSrc.replace('.jpg', '.png');
+          return;
+        }
+        missingEveningScenes.add(scNum);
+        const fallbackDay = bgDataMap[scNum] || defaultBgCache[scNum];
+        currentDisplayedBgSrc = fallbackDay;
+        bgEl.src = fallbackDay;
+        return;
+      }
       if (curSrc.includes('.jpg')) {
         bgEl.src = curSrc.replace('.jpg', '.png');
       } else if (!curSrc.startsWith('data:')) {
@@ -551,9 +575,18 @@
 
   buildAssetSceneSlots();
 
+  function getEffectiveSceneBg(sceneNum) {
+    const sc = Number(sceneNum);
+    const daySrc = bgDataMap[sc] || defaultBgCache[sc];
+    if (isNightHours() && !missingEveningScenes.has(sc) && BUILTIN_EVENING_BG_PATHS[sc]) {
+      return BUILTIN_EVENING_BG_PATHS[sc];
+    }
+    return daySrc;
+  }
+
   function renderLayers() {
     const loc = getLocationByScene(activeBgIndex);
-    const targetBg = bgDataMap[activeBgIndex] || defaultBgCache[activeBgIndex];
+    const targetBg = getEffectiveSceneBg(activeBgIndex);
     crossfadeBackground(targetBg);
 
     sceneTag.textContent = (loc && loc.tagText) || '📍 東京街頭（目黑川）';
