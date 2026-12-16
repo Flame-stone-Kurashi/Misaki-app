@@ -17,9 +17,15 @@
   const sceneTag = document.getElementById('sceneTag');
   const timeTag = document.getElementById('timeTag');
   const stageTimeTint = document.getElementById('stageTimeTint');
+  const stageBlackoutCurtain = document.getElementById('stageBlackoutCurtain');
+  const charWrapper = document.getElementById('charWrapper');
 
   const GAME_TIME_STORAGE_KEY = 'misaki_game_time_hour_v1';
   const VALID_GAME_HOURS = [10, 12, 14, 16, 18, 20, 22];
+  // 全室內無窗場景（居酒屋 6、藥妝店 8）不套用戶外黃昏光影
+  const WINDOWLESS_INDOOR_SCENES = [6, 8];
+  let isNextDayTransitionRunning = false;
+
   let currentGameHour = (() => {
     try {
       const saved = Number(localStorage.getItem(GAME_TIME_STORAGE_KEY));
@@ -34,12 +40,13 @@
 
   function getGameTimeIcon(h = currentGameHour) {
     if (h >= 20) return '🌙';
-    if (h === 18) return '🌇';
+    if (h === 16 || h === 18) return '🌇';
     return '☀️';
   }
 
+  // 白天時段：10:00–14:00；黃昏時段：16:00–18:00（池袋突發劇情與手作工坊限定於白天 10:00–14:00 觸發，或黃昏前白天營業時段）
   function isDaytimeHours(h = currentGameHour) {
-    return h >= 10 && h <= 16;
+    return h >= 10 && h <= 14;
   }
 
   window.getMisakiFormattedTime = function() {
@@ -51,11 +58,10 @@
       timeTag.textContent = `${getGameTimeIcon(currentGameHour)} ${formatGameHourStr(currentGameHour)}`;
     }
     if (stageTimeTint) {
-      stageTimeTint.classList.remove('dusk', 'night');
-      if (currentGameHour === 18) {
+      stageTimeTint.classList.remove('dusk');
+      const isWindowless = WINDOWLESS_INDOOR_SCENES.includes(Number(activeBgIndex));
+      if (!isWindowless && (currentGameHour === 16 || currentGameHour === 18)) {
         stageTimeTint.classList.add('dusk');
-      } else if (currentGameHour >= 20) {
-        stageTimeTint.classList.add('night');
       }
     }
   }
@@ -355,8 +361,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.32';
-  const ASSET_VER_QUERY = 'v=2.0.32';
+  const APP_VERSION = '版本 2.0.33';
+  const ASSET_VER_QUERY = 'v=2.0.33';
 
   const BUILTIN_BG_PATHS = {};
   LOCATIONS.forEach(loc => {
@@ -3285,7 +3291,7 @@
             if (!isDaytimeHours()) {
               presentVnTurn({
                 emotion: 'neutral',
-                cantonese_chat: `而家已經 ${formatGameHourStr()} 喇，日本嘅手作工坊只有白天（10:00–16:00）先有開門營業呀！我哋聽朝早啲再過嚟整季節和菓子啦～`,
+                cantonese_chat: `而家已經 ${formatGameHourStr()} 喇，日本嘅手作工坊只有白天（10:00–14:00）先有開門營業呀！我哋聽朝早啲再過嚟整季節和菓子啦～`,
                 japanese_demo: '体験の受付はもう終わりました。また明日来ようね！',
                 romaji: 'Taiken no uketsuke wa mō owarimashita. Mata ashita koyō ne!',
                 kana_units: [
@@ -3811,29 +3817,83 @@
 
   let freeIdx = 0;
 
-  function triggerNextDayMorningArrival(destSceneNum) {
-    const destLoc = getLocationByScene(destSceneNum);
-    const destTitle = (destLoc && destLoc.title) || '東京街頭';
-    setGameHour(10);
-    switchScene(destSceneNum);
-    const farewellTurn = {
-      emotion: 'happy',
-      cantonese_chat: `已經好夜了，我地明天${destTitle}10：00見啦，拜拜~`,
-      japanese_demo: 'もう遅いから、また明日十時に会おうね、バイバイ！',
-      romaji: 'Mō osoi kara, mata ashita jūji ni aō ne, baibai!',
-      kana_units: [
-        ['も', 'mo'], ['う', 'u'],
-        ['遅', 'oso'], ['い', 'i'], ['か', 'ka'], ['ら', 'ra'], ['、', ''],
-        ['ま', 'ma'], ['た', 'ta'],
-        ['明日', 'ashita'],
-        ['十時', 'jūji'], ['に', 'ni'],
-        ['会', 'a'], ['お', 'o'], ['う', 'u'], ['ね', 'ne'], ['、', ''],
-        ['バ', 'ba'], ['イ', 'i'], ['バ', 'ba'], ['イ', 'i'], ['！', '']
-      ],
-      cantonese_meaning: '【同行口語】「已經好夜喇，我哋聽日十點見啦，拜拜！」（遅い＝夜了／晚了；十時＝10點）',
-      cantonese_followup: `（新一日 10:00，我哋已經嚟到「${destTitle}」啦！）`
-    };
-    presentVnTurn(farewellTurn, true);
+  function waitMs(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async function triggerNextDayMorningArrival(destSceneNum) {
+    if (isNextDayTransitionRunning) return;
+    isNextDayTransitionRunning = true;
+
+    try {
+      const destLoc = getLocationByScene(destSceneNum);
+      const destTitle = (destLoc && destLoc.title) || '東京街頭';
+
+      // 第 1 步：切換純黑色背景（保持 🌙 22:00），美咲在黑幕前講道別對白
+      if (stageTimeTint) stageTimeTint.classList.remove('dusk');
+      if (stageBlackoutCurtain) stageBlackoutCurtain.classList.add('active');
+      if (charWrapper) charWrapper.classList.remove('faded-out');
+
+      const farewellTurn = {
+        emotion: 'happy',
+        cantonese_chat: `已經好夜了，我地明天「${destTitle}」10：00見啦，拜拜~`,
+        japanese_demo: 'もう遅いから、また明日十時に会おうね、バイバイ！',
+        romaji: 'Mō osoi kara, mata ashita jūji ni aō ne, baibai!',
+        kana_units: [
+          ['も', 'mo'], ['う', 'u'],
+          ['遅', 'oso'], ['い', 'i'], ['か', 'ka'], ['ら', 'ra'], ['、', ''],
+          ['ま', 'ma'], ['た', 'ta'],
+          ['明日', 'ashita'],
+          ['十時', 'jūji'], ['に', 'ni'],
+          ['会', 'a'], ['お', 'o'], ['う', 'u'], ['ね', 'ne'], ['、', ''],
+          ['バ', 'ba'], ['イ', 'i'], ['バ', 'ba'], ['イ', 'i'], ['！', '']
+        ],
+        cantonese_meaning: '【同行口語】「已經好夜喇，我哋聽日十點見啦，拜拜！」（遅い＝夜了／晚了；十時＝10點）',
+        cantonese_followup: ''
+      };
+
+      // 顯示道別對白並等待語音／打字完成
+      presentVnTurn(farewellTurn, false, false);
+      if (autoReadEnabled) {
+        await playJapaneseOnly(farewellTurn.japanese_demo, 0.85);
+        await waitMs(450);
+      } else {
+        await waitMs(2200);
+      }
+
+      // 第 2 步：美咲立繪淡出消失
+      if (charWrapper) charWrapper.classList.add('faded-out');
+      await waitMs(750);
+
+      // 第 3 步：切換至新場景並重設為 ☀️ 10:00，黑幕淡出顯示新場景
+      setGameHour(10);
+      switchScene(destSceneNum);
+      if (stageBlackoutCurtain) stageBlackoutCurtain.classList.remove('active');
+      await waitMs(850);
+
+      // 第 4 步：美咲立繪重新淡入，再講出新場景嘅開場對白
+      if (charWrapper) charWrapper.classList.remove('faded-out');
+      await waitMs(550);
+
+      if (Number(destSceneNum) === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
+        stopAllAudio();
+        openSuddenStoryPrompt('koban_a');
+        return;
+      }
+
+      if (Number(destSceneNum) === 3 && isAirportQuestCompleted() && destLoc && destLoc.openingTurn) {
+        presentVnTurn({ ...destLoc.openingTurn, storyChoices: [] }, true);
+        return;
+      }
+
+      if (destLoc && destLoc.openingTurn) {
+        presentVnTurn(destLoc.openingTurn, true);
+      } else if (destLoc && destLoc.prompt) {
+        handlePlayerAction(destLoc.prompt, destSceneNum, true);
+      }
+    } finally {
+      isNextDayTransitionRunning = false;
+    }
   }
 
   function handlePlayerAction(rawText, forcedScene, timeAlreadyHandled = false) {

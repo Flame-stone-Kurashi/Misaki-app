@@ -223,13 +223,28 @@
       mix-blend-mode: multiply;
     }
 
-    .stage-time-tint.night {
+    .stage-blackout-curtain {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.75s ease-in-out;
+    }
+
+    .stage-blackout-curtain.active {
       opacity: 1;
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.64) 0%, rgba(30, 41, 82, 0.56) 60%, rgba(9, 13, 24, 0.74) 100%);
     }
 
     .char-wrapper {
       z-index: 3 !important;
+      opacity: 1;
+      transition: opacity 0.65s ease-in-out;
+    }
+
+    .char-wrapper.faded-out {
+      opacity: 0;
     }
 
     .stage-overlay {
@@ -1449,7 +1464,7 @@
           <button class="hud-btn" id="stopLlmHudBtn" type="button" style="display:none;border-color:rgba(248,113,113,0.65);background:rgba(225,29,72,0.28);color:#fecdd3;font-weight:600;" title="手動停止 AI 回應">⏹ 停止</button>
         </div>
         <div class="hud-group">
-          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.32</span>
+          <span class="version-badge" id="appVersionBadge" title="目前頁面版本">版本 2.0.33</span>
           <button class="hud-btn" id="settingsBtn" type="button" title="選單">☰</button>
         </div>
       </div>
@@ -1465,6 +1480,7 @@
       </div>
 
       <div class="stage-time-tint" id="stageTimeTint"></div>
+      <div class="stage-blackout-curtain" id="stageBlackoutCurtain"></div>
       <div class="stage-overlay"></div>
       <div class="stage-bottom-right-stack">
         <div class="time-tag" id="timeTag">☀️ 10:00</div>
@@ -2030,18 +2046,18 @@
   </div>
 
   <!-- 先載入場景與劇情資料，再載入主程式 -->
-  <script src="./brain.js?v=2.0.32"></script>
-  <script src="./locations.js?v=2.0.32"></script>
-  <script src="./vocab_extra.js?v=2.0.32"></script>
-  <script src="./vocab_batch_2.js?v=2.0.32"></script>
-  <script src="./vocab_batch_3.js?v=2.0.32"></script>
-  <script src="./vocab_batch_4.js?v=2.0.32"></script>
-  <script src="./vocab_batch_5.js?v=2.0.32"></script>
-  <script src="./vocab_batch_6.js?v=2.0.32"></script>
-  <script src="./vocab_batch_7.js?v=2.0.32"></script>
-  <script src="./vocab_batch_8.js?v=2.0.32"></script>
-  <script src="./vocab_batch_9.js?v=2.0.32"></script>
-  <script src="./app.js?v=2.0.32"></script>
+  <script src="./brain.js?v=2.0.33"></script>
+  <script src="./locations.js?v=2.0.33"></script>
+  <script src="./vocab_extra.js?v=2.0.33"></script>
+  <script src="./vocab_batch_2.js?v=2.0.33"></script>
+  <script src="./vocab_batch_3.js?v=2.0.33"></script>
+  <script src="./vocab_batch_4.js?v=2.0.33"></script>
+  <script src="./vocab_batch_5.js?v=2.0.33"></script>
+  <script src="./vocab_batch_6.js?v=2.0.33"></script>
+  <script src="./vocab_batch_7.js?v=2.0.33"></script>
+  <script src="./vocab_batch_8.js?v=2.0.33"></script>
+  <script src="./vocab_batch_9.js?v=2.0.33"></script>
+  <script src="./app.js?v=2.0.33"></script>
   <script>
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       window.addEventListener("load", () => {
