@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.0.36';
-  const ASSET_VER_QUERY = 'v=2.0.36';
+  const APP_VERSION = '版本 2.1.1';
+  const ASSET_VER_QUERY = 'v=2.1.1';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2211,23 +2211,6 @@
         : ep.title;
     }
     if (storyEpSubTag) storyEpSubTag.textContent = ep.sub || '';
-    if (storyEpisodeBackdrop) {
-    storyEpisodeBackdrop.addEventListener('click', (e) => {
-      const vocabEl = e.target.closest('.vocab-term');
-      if (vocabEl) {
-        e.stopPropagation();
-        openVocabDanmaku(vocabEl.getAttribute('data-vocab'));
-        return;
-      }
-      const jpInlineEl = e.target.closest('.jp-inline-term');
-      if (jpInlineEl) {
-        e.stopPropagation();
-        openJpPhraseDanmaku(jpInlineEl.getAttribute('data-jp'));
-        return;
-      }
-    });
-  }
-
   if (closeStoryEpBtn) {
       closeStoryEpBtn.style.display = activeStoryIsReplayMode ? 'inline-block' : 'none';
     }
