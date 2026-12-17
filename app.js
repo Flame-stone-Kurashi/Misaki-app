@@ -257,16 +257,29 @@
     danmakuBackdrop.classList.add('open');
   }
 
-  function lookupLocalJapaneseMeaning(cleanJp) {
+  function findChineseMeaningForJp(cleanJp) {
     const stripped = String(cleanJp || '').replace(/[。．！!？?、，\s]+$/g, '').trim();
     if (!stripped) return '';
-    // 1. Check VOCAB_DICT
+    // 1. Check STORY_EPISODES steps
+    if (typeof STORY_EPISODES === 'object' && STORY_EPISODES) {
+      for (const ep of Object.values(STORY_EPISODES)) {
+        if (!ep || !Array.isArray(ep.steps)) continue;
+        for (const st of ep.steps) {
+          if (!st || !st.jp || !st.meaning) continue;
+          const stClean = String(st.jp).replace(/[。．！!？?、，\s]+$/g, '').trim();
+          if (stClean === stripped || (stClean.length >= 4 && stripped.includes(stClean))) {
+            return st.meaning;
+          }
+        }
+      }
+    }
+    // 2. Check VOCAB_DICT
     for (const [cnKey, entry] of Object.entries(VOCAB_DICT)) {
       if (entry && entry.speakText && (entry.speakText === stripped || stripped.includes(entry.speakText))) {
         return `${cnKey}（${entry.desc.replace(/。$/, '')}）`;
       }
     }
-    // 2. Check MISAKI_SCENE_360_VOCAB
+    // 3. Check MISAKI_SCENE_360_VOCAB
     const db = window.MISAKI_SCENE_360_VOCAB || {};
     for (const list of Object.values(db)) {
       if (!Array.isArray(list)) continue;
@@ -277,6 +290,10 @@
       }
     }
     return '';
+  }
+
+  function lookupLocalJapaneseMeaning(cleanJp) {
+    return findChineseMeaningForJp(cleanJp);
   }
 
   function openJpPhraseDanmaku(jpText) {
@@ -4818,7 +4835,7 @@
             emotion: 'expectant',
             cantonese_chat: `好呀！我哋一齊再練多次「${item.jpPhrase}」，對照五十音同羅馬音慢慢講就得！`,
             japanese_demo: item.jpPhrase,
-            cantonese_meaning: `【複習練習】${item.jpPhrase}`,
+            cantonese_meaning: findChineseMeaningForJp(item.jpPhrase) || `【複習練習】${item.jpPhrase}`,
             cantonese_followup: '撳下面「講日文」試下讀一次畀我聽！'
           });
           if (practiceTurn) presentVnTurn(practiceTurn, true);
