@@ -1715,7 +1715,7 @@
           id: 'ws_tea_b_end',
           img: `./story_workshop_takeout.jpg?${ASSET_VER_QUERY}`,
           badge: '第 3 / 3 幕 · 帶住手信出發',
-          text: '雙手拎住裝好和菓子嘅小禮盒，你哋準備離開手作工坊。Misaki 开心咁同你講：\n\nMisaki 講：「拎住自己親手整嘅和菓子返去，今次手作體驗真係好有紀念價值！我哋去下一個行程啦～」',
+          text: '雙手拎住裝好和菓子嘅小禮盒，你哋準備離開手作工坊。Misaki 開心咁同你講：\n\nMisaki 講：「拎住自己親手整嘅和菓子返去，今次手作體驗真係好有紀念價值！我哋去下一個行程啦～」',
           jp: '',
           btnLabel: '🍡 回到手作工坊場景 ▶',
           replayEndLabel: '✅ 完成劇情回顧'
@@ -2040,7 +2040,7 @@
       if (isKobanSolo) {
         if (storyEpSpriteOverlay) storyEpSpriteOverlay.style.display = 'none';
         if (storyEpText) {
-          storyEpText.innerHTML = formatInteractiveText(step.failReply || '雖然講得有啲結巴，但關鍵字『スマホ（手機）』同『なくしました』警察依然聽得明，好細心地幫你翻查失物！');
+          storyEpText.innerHTML = formatInteractiveText(step.failReply || '雖然講得有啲結巴，但關鍵字『スマホ（手機）』同『なくしました』警察依然聽得明，好細心咁幫你翻查失物！');
         }
       } else {
         if (storyEpSpriteOverlay && sprites.surprised) {
@@ -3880,7 +3880,7 @@
     '早晨！又係新嘅一日，希望你今日少啲煩事，多啲開心嘢！',
     '早晨，新一日又開始啦，今日都要順順利利呀！',
     '早晨呀！又係美好嘅一日，希望你今日由朝開心到晚！',
-    '早晨呀！我地又嚟迎接開心既一日。'
+    '早晨呀！我哋又嚟迎接開心嘅一日啦！'
   ];
 
   let isWorkshopNightRedirectRunning = false;
@@ -4001,7 +4001,7 @@
 
       const farewellTurn = {
         emotion: 'happy',
-        cantonese_chat: `已經好夜了，我地明天「${destTitle}」10：00見啦，拜拜~`,
+        cantonese_chat: `已經好夜啦，我哋聽日「${destTitle}」10:00 見啦，拜拜～`,
         japanese_demo: 'もう遅いから、また明日十時に会おうね、バイバイ！',
         romaji: 'Mō osoi kara, mata ashita jūji ni aō ne, baibai!',
         kana_units: [

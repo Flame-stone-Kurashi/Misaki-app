@@ -140,7 +140,7 @@ window.MISAKI_BRAIN = {
     {
       id: 'hk_places_and_culture',
       keywords: ['加多利山', '嘉道理道', '何文田', '旺角', '深水埗', '觀塘', '堅尼地城', '彩虹邨', '屯門', '沙田', '粉嶺', '荃灣', '銅鑼灣', '中環', '尖沙咀', '香港', '茶餐廳', '茶樓', '冰室', '小巴', '東鐵', '過海', '譚仔', '菠蘿油', '茶走', '利是', '白花油'],
-      note: '【香港原生認知】用戶提到香港地名或港式生活文化。你阿爸係香港人，你對港九新界（包括加多利山嘉道理道屬於何文田清靜高尚住宅區）同港式飲食非常熟悉，請以「熟香港嘅中目黑混血女生」角度自然接話，切勿將香港地址說成在日本店舖旁邊。'
+      note: '【香港原生認知】用戶提到香港地名或港式生活文化。你阿爸係香港人，你對港九新界（包括加多利山嘉道理道屬於何文田清靜高尚住宅區）同港式飲食好熟，請以「熟香港嘅中目黑混血女生」角度自然接話，切勿將香港地址說成在日本店舖旁邊。'
     },
     {
       id: 'gaming_topic',
@@ -426,7 +426,7 @@ window.recordMisakiUserMemory = function(userText, sourceType = 'text') {
       return window.upsertMisakiDiaryEntry({
         category: '口味與行程',
         tagKey: `like_${item}`,
-        diaryText: `今日傾偈得知你特別鍾意「${item}」，下次行街或搵食可以優先推介！`,
+        diaryText: `今日傾偈知道你特別鍾意「${item}」，下次行街或搵食可以優先推介！`,
         keywords: [item]
       });
     }
@@ -690,8 +690,8 @@ window.getCrossSceneDiaryBridge = function(sceneNum, userText = '', forceSceneSw
     if (candidate.category === '口味與行程') {
       const kw = (candidate.keywords && candidate.keywords[0]) || '';
       const bridgeLine = kw
-        ? `（對了，我記得小日記寫低過你鍾意「${kw}」，喺呢邊行街食嘢都可以留意下喎！）`
-        : `（對了，我仲記得小日記寫低過你嘅喜好同行程呀！）`;
+        ? `（啱喇，我記得小日記寫低過你鍾意「${kw}」，喺呢邊行街食嘢都可以留意下喎！）`
+        : `（啱喇，我仲記得小日記寫低過你嘅喜好同行程呀！）`;
       return {
         bridgeChatSuffix: bridgeLine,
         followup: null
@@ -4191,7 +4191,7 @@ window.deriveSpokenCandidates = function(rawText, sceneNum) {
 
   if (s.includes('はじめ') || s.includes('初め') || s.includes('よろしく') || s.includes('宜しく')) {
     return {
-      reason: '頭先嗰句聽起嚟有少少唔完整或者連音走咗樣',
+      reason: '頭先嗰句聽落有少少唔完整，或者連音走咗樣',
       optionA: {
         jp: 'はじめまして。どうぞよろしくお願いします。',
         meaning: '【對外丁寧語】初次見面，請多多指教（完整標準講法）'
@@ -4234,7 +4234,7 @@ window.deriveSpokenCandidates = function(rawText, sceneNum) {
   const sceneFallbackPairs = {
     1: [
       { jp: 'はじめまして。どうぞよろしくお願いします。', meaning: '【對外丁寧語】初次見面，請多多指教' },
-      { jp: 'すみません、駅はどこですか？', meaning: '【對外丁寧語】唔好意思，請問車站在哪裡？' }
+      { jp: 'すみません、駅はどこですか？', meaning: '【對外丁寧語】唔好意思，請問車站喺邊度呀？' }
     ],
     2: [
       { jp: 'ホットラテを一つください。', meaning: '【對外丁寧語】唔該畀一杯熱拿鐵' },
@@ -4322,7 +4322,7 @@ window.evaluateMisakiSpokenJapanese = function(spokenText, sceneNum = 1) {
     return {
       grade: 'C',
       emotion: 'surprised',
-      cantonese_chat: `咦？頭先好似聽唔係好清楚喎！你其實係咪想講「${cands.optionA.jp}」？定係想講「${cands.optionB.jp}」？`,
+      cantonese_chat: `咦？頭先唔係好聽得清喎！你其實係咪想講「${cands.optionA.jp}」？定係想講「${cands.optionB.jp}」？`,
       japanese_demo: cands.optionA.jp,
       cantonese_meaning: `（A）${cands.optionA.meaning} ／（B）${cands.optionB.meaning}`,
       cantonese_followup: '你可以撳下面重播聽下讀音，或者再撳「講日文」慢慢講一次！',
