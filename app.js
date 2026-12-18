@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.6';
-  const ASSET_VER_QUERY = 'v=2.1.6';
+  const APP_VERSION = '版本 2.1.7';
+  const ASSET_VER_QUERY = 'v=2.1.7';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2085,7 +2085,11 @@
       storyEpVoiceCancelBtn.style.display = 'inline-block';
     }
     if (storyEpVoiceHeardText) {
-      storyEpVoiceHeardText.textContent = fullTxt ? `即時：「${fullTxt}」` : '請慢慢講日文…';
+      const ep = STORY_EPISODES[activeStoryEpKey];
+      const step = ep && ep.steps[activeStoryEpStepIdx];
+      const isIzakayaBlind = step && step.voiceMatchType === 'izakaya_blind';
+      const displayTxt = isIzakayaBlind ? formatIzakayaBlindDisplayText(fullTxt) : fullTxt;
+      storyEpVoiceHeardText.textContent = displayTxt ? `即時：「${displayTxt}」` : '請慢慢講日文…';
     }
   }
 
@@ -2130,6 +2134,33 @@
     return String(str || '').replace(/[\u30A1-\u30F6]/g, ch =>
       String.fromCharCode(ch.charCodeAt(0) - 0x60)
     );
+  }
+
+  const IZAKAYA_BLIND_FUZZY_KEYWORDS = [
+    '秘伝', 'ひでん', 'タレ', 'たれ', 'だれ', 'あと', '一つ', 'ひとつ',
+    '筆の種', '筆', 'ふで', '種', 'たね', 'ため',
+    '昼の谷', 'ひでの谷', '隠谷', '谷', 'たに',
+    '義理', 'ぎり', 'カレー', 'かれー', '伊勢', 'いせ', '膝', 'ひざ', '歌', 'うた'
+  ];
+
+  function matchesIzakayaBlindKeyword(transcript) {
+    const raw = String(transcript || '').trim();
+    if (!raw) return false;
+    const clean = raw.replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
+    const hira = katakanaToHiraSimple(clean);
+    return IZAKAYA_BLIND_FUZZY_KEYWORDS.some(kw => {
+      const k = kw.toLowerCase();
+      return clean.includes(k) || hira.includes(katakanaToHiraSimple(k));
+    });
+  }
+
+  function formatIzakayaBlindDisplayText(transcript) {
+    const raw = String(transcript || '').trim();
+    if (!raw) return '';
+    if (matchesIzakayaBlindKeyword(raw)) {
+      return `秘製醬汁（${raw}）`;
+    }
+    return raw;
   }
 
   function evaluateIzakayaBlindMatch(transcript) {
@@ -2238,7 +2269,8 @@
     resetStoryVoiceControlsUI();
     const heard = String(transcript || '').trim();
     if (storyEpVoiceHeardText) {
-      storyEpVoiceHeardText.textContent = heard ? `聽到：「${heard}」` : '未聽清楚發音';
+      const displayHeard = step.voiceMatchType === 'izakaya_blind' ? formatIzakayaBlindDisplayText(heard) : heard;
+      storyEpVoiceHeardText.textContent = displayHeard ? `聽到：「${displayHeard}」` : '未聽清楚發音';
     }
 
     const isKobanSolo = step.voiceMatchType === 'koban' || Boolean(step.hideCharacterInVoiceFeedback);
@@ -2778,7 +2810,7 @@
             window.upsertMisakiDiaryEntry({
               category: '食物',
               tags: ['食物', '地點'],
-              tagKey: 'story_izakaya_sauce_v216',
+              tagKey: 'story_izakaya_sauce_v217',
               jpPhrase: 'はい、ぜひお願いします！',
               diaryText: '夜晚喺居酒屋遇到神秘嘅最後一份秘製醬汁，Misaki 返到嚟超驚喜同開心！'
             });
