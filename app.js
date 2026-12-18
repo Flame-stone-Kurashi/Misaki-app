@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.1';
-  const ASSET_VER_QUERY = 'v=2.1.1';
+  const APP_VERSION = '版本 2.1.2';
+  const ASSET_VER_QUERY = 'v=2.1.2';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -1137,6 +1137,39 @@
     return isDaytimeHours() && isIkebukuroAquariumCompleted() && isDrugstoreQuestCompleted() && !isKobanQuestCompleted();
   }
 
+  const IZAKAYA_QUEST_STORAGE_KEY = 'misaki_izakaya_sauce_quest_v1';
+
+  function loadIzakayaQuestState() {
+    try {
+      const raw = localStorage.getItem(IZAKAYA_QUEST_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const unlocked = Array.isArray(parsed.unlockedEpisodes) ? parsed.unlockedEpisodes.slice() : [];
+        return {
+          completed: Boolean(parsed.completed),
+          unlockedEpisodes: unlocked
+        };
+      }
+    } catch (e) {}
+    return { completed: false, unlockedEpisodes: [] };
+  }
+
+  let izakayaQuestState = loadIzakayaQuestState();
+
+  function saveIzakayaQuestState() {
+    try {
+      localStorage.setItem(IZAKAYA_QUEST_STORAGE_KEY, JSON.stringify(izakayaQuestState));
+    } catch (e) {}
+  }
+
+  function isIzakayaQuestCompleted() {
+    return Boolean(izakayaQuestState.completed);
+  }
+
+  function canTriggerIzakayaQuestOnEnter() {
+    return isNightHours() && isKobanQuestCompleted() && !isIzakayaQuestCompleted();
+  }
+
 
   const suddenStoryBackdrop = document.getElementById('suddenStoryBackdrop');
   const enterSuddenStoryBtn = document.getElementById('enterSuddenStoryBtn');
@@ -1865,6 +1898,90 @@
           replayEndLabel: '✅ 完成劇情回顧'
         }
       ]
+    },
+    izakaya_sauce: {
+      key: 'izakaya_sauce',
+      category: 'izakaya',
+      shortName: '居酒屋 · 神秘的最後一份',
+      title: '🎬 劇情模式 · 神秘的最後一份',
+      replayTitle: '居酒屋夜晚限定 · 神秘的最後一份秘製醬汁',
+      replayDesc: '20:00 後喺居酒屋坐低時 Misaki 總編突然打嚟改稿，老闆娘用日文問你要唔要最後一份秘製醬汁，靠手機語音即時翻譯並成功給 Misaki 一個大驚喜。',
+      thumb: `./story_izakaya_sauce.jpg?${ASSET_VER_QUERY}`,
+      sub: '居酒屋（20:00 後限定）',
+      nextScene: 6,
+      steps: [
+        {
+          id: 'iz_intro',
+          img: `./bg_6_evening.jpg?${ASSET_VER_QUERY}`,
+          sprite: 'surprised',
+          badge: '第 1 / 4 幕',
+          text: '同 Misaki 喺居酒屋坐低睇緊餐牌，突然佢部電話響起。Misaki 望一望個芒，有啲緊張咁話：\n\nMisaki 講：「啊，唔好意思！係我個總編打嚟，應該係改稿嘅事……我行出去聽一聽先，你等我一陣！」',
+          narrator: 'Misaki 暫時行開咗，得返你一個人喺張枱度。',
+          jp: '',
+          btnLabel: '🏮 喺位度等 Misaki 返嚟 ▶'
+        },
+        {
+          id: 'iz_okami_blind',
+          img: `./bg_6_evening.jpg?${ASSET_VER_QUERY}`,
+          customSpriteClosed: `./okami_closed.png?${ASSET_VER_QUERY}`,
+          customSpriteOpen: `./okami_open.png?${ASSET_VER_QUERY}`,
+          badge: '第 2 / 4 幕 · 盲聽挑戰',
+          text: '（居酒屋老闆娘突然行過嚟，望住你微笑，講咗一句日文……）',
+          narrator: '死啦……Misaki 唔喺度！拿拿臨開手機翻譯，跟住老闆娘啱啱講嘅音讀一次，睇下究竟佢講咩先！',
+          jp: '秘伝のタレ、あと一つだけあるけど、いりますか？',
+          romaji: 'Hiden no tare, ato hitotsu dake aru kedo, irimasu ka?',
+          kana_units: [
+            ['秘伝', 'hiden'], ['の', 'no'], ['タ', 'ta'], ['レ', 're'], ['、', ''],
+            ['あ', 'a'], ['と', 'to'], ['一', 'hito'], ['つ', 'tsu'], ['だ', 'da'], ['け', 'ke'],
+            ['あ', 'a'], ['る', 'ru'], ['け', 'ke'], ['ど', 'do'], ['、', ''],
+            ['い', 'i'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
+          ],
+          meaning: '【老闆娘】「秘製醬料只剩返最後一份咋，你要唔要呀？」',
+          round2Jp: '秘伝のタレ、いりますか？',
+          round2PromptText: '（老闆娘再微笑問多次：「要秘制醬料嗎？」）',
+          round2Meaning: '【老闆娘】「要秘制醬料嗎？」',
+          blindListen: true,
+          voicePitch: 0.78,
+          requireVoicePractice: true,
+          voiceMatchType: 'izakaya_blind',
+          maxAttempts: 3,
+          btnLabel: '🗣️ 聽明喇！回覆老闆娘 ▶',
+          failNodeBtnLabel: '😅 尷尬微笑點一點頭 ▶'
+        },
+        {
+          id: 'iz_reply',
+          img: `./bg_6_evening.jpg?${ASSET_VER_QUERY}`,
+          customSpriteClosed: `./okami_closed.png?${ASSET_VER_QUERY}`,
+          customSpriteOpen: `./okami_open.png?${ASSET_VER_QUERY}`,
+          badge: '第 3 / 4 幕 · 回覆老闆娘',
+          userLine: '原來係秘製醬料！剩返最後一份，梗係要啦！',
+          text: '試下睇住下面嘅日文同拉音，講日文覆返老闆娘：',
+          jp: 'はい、ぜひお願いします！',
+          romaji: 'Hai, zehi onegai shimasu!',
+          kana_units: [
+            ['は', 'ha'], ['い', 'i'], ['、', ''],
+            ['ぜ', 'ze'], ['ひ', 'hi'],
+            ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['！', '']
+          ],
+          meaning: '【對外丁寧語】「要呀，麻煩晒！（一定要俾我！）」',
+          requireVoicePractice: true,
+          voiceMatchType: 'izakaya_reply',
+          maxAttempts: 3,
+          successReply: '老闆娘笑住點頭，好快就端咗一小碟散發住香氣嘅秘製醬料擺上枱！',
+          failReply: '老闆娘笑住點頭，都明白你要，好快就端咗一小碟秘製醬料擺上枱！',
+          btnLabel: '✨ 等 Misaki 返到嚟睇驚喜 ▶'
+        },
+        {
+          id: 'iz_end',
+          img: `./story_izakaya_sauce.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 4 / 4 幕 · 傳說中嘅秘製醬汁',
+          userLine: '你講：「啱啱老闆娘問我，我就順口答要啦！」',
+          text: 'Misaki 返到嚟見到枱面有秘製醬汁，開心到不得了：\n\nMisaki 講：「咦？等等……呢個唔係傳說中嘅秘製醬汁咩？！餐牌上面根本唔會寫㗎！而且唔係時時都有，撞啱有都好快畀熟客掃晒架……點解我哋會有嘅？！」',
+          jp: '',
+          btnLabel: '🏮 回到居酒屋場景 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
     }
   };
 
@@ -1964,6 +2081,27 @@
     return hitCount >= 2 || clean.includes('在庫') || clean.includes('ざいこ');
   }
 
+  let izakayaBlindRound = 1;
+  let izakayaBlindFailedAll = false;
+
+  function evaluateIzakayaBlindMatch(transcript) {
+    const clean = String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
+    if (!clean) return false;
+    const keywords = ['秘伝', 'ひでん', 'タレ', 'たれ', 'だれ', 'あと', '一つ', 'ひとつ', 'あります', 'いります', '要り'];
+    let hitCount = 0;
+    keywords.forEach(kw => { if (clean.includes(kw)) hitCount += 1; });
+    return hitCount >= 1;
+  }
+
+  function evaluateIzakayaReplyMatch(transcript) {
+    const clean = String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
+    if (!clean) return false;
+    const keywords = ['はい', 'ぜひ', '是非', 'お願い', 'おねがい', 'します'];
+    let hitCount = 0;
+    keywords.forEach(kw => { if (clean.includes(kw)) hitCount += 1; });
+    return hitCount >= 1;
+  }
+
   function evaluateKobanVoiceMatch(transcript) {
     const clean = String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
     if (!clean) return false;
@@ -2010,6 +2148,9 @@
     }
 
     const isKobanSolo = step.voiceMatchType === 'koban' || Boolean(step.hideCharacterInVoiceFeedback);
+    const isIzakayaBlind = step.voiceMatchType === 'izakaya_blind';
+    const isIzakayaReply = step.voiceMatchType === 'izakaya_reply';
+
     const passed = step.voiceMatchType === 'drugstore'
       ? evaluateDrugstoreVoiceMatch(heard)
       : step.voiceMatchType === 'koban'
@@ -2018,10 +2159,69 @@
           ? evaluateWorkshopShapeVoiceMatch(heard)
           : step.voiceMatchType === 'workshop_tea'
             ? evaluateWorkshopTeaVoiceMatch(heard)
-            : evaluateAquariumVoiceMatch(heard);
+            : isIzakayaBlind
+              ? evaluateIzakayaBlindMatch(heard)
+              : isIzakayaReply
+                ? evaluateIzakayaReplyMatch(heard)
+                : evaluateAquariumVoiceMatch(heard);
+
+    if (isIzakayaBlind) {
+      if (passed) {
+        storyVoiceDone = true;
+        izakayaBlindFailedAll = false;
+        if (storyEpJpBox) {
+          storyEpJpBox.style.display = 'flex';
+          const showJp = izakayaBlindRound === 1 ? step.jp : step.round2Jp;
+          const showMean = izakayaBlindRound === 1 ? step.meaning : step.round2Meaning;
+          appendAlignedUnits(storyEpAlignedWrap, izakayaBlindRound === 1 ? step.kana_units : null, showJp, izakayaBlindRound === 1 ? (step.romaji || '') : '');
+          if (storyEpMeaning) storyEpMeaning.textContent = showMean || '';
+        }
+        if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = '✅ 翻譯成功！';
+        if (storyEpMicBtn) storyEpMicBtn.style.display = 'none';
+        if (storyEpNextBtn) {
+          storyEpNextBtn.textContent = step.btnLabel || '繼續 ▶';
+          storyEpNextBtn.style.display = 'flex';
+        }
+        return;
+      }
+
+      storyVoiceAttemptsUsed += 1;
+      const maxTry = Number(step.maxAttempts) || 3;
+      const left = Math.max(0, maxTry - storyVoiceAttemptsUsed);
+      if (left <= 0) {
+        if (izakayaBlindRound === 1) {
+          izakayaBlindRound = 2;
+          storyVoiceAttemptsUsed = 0;
+          if (storyEpText) storyEpText.innerHTML = formatInteractiveText(step.round2PromptText || '（老闆娘再微笑問多次：「要秘制醬料嗎？」）');
+          if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = `🎙️ 第 2 輪再試（剩餘 ${maxTry} 次機會）`;
+          if (autoReadEnabled) playJapaneseOnly(step.round2Jp, 0.80, step.voicePitch || 0.78);
+          return;
+        } else {
+          // 第 2 輪 3 次都未過：唔會有任何提示，尷尬微笑點一點頭，之後老闆娘照俾秘製醬汁
+          storyVoiceDone = true;
+          izakayaBlindFailedAll = true;
+          if (storyEpJpBox) storyEpJpBox.style.display = 'none';
+          if (storyEpText) storyEpText.innerHTML = formatInteractiveText('（你因為聽唔明，於是尷尬微笑點一點頭……老闆娘竟然都照樣笑住將秘製醬汁擺咗上枱！）');
+          if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = '😅 尷尬微笑點頭';
+          if (storyEpMicBtn) storyEpMicBtn.style.display = 'none';
+          if (storyEpNextBtn) {
+            storyEpNextBtn.textContent = step.failNodeBtnLabel || '繼續 ▶';
+            storyEpNextBtn.style.display = 'flex';
+          }
+          return;
+        }
+      } else {
+        if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = `🎙️ 未聽清楚，請再試一次（剩餘 ${left} 次機會）`;
+        return;
+      }
+    }
     if (passed) {
       storyVoiceDone = true;
-      if (isKobanSolo) {
+      if (isIzakayaReply) {
+        if (storyEpText) {
+          storyEpText.innerHTML = formatInteractiveText(step.successReply || '老闆娘笑住點頭，端上秘製醬汁！');
+        }
+      } else if (isKobanSolo) {
         if (storyEpSpriteOverlay) storyEpSpriteOverlay.style.display = 'none';
         if (storyEpText) {
           storyEpText.innerHTML = formatInteractiveText(step.successReply || '警察聽完即刻點頭明白，打開失物登記櫃幫你核對白色外殼手機嘅特徵！');
@@ -2218,7 +2418,10 @@
     crossfadeStoryEpisodeImage(step.img, instantImage);
 
     if (storyEpSpriteOverlay) {
-      if (step.sprite && sprites[step.sprite]) {
+      if (step.customSpriteClosed) {
+        storyEpSpriteOverlay.src = step.customSpriteClosed;
+        storyEpSpriteOverlay.style.display = 'block';
+      } else if (step.sprite && sprites[step.sprite]) {
         storyEpSpriteOverlay.src = sprites[step.sprite];
         storyEpSpriteOverlay.style.display = 'block';
       } else {
@@ -2306,12 +2509,19 @@
       }
     }
 
-    if (step.jp && storyEpJpBox) {
+    if (step.blindListen && !activeStoryIsReplayMode) {
+      izakayaBlindRound = 1;
+      izakayaBlindFailedAll = false;
+      if (storyEpJpBox) storyEpJpBox.style.display = 'none';
+      if (autoReadEnabled && step.jp) {
+        playJapaneseOnly(step.jp, 0.82, step.voicePitch || 0.78);
+      }
+    } else if (step.jp && storyEpJpBox) {
       storyEpJpBox.style.display = 'flex';
       appendAlignedUnits(storyEpAlignedWrap, step.kana_units, step.jp, step.romaji || '');
       if (storyEpMeaning) storyEpMeaning.textContent = step.meaning || '';
       if (autoReadEnabled) {
-        playJapaneseOnly(step.jp, 0.85);
+        playJapaneseOnly(step.jp, 0.85, step.voicePitch || null);
       }
     } else if (storyEpJpBox) {
       storyEpJpBox.style.display = 'none';
@@ -2380,7 +2590,12 @@
         return;
       }
       if (activeStoryEpStepIdx + 1 < ep.steps.length) {
-        activeStoryEpStepIdx += 1;
+        if (ep.key === 'izakaya_sauce' && izakayaBlindFailedAll && ep.steps[activeStoryEpStepIdx].id === 'iz_okami_blind') {
+          activeStoryEpStepIdx = ep.steps.length - 1;
+          izakayaBlindFailedAll = false;
+        } else {
+          activeStoryEpStepIdx += 1;
+        }
         renderStoryEpisodeStep(false);
       } else {
         if (storyEpisodeBackdrop) storyEpisodeBackdrop.classList.remove('open');
@@ -2442,6 +2657,33 @@
             presentVnTurn(wsLoc.openingTurn, false, true);
           }
           showToast('🍵 已完成「抹茶茶席與外帶手信抉擇」劇情！');
+          return;
+        }
+        if (ep.category === 'izakaya') {
+          izakayaQuestState.completed = true;
+          if (!Array.isArray(izakayaQuestState.unlockedEpisodes)) {
+            izakayaQuestState.unlockedEpisodes = [];
+          }
+          if (!izakayaQuestState.unlockedEpisodes.includes(ep.key)) {
+            izakayaQuestState.unlockedEpisodes.push(ep.key);
+          }
+          saveIzakayaQuestState();
+          if (typeof window.upsertMisakiDiaryEntry === 'function') {
+            window.upsertMisakiDiaryEntry({
+              category: '食物',
+              tags: ['食物', '地點'],
+              tagKey: 'story_izakaya_sauce_v212',
+              jpPhrase: 'はい、ぜひお願いします！',
+              diaryText: '夜晚喺居酒屋遇到神秘嘅最後一份秘製醬汁，Misaki 返到嚟超驚喜同開心！'
+            });
+            if (typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
+          }
+          const izLoc = getLocationByScene(6);
+          if (activeBgIndex !== 6) switchScene(6);
+          if (izLoc && izLoc.openingTurn) {
+            presentVnTurn(izLoc.openingTurn, false, true);
+          }
+          showToast('🏮 已完成居酒屋夜晚限定任務「神秘的最後一份」！');
           return;
         }
         if (ep.category === 'koban') {
@@ -2573,8 +2815,9 @@
     const ikeUnlocked = Array.isArray(ikebukuroQuestState.unlockedEpisodes) ? ikebukuroQuestState.unlockedEpisodes : [];
     const dsUnlocked = Array.isArray(drugstoreQuestState.unlockedEpisodes) ? drugstoreQuestState.unlockedEpisodes : [];
     const kbUnlocked = Array.isArray(kobanQuestState.unlockedEpisodes) ? kobanQuestState.unlockedEpisodes : [];
+    const izUnlocked = Array.isArray(izakayaQuestState.unlockedEpisodes) ? izakayaQuestState.unlockedEpisodes : [];
     const wsUnlocked = Array.isArray(workshopQuestState.unlockedEpisodes) ? workshopQuestState.unlockedEpisodes : [];
-    const episodeOrder = ['nex', 'bus', 'aquarium_a', 'aquarium_b', 'drugstore_a', 'drugstore_b', 'workshop_shape_a', 'workshop_shape_b', 'workshop_tea_a', 'workshop_tea_b', 'koban_a', 'koban_b'];
+    const episodeOrder = ['nex', 'bus', 'aquarium_a', 'aquarium_b', 'drugstore_a', 'drugstore_b', 'workshop_shape_a', 'workshop_shape_b', 'workshop_tea_a', 'workshop_tea_b', 'koban_a', 'koban_b', 'izakaya_sauce'];
 
     episodeOrder.forEach(epKey => {
       const ep = STORY_EPISODES[epKey];
@@ -2585,6 +2828,8 @@
           ? (dsUnlocked.includes(epKey) || drugstoreQuestState.chosenRoute === epKey)
           : ep.category === 'koban'
             ? (kbUnlocked.includes(epKey) || kobanQuestState.chosenRoute === epKey)
+          : ep.category === 'izakaya'
+            ? (izUnlocked.includes(epKey) || izakayaQuestState.completed)
             : (ep.category === 'workshop_shape' || ep.category === 'workshop_tea')
               ? (wsUnlocked.includes(epKey) || workshopQuestState.shapeRoute === epKey || workshopQuestState.teaRoute === epKey)
               : (airportUnlocked.includes(epKey) || airportQuestState.selectedTransport === epKey);
@@ -2732,6 +2977,19 @@
         openSuddenStoryPrompt('koban_a');
       }
       showToast('🔄 已重設手機失蹤任務進度');
+    });
+  }
+
+  const resetIzakayaQuestBtn = document.getElementById('resetIzakayaQuestBtn');
+  if (resetIzakayaQuestBtn) {
+    resetIzakayaQuestBtn.addEventListener('click', () => {
+      const keptUnlocked = Array.isArray(izakayaQuestState.unlockedEpisodes) ? izakayaQuestState.unlockedEpisodes.slice() : [];
+      izakayaQuestState = { completed: false, unlockedEpisodes: keptUnlocked };
+      saveIzakayaQuestState();
+      if (activeBgIndex === 6 && canTriggerIzakayaQuestOnEnter()) {
+        openSuddenStoryPrompt('izakaya_sauce');
+      }
+      showToast('🔄 已重設居酒屋任務進度');
     });
   }
 
@@ -3851,6 +4109,10 @@
             switchScene(4);
             stopAllAudio();
             openSuddenStoryPrompt('koban_a');
+          } else if (Number(dest.scene) === 6 && canTriggerIzakayaQuestOnEnter()) {
+            switchScene(6);
+            stopAllAudio();
+            openSuddenStoryPrompt('izakaya_sauce');
           } else {
             handlePlayerAction(dest.prompt, dest.scene, true);
           }
@@ -4149,6 +4411,11 @@
         openSuddenStoryPrompt('koban_a');
         return;
       }
+      if (Number(targetScene) === 6 && canTriggerIzakayaQuestOnEnter()) {
+        stopAllAudio();
+        openSuddenStoryPrompt('izakaya_sauce');
+        return;
+      }
     }
 
     let nextData;
@@ -4247,7 +4514,7 @@
     }
   }
 
-  function speakSegmentNative(text, rate, sessionId) {
+  function speakSegmentNative(text, rate, sessionId, pitchOverride = null) {
     return new Promise((resolve) => {
       if (!('speechSynthesis' in window) || !text || sessionId !== speechSessionId) {
         resolve();
@@ -4255,7 +4522,7 @@
       }
       const utter = new SpeechSynthesisUtterance(text);
       utter.rate = rate;
-      utter.pitch = nativePitch;
+      utter.pitch = (typeof pitchOverride === 'number' && !isNaN(pitchOverride)) ? pitchOverride : nativePitch;
       utter.lang = 'ja-JP';
       let finished = false;
       const done = () => { if (!finished) { finished = true; resolve(); } };
@@ -4266,12 +4533,12 @@
     });
   }
 
-  async function playJapaneseOnly(jpText, rate = 0.85) {
+  async function playJapaneseOnly(jpText, rate = 0.85, pitchOverride = null) {
     stopAllAudio();
     const sid = speechSessionId;
     if (!jpText || sid !== speechSessionId) return;
     setSpeakingUI('speaking', '朗讀日文中...');
-    await speakSegmentNative(jpText, rate, sid);
+    await speakSegmentNative(jpText, rate, sid, pitchOverride);
     if (sid === speechSessionId) setSpeakingUI('idle', '待機中');
   }
 
