@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.4';
-  const ASSET_VER_QUERY = 'v=2.1.4';
+  const APP_VERSION = '版本 2.1.5';
+  const ASSET_VER_QUERY = 'v=2.1.5';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -855,9 +855,49 @@
     return { closedSrc, openSrc };
   }
 
+  let storyLipTimer = null;
+  let isStorySpeakingAnim = false;
+  let storyMouthFlag = false;
+
+  function startStoryOverlaySpeak() {
+    if (isStorySpeakingAnim) return;
+    const ep = STORY_EPISODES[activeStoryEpKey];
+    const step = ep && ep.steps[activeStoryEpStepIdx];
+    if (!step || !step.customSpriteClosed || !step.customSpriteOpen || !storyEpSpriteOverlay) return;
+    isStorySpeakingAnim = true;
+
+    function stepOverlayMouth() {
+      if (!isStorySpeakingAnim) return;
+      storyMouthFlag = !storyMouthFlag;
+      storyEpSpriteOverlay.src = storyMouthFlag ? step.customSpriteOpen : step.customSpriteClosed;
+      storyEpSpriteOverlay.style.display = 'block';
+      const nextDelay = storyMouthFlag
+        ? 115 + Math.floor(Math.random() * 85)
+        : 100 + Math.floor(Math.random() * 130);
+      storyLipTimer = setTimeout(stepOverlayMouth, nextDelay);
+    }
+
+    stepOverlayMouth();
+  }
+
+  function stopStoryOverlaySpeak() {
+    isStorySpeakingAnim = false;
+    if (storyLipTimer) {
+      clearTimeout(storyLipTimer);
+      storyLipTimer = null;
+    }
+    storyMouthFlag = false;
+    const ep = STORY_EPISODES[activeStoryEpKey];
+    const step = ep && ep.steps[activeStoryEpStepIdx];
+    if (step && step.customSpriteClosed && storyEpSpriteOverlay) {
+      storyEpSpriteOverlay.src = step.customSpriteClosed;
+    }
+  }
+
   function startCharSpeak() {
     if (isSpeakingAnim) return;
     isSpeakingAnim = true;
+    startStoryOverlaySpeak();
 
     function stepMouth() {
       if (!isSpeakingAnim) return;
@@ -875,6 +915,7 @@
 
   function stopCharSpeak() {
     isSpeakingAnim = false;
+    stopStoryOverlaySpeak();
     if (lipTimer) {
       clearTimeout(lipTimer);
       lipTimer = null;
@@ -2085,15 +2126,28 @@
   let izakayaBlindFailedAll = false;
   let izakayaBlindReplaysLeft = 1;
 
+  function katakanaToHiraSimple(str) {
+    return String(str || '').replace(/[\u30A1-\u30F6]/g, ch =>
+      String.fromCharCode(ch.charCodeAt(0) - 0x60)
+    );
+  }
+
   function evaluateIzakayaBlindMatch(transcript) {
-    const clean = String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
-    if (!clean) return false;
+    const raw = String(transcript || '').trim();
+    if (!raw) return false;
+    const clean = raw.replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
+    const hira = katakanaToHiraSimple(clean);
     // 排除先前實測誤判字詞，避免假成功
-    const excluded = ['義理', 'カレー', '伊勢', '筆', '膝', '谷', '歌', '種', 'たね', 'ため'];
-    if (excluded.some(w => clean.includes(w.toLowerCase()))) return false;
+    const excluded = ['義理', 'ぎり', 'カレー', 'かれー', '伊勢', 'いせ', '筆', 'ふで', '膝', 'ひざ', '谷', 'たに', '歌', 'うた', '種', 'たね', 'ため', '隠谷'];
+    if (excluded.some(w => clean.includes(w.toLowerCase()) || hira.includes(katakanaToHiraSimple(w.toLowerCase())))) {
+      return false;
+    }
     const keywords = ['秘伝', 'ひでん', 'タレ', 'たれ', 'だれ', 'あと', '一つ', 'ひとつ'];
     let hitCount = 0;
-    keywords.forEach(kw => { if (clean.includes(kw.toLowerCase())) hitCount += 1; });
+    keywords.forEach(kw => {
+      const k = kw.toLowerCase();
+      if (clean.includes(k) || hira.includes(katakanaToHiraSimple(k))) hitCount += 1;
+    });
     return hitCount >= 1;
   }
   function updateIzakayaReplayBtnUI() {
@@ -2723,7 +2777,7 @@
             window.upsertMisakiDiaryEntry({
               category: '食物',
               tags: ['食物', '地點'],
-              tagKey: 'story_izakaya_sauce_v214',
+              tagKey: 'story_izakaya_sauce_v215',
               jpPhrase: 'はい、ぜひお願いします！',
               diaryText: '夜晚喺居酒屋遇到神秘嘅最後一份秘製醬汁，Misaki 返到嚟超驚喜同開心！'
             });
