@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.3';
-  const ASSET_VER_QUERY = 'v=2.1.3';
+  const APP_VERSION = '版本 2.1.4';
+  const ASSET_VER_QUERY = 'v=2.1.4';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2563,18 +2563,19 @@
       if (autoReadEnabled && step.jp) {
         playJapaneseOnly(step.jp, 0.82, step.voicePitch || 0.78);
       }
-    } else {
+    } else if (step.jp && storyEpJpBox) {
       const rb = document.getElementById('izakayaBlindReplayBtn');
       if (rb) rb.style.display = 'none';
-    } else if (step.jp && storyEpJpBox) {
       storyEpJpBox.style.display = 'flex';
       appendAlignedUnits(storyEpAlignedWrap, step.kana_units, step.jp, step.romaji || '');
       if (storyEpMeaning) storyEpMeaning.textContent = step.meaning || '';
       if (autoReadEnabled) {
         playJapaneseOnly(step.jp, 0.85, step.voicePitch || null);
       }
-    } else if (storyEpJpBox) {
-      storyEpJpBox.style.display = 'none';
+    } else {
+      const rb = document.getElementById('izakayaBlindReplayBtn');
+      if (rb) rb.style.display = 'none';
+      if (storyEpJpBox) storyEpJpBox.style.display = 'none';
     }
 
     if (bottomDock) bottomDock.style.setProperty('display', 'none', 'important');
@@ -2722,7 +2723,7 @@
             window.upsertMisakiDiaryEntry({
               category: '食物',
               tags: ['食物', '地點'],
-              tagKey: 'story_izakaya_sauce_v213',
+              tagKey: 'story_izakaya_sauce_v214',
               jpPhrase: 'はい、ぜひお願いします！',
               diaryText: '夜晚喺居酒屋遇到神秘嘅最後一份秘製醬汁，Misaki 返到嚟超驚喜同開心！'
             });
