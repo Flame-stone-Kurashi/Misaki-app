@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.2';
-  const ASSET_VER_QUERY = 'v=2.1.2';
+  const APP_VERSION = '版本 2.1.3';
+  const ASSET_VER_QUERY = 'v=2.1.3';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2083,15 +2083,54 @@
 
   let izakayaBlindRound = 1;
   let izakayaBlindFailedAll = false;
+  let izakayaBlindReplaysLeft = 1;
 
   function evaluateIzakayaBlindMatch(transcript) {
     const clean = String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
     if (!clean) return false;
-    const keywords = ['秘伝', 'ひでん', 'タレ', 'たれ', 'だれ', 'あと', '一つ', 'ひとつ', 'あります', 'いります', '要り'];
+    // 排除先前實測誤判字詞，避免假成功
+    const excluded = ['義理', 'カレー', '伊勢', '筆', '膝', '谷', '歌', '種', 'たね', 'ため'];
+    if (excluded.some(w => clean.includes(w.toLowerCase()))) return false;
+    const keywords = ['秘伝', 'ひでん', 'タレ', 'たれ', 'だれ', 'あと', '一つ', 'ひとつ'];
     let hitCount = 0;
-    keywords.forEach(kw => { if (clean.includes(kw)) hitCount += 1; });
+    keywords.forEach(kw => { if (clean.includes(kw.toLowerCase())) hitCount += 1; });
     return hitCount >= 1;
   }
+  function updateIzakayaReplayBtnUI() {
+    if (!storyEpVoicePanel) return;
+    let rb = document.getElementById('izakayaBlindReplayBtn');
+    if (!rb) {
+      rb = document.createElement('button');
+      rb.type = 'button';
+      rb.id = 'izakayaBlindReplayBtn';
+      rb.style.cssText = 'height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(251,191,36,0.55);background:rgba(245,158,11,0.18);color:#fde68a;font-size:12px;font-weight:700;cursor:pointer;width:100%;margin-top:2px;';
+      rb.addEventListener('click', () => {
+        if (storyVoiceDone || izakayaBlindReplaysLeft <= 0) return;
+        const ep = STORY_EPISODES[activeStoryEpKey];
+        const step = ep && ep.steps[activeStoryEpStepIdx];
+        if (!step || !step.blindListen) return;
+        izakayaBlindReplaysLeft -= 1;
+        updateIzakayaReplayBtnUI();
+        const targetJp = izakayaBlindRound === 1 ? step.jp : step.round2Jp;
+        const targetRate = izakayaBlindRound === 1 ? 0.82 : 0.80;
+        playJapaneseOnly(targetJp, targetRate, step.voicePitch || 0.78);
+      });
+      storyEpVoicePanel.appendChild(rb);
+    }
+    rb.style.display = 'inline-block';
+    if (izakayaBlindReplaysLeft > 0) {
+      rb.disabled = false;
+      rb.style.opacity = '1';
+      rb.style.cursor = 'pointer';
+      rb.textContent = `🔊 重聽老闆娘（剩餘 ${izakayaBlindReplaysLeft} 次）`;
+    } else {
+      rb.disabled = true;
+      rb.style.opacity = '0.45';
+      rb.style.cursor = 'not-allowed';
+      rb.textContent = '🔇 重聽次數已用完';
+    }
+  }
+
 
   function evaluateIzakayaReplyMatch(transcript) {
     const clean = String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
@@ -2178,6 +2217,8 @@
         }
         if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = '✅ 翻譯成功！';
         if (storyEpMicBtn) storyEpMicBtn.style.display = 'none';
+        const rb = document.getElementById('izakayaBlindReplayBtn');
+        if (rb) rb.style.display = 'none';
         if (storyEpNextBtn) {
           storyEpNextBtn.textContent = step.btnLabel || '繼續 ▶';
           storyEpNextBtn.style.display = 'flex';
@@ -2192,8 +2233,10 @@
         if (izakayaBlindRound === 1) {
           izakayaBlindRound = 2;
           storyVoiceAttemptsUsed = 0;
+          izakayaBlindReplaysLeft = 3;
           if (storyEpText) storyEpText.innerHTML = formatInteractiveText(step.round2PromptText || '（老闆娘再微笑問多次：「要秘制醬料嗎？」）');
           if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = `🎙️ 第 2 輪再試（剩餘 ${maxTry} 次機會）`;
+          updateIzakayaReplayBtnUI();
           if (autoReadEnabled) playJapaneseOnly(step.round2Jp, 0.80, step.voicePitch || 0.78);
           return;
         } else {
@@ -2204,6 +2247,8 @@
           if (storyEpText) storyEpText.innerHTML = formatInteractiveText('（你因為聽唔明，於是尷尬微笑點一點頭……老闆娘竟然都照樣笑住將秘製醬汁擺咗上枱！）');
           if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = '😅 尷尬微笑點頭';
           if (storyEpMicBtn) storyEpMicBtn.style.display = 'none';
+          const rb = document.getElementById('izakayaBlindReplayBtn');
+          if (rb) rb.style.display = 'none';
           if (storyEpNextBtn) {
             storyEpNextBtn.textContent = step.failNodeBtnLabel || '繼續 ▶';
             storyEpNextBtn.style.display = 'flex';
@@ -2512,10 +2557,15 @@
     if (step.blindListen && !activeStoryIsReplayMode) {
       izakayaBlindRound = 1;
       izakayaBlindFailedAll = false;
+      izakayaBlindReplaysLeft = 1;
       if (storyEpJpBox) storyEpJpBox.style.display = 'none';
+      updateIzakayaReplayBtnUI();
       if (autoReadEnabled && step.jp) {
         playJapaneseOnly(step.jp, 0.82, step.voicePitch || 0.78);
       }
+    } else {
+      const rb = document.getElementById('izakayaBlindReplayBtn');
+      if (rb) rb.style.display = 'none';
     } else if (step.jp && storyEpJpBox) {
       storyEpJpBox.style.display = 'flex';
       appendAlignedUnits(storyEpAlignedWrap, step.kana_units, step.jp, step.romaji || '');
@@ -2672,7 +2722,7 @@
             window.upsertMisakiDiaryEntry({
               category: '食物',
               tags: ['食物', '地點'],
-              tagKey: 'story_izakaya_sauce_v212',
+              tagKey: 'story_izakaya_sauce_v213',
               jpPhrase: 'はい、ぜひお願いします！',
               diaryText: '夜晚喺居酒屋遇到神秘嘅最後一份秘製醬汁，Misaki 返到嚟超驚喜同開心！'
             });
