@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.5';
-  const ASSET_VER_QUERY = 'v=2.1.5';
+  const APP_VERSION = '版本 2.1.6';
+  const ASSET_VER_QUERY = 'v=2.1.6';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2137,12 +2137,13 @@
     if (!raw) return false;
     const clean = raw.replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
     const hira = katakanaToHiraSimple(clean);
-    // 排除先前實測誤判字詞，避免假成功
-    const excluded = ['義理', 'ぎり', 'カレー', 'かれー', '伊勢', 'いせ', '筆', 'ふで', '膝', 'ひざ', '谷', 'たに', '歌', 'うた', '種', 'たね', 'ため', '隠谷'];
-    if (excluded.some(w => clean.includes(w.toLowerCase()) || hira.includes(katakanaToHiraSimple(w.toLowerCase())))) {
-      return false;
-    }
-    const keywords = ['秘伝', 'ひでん', 'タレ', 'たれ', 'だれ', 'あと', '一つ', 'ひとつ'];
+    // 正確關鍵字 + 實測常見語音近音誤判字詞（命中即視為翻譯成功）
+    const keywords = [
+      '秘伝', 'ひでん', 'タレ', 'たれ', 'だれ', 'あと', '一つ', 'ひとつ',
+      '筆の種', '筆', 'ふで', '種', 'たね', 'ため',
+      '昼の谷', 'ひでの谷', '隠谷', '谷', 'たに',
+      '義理', 'ぎり', 'カレー', 'かれー', '伊勢', 'いせ', '膝', 'ひざ', '歌', 'うた'
+    ];
     let hitCount = 0;
     keywords.forEach(kw => {
       const k = kw.toLowerCase();
@@ -2777,7 +2778,7 @@
             window.upsertMisakiDiaryEntry({
               category: '食物',
               tags: ['食物', '地點'],
-              tagKey: 'story_izakaya_sauce_v215',
+              tagKey: 'story_izakaya_sauce_v216',
               jpPhrase: 'はい、ぜひお願いします！',
               diaryText: '夜晚喺居酒屋遇到神秘嘅最後一份秘製醬汁，Misaki 返到嚟超驚喜同開心！'
             });
