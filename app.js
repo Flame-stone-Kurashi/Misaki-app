@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.17';
-  const ASSET_VER_QUERY = 'v=2.1.17';
+  const APP_VERSION = '版本 2.1.19';
+  const ASSET_VER_QUERY = 'v=2.1.19';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -1999,7 +1999,7 @@
             ['待', 'ma'], ['と', 'to'], ['う', 'u'], ['よ', 'yo'], ['。', '']
           ],
           meaning: '【同行口語】「條隊排到好犀利呀！不過我哋一齊等啦。」（行列＝排隊人龍）',
-          btnLabel: '☕ 服務員行埋嚟問你…… ▶'
+          btnLabel: '☕ 大鑊……要快啲排隊先！ ▶'
         },
         {
           id: 'cr_blind_listen',
@@ -2008,7 +2008,6 @@
           customSpriteOpen: `./assets/quests/cafe_rain_quest_v1/staff_open.jpg?${ASSET_VER_QUERY}`,
           badge: '第 1 章 · 第 2 / 4 幕（盲聽挑戰）',
           text: '突然間服務員行埋嚟望住你，微笑住用日文問咗你一句……',
-          narrator: '盲聽考驗！佢問緊你「幾多位？係咪需要限定甜品？」你決定：',
           jp: '何名様ですか？限定デザートはご希望ですか？',
           romaji: 'Nanmei-sama desu ka? Gentei dezāto wa go-kibō desu ka?',
           kana_units: [
@@ -2017,11 +2016,12 @@
             ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['は', 'wa'],
             ['ご', 'go'], ['希望', 'kibō'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
           ],
-          meaning: '【對外丁寧語】「請問幾多位？係咪想點限定甜品呀？」',
-          replayBtnLabel: '✨ 盲聽成功，成功留到限定甜品 ▶',
+          meaning: '',
+          blindHideMeaning: true,
+          replayBtnLabel: '✨ 進入 1A 路線 ▶',
           choices: [
-            { label: '✅ 盲聽成功！回覆「兩位，要限定甜品！」', targetEp: 'cafe_rain_a', targetStepIdx: 2 },
-            { label: '😅 盲聽失敗（服務員去問其他人，再用手機翻譯）', targetEp: 'cafe_rain_b', targetStepIdx: 2 }
+            { label: '即時回答', targetEp: 'cafe_rain_a', targetStepIdx: 2 },
+            { label: '即時用手機翻譯……', targetEp: 'cafe_rain_b', targetStepIdx: 2 }
           ]
         },
         {
@@ -2086,7 +2086,7 @@
             ['待', 'ma'], ['と', 'to'], ['う', 'u'], ['よ', 'yo'], ['。', '']
           ],
           meaning: '【同行口語】「條隊排到好犀利呀！不過我哋一齊等啦。」',
-          btnLabel: '☕ 服務員行埋嚟問你…… ▶'
+          btnLabel: '☕ 大鑊……要快啲排隊先！ ▶'
         },
         {
           id: 'cr_b_blind',
