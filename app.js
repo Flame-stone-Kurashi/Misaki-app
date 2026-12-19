@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.16';
-  const ASSET_VER_QUERY = 'v=2.1.16';
+  const APP_VERSION = '版本 2.1.17';
+  const ASSET_VER_QUERY = 'v=2.1.17';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -1976,12 +1976,12 @@
     cafe_rain_a: {
       key: 'cafe_rain_a',
       category: 'cafe_rain',
-      shortName: '木系咖啡室·雨中漫步（1A 路線）',
-      title: '🎬 劇情模式 · 木系咖啡室嘅限定甜品與驟雨',
-      replayTitle: '木系咖啡室 · 有限定甜品與雨中奔跑（1A 路線）',
+      shortName: '木系咖啡店·雨中漫步（1A 路線）',
+      title: '🎬 劇情模式 · 限定甜品之約',
+      replayTitle: '木系咖啡店 · 有限定甜品與雨中奔跑（1A 路線）',
       replayDesc: '提早排隊成功盲聽留到限定甜品，Misaki 開心得滯撞到服務員淋咖啡。你陪佢返屋企中途落大雨，翌日再去藥妝店買藥。',
       thumb: `./assets/quests/cafe_rain_quest_v1/cg_03_rain_run_smile.jpg?${ASSET_VER_QUERY}`,
-      sub: '木系咖啡室 → 雨中街頭 → 翌日藥妝店',
+      sub: '木系咖啡店',
       nextScene: 5,
       steps: [
         {
@@ -2003,7 +2003,7 @@
         },
         {
           id: 'cr_blind_listen',
-          img: `./bg_2.jpg?${ASSET_VER_QUERY}`,
+          img: `./assets/quests/cafe_rain_quest_v1/story_cafe_queue.jpg?${ASSET_VER_QUERY}`,
           customSpriteClosed: `./assets/quests/cafe_rain_quest_v1/staff_closed.jpg?${ASSET_VER_QUERY}`,
           customSpriteOpen: `./assets/quests/cafe_rain_quest_v1/staff_open.jpg?${ASSET_VER_QUERY}`,
           badge: '第 1 章 · 第 2 / 4 幕（盲聽挑戰）',
@@ -2063,12 +2063,12 @@
     cafe_rain_b: {
       key: 'cafe_rain_b',
       category: 'cafe_rain',
-      shortName: '木系咖啡室·雨中背影（1B 路線）',
-      title: '🎬 劇情模式 · 木系咖啡室嘅限定甜品與驟雨',
-      replayTitle: '木系咖啡室 · 錯過限定甜品與雨中背影（1B 路線）',
+      shortName: '木系咖啡店·雨中背影（1B 路線）',
+      title: '🎬 劇情模式 · 限定甜品之約',
+      replayTitle: '木系咖啡店 · 錯過限定甜品與雨中背影（1B 路線）',
       replayDesc: '盲聽失敗用手機翻譯時，限定甜品已售罄。Misaki 失晒魂撞到服務員淋咖啡，獨自跑入大雨中離去。',
       thumb: `./assets/quests/cafe_rain_quest_v1/cg_04_rain_run_back.jpg?${ASSET_VER_QUERY}`,
-      sub: '木系咖啡室 → 暴雨街頭 → 翌日藥妝店',
+      sub: '木系咖啡店',
       nextScene: 5,
       steps: [
         {
@@ -2090,7 +2090,7 @@
         },
         {
           id: 'cr_b_blind',
-          img: `./bg_2.jpg?${ASSET_VER_QUERY}`,
+          img: `./assets/quests/cafe_rain_quest_v1/story_cafe_queue.jpg?${ASSET_VER_QUERY}`,
           customSpriteClosed: `./assets/quests/cafe_rain_quest_v1/staff_closed.jpg?${ASSET_VER_QUERY}`,
           customSpriteOpen: `./assets/quests/cafe_rain_quest_v1/staff_open.jpg?${ASSET_VER_QUERY}`,
           badge: '第 1 章 · 第 2 / 5 幕（盲聽挑戰）',
@@ -2108,7 +2108,7 @@
         },
         {
           id: 'cr_1b_soldout',
-          img: `./bg_2.jpg?${ASSET_VER_QUERY}`,
+          img: `./assets/quests/cafe_rain_quest_v1/story_cafe_queue.jpg?${ASSET_VER_QUERY}`,
           customSpriteClosed: `./assets/quests/cafe_rain_quest_v1/staff_closed.jpg?${ASSET_VER_QUERY}`,
           customSpriteOpen: `./assets/quests/cafe_rain_quest_v1/staff_open.jpg?${ASSET_VER_QUERY}`,
           badge: '第 1 章 · 第 3 / 5 幕（1B · 手機翻譯）',
@@ -2138,13 +2138,13 @@
             ['帰', 'kae'], ['る', 'ru'], ['ね', 'ne'], ['。', '']
           ],
           meaning: '【同行口語】「冇事……今日我先返去喇。」',
-          btnLabel: '🌧️ Misaki 跑出咖啡室…… ▶'
+          btnLabel: '🌧️ Misaki 跑出咖啡店…… ▶'
         },
         {
           id: 'cr_1b_rain',
           img: `./assets/quests/cafe_rain_quest_v1/cg_04_rain_run_back.jpg?${ASSET_VER_QUERY}`,
           badge: '第 1 章 · 第 5 / 5 幕（1B · 雨中跑走）',
-          text: 'Misaki 要返屋企換衫，自己一個跑走咗。原來出面落緊傾盆大雨，最後你淨係望住佢喺雨中跑返屋企嘅背影，自己留咗喺咖啡室……',
+          text: 'Misaki 要返屋企換衫，自己一個跑走咗。原來出面落緊傾盆大雨，最後你淨係望住佢喺雨中跑返屋企嘅背影，自己留咗喺咖啡店……',
           jp: '待って、一人で帰らないで！',
           romaji: 'Matte, hitori de kaeranaide!',
           kana_units: [
@@ -2168,7 +2168,7 @@
       replayTitle: '翌日藥妝店買藥 · 探病餵藥 / 203 室摸門釘',
       replayDesc: '第二日 Misaki 淋雨病咗，你去超多人嘅藥妝店買指定感冒藥：選擇直接開口問抑或用手機搵圖。',
       thumb: `./assets/quests/cafe_rain_quest_v1/cg_05_sickbed_medicine.jpg?${ASSET_VER_QUERY}`,
-      sub: '藥妝店 → Misaki 屋企（203 室）',
+      sub: '翌日 · 藥妝店',
       nextScene: 5,
       steps: [
         {
@@ -3100,8 +3100,8 @@
               tagKey: ep.key === 'cafe_rain_a' ? 'story_cafe_rain_a_v1' : 'story_cafe_rain_b_v1',
               jpPhrase: ep.key === 'cafe_rain_a' ? '雨に濡れちゃったけど、すごく楽しいね！' : 'お薬、ドアの前に置いておくね。お大事に。',
               diaryText: ep.key === 'cafe_rain_a'
-                ? '同 Misaki 去木系咖啡室食限定甜品時意外淋濕，之後喺雨中笑住跑返去，翌日再上門照顧佢食藥。'
-                : '去木系咖啡室時意外令 Misaki 淋濕失落離去，翌日去到 203 室門口留低感冒藥同祝福紙條。'
+                ? '同 Misaki 去木系咖啡店食限定甜品時意外淋濕，之後喺雨中笑住跑返去，翌日再上門照顧佢食藥。'
+                : '去木系咖啡店時意外令 Misaki 淋濕失落離去，翌日去到 203 室門口留低感冒藥同祝福紙條。'
             });
             if (typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
           }
@@ -3111,7 +3111,7 @@
           if (hotelLoc && hotelLoc.openingTurn) {
             presentVnTurn(hotelLoc.openingTurn, true);
           }
-          showToast('☕ 已完成木系咖啡室雨天任務！（已返回酒店大堂 10:00）');
+          showToast('☕ 已完成木系咖啡店雨天任務！（已返回酒店大堂 10:00）');
           return;
         }
 
@@ -3490,7 +3490,7 @@
       const keptUnlocked = Array.isArray(cafeRainQuestState.unlockedEpisodes) ? cafeRainQuestState.unlockedEpisodes.slice() : [];
       cafeRainQuestState = { started: false, completed: false, chosenRoute: '', unlockedEpisodes: keptUnlocked };
       saveCafeRainQuestState();
-      showToast('🔄 已重設木系咖啡室雨天任務進度（下個 10:00 將再次詢問）');
+      showToast('🔄 已重設木系咖啡店雨天任務進度（下個 10:00 將再次詢問）');
     });
   }
 
@@ -4843,11 +4843,11 @@
         await waitMs(2300);
       }
 
-      // 若已完成居酒屋任務且未觸發／未完成木系咖啡室雨天任務，於 10:00 主動詢問
+      // 若已完成居酒屋任務且未觸發／未完成木系咖啡店雨天任務，於 10:00 主動詢問
       if (isCafeRainQuestEligibleForMorningAsk()) {
         const askTurn = {
           emotion: 'expectant',
-          cantonese_chat: '木系咖啡室出咗個限定甜品呀，你想唔想試呀？',
+          cantonese_chat: '木系咖啡店出咗個限定甜品呀，你想唔想試呀？',
           japanese_demo: 'カフェで限定デザートが出たよ、食べてみたい？',
           romaji: 'Kafe de gentei dezāto ga deta yo, tabete mitai?',
           kana_units: [
@@ -4858,7 +4858,7 @@
             ['食', 'ta'], ['べ', 'be'], ['て', 'te'],
             ['み', 'mi'], ['た', 'ta'], ['い', 'i'], ['？', '']
           ],
-          cantonese_meaning: '【同行口語】「木系咖啡室出咗限定甜品呀，你想唔想試下呀？」',
+          cantonese_meaning: '【同行口語】「木系咖啡店出咗限定甜品呀，你想唔想試下呀？」',
           cantonese_followup: '',
           storyChoices: [
             { label: '緊係好啦！', value: 'cafe_rain_yes' },
