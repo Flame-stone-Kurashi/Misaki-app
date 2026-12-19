@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.13';
-  const ASSET_VER_QUERY = 'v=2.1.13';
+  const APP_VERSION = '版本 2.1.15';
+  const ASSET_VER_QUERY = 'v=2.1.15';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -1236,7 +1236,7 @@
   }
 
   function isCafeRainQuestEligibleForMorningAsk() {
-    return isIzakayaQuestCompleted() && !cafeRainQuestState.started && !cafeRainQuestState.completed;
+    return isIzakayaQuestCompleted() && !cafeRainQuestState.completed;
   }
 
   function canTriggerIzakayaQuestOnEnter() {
@@ -1988,7 +1988,7 @@
           id: 'cr_queue',
           img: `./assets/quests/cafe_rain_quest_v1/story_cafe_queue.jpg?${ASSET_VER_QUERY}`,
           badge: '第 1 / 6 幕 · 排隊等候',
-          text: '朝早十點，你同 Misaki 滿心期待嚟到木系咖啡室門口。點知今日限定甜品太受歡迎，條隊由店內一路排到出街角！',
+          text: '朝早十一點，你嚟到木系咖啡店附近。點知今日限定甜品太受歡迎，條隊由店內一路排到出街角！',
           jp: 'すごい行列だね！でも一緒に待とうよ。',
           romaji: 'Sugoi gyōretsu da ne! Demo issho ni matō yo.',
           kana_units: [
@@ -2092,7 +2092,7 @@
           id: 'cr_b_queue',
           img: `./assets/quests/cafe_rain_quest_v1/story_cafe_queue.jpg?${ASSET_VER_QUERY}`,
           badge: '第 1 / 6 幕 · 排隊等候',
-          text: '朝早十點，你同 Misaki 滿心期待嚟到木系咖啡室門口。條隊由店內一路排到出街角！',
+          text: '朝早十一點，你嚟到木系咖啡店附近。點知今日限定甜品太受歡迎，條隊由店內一路排到出街角！',
           jp: 'すごい行列だね！でも一緒に待とうよ。',
           romaji: 'Sugoi gyōretsu da ne! Demo issho ni matō yo.',
           kana_units: [
@@ -3207,20 +3207,45 @@
     if (choiceObj.value === 'cafe_rain_yes') {
       cafeRainQuestState.started = true;
       saveCafeRainQuestState();
-      if (currentTurnData) {
-        presentVnTurn({ ...currentTurnData, storyChoices: [] }, false, true);
-      }
-      startStoryEpisode('cafe_rain_a', false);
+      const goTurn = {
+        emotion: 'happy',
+        cantonese_chat: '我要返一返屋企先，轉頭係咖啡店等~',
+        japanese_demo: '一度お家に帰るね、あとでカフェで待っててね！',
+        romaji: 'Ichido ouchi ni kaeru ne, ato de kafe de mattete ne!',
+        kana_units: [
+          ['一度', 'ichido'], ['お', 'o'], ['家', 'uchi'], ['に', 'ni'],
+          ['帰', 'kae'], ['る', 'ru'], ['ね', 'ne'], ['、', ''],
+          ['あ', 'a'], ['と', 'to'], ['で', 'de'],
+          ['カ', 'ka'], ['フェ', 'fe'], ['で', 'de'],
+          ['待', 'ma'], ['って', 'tte'], ['て', 'te'], ['ね', 'ne'], ['！', '']
+        ],
+        cantonese_meaning: '【同行口語】「我返一返屋企先，轉頭喺咖啡店等我呀！」',
+        cantonese_followup: '',
+        _skipBacklog: true
+      };
+      presentVnTurn(goTurn, true, true);
+      setTimeout(() => {
+        startStoryEpisode('cafe_rain_a', false);
+      }, 1500);
       return;
     }
     if (choiceObj.value === 'cafe_rain_later') {
-      const curLoc = getLocationByScene(activeBgIndex);
-      if (curLoc && curLoc.openingTurn) {
-        presentVnTurn(curLoc.openingTurn, true);
-      } else if (currentTurnData) {
-        presentVnTurn({ ...currentTurnData, storyChoices: [] }, false, true);
-      }
-      showToast('好呀，明日 10:00 再問你～');
+      const laterTurn = {
+        emotion: 'neutral',
+        cantonese_chat: '好呀！咁下次先再約啦~',
+        japanese_demo: 'うん！じゃあまた今度約束しようね！',
+        romaji: 'Un! Jā mata kondo yakusoku shiyō ne!',
+        kana_units: [
+          ['う', 'u'], ['ん', 'n'], ['！', ''],
+          ['じゃ', 'jā'], ['あ', ''], ['ま', 'ma'], ['た', 'ta'],
+          ['今度', 'kondo'],
+          ['約束', 'yakusoku'], ['し', 'shi'], ['よ', 'yo'], ['う', 'u'], ['ね', 'ne'], ['！', '']
+        ],
+        cantonese_meaning: '【同行口語】「好呀！咁下次再約啦！」',
+        cantonese_followup: '',
+        _skipBacklog: true
+      };
+      presentVnTurn(laterTurn, true, true);
       return;
     }
     const chosenVal = choiceObj.value === 'bus' ? 'bus' : 'nex';
@@ -4801,8 +4826,8 @@
           cantonese_meaning: '【同行口語】「木系咖啡室出咗限定甜品呀，你想唔想試下呀？」',
           cantonese_followup: '',
           storyChoices: [
-            { label: 'A）想', value: 'cafe_rain_yes' },
-            { label: 'B）第二日先', value: 'cafe_rain_later' }
+            { label: '緊係好啦！', value: 'cafe_rain_yes' },
+            { label: '今日唔得呀！要第二日先。', value: 'cafe_rain_later' }
           ],
           _skipBacklog: true
         };
