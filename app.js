@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.19';
-  const ASSET_VER_QUERY = 'v=2.1.19';
+  const APP_VERSION = '版本 2.1.20';
+  const ASSET_VER_QUERY = 'v=2.1.20';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2018,9 +2018,13 @@
           ],
           meaning: '',
           blindHideMeaning: true,
+          blindListen: true,
+          voiceMatchType: 'cafe_rain_blind',
+          maxAttempts: 3,
+          failNodeBtnLabel: '😅 服務員聽唔明，我好尷尬咁點點頭 ▶',
           replayBtnLabel: '✨ 進入 1A 路線 ▶',
           choices: [
-            { label: '即時回答', targetEp: 'cafe_rain_a', targetStepIdx: 2 },
+            { label: '即時回答', action: 'cafe_rain_voice', targetEp: 'cafe_rain_a', targetStepIdx: 2 },
             { label: '即時用手機翻譯……', targetEp: 'cafe_rain_b', targetStepIdx: 2 }
           ]
         },
@@ -2037,7 +2041,7 @@
             ['大丈夫', 'daijōbu'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
           ],
           meaning: '【對外丁寧語】「哎呀！唔好意思，你冇事嘛？」',
-          btnLabel: '🌧️ 陪 Misaki 返屋企換衫 ▶'
+          btnLabel: '陪 Misaki 返屋企換衫 ▶'
         },
         {
           id: 'cr_1a_rain',
@@ -2138,7 +2142,7 @@
             ['帰', 'kae'], ['る', 'ru'], ['ね', 'ne'], ['。', '']
           ],
           meaning: '【同行口語】「冇事……今日我先返去喇。」',
-          btnLabel: '🌧️ Misaki 跑出咖啡店…… ▶'
+          btnLabel: 'Misaki 跑出咖啡店…… ▶'
         },
         {
           id: 'cr_1b_rain',
