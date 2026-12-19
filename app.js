@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.12';
-  const ASSET_VER_QUERY = 'v=2.1.12';
+  const APP_VERSION = '版本 2.1.13';
+  const ASSET_VER_QUERY = 'v=2.1.13';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2023,9 +2023,7 @@
           id: 'cr_spill_hit',
           img: `./assets/quests/cafe_rain_quest_v1/cg_01_coffee_spill_hit.jpg?${ASSET_VER_QUERY}`,
           badge: '第 3 / 6 幕 · 意外發生',
-          text: '服務員端住熱咖啡行過時唔小心绊親，成杯咖啡「嘩」一聲潑咗落 Misaki 件白色針織上衣同淺色短裙！
-
-服務員嚇到不停道歉，Misaki 望住身上嘅咖啡漬愣咗喺度。你決定點反應？',
+          text: '服務員端住熱咖啡行過時唔小心绊親，成杯咖啡「嘩」一聲潑咗落 Misaki 件白色針織上衣同淺色短裙！\n\n服務員嚇到不停道歉，Misaki 望住身上嘅咖啡漬愣咗喺度。你決定點反應？',
           narrator: '突發狀況！你嘅反應會直接影響 Misaki 今日嘅心情同接下來嘅展開。',
           replayBtnLabel: '🌧️ 繼續睇路線 A（雨中奔跑） ▶',
           choices: [
@@ -2038,9 +2036,7 @@
           img: `./assets/quests/cafe_rain_quest_v1/cg_03_rain_run_smile.jpg?${ASSET_VER_QUERY}`,
           badge: '第 4 / 6 幕 · 雨中笑住奔跑',
           userLine: '你笑住講：「唔緊要呀！舊嘅唔去新嘅唔嚟，我哋當去行下街買新衫囉！」',
-          text: '聽完你嘅安慰，Misaki 反而忍唔住噗嗤一笑！點知一踏出咖啡室就突然落起傾盆大雨，兩個人都冇帶遮，Misaki 索性帶住你喺雨中踩住水花笑住跑！
-
-Misaki：「哈哈！今日真係難忘到極點呀！」',
+          text: '聽完你嘅安慰，Misaki 反而忍唔住噗嗤一笑！點知一踏出咖啡室就突然落起傾盆大雨，兩個人都冇帶遮，Misaki 索性帶住你喺雨中踩住水花笑住跑！\n\nMisaki：「哈哈！今日真係難忘到極點呀！」',
           jp: '雨に濡れちゃったけど、すごく楽しいね！',
           romaji: 'Ame ni nurechatta kedo, sugoku tanoshii ne!',
           kana_units: [
@@ -2056,9 +2052,7 @@ Misaki：「哈哈！今日真係難忘到極點呀！」',
           id: 'cr_a_care',
           img: `./assets/quests/cafe_rain_quest_v1/cg_05_sickbed_medicine.jpg?${ASSET_VER_QUERY}`,
           badge: '第 5 / 6 幕 · 探病餵藥',
-          text: '第二朝你果然收到 Misaki 話自己淋雨感冒發燒嘅訊息。你買好藥同溫水即刻上門照顧佢。
-
-著住長袖鈕扣睡衣、面頰微紅嘅 Misaki 輕輕蓋住被單，乖乖張開嘴接過你遞過去嘅藥丸。',
+          text: '第二朝你果然收到 Misaki 話自己淋雨感冒發燒嘅訊息。你買好藥同溫水即刻上門照顧佢。\n\n著住長袖鈕扣睡衣、面頰微紅嘅 Misaki 輕輕蓋住被單，乖乖張開嘴接過你遞過去嘅藥丸。',
           jp: 'お薬、ちゃんと飲んで早く良くなってね。',
           romaji: 'Okusuri, chanto nonde hayaku yoku natte ne.',
           kana_units: [
