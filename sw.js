@@ -1,5 +1,5 @@
 // sw.js - Misaki-app v2.1.7 離線快取 Service Worker（全相對路徑，支援 GitHub Pages）
-const CACHE_NAME = 'misaki-app-cache-v2.1.8';
+const CACHE_NAME = 'misaki-app-cache-v2.1.10';
 
 const CORE_ASSETS = [
   './',
@@ -71,18 +71,18 @@ const OPTIONAL_MEDIA_ASSETS = [
   './story_workshop_flower.jpg?v=2.0.31',
   './story_workshop_matcha.jpg?v=2.0.31',
   './story_workshop_takeout.jpg?v=2.0.31',
-  './okami_closed.png?v=2.1.8',
-  './okami_open.png?v=2.1.8',
-  './story_izakaya_sauce.jpg?v=2.1.8',
-  './assets/quests/cafe_rain_quest_v1/story_cafe_queue.jpg?v=2.1.8',
-  './assets/quests/cafe_rain_quest_v1/staff_closed.jpg?v=2.1.8',
-  './assets/quests/cafe_rain_quest_v1/staff_open.jpg?v=2.1.8',
-  './assets/quests/cafe_rain_quest_v1/cg_01_coffee_spill_hit.jpg?v=2.1.8',
-  './assets/quests/cafe_rain_quest_v1/cg_02_coffee_spill_sad.jpg?v=2.1.8',
-  './assets/quests/cafe_rain_quest_v1/cg_03_rain_run_smile.jpg?v=2.1.8',
-  './assets/quests/cafe_rain_quest_v1/cg_04_rain_run_back.jpg?v=2.1.8',
-  './assets/quests/cafe_rain_quest_v1/cg_05_sickbed_medicine.jpg?v=2.1.8',
-  './assets/quests/cafe_rain_quest_v1/cg_06_door_203_pov.jpg?v=2.1.8'
+  './okami_closed.png?v=2.1.10',
+  './okami_open.png?v=2.1.10',
+  './story_izakaya_sauce.jpg?v=2.1.10',
+  './assets/quests/cafe_rain_quest_v1/story_cafe_queue.jpg?v=2.1.10',
+  './assets/quests/cafe_rain_quest_v1/staff_closed.jpg?v=2.1.10',
+  './assets/quests/cafe_rain_quest_v1/staff_open.jpg?v=2.1.10',
+  './assets/quests/cafe_rain_quest_v1/cg_01_coffee_spill_hit.jpg?v=2.1.10',
+  './assets/quests/cafe_rain_quest_v1/cg_02_coffee_spill_sad.jpg?v=2.1.10',
+  './assets/quests/cafe_rain_quest_v1/cg_03_rain_run_smile.jpg?v=2.1.10',
+  './assets/quests/cafe_rain_quest_v1/cg_04_rain_run_back.jpg?v=2.1.10',
+  './assets/quests/cafe_rain_quest_v1/cg_05_sickbed_medicine.jpg?v=2.1.10',
+  './assets/quests/cafe_rain_quest_v1/cg_06_door_203_pov.jpg?v=2.1.10'
 ];
 
 self.addEventListener('install', (event) => {

@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.8';
-  const ASSET_VER_QUERY = 'v=2.1.8';
+  const APP_VERSION = '版本 2.1.10';
+  const ASSET_VER_QUERY = 'v=2.1.10';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2027,6 +2027,7 @@
 
 服務員嚇到不停道歉，Misaki 望住身上嘅咖啡漬愣咗喺度。你決定點反應？',
           narrator: '突發狀況！你嘅反應會直接影響 Misaki 今日嘅心情同接下來嘅展開。',
+          replayBtnLabel: '🌧️ 繼續睇路線 A（雨中奔跑） ▶',
           choices: [
             { label: '(A) 即刻遞紙巾同佢笑住講「唔緊要，我陪你去換！」', targetEp: 'cafe_rain_a', targetStepIdx: 3 },
             { label: '(B) 呆咗喺度，淨係顧住睇衫有冇事', targetEp: 'cafe_rain_b', targetStepIdx: 3 }
@@ -2133,6 +2134,7 @@ Misaki：「哈哈！今日真係難忘到極點呀！」',
           img: `./assets/quests/cafe_rain_quest_v1/cg_01_coffee_spill_hit.jpg?${ASSET_VER_QUERY}`,
           badge: '第 3 / 6 幕 · 意外發生',
           text: '服務員端住熱咖啡行過時唔小心绊親，成杯咖啡潑咗落 Misaki 件白色針織上衣！你決定點反應？',
+          replayBtnLabel: '🌧️ 繼續睇路線 B（委屈失落） ▶',
           choices: [
             { label: '(A) 即刻遞紙巾同佢笑住講「唔緊要，我陪你去換！」', targetEp: 'cafe_rain_a', targetStepIdx: 3 },
             { label: '(B) 呆咗喺度，淨係顧住睇衫有冇事', targetEp: 'cafe_rain_b', targetStepIdx: 3 }
@@ -2884,7 +2886,9 @@ Misaki：「哈哈！今日真係難忘到極點呀！」',
     if (storyEpNextBtn) {
       storyEpNextBtn.textContent = (activeStoryIsReplayMode && isLastStep)
         ? (step.replayEndLabel || '✅ 完成劇情回顧')
-        : (step.btnLabel || '繼續 ▶');
+        : (activeStoryIsReplayMode && step.replayBtnLabel)
+          ? step.replayBtnLabel
+          : (step.btnLabel || '繼續 ▶');
       if (hasChoices || needVoice) {
         storyEpNextBtn.style.display = 'none';
       } else {
@@ -3064,7 +3068,7 @@ Misaki：「哈哈！今日真係難忘到極點呀！」',
             window.upsertMisakiDiaryEntry({
               category: '地點',
               tags: ['食物', '地點'],
-              tagKey: 'story_cafe_rain_v1',
+              tagKey: ep.key === 'cafe_rain_a' ? 'story_cafe_rain_a_v1' : 'story_cafe_rain_b_v1',
               jpPhrase: ep.key === 'cafe_rain_a' ? '雨に濡れちゃったけど、すごく楽しいね！' : 'お薬、ドアの前に置いておくね。お大事に。',
               diaryText: ep.key === 'cafe_rain_a'
                 ? '同 Misaki 去木系咖啡室食限定甜品時意外淋濕，之後喺雨中笑住跑返去，翌日再上門照顧佢食藥。'
