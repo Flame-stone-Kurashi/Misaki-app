@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.15';
-  const ASSET_VER_QUERY = 'v=2.1.15';
+  const APP_VERSION = '版本 2.1.16';
+  const ASSET_VER_QUERY = 'v=2.1.16';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -1976,18 +1976,18 @@
     cafe_rain_a: {
       key: 'cafe_rain_a',
       category: 'cafe_rain',
-      shortName: '木系咖啡室·雨中漫步（路線 A）',
+      shortName: '木系咖啡室·雨中漫步（1A 路線）',
       title: '🎬 劇情模式 · 木系咖啡室嘅限定甜品與驟雨',
-      replayTitle: '木系咖啡室 · 雨中奔跑與暖心探病（路線 A）',
-      replayDesc: '滿心期待去木系咖啡室試限定甜品，點知意外被咖啡淋濕。你幫手安慰令 Misaki 破涕為笑，回程撞正驟雨一齊笑住衝返去，翌日再上門探病餵藥。',
+      replayTitle: '木系咖啡室 · 有限定甜品與雨中奔跑（1A 路線）',
+      replayDesc: '提早排隊成功盲聽留到限定甜品，Misaki 開心得滯撞到服務員淋咖啡。你陪佢返屋企中途落大雨，翌日再去藥妝店買藥。',
       thumb: `./assets/quests/cafe_rain_quest_v1/cg_03_rain_run_smile.jpg?${ASSET_VER_QUERY}`,
-      sub: '木系咖啡室 → 雨中街頭 → 203 室',
+      sub: '木系咖啡室 → 雨中街頭 → 翌日藥妝店',
       nextScene: 5,
       steps: [
         {
           id: 'cr_queue',
           img: `./assets/quests/cafe_rain_quest_v1/story_cafe_queue.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 1 / 6 幕 · 排隊等候',
+          badge: '第 1 章 · 第 1 / 4 幕（排隊）',
           text: '朝早十一點，你嚟到木系咖啡店附近。點知今日限定甜品太受歡迎，條隊由店內一路排到出街角！',
           jp: 'すごい行列だね！でも一緒に待とうよ。',
           romaji: 'Sugoi gyōretsu da ne! Demo issho ni matō yo.',
@@ -1999,44 +1999,51 @@
             ['待', 'ma'], ['と', 'to'], ['う', 'u'], ['よ', 'yo'], ['。', '']
           ],
           meaning: '【同行口語】「條隊排到好犀利呀！不過我哋一齊等啦。」（行列＝排隊人龍）',
-          btnLabel: '☕ 終於入到咖啡室坐低 ▶'
+          btnLabel: '☕ 服務員行埋嚟問你…… ▶'
         },
         {
-          id: 'cr_order',
+          id: 'cr_blind_listen',
           img: `./bg_2.jpg?${ASSET_VER_QUERY}`,
           customSpriteClosed: `./assets/quests/cafe_rain_quest_v1/staff_closed.jpg?${ASSET_VER_QUERY}`,
           customSpriteOpen: `./assets/quests/cafe_rain_quest_v1/staff_open.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 2 / 6 幕 · 服務員落單',
-          text: '等咗差唔多半個鐘終於有位！服務員笑住行過嚟遞上餐牌：「大変お待たせいたしました。ご注文をお伺いします。」',
-          jp: '限定デザートを二つお願いします。',
-          romaji: 'Gentei dezāto o futatsu onegai shimasu.',
+          badge: '第 1 章 · 第 2 / 4 幕（盲聽挑戰）',
+          text: '突然間服務員行埋嚟望住你，微笑住用日文問咗你一句……',
+          narrator: '盲聽考驗！佢問緊你「幾多位？係咪需要限定甜品？」你決定：',
+          jp: '何名様ですか？限定デザートはご希望ですか？',
+          romaji: 'Nanmei-sama desu ka? Gentei dezāto wa go-kibō desu ka?',
           kana_units: [
+            ['何名様', 'nanmei-sama'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', ''],
             ['限定', 'gentei'],
-            ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['を', 'o'],
-            ['二', 'futa'], ['つ', 'tsu'],
-            ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
+            ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['は', 'wa'],
+            ['ご', 'go'], ['希望', 'kibō'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
           ],
-          meaning: '【對外丁寧語】「唔該要兩份限定甜品。」（限定＝限定；デザート＝甜品）',
-          btnLabel: '😱 突然一聲驚呼…… ▶'
-        },
-        {
-          id: 'cr_spill_hit',
-          img: `./assets/quests/cafe_rain_quest_v1/cg_01_coffee_spill_hit.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 3 / 6 幕 · 意外發生',
-          text: '服務員端住熱咖啡行過時唔小心绊親，成杯咖啡「嘩」一聲潑咗落 Misaki 件白色針織上衣同淺色短裙！\n\n服務員嚇到不停道歉，Misaki 望住身上嘅咖啡漬愣咗喺度。你決定點反應？',
-          narrator: '突發狀況！你嘅反應會直接影響 Misaki 今日嘅心情同接下來嘅展開。',
-          replayBtnLabel: '🌧️ 繼續睇路線 A（雨中奔跑） ▶',
+          meaning: '【對外丁寧語】「請問幾多位？係咪想點限定甜品呀？」',
+          replayBtnLabel: '✨ 盲聽成功，成功留到限定甜品 ▶',
           choices: [
-            { label: '(A) 即刻遞紙巾同佢笑住講「唔緊要，我陪你去換！」', targetEp: 'cafe_rain_a', targetStepIdx: 3 },
-            { label: '(B) 呆咗喺度，淨係顧住睇衫有冇事', targetEp: 'cafe_rain_b', targetStepIdx: 3 }
+            { label: '✅ 盲聽成功！回覆「兩位，要限定甜品！」', targetEp: 'cafe_rain_a', targetStepIdx: 2 },
+            { label: '😅 盲聽失敗（服務員去問其他人，再用手機翻譯）', targetEp: 'cafe_rain_b', targetStepIdx: 2 }
           ]
         },
         {
-          id: 'cr_a_rain',
+          id: 'cr_1a_spill',
+          img: `./assets/quests/cafe_rain_quest_v1/cg_01_coffee_spill_hit.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 1 章 · 第 3 / 4 幕（1A · 意外發生）',
+          text: '好彩成功留到最後兩份限定甜品！Misaki 到場聽到開心到跳起，點知開心得滯舉起隻手唔小心撞到路過嘅服務員，成杯咖啡「嘩」一聲淋咗落個身度！',
+          jp: 'きゃっ！ごめんなさい、大丈夫ですか？',
+          romaji: 'Kya! Gomen nasai, daijōbu desu ka?',
+          kana_units: [
+            ['きゃっ', 'kya'], ['！', ''],
+            ['ご', 'go'], ['め', 'me'], ['ん', 'n'], ['な', 'na'], ['さ', 'sa'], ['い', 'i'], ['、', ''],
+            ['大丈夫', 'daijōbu'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
+          ],
+          meaning: '【對外丁寧語】「哎呀！唔好意思，你冇事嘛？」',
+          btnLabel: '🌧️ 陪 Misaki 返屋企換衫 ▶'
+        },
+        {
+          id: 'cr_1a_rain',
           img: `./assets/quests/cafe_rain_quest_v1/cg_03_rain_run_smile.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 4 / 6 幕 · 雨中笑住奔跑',
-          userLine: '你笑住講：「唔緊要呀！舊嘅唔去新嘅唔嚟，我哋當去行下街買新衫囉！」',
-          text: '聽完你嘅安慰，Misaki 反而忍唔住噗嗤一笑！點知一踏出咖啡室就突然落起傾盆大雨，兩個人都冇帶遮，Misaki 索性帶住你喺雨中踩住水花笑住跑！\n\nMisaki：「哈哈！今日真係難忘到極點呀！」',
+          badge: '第 1 章 · 第 4 / 4 幕（1A · 雨中奔跑）',
+          text: 'Misaki 要返屋企換衫，你主動陪佢一齊返去。點知中途突然落起傾盆大雨，兩個人都冇帶遮，Misaki 索性笑住帶你喺雨中一齊跑，最後成功送佢返到屋企！',
           jp: '雨に濡れちゃったけど、すごく楽しいね！',
           romaji: 'Ame ni nurechatta kedo, sugoku tanoshii ne!',
           kana_units: [
@@ -2045,53 +2052,29 @@
             ['す', 'su'], ['ご', 'go'], ['く', 'ku'],
             ['楽', 'tano'], ['し', 'shi'], ['い', 'i'], ['ね', 'ne'], ['！', '']
           ],
-          meaning: '【同行口語】「雖然畀雨淋濕晒，但真係好開心呀！」（濡れる＝淋濕）',
-          btnLabel: '🤒 翌日收到 Misaki 嘅短訊…… ▶'
-        },
-        {
-          id: 'cr_a_care',
-          img: `./assets/quests/cafe_rain_quest_v1/cg_05_sickbed_medicine.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 5 / 6 幕 · 探病餵藥',
-          text: '第二朝你果然收到 Misaki 話自己淋雨感冒發燒嘅訊息。你買好藥同溫水即刻上門照顧佢。\n\n著住長袖鈕扣睡衣、面頰微紅嘅 Misaki 輕輕蓋住被單，乖乖張開嘴接過你遞過去嘅藥丸。',
-          jp: 'お薬、ちゃんと飲んで早く良くなってね。',
-          romaji: 'Okusuri, chanto nonde hayaku yoku natte ne.',
-          kana_units: [
-            ['お', 'o'], ['薬', 'kusuri'], ['、', ''],
-            ['ちゃ', 'cha'], ['ん', 'n'], ['と', 'to'],
-            ['飲', 'no'], ['ん', 'n'], ['で', 'de'],
-            ['早', 'haya'], ['く', 'ku'],
-            ['良', 'yo'], ['く', 'ku'], ['な', 'na'], ['って', 'tte'], ['ね', 'ne'], ['。', '']
-          ],
-          meaning: '【同行口語】「乖乖食藥，快啲好返呀。」（お薬＝藥；早く良くなって＝快點康復）',
-          btnLabel: '🏨 照顧完 Misaki，返回酒店大堂 ▶',
-          replayEndLabel: '✅ 完成劇情回顧'
-        },
-        {
-          id: 'cr_a_end',
-          img: `./bg_5.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 6 / 6 幕 · 平安無事',
-          text: '睇住 Misaki 食完藥安穩咁瞓著，你輕手輕腳幫佢拉好窗簾先離開。一段意外連連又好溫暖嘅限定甜品之旅，就此畫上句號。',
-          jp: '',
-          btnLabel: '🏨 返回酒店大堂前台（10:00） ▶',
-          replayEndLabel: '✅ 完成劇情回顧'
+          meaning: '【同行口語】「雖然畀雨淋濕晒，但真係好開心呀！」',
+          replayEndLabel: '💊 進入第 2 章（翌日藥妝店） ▶',
+          choices: [
+            { label: '💊 轉眼到咗第二日……（進入第 2 章）', targetEp: 'cafe_rain_ch2', targetStepIdx: 0 }
+          ]
         }
       ]
     },
     cafe_rain_b: {
       key: 'cafe_rain_b',
       category: 'cafe_rain',
-      shortName: '木系咖啡室·雨中背影（路線 B）',
+      shortName: '木系咖啡室·雨中背影（1B 路線）',
       title: '🎬 劇情模式 · 木系咖啡室嘅限定甜品與驟雨',
-      replayTitle: '木系咖啡室 · 失落背影與 203 室摸門釘（路線 B）',
-      replayDesc: '被咖啡淋濕後氣氛變僵，Misaki 默默行入雨中離去。你趕去佢屋企 203 室探病卻摸門釘，唯有將藥留喺門外。',
+      replayTitle: '木系咖啡室 · 錯過限定甜品與雨中背影（1B 路線）',
+      replayDesc: '盲聽失敗用手機翻譯時，限定甜品已售罄。Misaki 失晒魂撞到服務員淋咖啡，獨自跑入大雨中離去。',
       thumb: `./assets/quests/cafe_rain_quest_v1/cg_04_rain_run_back.jpg?${ASSET_VER_QUERY}`,
-      sub: '木系咖啡室 → 暴雨街頭 → 203 室門外',
+      sub: '木系咖啡室 → 暴雨街頭 → 翌日藥妝店',
       nextScene: 5,
       steps: [
         {
           id: 'cr_b_queue',
           img: `./assets/quests/cafe_rain_quest_v1/story_cafe_queue.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 1 / 6 幕 · 排隊等候',
+          badge: '第 1 章 · 第 1 / 5 幕（排隊）',
           text: '朝早十一點，你嚟到木系咖啡店附近。點知今日限定甜品太受歡迎，條隊由店內一路排到出街角！',
           jp: 'すごい行列だね！でも一緒に待とうよ。',
           romaji: 'Sugoi gyōretsu da ne! Demo issho ni matō yo.',
@@ -2103,42 +2086,49 @@
             ['待', 'ma'], ['と', 'to'], ['う', 'u'], ['よ', 'yo'], ['。', '']
           ],
           meaning: '【同行口語】「條隊排到好犀利呀！不過我哋一齊等啦。」',
-          btnLabel: '☕ 終於入到咖啡室坐低 ▶'
+          btnLabel: '☕ 服務員行埋嚟問你…… ▶'
         },
         {
-          id: 'cr_b_order',
+          id: 'cr_b_blind',
           img: `./bg_2.jpg?${ASSET_VER_QUERY}`,
           customSpriteClosed: `./assets/quests/cafe_rain_quest_v1/staff_closed.jpg?${ASSET_VER_QUERY}`,
           customSpriteOpen: `./assets/quests/cafe_rain_quest_v1/staff_open.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 2 / 6 幕 · 服務員落單',
-          text: '等咗差唔多半個鐘終於有位！服務員笑住行過嚟遞上餐牌：「大変お待たせいたしました。ご注文をお伺いします。」',
-          jp: '限定デザートを二つお願いします。',
-          romaji: 'Gentei dezāto o futatsu onegai shimasu.',
+          badge: '第 1 章 · 第 2 / 5 幕（盲聽挑戰）',
+          text: '突然間服務員行埋嚟問你：「何名様ですか？限定デザートはご希望ですか？」',
+          jp: '何名様ですか？限定デザートはご希望ですか？',
+          romaji: 'Nanmei-sama desu ka? Gentei dezāto wa go-kibō desu ka?',
           kana_units: [
+            ['何名様', 'nanmei-sama'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', ''],
             ['限定', 'gentei'],
-            ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['を', 'o'],
-            ['二', 'futa'], ['つ', 'tsu'],
-            ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
+            ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['は', 'wa'],
+            ['ご', 'go'], ['希望', 'kibō'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
           ],
-          meaning: '【對外丁寧語】「唔該要兩份限定甜品。」',
-          btnLabel: '😱 突然一聲驚呼…… ▶'
+          meaning: '【對外丁寧語】「請問幾多位？係咪想點限定甜品呀？」',
+          btnLabel: '📱 聽唔明，開手機翻譯…… ▶'
         },
         {
-          id: 'cr_b_spill_hit',
-          img: `./assets/quests/cafe_rain_quest_v1/cg_01_coffee_spill_hit.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 3 / 6 幕 · 意外發生',
-          text: '服務員端住熱咖啡行過時唔小心绊親，成杯咖啡潑咗落 Misaki 件白色針織上衣！你決定點反應？',
-          replayBtnLabel: '🌧️ 繼續睇路線 B（委屈失落） ▶',
-          choices: [
-            { label: '(A) 即刻遞紙巾同佢笑住講「唔緊要，我陪你去換！」', targetEp: 'cafe_rain_a', targetStepIdx: 3 },
-            { label: '(B) 呆咗喺度，淨係顧住睇衫有冇事', targetEp: 'cafe_rain_b', targetStepIdx: 3 }
-          ]
+          id: 'cr_1b_soldout',
+          img: `./bg_2.jpg?${ASSET_VER_QUERY}`,
+          customSpriteClosed: `./assets/quests/cafe_rain_quest_v1/staff_closed.jpg?${ASSET_VER_QUERY}`,
+          customSpriteOpen: `./assets/quests/cafe_rain_quest_v1/staff_open.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 1 章 · 第 3 / 5 幕（1B · 手機翻譯）',
+          text: '你一時聽唔明，服務員先走去問其他排隊嘅人，之後再返轉頭問你。你即刻拎出手機翻譯（載入中……），點知譯完之後服務員遺憾咁回覆：「限定甜品剛剛已經售罄喇！」',
+          jp: '申し訳ございません、限定デザートは売り切れました。',
+          romaji: 'Mōshiwake gozaimasen, gentei dezāto wa urikiremashita.',
+          kana_units: [
+            ['申し訳', 'mōshiwake'], ['ご', 'go'], ['ざ', 'za'], ['い', 'i'], ['ま', 'ma'], ['せ', 'se'], ['ん', 'n'], ['、', ''],
+            ['限定', 'gentei'],
+            ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['は', 'wa'],
+            ['売', 'u'], ['り', 'ri'], ['切', 'ki'], ['れ', 're'], ['ま', 'ma'], ['し', 'shi'], ['た', 'ta'], ['。', '']
+          ],
+          meaning: '【對外丁寧語】「非常抱歉，限定甜品已經賣晒喇。」（売り切れ＝售罄）',
+          btnLabel: '😔 等 Misaki 嚟到…… ▶'
         },
         {
-          id: 'cr_b_sad',
+          id: 'cr_1b_spill',
           img: `./assets/quests/cafe_rain_quest_v1/cg_02_coffee_spill_sad.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 4 / 6 幕 · 委屈失落',
-          text: '你一時呆咗喺度冇即時安慰，Misaki 望住衫上面一大撻咖啡漬，眼眶微微紅咗，輕聲講：「我冇事，今日先返去啦……」',
+          badge: '第 1 章 · 第 4 / 5 幕（1B · 失落淋咖啡）',
+          text: 'Misaki 嚟到聽到冇限定甜品食，成個人好失落。失晒魂行過時唔小心撞到服務員，成杯咖啡淋咗落個身度！',
           jp: '大丈夫……今日はもう帰るね。',
           romaji: 'Daijōbu…… kyō wa mō kaeru ne.',
           kana_units: [
@@ -2148,13 +2138,13 @@
             ['帰', 'kae'], ['る', 'ru'], ['ね', 'ne'], ['。', '']
           ],
           meaning: '【同行口語】「冇事……今日我先返去喇。」',
-          btnLabel: '🌧️ 望住佢行入雨中 ▶'
+          btnLabel: '🌧️ Misaki 跑出咖啡室…… ▶'
         },
         {
-          id: 'cr_b_back',
+          id: 'cr_1b_rain',
           img: `./assets/quests/cafe_rain_quest_v1/cg_04_rain_run_back.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 5 / 6 幕 · 雨中背影',
-          text: '你追出門口時，已經只係望到 Misaki 獨自一個人行入暴雨嘅背影。淋濕咗嘅白上衣同長腿背影，喺雨幕入面漸行漸遠。',
+          badge: '第 1 章 · 第 5 / 5 幕（1B · 雨中跑走）',
+          text: 'Misaki 要返屋企換衫，自己一個跑走咗。原來出面落緊傾盆大雨，最後你淨係望住佢喺雨中跑返屋企嘅背影，自己留咗喺咖啡室……',
           jp: '待って、一人で帰らないで！',
           romaji: 'Matte, hitori de kaeranaide!',
           kana_units: [
@@ -2163,13 +2153,58 @@
             ['帰', 'kae'], ['ら', 'ra'], ['な', 'na'], ['い', 'i'], ['で', 'de'], ['！', '']
           ],
           meaning: '【同行口語】「等等呀，唔好自己一個人返去啦！」',
-          btnLabel: '🚪 趕去 203 室門口搵佢 ▶'
+          replayEndLabel: '💊 進入第 2 章（翌日藥妝店） ▶',
+          choices: [
+            { label: '💊 轉眼到咗第二日……（進入第 2 章）', targetEp: 'cafe_rain_ch2', targetStepIdx: 0 }
+          ]
+        }
+      ]
+    },
+    cafe_rain_ch2: {
+      key: 'cafe_rain_ch2',
+      category: 'cafe_rain',
+      shortName: '第 2 章·藥妝店買藥與探病',
+      title: '🎬 劇情模式 · 翌日買藥與探病',
+      replayTitle: '翌日藥妝店買藥 · 探病餵藥 / 203 室摸門釘',
+      replayDesc: '第二日 Misaki 淋雨病咗，你去超多人嘅藥妝店買指定感冒藥：選擇直接開口問抑或用手機搵圖。',
+      thumb: `./assets/quests/cafe_rain_quest_v1/cg_05_sickbed_medicine.jpg?${ASSET_VER_QUERY}`,
+      sub: '藥妝店 → Misaki 屋企（203 室）',
+      nextScene: 5,
+      steps: [
+        {
+          id: 'cr_ch2_drugstore',
+          img: `./bg_8.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 2 章 · 第 1 / 2 幕（藥妝店買藥）',
+          text: '轉眼到咗第二日，Misaki 一直冇搵你。你打電話畀佢，原來佢因為琴日淋雨病咗，想你幫手去買佢指定食開嗰隻藥。你嚟到藥妝店，點知入面超多人！',
+          narrator: '時間緊迫！你決定點樣搵嗰隻藥？',
+          choices: [
+            { label: 'A）直接開口用日文問店員', targetEp: 'cafe_rain_ch2', targetStepIdx: 1 },
+            { label: 'B）用手機慢慢搵嗰隻藥嘅圖片', targetEp: 'cafe_rain_ch2', targetStepIdx: 2 }
+          ]
         },
         {
-          id: 'cr_b_door',
+          id: 'cr_ch2_2a_care',
+          img: `./assets/quests/cafe_rain_quest_v1/cg_05_sickbed_medicine.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 2 章 · 2A 結局（照顧食藥）',
+          text: '你直接開口用日文問店員，好快就買到 Misaki 指定要嘅藥！之後你趕去佢屋企，細心照顧病咗嘅 Misaki 食藥。',
+          jp: 'お薬、ちゃんと飲んで早く良くなってね。',
+          romaji: 'Okusuri, chanto nonde hayaku yoku natte ne.',
+          kana_units: [
+            ['お', 'o'], ['薬', 'kusuri'], ['、', ''],
+            ['ちゃ', 'cha'], ['ん', 'n'], ['と', 'to'],
+            ['飲', 'no'], ['ん', 'n'], ['で', 'de'],
+            ['早', 'haya'], ['く', 'ku'],
+            ['良', 'yo'], ['く', 'ku'], ['な', 'na'], ['って', 'tte'], ['ね', 'ne'], ['。', '']
+          ],
+          meaning: '【同行口語】「乖乖食藥，快啲好返呀。」',
+          btnLabel: '🏨 照顧完 Misaki，返回酒店大堂（10:00） ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        },
+        {
+          id: 'cr_ch2_2b_door',
           img: `./assets/quests/cafe_rain_quest_v1/cg_06_door_203_pov.jpg?${ASSET_VER_QUERY}`,
-          badge: '第 6 / 6 幕 · 203 室摸門釘',
-          text: '第二日你買好感冒藥趕到 Misaki 住嘅 203 室門口按鐘，點知一直冇人應門……你唯有將藥同寫咗關心字句嘅紙條放低喺門外，先返去酒店大堂等消息。',
+          badge: '第 2 章 · 2B 結局（203 室無人）',
+          text: '你想用手機搵嗰隻藥嘅圖片，點知訊號唔好兼人又多，搵咗好耐先買到。去到 Misaki 屋企（203 室）按鐘時已經冇人應門，你唯有望住大門放低啲藥……',
           jp: 'お薬、ドアの前に置いておくね。お大事に。',
           romaji: 'Okusuri, doa no mae ni oite oku ne. Odaiji ni.',
           kana_units: [
@@ -2180,7 +2215,7 @@
             ['お', 'o'], ['く', 'ku'], ['ね', 'ne'], ['。', ''],
             ['お', 'o'], ['大事', 'daiji'], ['に', 'ni'], ['。', '']
           ],
-          meaning: '【對外丁寧語／同行口語】「啲藥我放低咗喺門前喇，保重身體呀。」（お大事に＝保重身體／祝早日康復）',
+          meaning: '【對外丁寧語／同行口語】「啲藥我放低咗喺門前喇，保重身體呀。」',
           btnLabel: '🏨 返回酒店大堂前台（10:00） ▶',
           replayEndLabel: '✅ 完成劇情回顧'
         }
