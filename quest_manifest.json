@@ -1,0 +1,61 @@
+{
+  "quest_id": "cafe_rain_quest_v1",
+  "base_path": "assets/quests/cafe_rain_quest_v1/",
+  "assets": {
+    "queue_pov": {
+      "file": "story_cafe_queue.jpg",
+      "source_file": "1000791742.jpg",
+      "role": "bg",
+      "tone": "daylight_filter_optional"
+    },
+    "staff_closed": {
+      "file": "staff_closed.jpg",
+      "source_file": "1000791717.jpg",
+      "role": "sprite",
+      "lip_state": "closed"
+    },
+    "staff_open": {
+      "file": "staff_open.jpg",
+      "source_file": "1000791718.jpg",
+      "role": "sprite",
+      "lip_state": "open"
+    },
+    "cg_01": {
+      "file": "cg_01_coffee_spill_hit.jpg",
+      "source_file": "1000791733.jpg",
+      "role": "cg",
+      "route": "shared"
+    },
+    "cg_02": {
+      "file": "cg_02_coffee_spill_sad.jpg",
+      "source_file": "1000791735.jpg",
+      "role": "cg",
+      "route": "1B"
+    },
+    "cg_03": {
+      "file": "cg_03_rain_run_smile.jpg",
+      "source_file": "1000791730.jpg",
+      "role": "cg",
+      "route": "1A"
+    },
+    "cg_04": {
+      "file": "cg_04_rain_run_back.jpg",
+      "source_file": "1000791731.jpg",
+      "role": "cg",
+      "route": "1B"
+    },
+    "cg_05": {
+      "file": "cg_05_sickbed_medicine.jpg",
+      "source_file": "1000791732.jpg",
+      "role": "cg",
+      "route": "care"
+    },
+    "cg_06": {
+      "file": "cg_06_door_203_pov.jpg",
+      "source_file": "1000791737.jpg",
+      "role": "cg",
+      "route": "1B_end",
+      "transition": "rain_vignette"
+    }
+  }
+}
