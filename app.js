@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.20';
-  const ASSET_VER_QUERY = 'v=2.1.20';
+  const APP_VERSION = '版本 2.1.21';
+  const ASSET_VER_QUERY = 'v=2.1.21';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2379,6 +2379,16 @@
     }
   }
 
+  function evaluateCafeRainBlindMatch(transcript) {
+    const clean = katakanaToHiraSimple(String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase());
+    if (!clean) return false;
+    const twoKeywords = ['二人', 'ふたり', '2人', '二名', 'にめい', '2名', '二つ', 'ふたつ'];
+    const wantKeywords = ['お願い', 'おねがい', 'ください', 'はい', '希望', 'きぼう', 'ほしい', '要ります', 'いります', 'デザート', 'でざーと'];
+    const hasTwo = twoKeywords.some(kw => clean.includes(kw));
+    const hasWant = wantKeywords.some(kw => clean.includes(kw));
+    return hasTwo && hasWant;
+  }
+
   function evaluateAquariumVoiceMatch(transcript) {
     const clean = String(transcript || '').replace(/[\s、。！？!?・，,]/g, '').toLowerCase();
     if (!clean) return false;
@@ -2573,9 +2583,48 @@
             ? evaluateWorkshopTeaVoiceMatch(heard)
             : isIzakayaBlind
               ? evaluateIzakayaBlindMatch(heard)
-              : isIzakayaReply
-                ? evaluateIzakayaReplyMatch(heard)
-                : evaluateAquariumVoiceMatch(heard);
+              : (step && step.voiceMatchType === 'cafe_rain_blind')
+                ? evaluateCafeRainBlindMatch(heard)
+                : isIzakayaReply
+                  ? evaluateIzakayaReplyMatch(heard)
+                  : evaluateAquariumVoiceMatch(heard);
+
+    if (step && step.voiceMatchType === 'cafe_rain_blind') {
+      if (passed) {
+        storyVoiceDone = true;
+        if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = '✅ 回答成功！成功留到限定甜品！';
+        if (storyEpMicBtn) storyEpMicBtn.style.display = 'none';
+        const rb = document.getElementById('izakayaBlindReplayBtn');
+        if (rb) rb.style.display = 'none';
+        if (storyEpNextBtn) {
+          storyEpNextBtn.textContent = '✨ 進入 1A 路線 ▶';
+          storyEpNextBtn.style.display = 'flex';
+        }
+        return;
+      }
+      storyVoiceAttemptsUsed += 1;
+      const maxTry = Number(step.maxAttempts) || 3;
+      const left = Math.max(0, maxTry - storyVoiceAttemptsUsed);
+      if (left <= 0) {
+        storyVoiceDone = true;
+        if (storyEpText) {
+          storyEpText.innerHTML = formatInteractiveText('服務員聽唔明，你唯有好尷尬咁點點頭……');
+        }
+        if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = '😅 尷尬微笑點頭';
+        if (storyEpMicBtn) storyEpMicBtn.style.display = 'none';
+        const rb = document.getElementById('izakayaBlindReplayBtn');
+        if (rb) rb.style.display = 'none';
+        if (storyEpNextBtn) {
+          storyEpNextBtn.textContent = step.failNodeBtnLabel || '😅 服務員聽唔明，我好尷尬咁點點頭 ▶';
+          storyEpNextBtn.style.display = 'flex';
+        }
+      } else {
+        if (storyEpVoiceAttemptBadge) {
+          storyEpVoiceAttemptBadge.textContent = `未聽清楚「兩位」同「要」，請再試（剩餘 ${left} 次機會）`;
+        }
+      }
+      return;
+    }
 
     if (isIzakayaBlind) {
       if (passed) {
@@ -2904,6 +2953,19 @@
           btn.className = 'story-ep-choice-btn';
           btn.innerHTML = `<span>${ch.label}</span><span style="color:#fde68a;font-size:11.5px;">選擇 ▶</span>`;
           btn.addEventListener('click', () => {
+            if (ch.action === 'cafe_rain_voice') {
+              storyVoiceDone = false;
+              storyVoiceAttemptsUsed = 0;
+              izakayaBlindReplaysLeft = 1;
+              if (storyEpChoices) storyEpChoices.style.display = 'none';
+              if (storyEpVoicePanel) storyEpVoicePanel.style.display = 'flex';
+              if (storyEpMicBtn) storyEpMicBtn.style.display = 'inline-block';
+              if (typeof updateIzakayaReplayBtnUI === 'function') updateIzakayaReplayBtnUI();
+              if (storyEpVoiceAttemptBadge) {
+                storyEpVoiceAttemptBadge.textContent = '請用日文回答「兩位」同「要限定甜品」（剩餘 3 次機會）';
+              }
+              return;
+            }
             activeStoryEpKey = ch.targetEp;
             activeStoryEpStepIdx = Number(ch.targetStepIdx) || 0;
             renderStoryEpisodeStep(false);
@@ -2933,7 +2995,16 @@
       izakayaBlindRound = 1;
       izakayaBlindFailedAll = false;
       izakayaBlindReplaysLeft = 1;
-      if (storyEpJpBox) storyEpJpBox.style.display = 'none';
+      if (step.blindHideMeaning && storyEpJpBox) {
+        storyEpJpBox.style.display = 'flex';
+        appendAlignedUnits(storyEpAlignedWrap, step.kana_units, step.jp, step.romaji || '');
+        if (storyEpMeaning) {
+          storyEpMeaning.textContent = '';
+          storyEpMeaning.style.display = 'none';
+        }
+      } else {
+        if (storyEpJpBox) storyEpJpBox.style.display = 'none';
+      }
       updateIzakayaReplayBtnUI();
       if (autoReadEnabled && step.jp) {
         playJapaneseOnly(step.jp, 0.82, step.voicePitch || 0.78);
