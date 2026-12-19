@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.11';
-  const ASSET_VER_QUERY = 'v=2.1.11';
+  const APP_VERSION = '版本 2.1.12';
+  const ASSET_VER_QUERY = 'v=2.1.12';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -4787,6 +4787,33 @@ Misaki：「哈哈！今日真係難忘到極點呀！」',
         await waitMs(550);
       } else {
         await waitMs(2300);
+      }
+
+      // 若已完成居酒屋任務且未觸發／未完成木系咖啡室雨天任務，於 10:00 主動詢問
+      if (isCafeRainQuestEligibleForMorningAsk()) {
+        const askTurn = {
+          emotion: 'expectant',
+          cantonese_chat: '木系咖啡室出咗個限定甜品呀，你想唔想試呀？',
+          japanese_demo: 'カフェで限定デザートが出たよ、食べてみたい？',
+          romaji: 'Kafe de gentei dezāto ga deta yo, tabete mitai?',
+          kana_units: [
+            ['カ', 'ka'], ['フェ', 'fe'], ['で', 'de'],
+            ['限定', 'gentei'],
+            ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['が', 'ga'],
+            ['出', 'de'], ['た', 'ta'], ['よ', 'yo'], ['、', ''],
+            ['食', 'ta'], ['べ', 'be'], ['て', 'te'],
+            ['み', 'mi'], ['た', 'ta'], ['い', 'i'], ['？', '']
+          ],
+          cantonese_meaning: '【同行口語】「木系咖啡室出咗限定甜品呀，你想唔想試下呀？」',
+          cantonese_followup: '',
+          storyChoices: [
+            { label: 'A）想', value: 'cafe_rain_yes' },
+            { label: 'B）第二日先', value: 'cafe_rain_later' }
+          ],
+          _skipBacklog: true
+        };
+        presentVnTurn(askTurn, true, false);
+        return;
       }
 
       // 第 5 步：自動切換成新場景原本嘅開場對白，並解除輸入鎖定
