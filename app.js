@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.7';
-  const ASSET_VER_QUERY = 'v=2.1.7';
+  const APP_VERSION = '版本 2.1.8';
+  const ASSET_VER_QUERY = 'v=2.1.8';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -1207,6 +1207,38 @@
     return Boolean(izakayaQuestState.completed);
   }
 
+
+  const CAFE_RAIN_QUEST_STORAGE_KEY = 'misaki_cafe_rain_quest_v1';
+
+  function loadCafeRainQuestState() {
+    try {
+      const raw = localStorage.getItem(CAFE_RAIN_QUEST_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const unlocked = Array.isArray(parsed.unlockedEpisodes) ? parsed.unlockedEpisodes.slice() : [];
+        return {
+          started: Boolean(parsed.started),
+          completed: Boolean(parsed.completed),
+          chosenRoute: parsed.chosenRoute || '',
+          unlockedEpisodes: unlocked
+        };
+      }
+    } catch (e) {}
+    return { started: false, completed: false, chosenRoute: '', unlockedEpisodes: [] };
+  }
+
+  let cafeRainQuestState = loadCafeRainQuestState();
+
+  function saveCafeRainQuestState() {
+    try {
+      localStorage.setItem(CAFE_RAIN_QUEST_STORAGE_KEY, JSON.stringify(cafeRainQuestState));
+    } catch (e) {}
+  }
+
+  function isCafeRainQuestEligibleForMorningAsk() {
+    return isIzakayaQuestCompleted() && !cafeRainQuestState.started && !cafeRainQuestState.completed;
+  }
+
   function canTriggerIzakayaQuestOnEnter() {
     return isNightHours() && isKobanQuestCompleted() && !isIzakayaQuestCompleted();
   }
@@ -1940,6 +1972,225 @@
         }
       ]
     },
+
+    cafe_rain_a: {
+      key: 'cafe_rain_a',
+      category: 'cafe_rain',
+      shortName: '木系咖啡室·雨中漫步（路線 A）',
+      title: '🎬 劇情模式 · 木系咖啡室嘅限定甜品與驟雨',
+      replayTitle: '木系咖啡室 · 雨中奔跑與暖心探病（路線 A）',
+      replayDesc: '滿心期待去木系咖啡室試限定甜品，點知意外被咖啡淋濕。你幫手安慰令 Misaki 破涕為笑，回程撞正驟雨一齊笑住衝返去，翌日再上門探病餵藥。',
+      thumb: `./assets/quests/cafe_rain_quest_v1/cg_03_rain_run_smile.jpg?${ASSET_VER_QUERY}`,
+      sub: '木系咖啡室 → 雨中街頭 → 203 室',
+      nextScene: 5,
+      steps: [
+        {
+          id: 'cr_queue',
+          img: `./assets/quests/cafe_rain_quest_v1/story_cafe_queue.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 1 / 6 幕 · 排隊等候',
+          text: '朝早十點，你同 Misaki 滿心期待嚟到木系咖啡室門口。點知今日限定甜品太受歡迎，條隊由店內一路排到出街角！',
+          jp: 'すごい行列だね！でも一緒に待とうよ。',
+          romaji: 'Sugoi gyōretsu da ne! Demo issho ni matō yo.',
+          kana_units: [
+            ['す', 'su'], ['ご', 'go'], ['い', 'i'],
+            ['行列', 'gyōretsu'], ['だ', 'da'], ['ね', 'ne'], ['！', ''],
+            ['で', 'de'], ['も', 'mo'],
+            ['一緒', 'issho'], ['に', 'ni'],
+            ['待', 'ma'], ['と', 'to'], ['う', 'u'], ['よ', 'yo'], ['。', '']
+          ],
+          meaning: '【同行口語】「條隊排到好犀利呀！不過我哋一齊等啦。」（行列＝排隊人龍）',
+          btnLabel: '☕ 終於入到咖啡室坐低 ▶'
+        },
+        {
+          id: 'cr_order',
+          img: `./bg_2.jpg?${ASSET_VER_QUERY}`,
+          customSpriteClosed: `./assets/quests/cafe_rain_quest_v1/staff_closed.jpg?${ASSET_VER_QUERY}`,
+          customSpriteOpen: `./assets/quests/cafe_rain_quest_v1/staff_open.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 2 / 6 幕 · 服務員落單',
+          text: '等咗差唔多半個鐘終於有位！服務員笑住行過嚟遞上餐牌：「大変お待たせいたしました。ご注文をお伺いします。」',
+          jp: '限定デザートを二つお願いします。',
+          romaji: 'Gentei dezāto o futatsu onegai shimasu.',
+          kana_units: [
+            ['限定', 'gentei'],
+            ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['を', 'o'],
+            ['二', 'futa'], ['つ', 'tsu'],
+            ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
+          ],
+          meaning: '【對外丁寧語】「唔該要兩份限定甜品。」（限定＝限定；デザート＝甜品）',
+          btnLabel: '😱 突然一聲驚呼…… ▶'
+        },
+        {
+          id: 'cr_spill_hit',
+          img: `./assets/quests/cafe_rain_quest_v1/cg_01_coffee_spill_hit.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 3 / 6 幕 · 意外發生',
+          text: '服務員端住熱咖啡行過時唔小心绊親，成杯咖啡「嘩」一聲潑咗落 Misaki 件白色針織上衣同淺色短裙！
+
+服務員嚇到不停道歉，Misaki 望住身上嘅咖啡漬愣咗喺度。你決定點反應？',
+          narrator: '突發狀況！你嘅反應會直接影響 Misaki 今日嘅心情同接下來嘅展開。',
+          choices: [
+            { label: '(A) 即刻遞紙巾同佢笑住講「唔緊要，我陪你去換！」', targetEp: 'cafe_rain_a', targetStepIdx: 3 },
+            { label: '(B) 呆咗喺度，淨係顧住睇衫有冇事', targetEp: 'cafe_rain_b', targetStepIdx: 3 }
+          ]
+        },
+        {
+          id: 'cr_a_rain',
+          img: `./assets/quests/cafe_rain_quest_v1/cg_03_rain_run_smile.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 4 / 6 幕 · 雨中笑住奔跑',
+          userLine: '你笑住講：「唔緊要呀！舊嘅唔去新嘅唔嚟，我哋當去行下街買新衫囉！」',
+          text: '聽完你嘅安慰，Misaki 反而忍唔住噗嗤一笑！點知一踏出咖啡室就突然落起傾盆大雨，兩個人都冇帶遮，Misaki 索性帶住你喺雨中踩住水花笑住跑！
+
+Misaki：「哈哈！今日真係難忘到極點呀！」',
+          jp: '雨に濡れちゃったけど、すごく楽しいね！',
+          romaji: 'Ame ni nurechatta kedo, sugoku tanoshii ne!',
+          kana_units: [
+            ['雨', 'ame'], ['に', 'ni'],
+            ['濡', 'nu'], ['れ', 're'], ['ちゃ', 'cha'], ['った', 'tta'], ['け', 'ke'], ['ど', 'do'], ['、', ''],
+            ['す', 'su'], ['ご', 'go'], ['く', 'ku'],
+            ['楽', 'tano'], ['し', 'shi'], ['い', 'i'], ['ね', 'ne'], ['！', '']
+          ],
+          meaning: '【同行口語】「雖然畀雨淋濕晒，但真係好開心呀！」（濡れる＝淋濕）',
+          btnLabel: '🤒 翌日收到 Misaki 嘅短訊…… ▶'
+        },
+        {
+          id: 'cr_a_care',
+          img: `./assets/quests/cafe_rain_quest_v1/cg_05_sickbed_medicine.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 5 / 6 幕 · 探病餵藥',
+          text: '第二朝你果然收到 Misaki 話自己淋雨感冒發燒嘅訊息。你買好藥同溫水即刻上門照顧佢。
+
+著住長袖鈕扣睡衣、面頰微紅嘅 Misaki 輕輕蓋住被單，乖乖張開嘴接過你遞過去嘅藥丸。',
+          jp: 'お薬、ちゃんと飲んで早く良くなってね。',
+          romaji: 'Okusuri, chanto nonde hayaku yoku natte ne.',
+          kana_units: [
+            ['お', 'o'], ['薬', 'kusuri'], ['、', ''],
+            ['ちゃ', 'cha'], ['ん', 'n'], ['と', 'to'],
+            ['飲', 'no'], ['ん', 'n'], ['で', 'de'],
+            ['早', 'haya'], ['く', 'ku'],
+            ['良', 'yo'], ['く', 'ku'], ['な', 'na'], ['って', 'tte'], ['ね', 'ne'], ['。', '']
+          ],
+          meaning: '【同行口語】「乖乖食藥，快啲好返呀。」（お薬＝藥；早く良くなって＝快點康復）',
+          btnLabel: '🏨 照顧完 Misaki，返回酒店大堂 ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        },
+        {
+          id: 'cr_a_end',
+          img: `./bg_5.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 6 / 6 幕 · 平安無事',
+          text: '睇住 Misaki 食完藥安穩咁瞓著，你輕手輕腳幫佢拉好窗簾先離開。一段意外連連又好溫暖嘅限定甜品之旅，就此畫上句號。',
+          jp: '',
+          btnLabel: '🏨 返回酒店大堂前台（10:00） ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
+    },
+    cafe_rain_b: {
+      key: 'cafe_rain_b',
+      category: 'cafe_rain',
+      shortName: '木系咖啡室·雨中背影（路線 B）',
+      title: '🎬 劇情模式 · 木系咖啡室嘅限定甜品與驟雨',
+      replayTitle: '木系咖啡室 · 失落背影與 203 室摸門釘（路線 B）',
+      replayDesc: '被咖啡淋濕後氣氛變僵，Misaki 默默行入雨中離去。你趕去佢屋企 203 室探病卻摸門釘，唯有將藥留喺門外。',
+      thumb: `./assets/quests/cafe_rain_quest_v1/cg_04_rain_run_back.jpg?${ASSET_VER_QUERY}`,
+      sub: '木系咖啡室 → 暴雨街頭 → 203 室門外',
+      nextScene: 5,
+      steps: [
+        {
+          id: 'cr_b_queue',
+          img: `./assets/quests/cafe_rain_quest_v1/story_cafe_queue.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 1 / 6 幕 · 排隊等候',
+          text: '朝早十點，你同 Misaki 滿心期待嚟到木系咖啡室門口。條隊由店內一路排到出街角！',
+          jp: 'すごい行列だね！でも一緒に待とうよ。',
+          romaji: 'Sugoi gyōretsu da ne! Demo issho ni matō yo.',
+          kana_units: [
+            ['す', 'su'], ['ご', 'go'], ['い', 'i'],
+            ['行列', 'gyōretsu'], ['だ', 'da'], ['ね', 'ne'], ['！', ''],
+            ['で', 'de'], ['も', 'mo'],
+            ['一緒', 'issho'], ['に', 'ni'],
+            ['待', 'ma'], ['と', 'to'], ['う', 'u'], ['よ', 'yo'], ['。', '']
+          ],
+          meaning: '【同行口語】「條隊排到好犀利呀！不過我哋一齊等啦。」',
+          btnLabel: '☕ 終於入到咖啡室坐低 ▶'
+        },
+        {
+          id: 'cr_b_order',
+          img: `./bg_2.jpg?${ASSET_VER_QUERY}`,
+          customSpriteClosed: `./assets/quests/cafe_rain_quest_v1/staff_closed.jpg?${ASSET_VER_QUERY}`,
+          customSpriteOpen: `./assets/quests/cafe_rain_quest_v1/staff_open.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 2 / 6 幕 · 服務員落單',
+          text: '等咗差唔多半個鐘終於有位！服務員笑住行過嚟遞上餐牌：「大変お待たせいたしました。ご注文をお伺いします。」',
+          jp: '限定デザートを二つお願いします。',
+          romaji: 'Gentei dezāto o futatsu onegai shimasu.',
+          kana_units: [
+            ['限定', 'gentei'],
+            ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['を', 'o'],
+            ['二', 'futa'], ['つ', 'tsu'],
+            ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']
+          ],
+          meaning: '【對外丁寧語】「唔該要兩份限定甜品。」',
+          btnLabel: '😱 突然一聲驚呼…… ▶'
+        },
+        {
+          id: 'cr_b_spill_hit',
+          img: `./assets/quests/cafe_rain_quest_v1/cg_01_coffee_spill_hit.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 3 / 6 幕 · 意外發生',
+          text: '服務員端住熱咖啡行過時唔小心绊親，成杯咖啡潑咗落 Misaki 件白色針織上衣！你決定點反應？',
+          choices: [
+            { label: '(A) 即刻遞紙巾同佢笑住講「唔緊要，我陪你去換！」', targetEp: 'cafe_rain_a', targetStepIdx: 3 },
+            { label: '(B) 呆咗喺度，淨係顧住睇衫有冇事', targetEp: 'cafe_rain_b', targetStepIdx: 3 }
+          ]
+        },
+        {
+          id: 'cr_b_sad',
+          img: `./assets/quests/cafe_rain_quest_v1/cg_02_coffee_spill_sad.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 4 / 6 幕 · 委屈失落',
+          text: '你一時呆咗喺度冇即時安慰，Misaki 望住衫上面一大撻咖啡漬，眼眶微微紅咗，輕聲講：「我冇事，今日先返去啦……」',
+          jp: '大丈夫……今日はもう帰るね。',
+          romaji: 'Daijōbu…… kyō wa mō kaeru ne.',
+          kana_units: [
+            ['大丈夫', 'daijōbu'], ['……', ''],
+            ['今日', 'kyō'], ['は', 'wa'],
+            ['も', 'mo'], ['う', 'u'],
+            ['帰', 'kae'], ['る', 'ru'], ['ね', 'ne'], ['。', '']
+          ],
+          meaning: '【同行口語】「冇事……今日我先返去喇。」',
+          btnLabel: '🌧️ 望住佢行入雨中 ▶'
+        },
+        {
+          id: 'cr_b_back',
+          img: `./assets/quests/cafe_rain_quest_v1/cg_04_rain_run_back.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 5 / 6 幕 · 雨中背影',
+          text: '你追出門口時，已經只係望到 Misaki 獨自一個人行入暴雨嘅背影。淋濕咗嘅白上衣同長腿背影，喺雨幕入面漸行漸遠。',
+          jp: '待って、一人で帰らないで！',
+          romaji: 'Matte, hitori de kaeranaide!',
+          kana_units: [
+            ['待', 'ma'], ['って', 'tte'], ['、', ''],
+            ['一人', 'hitori'], ['で', 'de'],
+            ['帰', 'kae'], ['ら', 'ra'], ['な', 'na'], ['い', 'i'], ['で', 'de'], ['！', '']
+          ],
+          meaning: '【同行口語】「等等呀，唔好自己一個人返去啦！」',
+          btnLabel: '🚪 趕去 203 室門口搵佢 ▶'
+        },
+        {
+          id: 'cr_b_door',
+          img: `./assets/quests/cafe_rain_quest_v1/cg_06_door_203_pov.jpg?${ASSET_VER_QUERY}`,
+          badge: '第 6 / 6 幕 · 203 室摸門釘',
+          text: '第二日你買好感冒藥趕到 Misaki 住嘅 203 室門口按鐘，點知一直冇人應門……你唯有將藥同寫咗關心字句嘅紙條放低喺門外，先返去酒店大堂等消息。',
+          jp: 'お薬、ドアの前に置いておくね。お大事に。',
+          romaji: 'Okusuri, doa no mae ni oite oku ne. Odaiji ni.',
+          kana_units: [
+            ['お', 'o'], ['薬', 'kusuri'], ['、', ''],
+            ['ド', 'doa'], ['ア', ''], ['の', 'no'],
+            ['前', 'mae'], ['に', 'ni'],
+            ['置', 'o'], ['い', 'i'], ['て', 'te'],
+            ['お', 'o'], ['く', 'ku'], ['ね', 'ne'], ['。', ''],
+            ['お', 'o'], ['大事', 'daiji'], ['に', 'ni'], ['。', '']
+          ],
+          meaning: '【對外丁寧語／同行口語】「啲藥我放低咗喺門前喇，保重身體呀。」（お大事に＝保重身體／祝早日康復）',
+          btnLabel: '🏨 返回酒店大堂前台（10:00） ▶',
+          replayEndLabel: '✅ 完成劇情回顧'
+        }
+      ]
+    },
+
     izakaya_sauce: {
       key: 'izakaya_sauce',
       category: 'izakaya',
@@ -2797,6 +3048,40 @@
           showToast('🍵 已完成「抹茶茶席與外帶手信抉擇」劇情！');
           return;
         }
+
+        if (ep.category === 'cafe_rain') {
+          cafeRainQuestState.started = true;
+          cafeRainQuestState.completed = true;
+          cafeRainQuestState.chosenRoute = ep.key;
+          if (!Array.isArray(cafeRainQuestState.unlockedEpisodes)) {
+            cafeRainQuestState.unlockedEpisodes = [];
+          }
+          if (!cafeRainQuestState.unlockedEpisodes.includes(ep.key)) {
+            cafeRainQuestState.unlockedEpisodes.push(ep.key);
+          }
+          saveCafeRainQuestState();
+          if (typeof window.upsertMisakiDiaryEntry === 'function') {
+            window.upsertMisakiDiaryEntry({
+              category: '地點',
+              tags: ['食物', '地點'],
+              tagKey: 'story_cafe_rain_v1',
+              jpPhrase: ep.key === 'cafe_rain_a' ? '雨に濡れちゃったけど、すごく楽しいね！' : 'お薬、ドアの前に置いておくね。お大事に。',
+              diaryText: ep.key === 'cafe_rain_a'
+                ? '同 Misaki 去木系咖啡室食限定甜品時意外淋濕，之後喺雨中笑住跑返去，翌日再上門照顧佢食藥。'
+                : '去木系咖啡室時意外令 Misaki 淋濕失落離去，翌日去到 203 室門口留低感冒藥同祝福紙條。'
+            });
+            if (typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
+          }
+          setGameHour(10);
+          switchScene(5);
+          const hotelLoc = getLocationByScene(5);
+          if (hotelLoc && hotelLoc.openingTurn) {
+            presentVnTurn(hotelLoc.openingTurn, true);
+          }
+          showToast('☕ 已完成木系咖啡室雨天任務！（已返回酒店大堂 10:00）');
+          return;
+        }
+
         if (ep.category === 'izakaya') {
           izakayaQuestState.completed = true;
           if (!Array.isArray(izakayaQuestState.unlockedEpisodes)) {
@@ -2921,6 +3206,25 @@
 
   function handleStoryChoiceSelect(choiceObj) {
     if (!choiceObj) return;
+    if (choiceObj.value === 'cafe_rain_yes') {
+      cafeRainQuestState.started = true;
+      saveCafeRainQuestState();
+      if (currentTurnData) {
+        presentVnTurn({ ...currentTurnData, storyChoices: [] }, false, true);
+      }
+      startStoryEpisode('cafe_rain_a', false);
+      return;
+    }
+    if (choiceObj.value === 'cafe_rain_later') {
+      const curLoc = getLocationByScene(activeBgIndex);
+      if (curLoc && curLoc.openingTurn) {
+        presentVnTurn(curLoc.openingTurn, true);
+      } else if (currentTurnData) {
+        presentVnTurn({ ...currentTurnData, storyChoices: [] }, false, true);
+      }
+      showToast('好呀，明日 10:00 再問你～');
+      return;
+    }
     const chosenVal = choiceObj.value === 'bus' ? 'bus' : 'nex';
     airportQuestState.selectedTransport = chosenVal;
     airportQuestState.completed = true;
@@ -2954,8 +3258,9 @@
     const dsUnlocked = Array.isArray(drugstoreQuestState.unlockedEpisodes) ? drugstoreQuestState.unlockedEpisodes : [];
     const kbUnlocked = Array.isArray(kobanQuestState.unlockedEpisodes) ? kobanQuestState.unlockedEpisodes : [];
     const izUnlocked = Array.isArray(izakayaQuestState.unlockedEpisodes) ? izakayaQuestState.unlockedEpisodes : [];
+    const crUnlocked = Array.isArray(cafeRainQuestState.unlockedEpisodes) ? cafeRainQuestState.unlockedEpisodes : [];
     const wsUnlocked = Array.isArray(workshopQuestState.unlockedEpisodes) ? workshopQuestState.unlockedEpisodes : [];
-    const episodeOrder = ['nex', 'bus', 'aquarium_a', 'aquarium_b', 'drugstore_a', 'drugstore_b', 'workshop_shape_a', 'workshop_shape_b', 'workshop_tea_a', 'workshop_tea_b', 'koban_a', 'koban_b', 'izakaya_sauce'];
+    const episodeOrder = ['nex', 'bus', 'aquarium_a', 'aquarium_b', 'drugstore_a', 'drugstore_b', 'workshop_shape_a', 'workshop_shape_b', 'workshop_tea_a', 'workshop_tea_b', 'koban_a', 'koban_b', 'izakaya_sauce', 'cafe_rain_a', 'cafe_rain_b'];
 
     episodeOrder.forEach(epKey => {
       const ep = STORY_EPISODES[epKey];
@@ -2968,6 +3273,8 @@
             ? (kbUnlocked.includes(epKey) || kobanQuestState.chosenRoute === epKey)
           : ep.category === 'izakaya'
             ? (izUnlocked.includes(epKey) || izakayaQuestState.completed)
+          : ep.category === 'cafe_rain'
+            ? (crUnlocked.includes(epKey) || cafeRainQuestState.chosenRoute === epKey)
             : (ep.category === 'workshop_shape' || ep.category === 'workshop_tea')
               ? (wsUnlocked.includes(epKey) || workshopQuestState.shapeRoute === epKey || workshopQuestState.teaRoute === epKey)
               : (airportUnlocked.includes(epKey) || airportQuestState.selectedTransport === epKey);
@@ -3118,6 +3425,17 @@
     });
   }
 
+
+  const resetCafeRainQuestBtn = document.getElementById('resetCafeRainQuestBtn');
+  if (resetCafeRainQuestBtn) {
+    resetCafeRainQuestBtn.addEventListener('click', () => {
+      const keptUnlocked = Array.isArray(cafeRainQuestState.unlockedEpisodes) ? cafeRainQuestState.unlockedEpisodes.slice() : [];
+      cafeRainQuestState = { started: false, completed: false, chosenRoute: '', unlockedEpisodes: keptUnlocked };
+      saveCafeRainQuestState();
+      showToast('🔄 已重設木系咖啡室雨天任務進度（下個 10:00 將再次詢問）');
+    });
+  }
+
   const resetIzakayaQuestBtn = document.getElementById('resetIzakayaQuestBtn');
   if (resetIzakayaQuestBtn) {
     resetIzakayaQuestBtn.addEventListener('click', () => {
@@ -3176,7 +3494,7 @@
     isTyping = false;
     chatLineText.innerHTML = formatInteractiveText(currentTurnData.cantonese_chat);
     followupLineText.innerHTML = formatInteractiveText(currentTurnData.cantonese_followup);
-    if (storyChoicesContainer && !isAirportQuestCompleted() && Array.isArray(currentTurnData.storyChoices) && currentTurnData.storyChoices.length) {
+    if (storyChoicesContainer && Array.isArray(currentTurnData.storyChoices) && currentTurnData.storyChoices.length) {
       storyChoicesContainer.style.display = 'flex';
     }
   }
@@ -3591,7 +3909,7 @@
     typingTimer = null;
     const fullChat = data.cantonese_chat;
 
-    const activeStoryChoices = (!isAirportQuestCompleted() && Array.isArray(data.storyChoices)) ? data.storyChoices : [];
+    const activeStoryChoices = Array.isArray(data.storyChoices) ? data.storyChoices : [];
 
     if (storyChoicesContainer) {
       storyChoicesContainer.innerHTML = '';
