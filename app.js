@@ -395,9 +395,8 @@
     return FREE_SCENES.find(s => s.key === activeFreeSceneKey) || null;
   }
 
-  function isFreeSceneOpenNow(fs, hour = currentGameHour) {
-    if (!fs || !Array.isArray(fs.hours) || !fs.hours.length) return true;
-    return fs.hours.some(([start, end]) => hour >= start && hour < end);
+  function isFreeSceneOpenNow() {
+    return true;
   }
 
   function enterFreeScene(sceneKey) {
@@ -465,8 +464,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.33';
-  const ASSET_VER_QUERY = 'v=2.1.33';
+  const APP_VERSION = '版本 2.1.34';
+  const ASSET_VER_QUERY = 'v=2.1.34';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -4840,7 +4839,7 @@
       }
       btn.innerHTML = `
         <div>
-          <div>${dest.icon} ${dest.title}（+2H）</div>
+          <div>${dest.icon} ${dest.title}</div>
           <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${dest.pickerSub}</div>
         </div>
         <span class="scene-option-badge">${isCurrent ? '身處此地' : '前往 ▶'}</span>
@@ -4908,8 +4907,8 @@
           }
           btn.innerHTML = `
             <div>
-              <div>${fs.icon} ${fs.title}（+2H）</div>
-              <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${fs.pickerSub} · ${fs.hoursLabel || ''}</div>
+              <div>${fs.icon} ${fs.title}</div>
+              <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${fs.pickerSub}</div>
             </div>
             <span class="scene-option-badge">${isCurrent ? '身處此地' : (isOpenNext ? '前往 ▶' : '休息中')}</span>
           `;
