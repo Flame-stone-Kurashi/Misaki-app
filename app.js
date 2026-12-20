@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.25';
-  const ASSET_VER_QUERY = 'v=2.1.25';
+  const APP_VERSION = '版本 2.1.26';
+  const ASSET_VER_QUERY = 'v=2.1.26';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -3347,14 +3347,49 @@
       };
       presentVnTurn(goTurn, true, true);
       (() => {
-        const _openCafe = () => {
-          const _spr = document.getElementById('charSprite') || document.querySelector('.char-sprite');
-          if (_spr) { _spr.style.transition = 'opacity 0.9s ease'; _spr.style.opacity = '0'; }
-          setTimeout(() => {
-        startStoryEpisode('cafe_rain_a', false);
-       if (_spr) { _spr.style.opacity = '1'; } }, 950);
+        let _opened = false;
+        const _findSprites = () => {
+          const selectors = ['#charSprite', '#charImg', '#vnCharImg', '#characterImg', '.char-sprite', '.vn-char', '.character-sprite', '.character-layer img'];
+          const found = [];
+          selectors.forEach(sel => {
+            document.querySelectorAll(sel).forEach(el => {
+              if (el && !found.includes(el)) found.push(el);
+            });
+          });
+          return found;
         };
-        setTimeout(_openCafe, 2400);
+        const _fadeAndOpen = () => {
+          if (_opened) return;
+          _opened = true;
+          const sprites = _findSprites();
+          sprites.forEach(el => {
+            el.style.transition = 'opacity 0.9s ease';
+            el.style.opacity = '0';
+          });
+          setTimeout(() => {
+            startStoryEpisode('cafe_rain_a', false);
+            sprites.forEach(el => {
+              el.style.opacity = '1';
+              el.style.transition = '';
+            });
+          }, 950);
+        };
+        const _fallbackTimer = setTimeout(_fadeAndOpen, 4200);
+        try {
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+            let _sawSpeaking = false;
+            const _poll = setInterval(() => {
+              if (window.speechSynthesis.speaking) {
+                _sawSpeaking = true;
+              } else if (_sawSpeaking) {
+                clearInterval(_poll);
+                clearTimeout(_fallbackTimer);
+                setTimeout(_fadeAndOpen, 350);
+              }
+            }, 120);
+            setTimeout(() => clearInterval(_poll), 4200);
+          }
+        } catch (e) {}
       })();
       return;
     }
@@ -3457,7 +3492,7 @@
 
       const titleEl = document.createElement('div');
       titleEl.style.cssText = 'font-size:13px;font-weight:700;color:#f8fafc;margin-bottom:2px;';
-      titleEl.textContent = isUnlocked ? ep.replayTitle : (ep.shortName || ep.replayTitle);
+      titleEl.textContent = isUnlocked ? ep.replayTitle : '???';
       meta.appendChild(titleEl);
 
       if (isUnlocked) {
