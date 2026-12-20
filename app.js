@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.21';
-  const ASSET_VER_QUERY = 'v=2.1.21';
+  const APP_VERSION = '版本 2.1.22';
+  const ASSET_VER_QUERY = 'v=2.1.22';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2019,6 +2019,8 @@
           meaning: '',
           blindHideMeaning: true,
           blindListen: true,
+          requireVoicePractice: true,
+          voicePitch: 2.2,
           voiceMatchType: 'cafe_rain_blind',
           maxAttempts: 3,
           failNodeBtnLabel: '😅 服務員聽唔明，我好尷尬咁點點頭 ▶',
@@ -2107,6 +2109,7 @@
             ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['は', 'wa'],
             ['ご', 'go'], ['希望', 'kibō'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
           ],
+          voicePitch: 2.2,
           meaning: '【對外丁寧語】「請問幾多位？係咪想點限定甜品呀？」',
           btnLabel: '📱 聽唔明，開手機翻譯…… ▶'
         },
@@ -2125,6 +2128,7 @@
             ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['は', 'wa'],
             ['売', 'u'], ['り', 'ri'], ['切', 'ki'], ['れ', 're'], ['ま', 'ma'], ['し', 'shi'], ['た', 'ta'], ['。', '']
           ],
+          voicePitch: 2.2,
           meaning: '【對外丁寧語】「非常抱歉，限定甜品已經賣晒喇。」（売り切れ＝售罄）',
           btnLabel: '😔 等 Misaki 嚟到…… ▶'
         },
@@ -2504,7 +2508,7 @@
       rb.disabled = false;
       rb.style.opacity = '1';
       rb.style.cursor = 'pointer';
-      rb.textContent = `🔊 重聽老闆娘（剩餘 ${izakayaBlindReplaysLeft} 次）`;
+      rb.textContent = `🔊 重聽${(STORY_EPISODES[activeStoryEpKey] && STORY_EPISODES[activeStoryEpKey].steps[activeStoryEpStepIdx] && STORY_EPISODES[activeStoryEpKey].steps[activeStoryEpStepIdx].voiceMatchType === 'cafe_rain_blind') ? '服務員' : '老闆娘'}（剩餘 ${izakayaBlindReplaysLeft} 次）`;
     } else {
       rb.disabled = true;
       rb.style.opacity = '0.45';
@@ -3001,6 +3005,7 @@
         if (storyEpMeaning) {
           storyEpMeaning.textContent = '';
           storyEpMeaning.style.display = 'none';
+          if (storyEpMeaning.parentElement) storyEpMeaning.parentElement.style.display = 'none';
         }
       } else {
         if (storyEpJpBox) storyEpJpBox.style.display = 'none';
@@ -3014,7 +3019,11 @@
       if (rb) rb.style.display = 'none';
       storyEpJpBox.style.display = 'flex';
       appendAlignedUnits(storyEpAlignedWrap, step.kana_units, step.jp, step.romaji || '');
-      if (storyEpMeaning) storyEpMeaning.textContent = step.meaning || '';
+      if (storyEpMeaning) {
+        storyEpMeaning.textContent = step.meaning || '';
+        storyEpMeaning.style.display = '';
+        if (storyEpMeaning.parentElement) storyEpMeaning.parentElement.style.display = '';
+      }
       if (autoReadEnabled) {
         playJapaneseOnly(step.jp, 0.85, step.voicePitch || null);
       }
