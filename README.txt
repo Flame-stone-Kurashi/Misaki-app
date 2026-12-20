@@ -1,25 +1,16 @@
-【Misaki App 內置素材資料夾說明】
-只要將圖片按以下固定檔名放入本資料夾（assets/）並一併上傳至 GitHub，任何用戶喺任何瀏覽器打開網頁都會自動載入所有背景同立繪，完全唔需要手動逐張上載！
+Misaki App v2.1.29 — 完整 8 個自由切換場景整合包
+===================================================
 
-1. 12 張 16:9 場景背景圖（JPG 格式）：
-   - bg_1.jpg  （東京中目黑街角）
-   - bg_2.jpg  （東京木系咖啡店）
-   - bg_3.jpg  （成田機場入境與交通櫃台）
-   - bg_4.jpg  （東京街頭與問路・池袋）
-   - bg_5.jpg  （酒店前台 Check-in 與客房設施）
-   - bg_6.jpg  （居酒屋／餐廳點菜與口味溝通）
-   - bg_7.jpg  （便利店購物與結帳）
-   - bg_8.jpg  （藥妝店／商場購物與退稅）
-   - bg_9.jpg  （景點／主題樂園購票與遊玩）
-   - bg_10.jpg （手作工坊／體驗活動）
-   - bg_11.jpg （突發狀況／求助與遺失物）
-   - bg_12.jpg （機場離境、免稅店與道別）
+包含檔案：
+1. index.html          — 已升至版本 2.1.29，載入 free_scenes.js + vocab patch + voice matcher
+2. sw.js               — 已升至 misaki-app-cache-v2.1.29，快取清單已同步
+3. app.js              — 已整合：
+   - 獨立 windowless 無窗室內判斷（自由切換場景不套用黃昏濾鏡／夜景圖）
+   - 地點彈窗雙分頁：「🗺️ 主線地點 (12)」vs「🏪 自由切換 (8)」
+   - 自由切換不推進 2 小時遊戲時間，並內建營業時間檢查與重訪問候
+   - 若專屬背景圖 bg_free_*.jpg 尚未上傳，會自動回退至現有室內背景圖（bg_6.jpg / bg_8.jpg / bg_4.jpg）
+4. free_scenes.js      — 8 個自由切換場景資料定義（餐飲 3＋購物 5）
+5. free_scenes_vocab_patch.js   — 32 條 MISAKI_VOCAB_DICT 擴充詞條
+6. free_scenes_voice_matcher.js — 流暢模式語音判定函式
 
-2. 7 張美咲去背立繪圖（透明背景 PNG 格式）：
-   - char_closed.png    （平時微笑・閉嘴）
-   - char_open.png      （平時說話・開口）
-   - char_happy.png     （開心）
-   - char_sad.png       （唔開心）
-   - char_angry.png     （憤怒）
-   - char_expectant.png （期待）
-   - char_surprised.png （驚訝）
+部署方式：直接將以上 6 個檔案覆蓋上 GitHub Pages Repo 即可。

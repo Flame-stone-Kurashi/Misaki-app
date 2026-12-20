@@ -59,7 +59,8 @@
     }
     if (stageTimeTint) {
       stageTimeTint.classList.remove('dusk');
-      const isWindowless = WINDOWLESS_INDOOR_SCENES.includes(Number(activeBgIndex));
+      const _curFree = getActiveFreeScene();
+      const isWindowless = Boolean(_curFree && _curFree.windowless) || WINDOWLESS_INDOOR_SCENES.includes(Number(activeBgIndex));
       if (!isWindowless && (currentGameHour === 16 || currentGameHour === 18)) {
         stageTimeTint.classList.add('dusk');
       }
@@ -376,6 +377,66 @@
   let activeBgIndex = 1;
   let pendingBgSlotNum = 1;
   let sceneSwitchDelayPending = false;
+  const FREE_SCENES = Array.isArray(window.MISAKI_FREE_SCENES) ? window.MISAKI_FREE_SCENES : [];
+  let activeFreeSceneKey = '';
+  const VISITED_FREE_SCENES_KEY = 'misaki_visited_free_scenes_v1';
+  let visitedFreeScenes = (() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(VISITED_FREE_SCENES_KEY) || '[]');
+      return new Set(Array.isArray(raw) ? raw : []);
+    } catch (e) {
+      return new Set();
+    }
+  })();
+
+  function getActiveFreeScene() {
+    if (!activeFreeSceneKey) return null;
+    return FREE_SCENES.find(s => s.key === activeFreeSceneKey) || null;
+  }
+
+  function isFreeSceneOpenNow(fs, hour = currentGameHour) {
+    if (!fs || !Array.isArray(fs.hours) || !fs.hours.length) return true;
+    return fs.hours.some(([start, end]) => hour >= start && hour < end);
+  }
+
+  function enterFreeScene(sceneKey) {
+    const fs = FREE_SCENES.find(s => s.key === sceneKey);
+    if (!fs) return;
+    if (!isFreeSceneOpenNow(fs)) {
+      showToast(`「${fs.title}」而家未營業（營業時間：${fs.hoursLabel || '日間'}）`);
+      presentVnTurn({
+        emotion: 'sad',
+        cantonese_chat: `「${fs.title}」而家 ${formatGameHourStr()} 未開門／休息中呀（營業時間：${fs.hoursLabel || '日間'}），我哋遲啲或者聽日再過嚟啦！`,
+        japanese_demo: '今は準備中みたいです。また今度来ようね！',
+        romaji: 'Ima wa junbichū mitai desu. Mata kondo koyō ne!',
+        kana_units: [
+          ['今', 'ima'], ['は', 'wa'], ['準備中', 'junbichū'], ['み', 'mi'], ['た', 'ta'], ['い', 'i'], ['で', 'de'], ['す', 'su'], ['。', ''],
+          ['ま', 'ma'], ['た', 'ta'], ['今度', 'kondo'], ['来', 'ko'], ['よう', 'yō'], ['ね', 'ne'], ['！', '']
+        ],
+        cantonese_meaning: '【同行口語】「好似而家準備中未開門呢。我哋遲啲再嚟啦！」',
+        cantonese_followup: '',
+        _skipBacklog: true
+      }, true);
+      return;
+    }
+
+    const isRevisit = visitedFreeScenes.has(fs.key);
+    visitedFreeScenes.add(fs.key);
+    try {
+      localStorage.setItem(VISITED_FREE_SCENES_KEY, JSON.stringify(Array.from(visitedFreeScenes)));
+    } catch (e) {}
+
+    activeFreeSceneKey = fs.key;
+    const bgSrc = `${fs.bg}?${ASSET_VER_QUERY}`;
+    crossfadeBackground(bgSrc);
+    if (sceneTag) sceneTag.textContent = fs.tagText || `📍 ${fs.title}`;
+    renderGameTimeUI();
+
+    const turnToPlay = (isRevisit && fs.revisitTurn) ? fs.revisitTurn : fs.openingTurn;
+    if (turnToPlay) {
+      presentVnTurn(turnToPlay, true);
+    }
+  }
 
   const sprites = {
     closed: '',
@@ -393,8 +454,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.27';
-  const ASSET_VER_QUERY = 'v=2.1.27';
+  const APP_VERSION = '版本 2.1.29';
+  const ASSET_VER_QUERY = 'v=2.1.29';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -469,6 +530,11 @@
         const fallbackDay = bgDataMap[scNum] || defaultBgCache[scNum];
         currentDisplayedBgSrc = fallbackDay;
         bgEl.src = fallbackDay;
+        return;
+      }
+      const _fsMatch = FREE_SCENES.find(s => curSrc.includes(s.bg.replace('./', '')));
+      if (_fsMatch && _fsMatch.fallbackBg && !curSrc.includes(_fsMatch.fallbackBg.replace('./', ''))) {
+        bgEl.src = `${_fsMatch.fallbackBg}?${ASSET_VER_QUERY}`;
         return;
       }
       if (curSrc.includes('.jpg')) {
@@ -823,6 +889,7 @@
   });
 
   function switchScene(targetNum) {
+    activeFreeSceneKey = '';
     const prevBg = activeBgIndex;
     if (typeof targetNum === 'number' && validSceneNums.includes(targetNum)) {
       activeBgIndex = targetNum;
@@ -4713,10 +4780,81 @@
   const scenePickerBackdrop = document.getElementById('scenePickerBackdrop');
   const scenePickerList = document.getElementById('scenePickerList');
 
+  let scenePickerActiveTab = 'main';
+
   function openScenePickerDanmaku() {
+    renderScenePickerTab(scenePickerActiveTab);
+    scenePickerBackdrop.classList.add('open');
+  }
+
+  function renderScenePickerTab(tab) {
+    scenePickerActiveTab = tab || 'main';
     scenePickerList.innerHTML = '';
+
+    // Tab bar
+    const tabBar = document.createElement('div');
+    tabBar.style.cssText = 'display:flex;gap:6px;margin-bottom:6px;flex-shrink:0;';
+    const makeTabBtn = (id, label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const active = scenePickerActiveTab === id;
+      b.style.cssText = active
+        ? 'flex:1;padding:6px 8px;border-radius:9px;border:1px solid rgba(244,114,182,0.85);background:rgba(236,72,153,0.28);color:#fbcfe8;font-size:12px;font-weight:700;cursor:pointer;'
+        : 'flex:1;padding:6px 8px;border-radius:9px;border:1px solid rgba(148,163,184,0.3);background:rgba(30,41,59,0.7);color:#cbd5e1;font-size:12px;font-weight:600;cursor:pointer;';
+      b.textContent = label;
+      b.addEventListener('click', () => renderScenePickerTab(id));
+      return b;
+    };
+    tabBar.appendChild(makeTabBtn('main', `🗺️ 主線地點 (${LOCATIONS.length})`));
+    tabBar.appendChild(makeTabBtn('free', `🏪 自由切換 (${FREE_SCENES.length})`));
+    scenePickerList.appendChild(tabBar);
+
+    if (scenePickerActiveTab === 'free') {
+      const groups = [
+        { key: 'dining', title: '🍽️ 餐飲專門店（不跳轉時間）' },
+        { key: 'shopping', title: '🛍️ 購物實用區（不跳轉時間）' }
+      ];
+      groups.forEach(g => {
+        const items = FREE_SCENES.filter(s => s.category === g.key);
+        if (!items.length) return;
+        const header = document.createElement('div');
+        header.style.cssText = 'font-size:11px;color:#fbbf24;font-weight:700;margin:4px 2px 2px;';
+        header.textContent = g.title;
+        scenePickerList.appendChild(header);
+
+        items.forEach(fs => {
+          const isCurrent = activeFreeSceneKey === fs.key;
+          const isOpen = isFreeSceneOpenNow(fs);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isCurrent ? 'scene-option-btn current-loc' : 'scene-option-btn';
+          if (isCurrent) {
+            btn.disabled = true;
+            btn.style.opacity = '0.68';
+          } else if (!isOpen) {
+            btn.style.opacity = '0.6';
+          }
+          btn.innerHTML = `
+            <div>
+              <div>${fs.icon} ${fs.title}</div>
+              <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${fs.pickerSub} · ${fs.hoursLabel || ''}</div>
+            </div>
+            <span class="scene-option-badge">${isCurrent ? '身處此地' : (isOpen ? '進入 ▶' : '休息中')}</span>
+          `;
+          if (!isCurrent) {
+            btn.addEventListener('click', () => {
+              scenePickerBackdrop.classList.remove('open');
+              enterFreeScene(fs.key);
+            });
+          }
+          scenePickerList.appendChild(btn);
+        });
+      });
+      return;
+    }
+
     LOCATIONS.forEach(dest => {
-      const isCurrent = activeBgIndex === dest.scene;
+      const isCurrent = !activeFreeSceneKey && activeBgIndex === dest.scene;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = isCurrent ? 'scene-option-btn current-loc' : 'scene-option-btn';
@@ -4742,7 +4880,7 @@
           }
           advanceGameHourByTwo();
           if (Number(dest.scene) === 3 && isAirportQuestCompleted()) {
-            if (activeBgIndex !== 3) switchScene(3);
+            if (activeBgIndex !== 3 || activeFreeSceneKey) switchScene(3);
             if (dest.openingTurn) {
               presentVnTurn({ ...dest.openingTurn, storyChoices: [] }, true);
             }
@@ -4763,7 +4901,6 @@
       }
       scenePickerList.appendChild(btn);
     });
-    scenePickerBackdrop.classList.add('open');
   }
 
   document.getElementById('closeScenePickerBtn').addEventListener('click', () => {
