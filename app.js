@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.22';
-  const ASSET_VER_QUERY = 'v=2.1.22';
+  const APP_VERSION = '版本 2.1.23';
+  const ASSET_VER_QUERY = 'v=2.1.23';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2024,7 +2024,7 @@
           voiceMatchType: 'cafe_rain_blind',
           maxAttempts: 3,
           failNodeBtnLabel: '😅 服務員聽唔明，我好尷尬咁點點頭 ▶',
-          replayBtnLabel: '✨ 進入 1A 路線 ▶',
+          replayBtnLabel: '好！等 Misaki 過嚟 ▶',
           choices: [
             { label: '即時回答', action: 'cafe_rain_voice', targetEp: 'cafe_rain_a', targetStepIdx: 2 },
             { label: '即時用手機翻譯……', targetEp: 'cafe_rain_b', targetStepIdx: 2 }
@@ -2601,7 +2601,7 @@
         const rb = document.getElementById('izakayaBlindReplayBtn');
         if (rb) rb.style.display = 'none';
         if (storyEpNextBtn) {
-          storyEpNextBtn.textContent = '✨ 進入 1A 路線 ▶';
+          storyEpNextBtn.textContent = '好！等 Misaki 過嚟 ▶';
           storyEpNextBtn.style.display = 'flex';
         }
         return;
@@ -2926,8 +2926,9 @@
 
     // 語音練習步驟（路線 A 第 2 幕）
     const needVoice = Boolean(step.requireVoicePractice) && !activeStoryIsReplayMode;
+    const deferVoiceUntilChoice = Boolean(step.requireVoicePractice) && Array.isArray(step.choices) && step.choices.some(c => c.action === 'cafe_rain_voice');
     if (storyEpVoicePanel) {
-      if (needVoice) {
+      if (needVoice && !deferVoiceUntilChoice) {
         storyVoiceAttemptsUsed = 0;
         storyVoiceDone = false;
         storyEpVoicePanel.style.display = 'flex';
