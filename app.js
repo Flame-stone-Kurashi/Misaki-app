@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.24';
-  const ASSET_VER_QUERY = 'v=2.1.24';
+  const APP_VERSION = '版本 2.1.25';
+  const ASSET_VER_QUERY = 'v=2.1.25';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -1462,8 +1462,8 @@
           text: '池袋東口十字路口人來人往，高樓招牌林立。你留意到 Misaki 已經帶住你喺同一個街口轉咗兩個圈，佢停低腳步，眉頭微皺望住前方指示牌，雙手緊緊抓實手袋肩帶，眼神有啲閃躲咁望向你。\n\nMisaki 講：「唔好意思～應該差唔多到㗎啦……」',
           narrator: 'Misaki 原來係一個路痴，但因為應承咗由自己帶你去玩，所以一直唔敢講自己蕩失路。',
           choices: [
-            { label: '(A) 想辦法化解 Misaki 的不安', targetEp: 'aquarium_a', targetStepIdx: 1 },
-            { label: '(B) 拎部電話出嚟睇 GPS 地圖', targetEp: 'aquarium_b', targetStepIdx: 1 }
+            { label: '想辦法化解 Misaki 的不安', targetEp: 'aquarium_a', targetStepIdx: 1 },
+            { label: '拎部電話出嚟睇 GPS 地圖', targetEp: 'aquarium_b', targetStepIdx: 1 }
           ]
         },
         {
@@ -1519,8 +1519,8 @@
           text: '池袋東口十字路口人來人往，高樓招牌林立。你留意到 Misaki 已經帶住你喺同一個街口轉咗兩個圈，佢停低腳步，眉頭微皺望住前方指示牌，雙手緊緊抓實手袋肩帶，眼神有啲閃躲咁望向你。\n\nMisaki 講：「唔好意思～應該差唔多到㗎啦……」',
           narrator: 'Misaki 原來係一個路痴，但因為應承咗由自己帶你去玩，所以一直唔敢講自己蕩失路。',
           choices: [
-            { label: '(A) 想辦法化解 Misaki 的不安', targetEp: 'aquarium_a', targetStepIdx: 1 },
-            { label: '(B) 拎部電話出嚟睇 GPS 地圖', targetEp: 'aquarium_b', targetStepIdx: 1 }
+            { label: '想辦法化解 Misaki 的不安', targetEp: 'aquarium_a', targetStepIdx: 1 },
+            { label: '拎部電話出嚟睇 GPS 地圖', targetEp: 'aquarium_b', targetStepIdx: 1 }
           ]
         },
         {
@@ -1562,8 +1562,8 @@
           text: '藥妝店貨架琳瑯滿目，Misaki 熟練咁幫你揀好兩款日本女生最追捧嘅保濕精華液，但層架上只擺咗「展示空盒」。佢眨眨眼笑住將空盒遞俾你，鼓勵你親自開口用日文問店員拎真貨，自己就企喺隔離幫你打氣。\n\nMisaki 微笑講：「呢個係展示用嘅空盒嚟㗎。試下問店員有冇存貨啦！我喺隔離陪住你，唔使驚！」',
           narrator: 'Misaki 係日文母語級嘅美妝達人，今次特登將實戰開口問店員嘅機會讓俾你練習。',
           choices: [
-            { label: '(A) 接受挑戰！親自向店員查詢庫存', targetEp: 'drugstore_a', targetStepIdx: 1 },
-            { label: '(B) 怕醜退縮，請 Misaki 代勞問店員', targetEp: 'drugstore_b', targetStepIdx: 1 }
+            { label: '接受挑戰！親自向店員查詢庫存', targetEp: 'drugstore_a', targetStepIdx: 1 },
+            { label: '怕醜退縮，請 Misaki 代勞問店員', targetEp: 'drugstore_b', targetStepIdx: 1 }
           ]
         },
         {
@@ -1596,7 +1596,7 @@
           badge: '第 3 / 3 幕 · 戰利品大豐收',
           text: '店員聽完即刻去倉庫拎出最後兩盒真貨！辦理完免稅結帳後，Misaki 開心到雙眼發光，雙手拎住一袋二袋免稅戰利品，自豪咁讚你表現滿分，仲順手教你認清包裝上嘅「詰め替え用（補充裝）」字眼，以後掃貨絕對唔會買錯。\n\nMisaki：「大豐收呀！你頭先問得好自然，下次去邊間藥妝店都難唔倒你喇！」',
           jp: '',
-          btnLabel: '💊 回到藥妝店場景 ▶',
+          btnLabel: '回到藥妝店場景 ▶',
           replayEndLabel: '✅ 完成劇情回顧'
         }
       ]
@@ -1620,8 +1620,8 @@
           text: '藥妝店貨架琳瑯滿目，Misaki 熟練咁幫你揀好兩款日本女生最追捧嘅保濕精華液，但層架上只擺咗「展示空盒」。佢眨眨眼笑住將空盒遞俾你，鼓勵你親自開口用日文問店員拎真貨，自己就企喺隔離幫你打氣。\n\nMisaki 微笑講：「呢個係展示用嘅空盒嚟㗎。試下問店員有冇存貨啦！我喺隔離陪住你，唔使驚！」',
           narrator: 'Misaki 係日文母語級嘅美妝達人，今次特登將實戰開口問店員嘅機會讓俾你練習。',
           choices: [
-            { label: '(A) 接受挑戰！親自向店員查詢庫存', targetEp: 'drugstore_a', targetStepIdx: 1 },
-            { label: '(B) 怕醜退縮，請 Misaki 代勞問店員', targetEp: 'drugstore_b', targetStepIdx: 1 }
+            { label: '接受挑戰！親自向店員查詢庫存', targetEp: 'drugstore_a', targetStepIdx: 1 },
+            { label: '怕醜退縮，請 Misaki 代勞問店員', targetEp: 'drugstore_b', targetStepIdx: 1 }
           ]
         },
         {
@@ -1639,7 +1639,7 @@
           badge: '第 3 / 3 幕 · 被笑細膽',
           text: '順利買到心水保濕精華液之後，Misaki 轉過頭望住你，忍唔住掩嘴哈哈大笑，眼神帶住幾分調皮笑你細膽：「哈哈！頭先仲見你咁淡定，點知喺藥妝店問句嘢都面紅耳熱咁細膽！好啦，今次我幫你搞掂，下次一定要輪到你親自開口講日文㗎！」',
           jp: '',
-          btnLabel: '💊 回到藥妝店場景 ▶',
+          btnLabel: '回到藥妝店場景 ▶',
           replayEndLabel: '✅ 完成劇情回顧'
         }
       ]
@@ -1663,8 +1663,8 @@
           text: '木桌上面擺好紅豆餡、白豆餡同天然色素麵團。Misaki 一臉認真幫你哋件和菓子設計花紋，點知搓到一半突然手滑壓扁咗花瓣邊緣，眉頭微皺望住件作品：\n\nMisaki 講：「死火……個花瓣扁咗少少，而家整成咩造型好呢？」',
           narrator: 'Misaki 係動畫插畫師，對色彩同造型好有要求，遇上小失誤時最鍾意臨場執生諗新點子。',
           choices: [
-            { label: '(A) 發揮創意改整「小貓」造型，再向導師請教塑形日文', targetEp: 'workshop_shape_a', targetStepIdx: 1 },
-            { label: '(B) 照原定花紋用工具補救，請導師睇下啱唔啱', targetEp: 'workshop_shape_b', targetStepIdx: 1 }
+            { label: '發揮創意改整「小貓」造型，再向導師請教塑形日文', targetEp: 'workshop_shape_a', targetStepIdx: 1 },
+            { label: '照原定花紋用工具補救，請導師睇下啱唔啱', targetEp: 'workshop_shape_b', targetStepIdx: 1 }
           ]
         },
         {
@@ -1721,8 +1721,8 @@
           text: '木桌上面擺好紅豆餡、白豆餡同天然色素麵團。Misaki 一臉認真幫你哋件和菓子設計花紋，點知搓到一半突然手滑壓扁咗花瓣邊緣，眉頭微皺望住件作品：\n\nMisaki 講：「死火……個花瓣扁咗少少，而家整成咩造型好呢？」',
           narrator: 'Misaki 係動畫插畫師，對色彩同造型好有要求，遇上小失誤時最鍾意臨場執生諗新點子。',
           choices: [
-            { label: '(A) 發揮創意改整「小貓」造型，再向導師請教塑形日文', targetEp: 'workshop_shape_a', targetStepIdx: 1 },
-            { label: '(B) 照原定花紋用工具補救，請導師睇下啱唔啱', targetEp: 'workshop_shape_b', targetStepIdx: 1 }
+            { label: '發揮創意改整「小貓」造型，再向導師請教塑形日文', targetEp: 'workshop_shape_a', targetStepIdx: 1 },
+            { label: '照原定花紋用工具補救，請導師睇下啱唔啱', targetEp: 'workshop_shape_b', targetStepIdx: 1 }
           ]
         },
         {
@@ -1764,8 +1764,8 @@
           text: '和菓子終於整好喇！導師問你哋想即場坐喺茶席配手打抹茶食，定係打包做手信盒帶走。Misaki 望住件靚到唔捨得食嘅和菓子陷入兩難：\n\nMisaki 講：「好靚呀，真係唔捨得一啖食晒……你話我哋即場配抹茶食，定係打包帶走好呢？」',
           narrator: '和菓子配現打抹茶係最傳統嘅日式茶席體驗，亦可以揀外帶盒帶返酒店慢慢影相。',
           choices: [
-            { label: '(A) 坐低配手打抹茶即場食，並練習問導師可唔可以一齊食', targetEp: 'workshop_tea_a', targetStepIdx: 1 },
-            { label: '(B) 要求打包放入外帶盒帶返酒店慢慢影相', targetEp: 'workshop_tea_b', targetStepIdx: 1 }
+            { label: '坐低配手打抹茶即場食，並練習問導師可唔可以一齊食', targetEp: 'workshop_tea_a', targetStepIdx: 1 },
+            { label: '要求打包放入外帶盒帶返酒店慢慢影相', targetEp: 'workshop_tea_b', targetStepIdx: 1 }
           ]
         },
         {
@@ -1821,8 +1821,8 @@
           text: '和菓子終於整好喇！導師問你哋想即場坐喺茶席配手打抹茶食，定係打包做手信盒帶走。Misaki 望住件靚到唔捨得食嘅和菓子陷入兩難：\n\nMisaki 講：「好靚呀，真係唔捨得一啖食晒……你話我哋即場配抹茶食，定係打包帶走好呢？」',
           narrator: '和菓子配現打抹茶係最傳統嘅日式茶席體驗，亦可以揀外帶盒帶返酒店慢慢影相。',
           choices: [
-            { label: '(A) 坐低配手打抹茶即場食，並練習問導師可唔可以一齊食', targetEp: 'workshop_tea_a', targetStepIdx: 1 },
-            { label: '(B) 要求打包放入外帶盒帶返酒店慢慢影相', targetEp: 'workshop_tea_b', targetStepIdx: 1 }
+            { label: '坐低配手打抹茶即場食，並練習問導師可唔可以一齊食', targetEp: 'workshop_tea_a', targetStepIdx: 1 },
+            { label: '要求打包放入外帶盒帶返酒店慢慢影相', targetEp: 'workshop_tea_b', targetStepIdx: 1 }
           ]
         },
         {
@@ -1865,8 +1865,8 @@
           text: '又再嚟到熱鬧嘅池袋街頭，企喺隔離嘅 Misaki 突然拍一拍額頭，臉色一變：「死火！我啱啱醒起今日有份動畫插畫稿要交（Deadline），但仲差少少未畫完！」佢急急腳打開手袋想拎部電話打電話同編輯商量延期，點知翻遍成個袋同外套口袋都搵唔到部電話。Misaki 急到額頭冒汗，望住手錶再匆匆忙忙咁同你道別。\n\nMisaki 講：「對唔住呀！我一定要即刻趕返中目黑屋企開 iPad 趕稿先得，部電話遲啲先算，我走先喇，今晚 8 點喺池袋駅東口等，拜拜！」',
           narrator: '望住 Misaki 急匆匆跑向池袋站嘅背影，你知道佢部電話應該係啱啱喺池袋附近唔小心唔見咗。決定點樣幫佢？',
           choices: [
-            { label: '(A) 幫 Misaki 去交番問！', targetEp: 'koban_a', targetStepIdx: 1 },
-            { label: '(B) 去買一部新電話', targetEp: 'koban_b', targetStepIdx: 1 }
+            { label: '幫 Misaki 去交番問！', targetEp: 'koban_a', targetStepIdx: 1 },
+            { label: '去買一部新電話', targetEp: 'koban_b', targetStepIdx: 1 }
           ]
         },
         {
@@ -1931,8 +1931,8 @@
           text: '又再嚟到熱鬧嘅池袋街頭，企喺隔離嘅 Misaki 突然拍一拍額頭，臉色一變：「死火！我啱啱醒起今日有份動畫插畫稿要交（Deadline），但仲差少少未畫完！」佢急急腳打開手袋想拎部電話打電話同編輯商量延期，點知翻遍成個袋同外套口袋都搵唔到部電話。Misaki 急到額頭冒汗，望住手錶再匆匆忙忙咁同你道別。\n\nMisaki 講：「對唔住呀！我一定要即刻趕返中目黑屋企開 iPad 趕稿先得，部電話遲啲先算，我走先喇，今晚 8 點喺池袋駅東口等，拜拜！」',
           narrator: '望住 Misaki 急匆匆跑向池袋站嘅背影，你知道佢部電話應該係啱啱喺池袋附近唔小心唔見咗。決定點樣幫佢？',
           choices: [
-            { label: '(A) 幫 Misaki 去交番問！', targetEp: 'koban_a', targetStepIdx: 1 },
-            { label: '(B) 去買一部新電話', targetEp: 'koban_b', targetStepIdx: 1 }
+            { label: '幫 Misaki 去交番問！', targetEp: 'koban_a', targetStepIdx: 1 },
+            { label: '去買一部新電話', targetEp: 'koban_b', targetStepIdx: 1 }
           ]
         },
         {
@@ -2059,7 +2059,7 @@
             ['楽', 'tano'], ['し', 'shi'], ['い', 'i'], ['ね', 'ne'], ['！', '']
           ],
           meaning: '【同行口語】「雖然畀雨淋濕晒，但真係好開心呀！」',
-          replayEndLabel: '💊 進入第 2 章（翌日藥妝店） ▶',
+          replayEndLabel: '轉眼到咗第二日……',
           choices: [
             { label: '轉眼到咗第二日……', targetEp: 'cafe_rain_ch2', targetStepIdx: 0 }
           ]
@@ -2161,7 +2161,7 @@
             ['帰', 'kae'], ['ら', 'ra'], ['な', 'na'], ['い', 'i'], ['で', 'de'], ['！', '']
           ],
           meaning: '【同行口語】「等等呀，唔好自己一個人返去啦！」',
-          replayEndLabel: '💊 進入第 2 章（翌日藥妝店） ▶',
+          replayEndLabel: '轉眼到咗第二日……',
           choices: [
             { label: '轉眼到咗第二日……', targetEp: 'cafe_rain_ch2', targetStepIdx: 0 }
           ]
@@ -2186,8 +2186,8 @@
           text: '轉眼到咗第二日，Misaki 一直冇搵你。你打電話畀佢，原來佢因為琴日淋雨病咗，想你幫手去買佢指定食開嗰隻藥。你嚟到藥妝店，點知入面超多人！',
           narrator: '時間緊迫！你決定點樣搵嗰隻藥？',
           choices: [
-            { label: 'A）直接開口用日文問店員', targetEp: 'cafe_rain_ch2', targetStepIdx: 1 },
-            { label: 'B）用手機慢慢搵嗰隻藥嘅圖片', targetEp: 'cafe_rain_ch2', targetStepIdx: 2 }
+            { label: '直接開口用日文問店員', targetEp: 'cafe_rain_ch2', targetStepIdx: 1 },
+            { label: '用手機慢慢搵嗰隻藥嘅圖片', targetEp: 'cafe_rain_ch2', targetStepIdx: 2 }
           ]
         },
         {
@@ -2612,9 +2612,11 @@
       if (left <= 0) {
         storyVoiceDone = true;
         if (storyEpText) {
-          storyEpText.innerHTML = formatInteractiveText('服務員聽唔明，你唯有好尷尬咁點點頭……');
+          storyEpText.innerHTML = '';
+          storyEpText.style.display = 'none';
         }
-        if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = '😅 尷尬微笑點頭';
+        if (storyEpVoicePanel) storyEpVoicePanel.style.display = 'none';
+        if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = '';
         if (storyEpMicBtn) storyEpMicBtn.style.display = 'none';
         const rb = document.getElementById('izakayaBlindReplayBtn');
         if (rb) rb.style.display = 'none';
@@ -2911,7 +2913,7 @@
       }
     }
 
-    if (storyEpText) storyEpText.innerHTML = formatInteractiveText(step.text || '');
+    if (storyEpText) { storyEpText.style.display = step.text ? '' : 'none'; storyEpText.innerHTML = formatInteractiveText(step.text || ''); }
 
     if (storyEpNarrator) {
       if (step.narrator) {
@@ -3344,9 +3346,16 @@
         _skipBacklog: true
       };
       presentVnTurn(goTurn, true, true);
-      setTimeout(() => {
+      (() => {
+        const _openCafe = () => {
+          const _spr = document.getElementById('charSprite') || document.querySelector('.char-sprite');
+          if (_spr) { _spr.style.transition = 'opacity 0.9s ease'; _spr.style.opacity = '0'; }
+          setTimeout(() => {
         startStoryEpisode('cafe_rain_a', false);
-      }, 1500);
+       if (_spr) { _spr.style.opacity = '1'; } }, 950);
+        };
+        setTimeout(_openCafe, 2400);
+      })();
       return;
     }
     if (choiceObj.value === 'cafe_rain_later') {
