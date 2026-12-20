@@ -378,6 +378,7 @@
   let pendingBgSlotNum = 1;
   let sceneSwitchDelayPending = false;
   const FREE_SCENES = Array.isArray(window.MISAKI_FREE_SCENES) ? window.MISAKI_FREE_SCENES : [];
+  const SHOP_DINING_MAIN_SCENE_NUMS = [2, 6, 7, 8];
   let activeFreeSceneKey = '';
   const VISITED_FREE_SCENES_KEY = 'misaki_visited_free_scenes_v1';
   let visitedFreeScenes = (() => {
@@ -402,6 +403,16 @@
   function enterFreeScene(sceneKey) {
     const fs = FREE_SCENES.find(s => s.key === sceneKey);
     if (!fs) return;
+
+    // 切換到 8 個新場景一樣推進 +2 小時；22:00 時切換則走換日過場
+    if (activeFreeSceneKey !== fs.key) {
+      if (currentGameHour >= 22) {
+        triggerNextDayMorningArrival(activeBgIndex || 1);
+        return;
+      }
+      advanceGameHourByTwo();
+    }
+
     if (!isFreeSceneOpenNow(fs)) {
       showToast(`「${fs.title}」而家未營業（營業時間：${fs.hoursLabel || '日間'}）`);
       presentVnTurn({
@@ -454,8 +465,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.29';
-  const ASSET_VER_QUERY = 'v=2.1.29';
+  const APP_VERSION = '版本 2.1.31';
+  const ASSET_VER_QUERY = 'v=2.1.31';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -4791,6 +4802,10 @@
     scenePickerActiveTab = tab || 'main';
     scenePickerList.innerHTML = '';
 
+    const mainLocationsOnly = LOCATIONS.filter(d => !SHOP_DINING_MAIN_SCENE_NUMS.includes(Number(d.scene)));
+    const movedShopDiningLocs = LOCATIONS.filter(d => SHOP_DINING_MAIN_SCENE_NUMS.includes(Number(d.scene)));
+    const totalShopDiningCount = movedShopDiningLocs.length + FREE_SCENES.length;
+
     // Tab bar
     const tabBar = document.createElement('div');
     tabBar.style.cssText = 'display:flex;gap:6px;margin-bottom:6px;flex-shrink:0;';
@@ -4805,55 +4820,11 @@
       b.addEventListener('click', () => renderScenePickerTab(id));
       return b;
     };
-    tabBar.appendChild(makeTabBtn('main', `🗺️ 主線地點 (${LOCATIONS.length})`));
-    tabBar.appendChild(makeTabBtn('free', `🏪 自由切換 (${FREE_SCENES.length})`));
+    tabBar.appendChild(makeTabBtn('main', `🗺️ 景點及其它 (${mainLocationsOnly.length})`));
+    tabBar.appendChild(makeTabBtn('free', `🏪 購物及餐廳 (${totalShopDiningCount})`));
     scenePickerList.appendChild(tabBar);
 
-    if (scenePickerActiveTab === 'free') {
-      const groups = [
-        { key: 'dining', title: '🍽️ 餐飲專門店（不跳轉時間）' },
-        { key: 'shopping', title: '🛍️ 購物實用區（不跳轉時間）' }
-      ];
-      groups.forEach(g => {
-        const items = FREE_SCENES.filter(s => s.category === g.key);
-        if (!items.length) return;
-        const header = document.createElement('div');
-        header.style.cssText = 'font-size:11px;color:#fbbf24;font-weight:700;margin:4px 2px 2px;';
-        header.textContent = g.title;
-        scenePickerList.appendChild(header);
-
-        items.forEach(fs => {
-          const isCurrent = activeFreeSceneKey === fs.key;
-          const isOpen = isFreeSceneOpenNow(fs);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = isCurrent ? 'scene-option-btn current-loc' : 'scene-option-btn';
-          if (isCurrent) {
-            btn.disabled = true;
-            btn.style.opacity = '0.68';
-          } else if (!isOpen) {
-            btn.style.opacity = '0.6';
-          }
-          btn.innerHTML = `
-            <div>
-              <div>${fs.icon} ${fs.title}</div>
-              <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${fs.pickerSub} · ${fs.hoursLabel || ''}</div>
-            </div>
-            <span class="scene-option-badge">${isCurrent ? '身處此地' : (isOpen ? '進入 ▶' : '休息中')}</span>
-          `;
-          if (!isCurrent) {
-            btn.addEventListener('click', () => {
-              scenePickerBackdrop.classList.remove('open');
-              enterFreeScene(fs.key);
-            });
-          }
-          scenePickerList.appendChild(btn);
-        });
-      });
-      return;
-    }
-
-    LOCATIONS.forEach(dest => {
+    const buildMainLocButton = (dest) => {
       const isCurrent = !activeFreeSceneKey && activeBgIndex === dest.scene;
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -4899,7 +4870,68 @@
           }
         });
       }
-      scenePickerList.appendChild(btn);
+      return btn;
+    };
+
+    if (scenePickerActiveTab === 'free') {
+      // 1) 原有主線搬過嚟嘅 4 間（木系咖啡店 2、居酒屋 6、便利店 7、藥妝店 8）
+      if (movedShopDiningLocs.length) {
+        const coreHeader = document.createElement('div');
+        coreHeader.style.cssText = 'font-size:11px;color:#fbbf24;font-weight:700;margin:4px 2px 2px;';
+        coreHeader.textContent = '⭐ 常用店舖與餐廳（切換 +2 小時）';
+        scenePickerList.appendChild(coreHeader);
+        movedShopDiningLocs.forEach(dest => {
+          scenePickerList.appendChild(buildMainLocButton(dest));
+        });
+      }
+
+      // 2) 新增 8 個自由切換場景（同樣切換 +2 小時）
+      const groups = [
+        { key: 'dining', title: '🍽️ 餐飲專門店（切換 +2 小時）' },
+        { key: 'shopping', title: '🛍️ 購物實用區（切換 +2 小時）' }
+      ];
+      groups.forEach(g => {
+        const items = FREE_SCENES.filter(s => s.category === g.key);
+        if (!items.length) return;
+        const header = document.createElement('div');
+        header.style.cssText = 'font-size:11px;color:#fbbf24;font-weight:700;margin:6px 2px 2px;';
+        header.textContent = g.title;
+        scenePickerList.appendChild(header);
+
+        items.forEach(fs => {
+          const isCurrent = activeFreeSceneKey === fs.key;
+          const nextHourPreview = currentGameHour >= 22 ? 10 : Math.min(22, currentGameHour + 2);
+          const isOpenNext = isFreeSceneOpenNow(fs, nextHourPreview);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isCurrent ? 'scene-option-btn current-loc' : 'scene-option-btn';
+          if (isCurrent) {
+            btn.disabled = true;
+            btn.style.opacity = '0.68';
+          } else if (!isOpenNext) {
+            btn.style.opacity = '0.68';
+          }
+          btn.innerHTML = `
+            <div>
+              <div>${fs.icon} ${fs.title}</div>
+              <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${fs.pickerSub} · ${fs.hoursLabel || ''}</div>
+            </div>
+            <span class="scene-option-badge">${isCurrent ? '身處此地' : (isOpenNext ? '前往 ▶' : '休息中')}</span>
+          `;
+          if (!isCurrent) {
+            btn.addEventListener('click', () => {
+              scenePickerBackdrop.classList.remove('open');
+              enterFreeScene(fs.key);
+            });
+          }
+          scenePickerList.appendChild(btn);
+        });
+      });
+      return;
+    }
+
+    mainLocationsOnly.forEach(dest => {
+      scenePickerList.appendChild(buildMainLocButton(dest));
     });
   }
 
