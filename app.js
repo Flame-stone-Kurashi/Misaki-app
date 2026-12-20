@@ -393,8 +393,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.26';
-  const ASSET_VER_QUERY = 'v=2.1.26';
+  const APP_VERSION = '版本 2.1.27';
+  const ASSET_VER_QUERY = 'v=2.1.27';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2205,7 +2205,7 @@
             ['良', 'yo'], ['く', 'ku'], ['な', 'na'], ['って', 'tte'], ['ね', 'ne'], ['。', '']
           ],
           meaning: '【同行口語】「乖乖食藥，快啲好返呀。」',
-          btnLabel: '🏨 照顧完 Misaki，返回酒店大堂（10:00） ▶',
+          btnLabel: '完結',
           replayEndLabel: '✅ 完成劇情回顧'
         },
         {
@@ -2224,7 +2224,7 @@
             ['お', 'o'], ['大事', 'daiji'], ['に', 'ni'], ['。', '']
           ],
           meaning: '【對外丁寧語／同行口語】「啲藥我放低咗喺門前喇，保重身體呀。」',
-          btnLabel: '🏨 返回酒店大堂前台（10:00） ▶',
+          btnLabel: '完結',
           replayEndLabel: '✅ 完成劇情回顧'
         }
       ]
