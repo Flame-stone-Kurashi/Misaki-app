@@ -465,8 +465,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.32';
-  const ASSET_VER_QUERY = 'v=2.1.32';
+  const APP_VERSION = '版本 2.1.33';
+  const ASSET_VER_QUERY = 'v=2.1.33';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -4840,7 +4840,7 @@
       }
       btn.innerHTML = `
         <div>
-          <div>${dest.icon} ${dest.title}（切換 +2 小時）</div>
+          <div>${dest.icon} ${dest.title}（+2H）</div>
           <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${dest.pickerSub}</div>
         </div>
         <span class="scene-option-badge">${isCurrent ? '身處此地' : '前往 ▶'}</span>
@@ -4878,8 +4878,8 @@
 
     if (scenePickerActiveTab === 'free') {
       const groups = [
-        { key: 'dining', title: '🍽️ 餐飲專門店（切換 +2 小時）', moved: movedDiningLocs },
-        { key: 'shopping', title: '🛍️ 購物實用區（切換 +2 小時）', moved: movedShoppingLocs }
+        { key: 'dining', title: '🍽️ 餐飲專門店', moved: movedDiningLocs },
+        { key: 'shopping', title: '🛍️ 購物實用區', moved: movedShoppingLocs }
       ];
       groups.forEach(g => {
         const items = FREE_SCENES.filter(s => s.category === g.key);
@@ -4908,7 +4908,7 @@
           }
           btn.innerHTML = `
             <div>
-              <div>${fs.icon} ${fs.title}（切換 +2 小時）</div>
+              <div>${fs.icon} ${fs.title}（+2H）</div>
               <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${fs.pickerSub} · ${fs.hoursLabel || ''}</div>
             </div>
             <span class="scene-option-badge">${isCurrent ? '身處此地' : (isOpenNext ? '前往 ▶' : '休息中')}</span>
