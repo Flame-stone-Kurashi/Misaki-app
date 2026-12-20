@@ -465,8 +465,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.31';
-  const ASSET_VER_QUERY = 'v=2.1.31';
+  const APP_VERSION = '版本 2.1.32';
+  const ASSET_VER_QUERY = 'v=2.1.32';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2751,7 +2751,9 @@
           izakayaBlindFailedAll = true;
           if (storyEpJpBox) storyEpJpBox.style.display = 'none';
           if (storyEpText) storyEpText.innerHTML = formatInteractiveText('（你因為聽唔明，於是尷尬微笑點一點頭……老闆娘竟然都照樣笑住將秘製醬汁擺咗上枱！）');
-          if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = '😅 尷尬微笑點頭';
+          if (storyEpVoicePanel) storyEpVoicePanel.style.display = 'none';
+          if (storyEpVoiceAttemptBadge) storyEpVoiceAttemptBadge.textContent = '';
+          if (storyEpVoiceHeardText) storyEpVoiceHeardText.textContent = '';
           if (storyEpMicBtn) storyEpMicBtn.style.display = 'none';
           const rb = document.getElementById('izakayaBlindReplayBtn');
           if (rb) rb.style.display = 'none';
@@ -4803,8 +4805,9 @@
     scenePickerList.innerHTML = '';
 
     const mainLocationsOnly = LOCATIONS.filter(d => !SHOP_DINING_MAIN_SCENE_NUMS.includes(Number(d.scene)));
-    const movedShopDiningLocs = LOCATIONS.filter(d => SHOP_DINING_MAIN_SCENE_NUMS.includes(Number(d.scene)));
-    const totalShopDiningCount = movedShopDiningLocs.length + FREE_SCENES.length;
+    const movedDiningLocs = LOCATIONS.filter(d => [2, 6].includes(Number(d.scene)));
+    const movedShoppingLocs = LOCATIONS.filter(d => [7, 8].includes(Number(d.scene)));
+    const totalShopDiningCount = movedDiningLocs.length + movedShoppingLocs.length + FREE_SCENES.length;
 
     // Tab bar
     const tabBar = document.createElement('div');
@@ -4837,7 +4840,7 @@
       }
       btn.innerHTML = `
         <div>
-          <div>${dest.icon} ${dest.title}</div>
+          <div>${dest.icon} ${dest.title}（切換 +2 小時）</div>
           <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${dest.pickerSub}</div>
         </div>
         <span class="scene-option-badge">${isCurrent ? '身處此地' : '前往 ▶'}</span>
@@ -4874,29 +4877,21 @@
     };
 
     if (scenePickerActiveTab === 'free') {
-      // 1) 原有主線搬過嚟嘅 4 間（木系咖啡店 2、居酒屋 6、便利店 7、藥妝店 8）
-      if (movedShopDiningLocs.length) {
-        const coreHeader = document.createElement('div');
-        coreHeader.style.cssText = 'font-size:11px;color:#fbbf24;font-weight:700;margin:4px 2px 2px;';
-        coreHeader.textContent = '⭐ 常用店舖與餐廳（切換 +2 小時）';
-        scenePickerList.appendChild(coreHeader);
-        movedShopDiningLocs.forEach(dest => {
-          scenePickerList.appendChild(buildMainLocButton(dest));
-        });
-      }
-
-      // 2) 新增 8 個自由切換場景（同樣切換 +2 小時）
       const groups = [
-        { key: 'dining', title: '🍽️ 餐飲專門店（切換 +2 小時）' },
-        { key: 'shopping', title: '🛍️ 購物實用區（切換 +2 小時）' }
+        { key: 'dining', title: '🍽️ 餐飲專門店（切換 +2 小時）', moved: movedDiningLocs },
+        { key: 'shopping', title: '🛍️ 購物實用區（切換 +2 小時）', moved: movedShoppingLocs }
       ];
       groups.forEach(g => {
         const items = FREE_SCENES.filter(s => s.category === g.key);
-        if (!items.length) return;
+        if (!g.moved.length && !items.length) return;
         const header = document.createElement('div');
         header.style.cssText = 'font-size:11px;color:#fbbf24;font-weight:700;margin:6px 2px 2px;';
         header.textContent = g.title;
         scenePickerList.appendChild(header);
+
+        g.moved.forEach(dest => {
+          scenePickerList.appendChild(buildMainLocButton(dest));
+        });
 
         items.forEach(fs => {
           const isCurrent = activeFreeSceneKey === fs.key;
@@ -4913,7 +4908,7 @@
           }
           btn.innerHTML = `
             <div>
-              <div>${fs.icon} ${fs.title}</div>
+              <div>${fs.icon} ${fs.title}（切換 +2 小時）</div>
               <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${fs.pickerSub} · ${fs.hoursLabel || ''}</div>
             </div>
             <span class="scene-option-badge">${isCurrent ? '身處此地' : (isOpenNext ? '前往 ▶' : '休息中')}</span>

@@ -97,13 +97,12 @@ window.MISAKI_VOCAB_DICT = {
     ],
     desc: '甜品／甜點（スイーツ／Sweets），日本女生傾計講食甜品最常用嘅詞彙。'
   },
-  '世界市集': {
-    speakText: 'ワールドバザール',
+  '市集': {
+    speakText: 'マーケット',
     units: [
-      ['ワー', 'wā'], ['ル', 'ru'], ['ド', 'do'],
-      ['バ', 'ba'], ['ザー', 'zā'], ['ル', 'ru']
+      ['マー', 'mā'], ['ケ', 'ke'], ['ッ', ''], ['ト', 'tto']
     ],
-    desc: '世界市集（World Bazaar），東京迪士尼樂園入口處嘅復古玻璃拱頂商店街，兩旁有好多商店同餐廳。'
+    desc: '市集（Market），主題樂園入口處嘅復古玻璃拱頂商店街，兩旁有好多商店同餐廳。'
   },
   '城堡': {
     speakText: 'お城',
@@ -112,7 +111,7 @@ window.MISAKI_VOCAB_DICT = {
       ['お', 'o'], ['しろ', 'shiro'],
       ['）', '']
     ],
-    desc: '城堡（城＝しろ，前面加「お」更禮貌／親切），行過世界市集抬頭就見到。'
+    desc: '城堡（城＝しろ，前面加「お」更禮貌／親切），行過市集抬頭就見到。'
   },
   '玻璃拱頂': {
     speakText: 'ガラス屋根',
@@ -524,7 +523,7 @@ window.MISAKI_VOCAB_DICT = {
     units: [
       ['パ', 'pa'], ['レー', 'rē'], ['ド', 'do']
     ],
-    desc: '花車巡遊表演（Parade），東京迪士尼樂園世界市集及城堡前廣場每日定時舉行。'
+    desc: '花車巡遊表演（Parade），主題樂園市集及城堡前廣場每日定時舉行。'
   },
   '合照': {
     speakText: '写真',
@@ -1126,14 +1125,14 @@ window.MISAKI_LOCATIONS = [
     scene: 9,
     id: 'theme_park_world_bazaar',
     icon: '🏰',
-    title: '主題樂園（迪士尼）',
-    tagText: '📍 主題樂園（迪士尼）',
-    slotTitle: '場景 9：主題樂園（迪士尼）',
-    slotSub: '點擊選取 16:9 橫圖（迪士尼世界市集場景圖）',
-    pickerSub: '世界市集漫步、問設施排隊時間、巡遊表演時間……',
+    title: '主題樂園',
+    tagText: '📍 主題樂園',
+    slotTitle: '場景 9：主題樂園',
+    slotSub: '點擊選取 16:9 橫圖（主題樂園市集場景圖）',
+    pickerSub: '市集漫步、問設施排隊時間、巡遊表演時間……',
     prompt: '前往主題樂園遊玩',
     defaultColors: ['#1e3a6e', '#0f1e3a'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（主題樂園・迪士尼）',
+    defaultCanvasTitle: '16:9 橫向背景圖層（主題樂園・主題樂園）',
     fullWidthSlot: false,
     defaultChoices: [
       { label: '🎉 問今日花車巡遊表演幾點開始', prompt: '樂園問巡遊時間' },
@@ -1147,7 +1146,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '置身東京迪士尼樂園嘅世界市集，望住前面座城堡好有氣氛，想問職員熱門設施要排幾耐可以咁問：',
+      cantonese_chat: '置身主題樂園嘅市集，望住前面座城堡好有氣氛，想問職員熱門設施要排幾耐可以咁問：',
       japanese_demo: 'すみません、今このアトラクションの待ち時間は何分ですか？',
       romaji: 'Sumimasen, ima kono atorakushon no machijikan wa nanpun desu ka?',
       kana_units: [
@@ -2814,19 +2813,19 @@ window.MISAKI_EPISODES = [
         ['使', 'tsuka'], ['え', 'e'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '【對外丁寧語】「請問信用卡或者支付寶（Alipay）可唔可以用呀？」（使えますか＝可以使用嗎）',
-      cantonese_followup: '買完藥妝戰利品，聽日一齊去主題樂園（迪士尼）玩成日！',
+      cantonese_followup: '買完藥妝戰利品，聽日一齊去主題樂園玩成日！',
       choices: [
 ]
     }
   },
 
-  // ================= 場景 9：主題樂園（迪士尼） =================
+  // ================= 場景 9：主題樂園 =================
   {
-    keys: ['主題樂園', '迪士尼', '世界市集', '樂園', '前往主題樂園遊玩'],
+    keys: ['主題樂園', '主題樂園', '市集', '樂園', '前往主題樂園遊玩'],
     scene: 9,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '置身東京迪士尼樂園嘅世界市集，望住前面座城堡好有氣氛，想問職員熱門設施要排幾耐可以咁問：',
+      cantonese_chat: '置身主題樂園嘅市集，望住前面座城堡好有氣氛，想問職員熱門設施要排幾耐可以咁問：',
       japanese_demo: 'すみません、今このアトラクションの待ち時間は何分ですか？',
       romaji: 'Sumimasen, ima kono atorakushon no machijikan wa nanpun desu ka?',
       kana_units: [
@@ -2861,7 +2860,7 @@ window.MISAKI_EPISODES = [
         ['入', 'hai'], ['れ', 're'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '【對外丁寧語】「請問門票喺邊度買呀？幾點開始可以入場呀？」（チケット＝門票；入れますか＝可以進入嗎）',
-      cantonese_followup: '日本主題樂園通常提早開閘，早啲到世界市集影相最靚！',
+      cantonese_followup: '日本主題樂園通常提早開閘，早啲到市集影相最靚！',
       choices: [
         { label: '🎉 問今日花車巡遊表演幾點開始', prompt: '樂園問巡遊時間' },
         { label: '📸 請工作人員幫手影合照', prompt: '樂園請人影相' }
@@ -2873,7 +2872,7 @@ window.MISAKI_EPISODES = [
     scene: 9,
     data: {
       emotion: 'happy',
-      cantonese_chat: '嚟到樂園點可以錯過花車巡遊！企喺世界市集出口附近問工作人員：',
+      cantonese_chat: '嚟到樂園點可以錯過花車巡遊！企喺市集出口附近問工作人員：',
       japanese_demo: '今日のパレードは何時から始まりますか？',
       romaji: 'Kyō no parēdo wa nanji kara hajimarimasu ka?',
       kana_units: [
@@ -2895,7 +2894,7 @@ window.MISAKI_EPISODES = [
     scene: 9,
     data: {
       emotion: 'happy',
-      cantonese_chat: '企喺世界市集望住後面座城堡，想請旁邊嘅職員幫手影合照，可以遞部手機過去講：',
+      cantonese_chat: '企喺市集望住後面座城堡，想請旁邊嘅職員幫手影合照，可以遞部手機過去講：',
       japanese_demo: 'すみません、写真を撮ってもらえますか？',
       romaji: 'Sumimasen, shashin o totte moraemasu ka?',
       kana_units: [
@@ -2917,7 +2916,7 @@ window.MISAKI_EPISODES = [
     scene: 9,
     data: {
       emotion: 'expectant',
-      cantonese_chat: '迪士尼每區爆谷桶款式同口味都唔同，想搵限量爆谷小食車可以問：',
+      cantonese_chat: '樂園每區爆谷桶款式同口味都唔同，想搵限量爆谷小食車可以問：',
       japanese_demo: 'ポップコーンバケットはどこで売っていますか？',
       romaji: 'Poppukōn baketto wa doko de utte imasu ka?',
       kana_units: [
