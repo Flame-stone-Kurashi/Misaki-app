@@ -405,6 +405,7 @@
     if (!fs) return;
 
     const skipTimeAdvance = Boolean(opts && opts.skipTimeAdvance);
+    const suppressOpeningTurn = Boolean(opts && opts.suppressOpeningTurn);
     // 切換到 8 個新場景一樣推進 +2 小時；22:00 時切換則走換日過場（保留目標自由切換場景）
     if (!skipTimeAdvance && activeFreeSceneKey !== fs.key) {
       if (currentGameHour >= 22) {
@@ -444,9 +445,11 @@
     if (sceneTag) sceneTag.textContent = fs.tagText || `📍 ${fs.title}`;
     renderGameTimeUI();
 
-    const turnToPlay = (isRevisit && fs.revisitTurn) ? fs.revisitTurn : fs.openingTurn;
-    if (turnToPlay) {
-      presentVnTurn(turnToPlay, true);
+    if (!suppressOpeningTurn) {
+      const turnToPlay = (isRevisit && fs.revisitTurn) ? fs.revisitTurn : fs.openingTurn;
+      if (turnToPlay) {
+        presentVnTurn(turnToPlay, true);
+      }
     }
   }
 
@@ -466,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.39';
-  const ASSET_VER_QUERY = 'v=2.1.39';
+  const APP_VERSION = '版本 2.1.40';
+  const ASSET_VER_QUERY = 'v=2.1.40';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -919,6 +922,7 @@
   });
 
   function switchScene(targetNum) {
+    activeFreeSceneKey = null;
     activeFreeSceneKey = '';
     const prevBg = activeBgIndex;
     if (typeof targetNum === 'number' && validSceneNums.includes(targetNum)) {
@@ -1333,7 +1337,8 @@
   }
 
   function isCafeRainQuestEligibleForMorningAsk() {
-    return isIzakayaQuestCompleted() && !cafeRainQuestState.completed;
+    if (activeFreeSceneKey) return false;
+    return Number(activeBgIndex) === 2 && isIzakayaQuestCompleted() && !cafeRainQuestState.completed;
   }
 
   function canTriggerIzakayaQuestOnEnter() {
@@ -5119,6 +5124,7 @@
       if (stageTimeTint) stageTimeTint.classList.remove('dusk');
       if (stageBlackoutCurtain) {
         stageBlackoutCurtain.style.display = 'block';
+        stageBlackoutCurtain.style.opacity = '1';
         void stageBlackoutCurtain.offsetWidth;
         stageBlackoutCurtain.classList.add('active');
       }
@@ -5159,12 +5165,13 @@
       // 第 3 步：切換至新場景並重設為 ☀️ 10:00，黑幕淡出先出現場景
       setGameHour(10);
       if (destFreeScene) {
-        enterFreeScene(destFreeScene.key, { skipTimeAdvance: true });
+        enterFreeScene(destFreeScene.key, { skipTimeAdvance: true, suppressOpeningTurn: true });
       } else {
         switchScene(destSceneNum);
       }
       if (stageBlackoutCurtain) {
         stageBlackoutCurtain.classList.remove('active');
+        stageBlackoutCurtain.style.opacity = '';
       }
       await waitMs(850);
 
