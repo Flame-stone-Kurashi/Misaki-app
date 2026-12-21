@@ -400,14 +400,15 @@
     return true;
   }
 
-  function enterFreeScene(sceneKey) {
+  function enterFreeScene(sceneKey, opts = {}) {
     const fs = FREE_SCENES.find(s => s.key === sceneKey);
     if (!fs) return;
 
-    // 切換到 8 個新場景一樣推進 +2 小時；22:00 時切換則走換日過場
-    if (activeFreeSceneKey !== fs.key) {
+    const skipTimeAdvance = Boolean(opts && opts.skipTimeAdvance);
+    // 切換到 8 個新場景一樣推進 +2 小時；22:00 時切換則走換日過場（保留目標自由切換場景）
+    if (!skipTimeAdvance && activeFreeSceneKey !== fs.key) {
       if (currentGameHour >= 22) {
-        triggerNextDayMorningArrival(activeBgIndex || 1);
+        triggerNextDayMorningArrival(activeBgIndex || 1, fs.key);
         return;
       }
       advanceGameHourByTwo();
@@ -465,8 +466,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.37';
-  const ASSET_VER_QUERY = 'v=2.1.37';
+  const APP_VERSION = '版本 2.1.38';
+  const ASSET_VER_QUERY = 'v=2.1.38';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -4668,6 +4669,7 @@
   };
 
   function isTrendingTopicsScene(sceneNum) {
+    if (activeFreeSceneKey) return false;
     const loc = getLocationByScene(sceneNum);
     const locId = loc && loc.id;
     return Number(sceneNum) === 6 || Number(sceneNum) === 2 || locId === 'izakaya_ordering' || locId === 'cafe_indoor';
@@ -5072,18 +5074,23 @@
     }
   }
 
-  async function triggerNextDayMorningArrival(destSceneNum) {
+  async function triggerNextDayMorningArrival(destSceneNum, destFreeSceneKey = null) {
     if (isNextDayTransitionRunning || isWorkshopNightRedirectRunning) return;
     isNextDayTransitionRunning = true;
     setNextDayInputLock(true);
 
     try {
+      const destFreeScene = destFreeSceneKey ? FREE_SCENES.find(s => s.key === destFreeSceneKey) : null;
       const destLoc = getLocationByScene(destSceneNum);
-      const destTitle = (destLoc && destLoc.title) || '東京街頭';
+      const destTitle = (destFreeScene && destFreeScene.title) || (destLoc && destLoc.title) || '東京街頭';
 
       // 第 1 步：切換純黑色背景（保持 🌙 22:00），美咲在黑幕前講道別對白
       if (stageTimeTint) stageTimeTint.classList.remove('dusk');
-      if (stageBlackoutCurtain) stageBlackoutCurtain.classList.add('active');
+      if (stageBlackoutCurtain) {
+        stageBlackoutCurtain.style.display = 'block';
+        void stageBlackoutCurtain.offsetWidth;
+        stageBlackoutCurtain.classList.add('active');
+      }
       if (charWrapper) charWrapper.classList.remove('faded-out');
 
       const farewellTurn = {
@@ -5120,8 +5127,14 @@
 
       // 第 3 步：切換至新場景並重設為 ☀️ 10:00，黑幕淡出先出現場景
       setGameHour(10);
-      switchScene(destSceneNum);
-      if (stageBlackoutCurtain) stageBlackoutCurtain.classList.remove('active');
+      if (destFreeScene) {
+        enterFreeScene(destFreeScene.key, { skipTimeAdvance: true });
+      } else {
+        switchScene(destSceneNum);
+      }
+      if (stageBlackoutCurtain) {
+        stageBlackoutCurtain.classList.remove('active');
+      }
       await waitMs(850);
 
       // 第 4 步：美咲立繪淡入，先講隨機指定「早晨打招呼語句」
