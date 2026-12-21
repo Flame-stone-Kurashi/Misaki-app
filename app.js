@@ -13,6 +13,7 @@
   let activeBgEl = bgImgA;
   let currentDisplayedBgSrc = '';
   let bgTransitionToken = 0;
+  const bgFallbackTriedSet = new Set();
   const charImg = document.getElementById('charImg');
   const sceneTag = document.getElementById('sceneTag');
   const timeTag = document.getElementById('timeTag');
@@ -464,8 +465,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.35';
-  const ASSET_VER_QUERY = 'v=2.1.35';
+  const APP_VERSION = '版本 2.1.37';
+  const ASSET_VER_QUERY = 'v=2.1.37';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -529,29 +530,34 @@
   [bgImgA, bgImgB].forEach(bgEl => {
     bgEl.addEventListener('error', () => {
       const curSrc = bgEl.getAttribute('src') || '';
+      if (!curSrc || bgFallbackTriedSet.has(curSrc)) return;
+      bgFallbackTriedSet.add(curSrc);
+
       const eveningMatch = curSrc.match(/bg_(\d+)_evening\.(jpg|png)/);
       if (eveningMatch) {
         const scNum = Number(eveningMatch[1]);
         if (eveningMatch[2] === 'jpg') {
-          bgEl.src = curSrc.replace('.jpg', '.png');
+          crossfadeBackground(curSrc.replace('.jpg', '.png'));
           return;
         }
         missingEveningScenes.add(scNum);
         const fallbackDay = bgDataMap[scNum] || defaultBgCache[scNum];
-        currentDisplayedBgSrc = fallbackDay;
-        bgEl.src = fallbackDay;
+        if (fallbackDay) crossfadeBackground(fallbackDay);
         return;
       }
+
       const _fsMatch = FREE_SCENES.find(s => curSrc.includes(s.bg.replace('./', '')));
       if (_fsMatch && _fsMatch.fallbackBg && !curSrc.includes(_fsMatch.fallbackBg.replace('./', ''))) {
-        bgEl.src = `${_fsMatch.fallbackBg}?${ASSET_VER_QUERY}`;
+        crossfadeBackground(`${_fsMatch.fallbackBg}?${ASSET_VER_QUERY}`);
         return;
       }
+
       if (curSrc.includes('.jpg')) {
-        bgEl.src = curSrc.replace('.jpg', '.png');
+        crossfadeBackground(curSrc.replace('.jpg', '.png'));
       } else if (!curSrc.startsWith('data:')) {
         bgDataMap[activeBgIndex] = '';
-        bgEl.src = defaultBgCache[activeBgIndex];
+        const defBg = defaultBgCache[activeBgIndex];
+        if (defBg) crossfadeBackground(defBg);
         setupBanner.style.display = 'inline-block';
       }
     });
@@ -597,6 +603,7 @@
     if (!targetBg) return;
     if (!currentDisplayedBgSrc) {
       currentDisplayedBgSrc = targetBg;
+      bgImgA.onload = null;
       bgImgA.src = targetBg;
       bgImgA.classList.add('active');
       bgImgB.classList.remove('active');
@@ -608,6 +615,10 @@
     const token = ++bgTransitionToken;
     const incomingEl = activeBgEl === bgImgA ? bgImgB : bgImgA;
     const outgoingEl = activeBgEl;
+
+    // 取消上一次未完成過場嘅殘留回調，避免競態硬切
+    incomingEl.onload = null;
+    outgoingEl.onload = null;
 
     const applyCrossfade = () => {
       if (token !== bgTransitionToken) return;
@@ -622,15 +633,23 @@
       });
     };
 
-    incomingEl.onload = () => {
-      incomingEl.onload = null;
+    // 先用 Image() 預載並 decode，確保切去新圖（例如動漫玩具店 → 電器店）時完整走 0.85s 淡入淡出
+    const loader = new Image();
+    loader.onload = () => {
+      if (token !== bgTransitionToken) return;
+      incomingEl.src = targetBg;
+      if (typeof incomingEl.decode === 'function') {
+        incomingEl.decode().then(applyCrossfade).catch(applyCrossfade);
+      } else {
+        applyCrossfade();
+      }
+    };
+    loader.onerror = () => {
+      if (token !== bgTransitionToken) return;
+      incomingEl.src = targetBg;
       applyCrossfade();
     };
-    incomingEl.src = targetBg;
-    if (incomingEl.complete) {
-      incomingEl.onload = null;
-      applyCrossfade();
-    }
+    loader.src = targetBg;
   }
 
   // 動態建立素材庫內的背景格子
@@ -1414,16 +1433,16 @@
     };
 
     let triedPngFallback = false;
+    let triedSceneFallback = false;
     incomingEl.onerror = () => {
       const cur = incomingEl.getAttribute('src') || '';
+      incomingEl.onerror = null;
       if (!triedPngFallback && cur.includes('.jpg')) {
         triedPngFallback = true;
-        incomingEl.src = cur.replace('.jpg', '.png');
-      } else if (!cur.includes('./bg_4.jpg')) {
-        incomingEl.onerror = null;
-        incomingEl.src = `./bg_4.jpg?${ASSET_VER_QUERY}`;
-      } else {
-        incomingEl.onerror = null;
+        crossfadeStoryEpisodeImage(cur.replace('.jpg', '.png'), false);
+      } else if (!triedSceneFallback && !cur.includes('./bg_4.jpg')) {
+        triedSceneFallback = true;
+        crossfadeStoryEpisodeImage(`./bg_4.jpg?${ASSET_VER_QUERY}`, false);
       }
     };
     incomingEl.onload = () => {

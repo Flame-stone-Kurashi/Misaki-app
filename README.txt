@@ -1,9 +1,9 @@
-Misaki App v2.1.35 — 完整 8 個自由切換場景整合包
+Misaki App v2.1.37 — 完整 8 個自由切換場景整合包
 ===================================================
 
 包含檔案：
-1. index.html          — 已升至版本 2.1.35，載入 free_scenes.js + vocab patch + voice matcher
-2. sw.js               — 已升至 misaki-app-cache-v2.1.35，快取清單已同步
+1. index.html          — 已升至版本 2.1.37，載入 free_scenes.js + vocab patch + voice matcher
+2. sw.js               — 已升至 misaki-app-cache-v2.1.37，快取清單已同步
 3. app.js              — 已整合：
    - 獨立 windowless 無窗室內判斷（自由切換場景不套用黃昏濾鏡／夜景圖）
    - 地點彈窗雙分頁：「🗺️ 主線地點 (12)」vs「🏪 自由切換 (8)」
@@ -19,24 +19,31 @@ Misaki App v2.1.35 — 完整 8 個自由切換場景整合包
 - 地點彈窗分頁「主線地點」改為「景點及其它」
 - 地點彈窗分頁「自由切換」改為「購物及餐廳」
 
-v2.1.35 修改：
+v2.1.37 修改：
 - 將木系咖啡店(2)、居酒屋(6)、便利店(7)、藥妝店(8) 移入「購物及餐廳」分頁，並從「景點及其它」分頁隱藏（採用純分流方案 A，保留全部任務與熱門話題掛鉤）。
 - 新增 8 個自由切換場景統一改為切換時推進 +2 小時（22:00 切換走換日過場），並按推進後的時段檢查營業時間。
 
-v2.1.35 修改：
+v2.1.37 修改：
 - locations.js 與 brain.js：全面刪去「迪士尼」，「世界市集」改為「市集」，日文「ワールドバザール」改為「マーケット」(māketto)。
 - app.js：
   - 每個場景按鈕標題後方統一加上「（切換 +2 小時）」。
   - 圖 3 移除「⭐ 常用店舖與餐廳」分類標題，將居酒屋／木系咖啡店併入「餐飲專門店」、便利店／藥妝店併入「購物實用區」。
   - 圖 4 居酒屋第 2 輪盲聽全敗時，完全隱藏綠色語音面板（刪除「尷尬微笑點頭／未聽清楚發音」列）。
 
-v2.1.35 修改：
+v2.1.37 修改：
 - 移除「餐飲專門店」與「購物實用區」分類標題後方的「（切換 +2 小時）」。
 - 將所有場景名稱後方的「（切換 +2 小時）」改為「（+2H）」。
 
-v2.1.35 修改：
+v2.1.37 修改：
 - 移除所有場景按鈕名稱後方的「（+2H）」。
 - 取消所有「購物及餐廳」場景的營業時間限制（改為全日開放，不再顯示休息中或營業時間字串）。
 
-v2.1.35 修改：
-- sw.js 的 OPTIONAL_MEDIA_ASSETS 補入 8 張自由切換場景圖片（bg_free_unagi.jpg、bg_free_sushi.jpg、bg_free_ramen.jpg、bg_free_apparel.jpg、bg_free_shoe.jpg、bg_free_souvenir.jpg、bg_free_electronics.jpg、bg_free_anime.jpg），並統一升至 v2.1.35。
+v2.1.37 修改：
+- sw.js 的 OPTIONAL_MEDIA_ASSETS 補入 8 張自由切換場景圖片（bg_free_unagi.jpg、bg_free_sushi.jpg、bg_free_ramen.jpg、bg_free_apparel.jpg、bg_free_shoe.jpg、bg_free_souvenir.jpg、bg_free_electronics.jpg、bg_free_anime.jpg），並統一升至 v2.1.37。
+
+v2.1.37 修改：
+- 修正 crossfadeBackground 在快速切換（如動漫玩具店 → 電器店）時的殘留 onload 競態與解碼時序，改為先預載並 decode 再觸發雙層淡入淡出。
+
+v2.1.37 修改：
+- 主舞台背景 [bgImgA, bgImgB] error 回退統一經 crossfadeBackground() 處理，並加入 bgFallbackTriedSet 防重入保護。
+- 劇情彈窗 CG 圖片 onerror 回退統一經 crossfadeStoryEpisodeImage() 處理，避免缺圖硬切。
