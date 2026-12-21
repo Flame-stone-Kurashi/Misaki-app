@@ -466,8 +466,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.38';
-  const ASSET_VER_QUERY = 'v=2.1.38';
+  const APP_VERSION = '版本 2.1.39';
+  const ASSET_VER_QUERY = 'v=2.1.39';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -4255,6 +4255,37 @@
 
   function openDialoguePickerDanmaku() {
     dialoguePickerList.innerHTML = '';
+
+    if (activeFreeSceneKey) {
+      const _fsCur = FREE_SCENES.find(s => s.key === activeFreeSceneKey);
+      const _fsChoices = (_fsCur && Array.isArray(_fsCur.dialogueChoices)) ? _fsCur.dialogueChoices : [];
+      if (!_fsChoices.length) {
+        const emptyMsg = document.createElement('div');
+        emptyMsg.style.cssText = 'font-size:12px;color:#94a3b8;padding:14px 8px;text-align:center;';
+        emptyMsg.textContent = '呢個場景暫時未有預設對白選項。';
+        dialoguePickerList.appendChild(emptyMsg);
+        dialoguePickerBackdrop.classList.add('open');
+        return;
+      }
+      _fsChoices.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scene-option-btn';
+        btn.innerHTML = `
+          <div>
+            <div>${opt.icon || '💬'} ${opt.label}</div>
+          </div>
+          <span class="scene-option-badge">選擇 ▶</span>
+        `;
+        btn.addEventListener('click', () => {
+          dialoguePickerBackdrop.classList.remove('open');
+          handlePlayerAction(opt.prompt, activeBgIndex, false);
+        });
+        dialoguePickerList.appendChild(btn);
+      });
+      dialoguePickerBackdrop.classList.add('open');
+      return;
+    }
     const isAirportScene = Number(activeBgIndex) === 3;
     const isIkebukuroScene = Number(activeBgIndex) === 4;
     const isDrugstoreScene = Number(activeBgIndex) === 8;
