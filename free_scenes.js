@@ -1,5 +1,5 @@
 window.MISAKI_FREE_SCENE_CHOICES = {
-  "unagi": [
+  "unagi_shop": [
     {
       "icon": "⏱️",
       "label": "問現烤鰻魚飯要等幾耐",
@@ -31,7 +31,7 @@ window.MISAKI_FREE_SCENE_CHOICES = {
       "prompt": "食完準備埋單，想問可唔可以用信用卡或者交通卡付款"
     }
   ],
-  "sushi": [
+  "sushi_shop": [
     {
       "icon": "🍣",
       "label": "問今日三文魚定吞拿魚最推介",
@@ -63,7 +63,7 @@ window.MISAKI_FREE_SCENE_CHOICES = {
       "prompt": "食飽準備埋單，想叫職員過嚟點算碟數"
     }
   ],
-  "ramen": [
+  "ramen_shop": [
     {
       "icon": "🍜",
       "label": "揀麵條硬度（偏硬／普通／偏軟）",
@@ -95,7 +95,7 @@ window.MISAKI_FREE_SCENE_CHOICES = {
       "prompt": "驚整污糟件衫，想問店員有冇即棄紙圍裙可以拎"
     }
   ],
-  "apparel": [
+  "apparel_shop": [
     {
       "icon": "📏",
       "label": "問呢件有冇 M／L 碼或第隻色",
@@ -127,7 +127,7 @@ window.MISAKI_FREE_SCENE_CHOICES = {
       "prompt": "比錢時想問要唔要另外買購物袋"
     }
   ],
-  "shoe": [
+  "shoe_shop": [
     {
       "icon": "👟",
       "label": "問有冇日本 23.5／26 cm 碼",
@@ -159,7 +159,7 @@ window.MISAKI_FREE_SCENE_CHOICES = {
       "prompt": "買完鞋想問免稅包裝可唔可以即刻著走定要封袋"
     }
   ],
-  "souvenir": [
+  "souvenir_shop": [
     {
       "icon": "🎁",
       "label": "問邊款最適合送畀同事分食",
@@ -191,7 +191,7 @@ window.MISAKI_FREE_SCENE_CHOICES = {
       "prompt": "想問喺呢間手信店買滿幾多円可以辦理免稅"
     }
   ],
-  "electronics": [
+  "electronics_shop": [
     {
       "icon": "⚡",
       "label": "問呢部支唔支援 220V 海外電壓",
@@ -223,7 +223,7 @@ window.MISAKI_FREE_SCENE_CHOICES = {
       "prompt": "想請店員幫手試下呢部機開唔開到、操作正唔正常"
     }
   ],
-  "anime": [
+  "anime_toy_shop": [
     {
       "icon": "✨",
       "label": "問呢款限定版／景品仲有冇貨",
@@ -614,7 +614,7 @@ window.MISAKI_FREE_SCENES = [
 
 if (Array.isArray(window.MISAKI_FREE_SCENES) && window.MISAKI_FREE_SCENE_CHOICES) {
   window.MISAKI_FREE_SCENES.forEach(sc => {
-    if (sc && sc.key && !Array.isArray(sc.dialogueChoices) && window.MISAKI_FREE_SCENE_CHOICES[sc.key]) {
+    if (sc && sc.key && window.MISAKI_FREE_SCENE_CHOICES[sc.key]) {
       sc.dialogueChoices = window.MISAKI_FREE_SCENE_CHOICES[sc.key];
     }
   });

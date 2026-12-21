@@ -469,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.41';
-  const ASSET_VER_QUERY = 'v=2.1.41';
+  const APP_VERSION = '版本 2.1.42';
+  const ASSET_VER_QUERY = 'v=2.1.42';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -4263,7 +4263,7 @@
 
     if (activeFreeSceneKey) {
       const _fsCur = FREE_SCENES.find(s => s.key === activeFreeSceneKey);
-      const _fsChoices = (_fsCur && Array.isArray(_fsCur.dialogueChoices) && _fsCur.dialogueChoices.length) ? _fsCur.dialogueChoices : ((window.MISAKI_FREE_SCENE_CHOICES && window.MISAKI_FREE_SCENE_CHOICES[activeFreeSceneKey]) || []);
+      const _fsChoices = (_fsCur && Array.isArray(_fsCur.dialogueChoices) && _fsCur.dialogueChoices.length) ? _fsCur.dialogueChoices : ((window.MISAKI_FREE_SCENE_CHOICES && (window.MISAKI_FREE_SCENE_CHOICES[activeFreeSceneKey] || window.MISAKI_FREE_SCENE_CHOICES[activeFreeSceneKey.replace('_shop', '')])) || []);
       if (!_fsChoices.length) {
         const emptyMsg = document.createElement('div');
         emptyMsg.style.cssText = 'font-size:12px;color:#94a3b8;padding:14px 8px;text-align:center;';
