@@ -1,9 +1,9 @@
-Misaki App v2.1.42 — 完整 8 個自由切換場景整合包
+Misaki App v2.1.43 — 完整 8 個自由切換場景整合包
 ===================================================
 
 包含檔案：
-1. index.html          — 已升至版本 2.1.42，載入 free_scenes.js + vocab patch + voice matcher
-2. sw.js               — 已升至 misaki-app-cache-v2.1.42，快取清單已同步
+1. index.html          — 已升至版本 2.1.43，載入 free_scenes.js + vocab patch + voice matcher
+2. sw.js               — 已升至 misaki-app-cache-v2.1.43，快取清單已同步
 3. app.js              — 已整合：
    - 獨立 windowless 無窗室內判斷（自由切換場景不套用黃昏濾鏡／夜景圖）
    - 地點彈窗雙分頁：「🗺️ 主線地點 (12)」vs「🏪 自由切換 (8)」
@@ -19,55 +19,59 @@ Misaki App v2.1.42 — 完整 8 個自由切換場景整合包
 - 地點彈窗分頁「主線地點」改為「景點及其它」
 - 地點彈窗分頁「自由切換」改為「購物及餐廳」
 
-v2.1.42 修改：
+v2.1.43 修改：
 - 將木系咖啡店(2)、居酒屋(6)、便利店(7)、藥妝店(8) 移入「購物及餐廳」分頁，並從「景點及其它」分頁隱藏（採用純分流方案 A，保留全部任務與熱門話題掛鉤）。
 - 新增 8 個自由切換場景統一改為切換時推進 +2 小時（22:00 切換走換日過場），並按推進後的時段檢查營業時間。
 
-v2.1.42 修改：
+v2.1.43 修改：
 - locations.js 與 brain.js：全面刪去「迪士尼」，「世界市集」改為「市集」，日文「ワールドバザール」改為「マーケット」(māketto)。
 - app.js：
   - 每個場景按鈕標題後方統一加上「（切換 +2 小時）」。
   - 圖 3 移除「⭐ 常用店舖與餐廳」分類標題，將居酒屋／木系咖啡店併入「餐飲專門店」、便利店／藥妝店併入「購物實用區」。
   - 圖 4 居酒屋第 2 輪盲聽全敗時，完全隱藏綠色語音面板（刪除「尷尬微笑點頭／未聽清楚發音」列）。
 
-v2.1.42 修改：
+v2.1.43 修改：
 - 移除「餐飲專門店」與「購物實用區」分類標題後方的「（切換 +2 小時）」。
 - 將所有場景名稱後方的「（切換 +2 小時）」改為「（+2H）」。
 
-v2.1.42 修改：
+v2.1.43 修改：
 - 移除所有場景按鈕名稱後方的「（+2H）」。
 - 取消所有「購物及餐廳」場景的營業時間限制（改為全日開放，不再顯示休息中或營業時間字串）。
 
-v2.1.42 修改：
-- sw.js 的 OPTIONAL_MEDIA_ASSETS 補入 8 張自由切換場景圖片（bg_free_unagi.jpg、bg_free_sushi.jpg、bg_free_ramen.jpg、bg_free_apparel.jpg、bg_free_shoe.jpg、bg_free_souvenir.jpg、bg_free_electronics.jpg、bg_free_anime.jpg），並統一升至 v2.1.42。
+v2.1.43 修改：
+- sw.js 的 OPTIONAL_MEDIA_ASSETS 補入 8 張自由切換場景圖片（bg_free_unagi.jpg、bg_free_sushi.jpg、bg_free_ramen.jpg、bg_free_apparel.jpg、bg_free_shoe.jpg、bg_free_souvenir.jpg、bg_free_electronics.jpg、bg_free_anime.jpg），並統一升至 v2.1.43。
 
-v2.1.42 修改：
+v2.1.43 修改：
 - 修正 crossfadeBackground 在快速切換（如動漫玩具店 → 電器店）時的殘留 onload 競態與解碼時序，改為先預載並 decode 再觸發雙層淡入淡出。
 
-v2.1.42 修改：
+v2.1.43 修改：
 - 主舞台背景 [bgImgA, bgImgB] error 回退統一經 crossfadeBackground() 處理，並加入 bgFallbackTriedSet 防重入保護。
 - 劇情彈窗 CG 圖片 onerror 回退統一經 crossfadeStoryEpisodeImage() 處理，避免缺圖硬切。
 
-v2.1.42 修改：
+v2.1.43 修改：
 - 修正 enterFreeScene() 於 22:00 換日後未保留原自由切換場景（會隨機/錯誤跳回舊主線場景）的問題，改為傳入 destFreeSceneKey 並以 skipTimeAdvance: true 原地 10:00 醒返。
 - 修正換日道別對白目的地名稱錯配，改為優先使用自由切換場景標題。
 - 修正 isTrendingTopicsScene()，進入自由切換場景時隱藏「🔥 熱門話題」按鈕。
 - 強化 triggerNextDayMorningArrival() 的 stageBlackoutCurtain 顯示與重繪觸發，確保黑幕過場穩定淡入淡出。
 
-v2.1.42 修改：
+v2.1.43 修改：
 - free_scenes.js 為全部 8 個自由切換場景補齊各 6 條自然粵語「我想說…」專屬對白選項（dialogueChoices）。
 - app.js 嘅 openDialoguePickerDanmaku() 優先讀取 activeFreeSceneKey 對應嘅 dialogueChoices，唔再跌返去主題樂園（9 號場景）；若將來有自由切換場景未填選項則暫時留空顯示提示。
 
-v2.1.42 修改：
+v2.1.43 修改：
 - 換日喚醒自由切換場景時加入 suppressOpeningTurn: true，避免先閃出 openingTurn 再被 morningTurn 秒蓋。
 - switchScene() 統一清除 activeFreeSceneKey，避免從 8 個新場景切返主線時殘留狀態。
 - isCafeRainQuestEligibleForMorningAsk() 限制為非自由切換場景且 activeBgIndex === 2（木系咖啡店），防止於手信店等場景 10:00 跨場景彈出咖啡店詢問。
 - triggerNextDayMorningArrival() 強化 stageBlackoutCurtain 的 opacity 與 display 控制，確保換日黑幕穩定遮罩與淡出。
 
-v2.1.42 修改：
+v2.1.43 修改：
 - 修正 v2.1.39/v2.1.40 打包時 free_scenes.js 未成功寫入 dialogueChoices 的問題，新增 window.MISAKI_FREE_SCENE_CHOICES 並自動掛載到 MISAKI_FREE_SCENES 各場景。
 - app.js 讀取「我想說…」選項時同步回退檢查 window.MISAKI_FREE_SCENE_CHOICES[activeFreeSceneKey]。
 
-v2.1.42 修改：
+v2.1.43 修改：
 - 修正 free_scenes.js 中 window.MISAKI_FREE_SCENE_CHOICES 的鍵名（改為 unagi_shop / sushi_shop / ramen_shop / apparel_shop / shoe_shop / souvenir_shop / electronics_shop / anime_toy_shop，與 MISAKI_FREE_SCENES 完全對齊）並強制掛載到各場景 dialogueChoices。
 - app.js 讀取自由切換場景選項時同步加上去 `_shop` 容錯回退。
+
+v2.1.43 修改：
+- free_scenes.js 為全部 8 個自由切換場景（各 6 條，共 48 條）補齊專屬完整 `replyTurn`（含 emotion、cantonese_chat、japanese_demo、romaji、kana_units、cantonese_meaning）。
+- app.js 嘅 openDialoguePickerDanmaku() 點擊自由切換場景選項後改為直通 `presentVnTurn(opt.replyTurn, false, false)`，唔再經 handlePlayerAction() 嘅主線 vnEpisodes 模糊搜尋，徹底解決答非所問（撞去機場／居酒屋／藥妝店）問題。

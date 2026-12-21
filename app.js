@@ -469,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.42';
-  const ASSET_VER_QUERY = 'v=2.1.42';
+  const APP_VERSION = '版本 2.1.43';
+  const ASSET_VER_QUERY = 'v=2.1.43';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -4284,7 +4284,11 @@
         `;
         btn.addEventListener('click', () => {
           dialoguePickerBackdrop.classList.remove('open');
-          handlePlayerAction(opt.prompt, activeBgIndex, false);
+          if (opt.replyTurn) {
+            presentVnTurn(opt.replyTurn, false, false);
+          } else {
+            handlePlayerAction(opt.prompt, activeBgIndex, false);
+          }
         });
         dialoguePickerList.appendChild(btn);
       });
