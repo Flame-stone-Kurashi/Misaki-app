@@ -469,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.47';
-  const ASSET_VER_QUERY = 'v=2.1.47';
+  const APP_VERSION = '版本 2.1.48';
+  const ASSET_VER_QUERY = 'v=2.1.48';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -3201,7 +3201,9 @@
       if (bottomDock) bottomDock.style.removeProperty('display');
         return;
       }
-      if (activeStoryEpStepIdx + 1 < ep.steps.length) {
+      const _curStepObj = ep.steps[activeStoryEpStepIdx];
+      const _isBranchEnding = Boolean(_curStepObj && (_curStepObj.id === 'cr_ch2_2a_care' || _curStepObj.isBranchEnding));
+      if (!_isBranchEnding && activeStoryEpStepIdx + 1 < ep.steps.length) {
         if (ep.key === 'izakaya_sauce' && izakayaBlindFailedAll && ep.steps[activeStoryEpStepIdx].id === 'iz_okami_blind') {
           activeStoryEpStepIdx = ep.steps.length - 1;
           izakayaBlindFailedAll = false;
