@@ -469,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.43';
-  const ASSET_VER_QUERY = 'v=2.1.43';
+  const APP_VERSION = '版本 2.1.44';
+  const ASSET_VER_QUERY = 'v=2.1.44';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -1337,8 +1337,7 @@
   }
 
   function isCafeRainQuestEligibleForMorningAsk() {
-    if (activeFreeSceneKey) return false;
-    return Number(activeBgIndex) === 2 && isIzakayaQuestCompleted() && !cafeRainQuestState.completed;
+    return isIzakayaQuestCompleted() && !cafeRainQuestState.completed;
   }
 
   function canTriggerIzakayaQuestOnEnter() {
@@ -5252,7 +5251,12 @@
         presentVnTurn(destLoc.openingTurn, true);
       } else if (destLoc && destLoc.prompt) {
         handlePlayerAction(destLoc.prompt, destSceneNum, true);
-      }
+      } else if (destFreeScene) {
+        const isRevisitMorning = visitedFreeScenes.has(destFreeScene.key);
+        const fsTurn = (isRevisitMorning && destFreeScene.revisitTurn) ? destFreeScene.revisitTurn : destFreeScene.openingTurn;
+        if (fsTurn) {
+          presentVnTurn(fsTurn, true);
+        }      }
     } finally {
       isNextDayTransitionRunning = false;
       setNextDayInputLock(false);
