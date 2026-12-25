@@ -469,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.46';
-  const ASSET_VER_QUERY = 'v=2.1.46';
+  const APP_VERSION = '版本 2.1.47';
+  const ASSET_VER_QUERY = 'v=2.1.47';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -2294,7 +2294,7 @@
         {
           id: 'cr_ch2_2a_care',
           img: `./assets/quests/cafe_rain_quest_v1/cg_05_sickbed_medicine.jpg?${ASSET_VER_QUERY}`,
-          badge: '2A 結局（照顧食藥）',
+          badge: '結局（照顧食藥）',
           text: '你直接開口用日文問店員，好快就買到 Misaki 指定要嘅藥！之後你趕去佢屋企，細心照顧病咗嘅 Misaki 食藥。',
           jp: 'お薬、ちゃんと飲んで早く良くなってね。',
           romaji: 'Okusuri, chanto nonde hayaku yoku natte ne.',
@@ -2312,7 +2312,7 @@
         {
           id: 'cr_ch2_2b_door',
           img: `./assets/quests/cafe_rain_quest_v1/cg_06_door_203_pov.jpg?${ASSET_VER_QUERY}`,
-          badge: '2B 結局（203 室無人）',
+          badge: '結局（203 室無人）',
           text: '你想用手機搵嗰隻藥嘅圖片，點知訊號唔好兼人又多，搵咗好耐先買到。去到 Misaki 屋企（203 室）按鐘時已經冇人應門，你唯有望住大門放低啲藥……',
           jp: 'お薬、ドアの前に置いておくね。お大事に。',
           romaji: 'Okusuri, doa no mae ni oite oku ne. Odaiji ni.',
