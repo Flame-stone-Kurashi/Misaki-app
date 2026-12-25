@@ -469,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.48';
-  const ASSET_VER_QUERY = 'v=2.1.48';
+  const APP_VERSION = '版本 2.1.49';
+  const ASSET_VER_QUERY = 'v=2.1.49';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -1000,14 +1000,31 @@
     isSpeakingAnim = true;
     startStoryOverlaySpeak();
 
-    function stepMouth() {
+function stepMouth() {
       if (!isSpeakingAnim) return;
-      mouthFlag = !mouthFlag;
       const { closedSrc, openSrc } = getEmotionMouthPair(currentEmotion);
-      charImg.src = mouthFlag ? openSrc : closedSrc;
+      if (!openSrc || openSrc === closedSrc) {
+        if (closedSrc && charImg.src !== closedSrc) charImg.src = closedSrc;
+        lipTimer = setTimeout(stepMouth, 220);
+        return;
+      }
+      mouthFlag = !mouthFlag;
+      const targetSrc = mouthFlag ? openSrc : closedSrc;
+      if (targetSrc && charImg.getAttribute('src') !== targetSrc) {
+        const pre = new Image();
+        pre.onload = () => {
+          if (!isSpeakingAnim) return;
+          charImg.src = targetSrc;
+        };
+        pre.onerror = () => {
+          if (!isSpeakingAnim) return;
+          charImg.src = targetSrc;
+        };
+        pre.src = targetSrc;
+      }
       const nextDelay = mouthFlag
-        ? 110 + Math.floor(Math.random() * 90)
-        : 95 + Math.floor(Math.random() * 140);
+        ? 125 + Math.floor(Math.random() * 75)
+        : 115 + Math.floor(Math.random() * 115);
       lipTimer = setTimeout(stepMouth, nextDelay);
     }
 
