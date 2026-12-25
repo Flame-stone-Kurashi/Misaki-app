@@ -469,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.44';
-  const ASSET_VER_QUERY = 'v=2.1.44';
+  const APP_VERSION = '版本 2.1.46';
+  const ASSET_VER_QUERY = 'v=2.1.46';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -3513,6 +3513,28 @@
         _skipBacklog: true
       };
       presentVnTurn(laterTurn, true, true);
+      (async () => {
+        try {
+          if (autoReadEnabled) {
+            await playJapaneseOnly(laterTurn.japanese_demo, 0.85);
+            await waitMs(450);
+          } else {
+            await waitMs(1800);
+          }
+          if (activeFreeSceneKey) {
+            const _fsCur = FREE_SCENES.find(s => s.key === activeFreeSceneKey);
+            if (_fsCur) {
+              const _fsTurn = (visitedFreeScenes.has(_fsCur.key) && _fsCur.revisitTurn) ? _fsCur.revisitTurn : _fsCur.openingTurn;
+              if (_fsTurn) presentVnTurn(_fsTurn, true);
+            }
+          } else {
+            const _curLoc = getLocationByScene(activeBgIndex);
+            if (_curLoc && _curLoc.openingTurn) {
+              presentVnTurn(_curLoc.openingTurn, true);
+            }
+          }
+        } catch (e) {}
+      })();
       return;
     }
     const chosenVal = choiceObj.value === 'bus' ? 'bus' : 'nex';
@@ -4884,7 +4906,15 @@
     };
     tabBar.appendChild(makeTabBtn('main', `🗺️ 景點及其它 (${mainLocationsOnly.length})`));
     tabBar.appendChild(makeTabBtn('free', `🏪 購物及餐廳 (${totalShopDiningCount})`));
-    scenePickerList.appendChild(tabBar);
+    const _spTabBarHost = document.getElementById('scenePickerTabBar');
+    if (_spTabBarHost) {
+      _spTabBarHost.innerHTML = '';
+      _spTabBarHost.appendChild(tabBar);
+      tabBar.style.marginBottom = '0';
+      tabBar.style.width = '100%';
+    } else {
+      scenePickerList.appendChild(tabBar);
+    }
 
     const buildMainLocButton = (dest) => {
       const isCurrent = !activeFreeSceneKey && activeBgIndex === dest.scene;
