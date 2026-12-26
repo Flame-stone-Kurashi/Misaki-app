@@ -510,8 +510,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.60';
-  const ASSET_VER_QUERY = 'v=2.1.60';
+  const APP_VERSION = '版本 2.1.61';
+  const ASSET_VER_QUERY = 'v=2.1.61';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -3655,7 +3655,7 @@ function stepMouth() {
           : ep.category === 'izakaya'
             ? (izUnlocked.includes(epKey) || izakayaQuestState.completed)
           : ep.category === 'cafe_rain'
-            ? (crUnlocked.includes(epKey) || cafeRainQuestState.chosenRoute === epKey)
+            ? (crUnlocked.includes(epKey) || cafeRainQuestState.chosenRoute === epKey || (cafeRainQuestState.completed && (epKey === 'cafe_rain_a' || epKey === 'cafe_rain_b')))
             : (ep.category === 'workshop_shape' || ep.category === 'workshop_tea')
               ? (wsUnlocked.includes(epKey) || workshopQuestState.shapeRoute === epKey || workshopQuestState.teaRoute === epKey)
               : (airportUnlocked.includes(epKey) || airportQuestState.selectedTransport === epKey);
