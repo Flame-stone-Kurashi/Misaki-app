@@ -469,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.55';
-  const ASSET_VER_QUERY = 'v=2.1.55';
+  const APP_VERSION = '版本 2.1.57';
+  const ASSET_VER_QUERY = 'v=2.1.57';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -4087,7 +4087,7 @@ function stepMouth() {
       loadBtn.textContent = '↩️ 載入到對話框';
       loadBtn.addEventListener('click', () => {
         if (favoritesModal) favoritesModal.classList.remove('open');
-        if (typeof item.scene === 'number' && validSceneNums.includes(item.scene) && item.scene !== activeBgIndex) {
+        if (typeof item.scene === 'number' && validSceneNums.includes(item.scene) && (activeFreeSceneKey || item.scene !== activeBgIndex)) {
           switchScene(item.scene);
         }
         presentVnTurn({
@@ -5280,6 +5280,15 @@ function stepMouth() {
       }
 
       // 第 5 步：自動切換成新場景原本嘅開場對白，並解除輸入鎖定
+      if (destFreeScene) {
+        const isRevisitMorning = visitedFreeScenes.has(destFreeScene.key);
+        const fsTurn = (isRevisitMorning && destFreeScene.revisitTurn) ? destFreeScene.revisitTurn : destFreeScene.openingTurn;
+        if (fsTurn) {
+          presentVnTurn(fsTurn, true, false);
+        }
+        return;
+      }
+
       if (Number(destSceneNum) === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
         stopAllAudio();
         openSuddenStoryPrompt('koban_a');
@@ -5295,12 +5304,7 @@ function stepMouth() {
         presentVnTurn(destLoc.openingTurn, true);
       } else if (destLoc && destLoc.prompt) {
         handlePlayerAction(destLoc.prompt, destSceneNum, true);
-      } else if (destFreeScene) {
-        const isRevisitMorning = visitedFreeScenes.has(destFreeScene.key);
-        const fsTurn = (isRevisitMorning && destFreeScene.revisitTurn) ? destFreeScene.revisitTurn : destFreeScene.openingTurn;
-        if (fsTurn) {
-          presentVnTurn(fsTurn, true);
-        }      }
+      }
     } finally {
       isNextDayTransitionRunning = false;
       setNextDayInputLock(false);
@@ -5343,7 +5347,7 @@ function stepMouth() {
     const isExplicitSceneSwitch = Boolean(forcedScene) || /(去|轉去|切換|行去|返去|去下)/.test(text);
     const isBarePlaceName = /^(北海道|東京|大阪|京都|沖繩|福岡|名古屋|札幌)$/.test(text);
     const targetScene = (isExplicitSceneSwitch || !isBarePlaceName) ? (forcedScene || (matched && matched.scene)) : null;
-    const didSwitchScene = Boolean(targetScene && targetScene !== activeBgIndex);
+    const didSwitchScene = Boolean(targetScene && (activeFreeSceneKey || targetScene !== activeBgIndex));
     if (didSwitchScene) {
       if (!isAirportQuestCompleted()) {
         showToast('請先喺機場交通櫃台完成全部對白任務，先可以前往其他地點！');
