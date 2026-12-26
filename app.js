@@ -482,6 +482,11 @@
     renderGameTimeUI();
 
     if (!suppressOpeningTurn) {
+      if (Number(currentGameHour) === 10 && !cafeRainMorningAskedThisCycle && isCafeRainQuestEligibleForMorningAsk()) {
+        cafeRainMorningAskedThisCycle = true;
+        presentVnTurn(buildCafeRainMorningAskTurn(), true, false);
+        return;
+      }
       const turnToPlay = (isRevisit && fs.revisitTurn) ? fs.revisitTurn : fs.openingTurn;
       if (turnToPlay) {
         presentVnTurn(turnToPlay, true);
@@ -505,8 +510,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.59';
-  const ASSET_VER_QUERY = 'v=2.1.59';
+  const APP_VERSION = '版本 2.1.60';
+  const ASSET_VER_QUERY = 'v=2.1.60';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -1374,8 +1379,32 @@ function stepMouth() {
     } catch (e) {}
   }
 
+  let cafeRainMorningAskedThisCycle = false;
   function isCafeRainQuestEligibleForMorningAsk() {
-    return isIzakayaQuestCompleted() && !cafeRainQuestState.completed;
+    return Boolean(izakayaQuestState && izakayaQuestState.completed) && !Boolean(cafeRainQuestState && cafeRainQuestState.completed);
+  }
+  function buildCafeRainMorningAskTurn() {
+    return {
+      emotion: 'expectant',
+      cantonese_chat: '木系咖啡店出咗個限定甜品呀，你想唔想試呀？',
+      japanese_demo: 'カフェで限定デザートが出たよ、食べてみたい？',
+      romaji: 'Kafe de gentei dezāto ga deta yo, tabete mitai?',
+      kana_units: [
+        ['カ', 'ka'], ['フェ', 'fe'], ['で', 'de'],
+        ['限定', 'gentei'],
+        ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['が', 'ga'],
+        ['出', 'de'], ['た', 'ta'], ['よ', 'yo'], ['、', ''],
+        ['食', 'ta'], ['べ', 'be'], ['て', 'te'],
+        ['み', 'mi'], ['た', 'ta'], ['い', 'i'], ['？', '']
+      ],
+      cantonese_meaning: '【同行口語】「木系咖啡店出咗限定甜品呀，你想唔想試下呀？」',
+      cantonese_followup: '',
+      storyChoices: [
+        { label: '緊係好啦！', value: 'cafe_rain_yes' },
+        { label: '今日唔得呀！要第二日先。', value: 'cafe_rain_later' }
+      ],
+      _skipBacklog: true
+    };
   }
 
   function canTriggerIzakayaQuestOnEnter() {
@@ -1585,9 +1614,9 @@ function stepMouth() {
     aquarium_a: {
       key: 'aquarium_a',
       category: 'ikebukuro',
-      shortName: '池袋水族館（路線 A）',
+      shortName: '池袋水族館',
       title: '🎬 劇情模式 · 與 Misaki 去水族館',
-      replayTitle: '池袋水族館 · 溫柔問路同行（路線 A）',
+      replayTitle: '池袋水族館 · 溫柔問路同行',
       replayDesc: '發現路痴 Misaki 喺池袋街頭蕩失路後，你主動用日文向路人問路化解佢嘅不安，一齊開開心心參觀水族館。',
       thumb: `./story_aquarium_2.jpg?${ASSET_VER_QUERY}`,
       sub: '東京街頭（池袋）',
@@ -1642,9 +1671,9 @@ function stepMouth() {
     aquarium_b: {
       key: 'aquarium_b',
       category: 'ikebukuro',
-      shortName: '池袋水族館（路線 B）',
+      shortName: '池袋水族館',
       title: '🎬 劇情模式 · 與 Misaki 去水族館',
-      replayTitle: '池袋水族館 · 電話導航同行（路線 B）',
+      replayTitle: '池袋水族館 · 電話導航同行',
       replayDesc: '直接拎部電話開 GPS 地圖帶路去水族館，Misaki 雖然順利到達但心裡有少少失落。',
       thumb: `./story_aquarium_3.jpg?${ASSET_VER_QUERY}`,
       sub: '東京街頭（池袋）',
@@ -1685,9 +1714,9 @@ function stepMouth() {
     drugstore_a: {
       key: 'drugstore_a',
       category: 'drugstore',
-      shortName: '藥妝店掃貨（路線 A）',
+      shortName: '藥妝店掃貨',
       title: '🎬 劇情模式 · 與 Misaki 嘅藥妝店掃貨攻略',
-      replayTitle: '藥妝店掃貨攻略 · 親自問店員庫存（路線 A）',
+      replayTitle: '藥妝店掃貨攻略 · 親自問店員庫存',
       replayDesc: '喺日文母語級嘅 Misaki 鼓勵下，你親自開口用日文向店員查詢展示空盒嘅保濕精華液庫存，大豐收拎住一袋二袋戰利品。',
       thumb: `./story_drugstore_a.jpg?${ASSET_VER_QUERY}`,
       sub: '藥妝店',
@@ -1743,9 +1772,9 @@ function stepMouth() {
     drugstore_b: {
       key: 'drugstore_b',
       category: 'drugstore',
-      shortName: '藥妝店掃貨（路線 B）',
+      shortName: '藥妝店掃貨',
       title: '🎬 劇情模式 · 與 Misaki 嘅藥妝店掃貨攻略',
-      replayTitle: '藥妝店掃貨攻略 · Misaki 調皮代勞（路線 B）',
+      replayTitle: '藥妝店掃貨攻略 · Misaki 調皮代勞',
       replayDesc: '因為唔好意思喺人多嘅藥妝店開口，交由日文母語級嘅 Misaki 出馬三兩句搞掂店員，之後被佢掩嘴哈哈大笑笑你細膽。',
       thumb: `./story_drugstore_b.jpg?${ASSET_VER_QUERY}`,
       sub: '藥妝店',
@@ -1786,9 +1815,9 @@ function stepMouth() {
     workshop_shape_a: {
       key: 'workshop_shape_a',
       category: 'workshop_shape',
-      shortName: '季節和菓子·創意貓型（路線 A）',
+      shortName: '季節和菓子·創意貓型',
       title: '🎬 劇情模式 · 同 Misaki 整季節和菓子',
-      replayTitle: '手作工坊 · 創意小貓塑形與請教導師（路線 A）',
+      replayTitle: '手作工坊 · 創意小貓塑形與請教導師',
       replayDesc: '花瓣邊緣意外壓扁後，你同 Misaki 靈機一動改整小貓造型，並用日文向導師請教輕手按壓技巧，整出一對超吸睛和菓子。',
       thumb: `./story_workshop_cat.jpg?${ASSET_VER_QUERY}`,
       sub: '手作工坊',
@@ -1844,9 +1873,9 @@ function stepMouth() {
     workshop_shape_b: {
       key: 'workshop_shape_b',
       category: 'workshop_shape',
-      shortName: '季節和菓子·穩陣補救（路線 B）',
+      shortName: '季節和菓子·穩陣補救',
       title: '🎬 劇情模式 · 同 Misaki 整季節和菓子',
-      replayTitle: '手作工坊 · 工具補救花紋（路線 B）',
+      replayTitle: '手作工坊 · 工具補救花紋',
       replayDesc: '花瓣壓扁後選擇照原定花紋用工具慢慢修整，成品工整穩陣，Misaki 笑住鼓勵下次可以大膽啲試新造型。',
       thumb: `./story_workshop_flower.jpg?${ASSET_VER_QUERY}`,
       sub: '手作工坊',
@@ -1887,9 +1916,9 @@ function stepMouth() {
     workshop_tea_a: {
       key: 'workshop_tea_a',
       category: 'workshop_tea',
-      shortName: '茶席與手信·抹茶即場食（路線 A）',
+      shortName: '茶席與手信·抹茶即場食',
       title: '🎬 劇情模式 · 抹茶茶席與外帶手信抉擇',
-      replayTitle: '手作工坊 · 茶席配抹茶即場品嚐（路線 A）',
+      replayTitle: '手作工坊 · 茶席配抹茶即場品嚐',
       replayDesc: '和菓子整好後，你同 Misaki 坐喺茶席配手打抹茶即場享用，並練習用日文問可唔可以一齊食同影相。',
       thumb: `./story_workshop_matcha.jpg?${ASSET_VER_QUERY}`,
       sub: '手作工坊 · 茶席區',
@@ -1944,9 +1973,9 @@ function stepMouth() {
     workshop_tea_b: {
       key: 'workshop_tea_b',
       category: 'workshop_tea',
-      shortName: '茶席與手信·外帶盒帶走（路線 B）',
+      shortName: '茶席與手信·外帶盒帶走',
       title: '🎬 劇情模式 · 抹茶茶席與外帶手信抉擇',
-      replayTitle: '手作工坊 · 打包外帶盒帶走（路線 B）',
+      replayTitle: '手作工坊 · 打包外帶盒帶走',
       replayDesc: '決定將親手整嘅和菓子放入外帶盒帶走，練習問外帶盒講法並留住完整造型。',
       thumb: `./story_workshop_takeout.jpg?${ASSET_VER_QUERY}`,
       sub: '手作工坊 · 外帶打包',
@@ -1988,9 +2017,9 @@ function stepMouth() {
     koban_a: {
       key: 'koban_a',
       category: 'koban',
-      shortName: '交番尋回手機（路線 A）',
+      shortName: '交番尋回手機',
       title: '🎬 劇情模式 · Misaki 嘅畫稿危機與失蹤手機',
-      replayTitle: '池袋交番報失 · 尋回舊手機感動重逢（路線 A）',
+      replayTitle: '池袋交番報失 · 尋回舊手機感動重逢',
       replayDesc: 'Misaki 趕畫稿 Deadline 匆忙道別並唔見咗部電話，你獨自走入街頭警崗（交番）用日文成功報失尋回舊電話，晚上 8 點半喺池袋駅東口感動重逢。',
       thumb: `./story_koban_a.jpg?${ASSET_VER_QUERY}`,
       sub: '池袋 → 街頭警崗(交番)',
@@ -2054,9 +2083,9 @@ function stepMouth() {
     koban_b: {
       key: 'koban_b',
       category: 'koban',
-      shortName: '購買新手機（路線 B）',
+      shortName: '購買新手機',
       title: '🎬 劇情模式 · Misaki 嘅畫稿危機與失蹤手機',
-      replayTitle: '池袋電器舖 · 買新電話驚喜解圍（路線 B）',
+      replayTitle: '池袋電器舖 · 買新電話驚喜解圍',
       replayDesc: '擔心趕 Deadline 嘅 Misaki 聯絡唔方便，你直接衝去池袋電器舖買咗部全新電話，晚上 8 點半喺池袋駅東口送俾佢，Misaki 強顏大笑隱藏住想搵返舊電話嘅失落。',
       thumb: `./story_koban_b.jpg?${ASSET_VER_QUERY}`,
       sub: '池袋 → 電器舖 → 夜晚池袋東口',
@@ -3067,7 +3096,7 @@ function stepMouth() {
 
     if (storyEpBodyScroll) storyEpBodyScroll.scrollTop = 0;
 
-    // 語音練習步驟（路線 A 第 2 幕）
+    // 語音練習步驟（ 第 2 幕）
     const needVoice = Boolean(step.requireVoicePractice) && !activeStoryIsReplayMode;
     const deferVoiceUntilChoice = Boolean(step.requireVoicePractice) && Array.isArray(step.choices) && step.choices.some(c => c.action === 'cafe_rain_voice');
     if (storyEpVoicePanel) {
@@ -3089,7 +3118,7 @@ function stepMouth() {
       }
     }
 
-    // 分歧選項按鈕（例如水族館路線 A / B）
+    // 分歧選項按鈕（例如水族館 / B）
     const hasChoices = Array.isArray(step.choices) && step.choices.length > 0 && !activeStoryIsReplayMode;
     if (storyEpChoices) {
       storyEpChoices.innerHTML = '';
@@ -3782,6 +3811,7 @@ function stepMouth() {
   if (resetCafeRainQuestBtn) {
     resetCafeRainQuestBtn.addEventListener('click', () => {
       const keptUnlocked = Array.isArray(cafeRainQuestState.unlockedEpisodes) ? cafeRainQuestState.unlockedEpisodes.slice() : [];
+      cafeRainMorningAskedThisCycle = false;
       cafeRainQuestState = { started: false, completed: false, chosenRoute: '', unlockedEpisodes: keptUnlocked };
       saveCafeRainQuestState();
       showToast('🔄 已重設木系咖啡店雨天任務進度（下個 10:00 將再次詢問）');
@@ -5282,28 +5312,8 @@ function stepMouth() {
 
       // 若已完成居酒屋任務且未觸發／未完成木系咖啡店雨天任務，於 10:00 主動詢問
       if (isCafeRainQuestEligibleForMorningAsk()) {
-        const askTurn = {
-          emotion: 'expectant',
-          cantonese_chat: '木系咖啡店出咗個限定甜品呀，你想唔想試呀？',
-          japanese_demo: 'カフェで限定デザートが出たよ、食べてみたい？',
-          romaji: 'Kafe de gentei dezāto ga deta yo, tabete mitai?',
-          kana_units: [
-            ['カ', 'ka'], ['フェ', 'fe'], ['で', 'de'],
-            ['限定', 'gentei'],
-            ['デ', 'de'], ['ザー', 'zā'], ['ト', 'to'], ['が', 'ga'],
-            ['出', 'de'], ['た', 'ta'], ['よ', 'yo'], ['、', ''],
-            ['食', 'ta'], ['べ', 'be'], ['て', 'te'],
-            ['み', 'mi'], ['た', 'ta'], ['い', 'i'], ['？', '']
-          ],
-          cantonese_meaning: '【同行口語】「木系咖啡店出咗限定甜品呀，你想唔想試下呀？」',
-          cantonese_followup: '',
-          storyChoices: [
-            { label: '緊係好啦！', value: 'cafe_rain_yes' },
-            { label: '今日唔得呀！要第二日先。', value: 'cafe_rain_later' }
-          ],
-          _skipBacklog: true
-        };
-        presentVnTurn(askTurn, true, false);
+        cafeRainMorningAskedThisCycle = true;
+        presentVnTurn(buildCafeRainMorningAskTurn(), true, false);
         return;
       }
 
