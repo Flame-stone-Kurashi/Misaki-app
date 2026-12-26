@@ -510,8 +510,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.2.1';
-  const ASSET_VER_QUERY = 'v=2.2.1';
+  const APP_VERSION = '版本 2.2.2';
+  const ASSET_VER_QUERY = 'v=2.2.2';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -4365,6 +4365,36 @@ function stepMouth() {
         dialoguePickerBackdrop.classList.add('open');
         return;
       }
+      const _curChEntry = getFreeSceneChallengeEntry(activeFreeSceneKey);
+      const _curFreeScene = FREE_SCENES.find(s => s.key === activeFreeSceneKey);
+      if (_curFreeScene && _curFreeScene.wordChallenge && Number(_curChEntry.pickedCount || 0) >= 2) {
+        const chBtn = document.createElement('button');
+        chBtn.type = 'button';
+        chBtn.className = 'scene-option-btn';
+        chBtn.style.borderColor = _curChEntry.passed ? 'rgba(52, 211, 153, 0.92)' : 'rgba(251, 191, 36, 0.85)';
+        chBtn.style.background = _curChEntry.passed ? 'rgba(16, 185, 129, 0.22)' : 'rgba(245, 158, 11, 0.2)';
+        chBtn.innerHTML = `
+          <div>
+            <div>🎯 單字挑戰（${_curFreeScene.wordChallenge.word}）</div>
+          </div>
+          <span class="scene-option-badge" style="${_curChEntry.passed ? 'background:rgba(16,185,129,0.32);color:#6ee7b7;border:1px solid rgba(52,211,153,0.8);' : 'background:rgba(251,191,36,0.25);color:#fde68a;'}">${_curChEntry.passed ? '挑戰成功' : '開始 ▶'}</span>
+        `;
+        chBtn.addEventListener('click', () => {
+          dialoguePickerBackdrop.classList.remove('open');
+          presentVnTurn({
+            emotion: 'expectant',
+            cantonese_chat: '好啦！睇下你講唔講到先~',
+            japanese_demo: _curFreeScene.wordChallenge.jp,
+            romaji: _curFreeScene.wordChallenge.romaji,
+            kana_units: _curFreeScene.wordChallenge.kana_units,
+            cantonese_meaning: `【單字挑戰】${_curFreeScene.wordChallenge.word}（${_curFreeScene.wordChallenge.enPinyin}）`,
+            cantonese_followup: '',
+            _skipBacklog: true
+          }, true, false);
+          openFreeSceneWordChallenge(activeFreeSceneKey);
+        });
+        dialoguePickerList.appendChild(chBtn);
+      }
       _fsChoices.forEach(opt => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -4377,6 +4407,9 @@ function stepMouth() {
         `;
         btn.addEventListener('click', () => {
           dialoguePickerBackdrop.classList.remove('open');
+          const _chEntry = getFreeSceneChallengeEntry(activeFreeSceneKey);
+          _chEntry.pickedCount = Number(_chEntry.pickedCount || 0) + 1;
+          saveFreeSceneChallengeState();
           if (opt.replyTurn) {
             presentVnTurn(opt.replyTurn, true, false);
           } else {
@@ -4643,6 +4676,175 @@ function stepMouth() {
   document.getElementById('closeDialoguePickerBtn').addEventListener('click', () => {
     dialoguePickerBackdrop.classList.remove('open');
   });
+  const FREE_SCENE_CHALLENGE_KEY = 'misaki_free_scene_challenge_v1';
+  let freeSceneChallengeState = (() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(FREE_SCENE_CHALLENGE_KEY) || '{}');
+      return (raw && typeof raw === 'object') ? raw : {};
+    } catch (e) {
+      return {};
+    }
+  })();
+
+  function saveFreeSceneChallengeState() {
+    try {
+      localStorage.setItem(FREE_SCENE_CHALLENGE_KEY, JSON.stringify(freeSceneChallengeState));
+    } catch (e) {}
+  }
+
+  function getFreeSceneChallengeEntry(sceneKey) {
+    if (!freeSceneChallengeState[sceneKey]) {
+      freeSceneChallengeState[sceneKey] = { pickedCount: 0, passed: false };
+    }
+    return freeSceneChallengeState[sceneKey];
+  }
+
+  let wordChallengeBackdrop = document.getElementById('wordChallengeBackdrop');
+  if (!wordChallengeBackdrop) {
+    wordChallengeBackdrop = document.createElement('div');
+    wordChallengeBackdrop.id = 'wordChallengeBackdrop';
+    wordChallengeBackdrop.className = 'danmaku-backdrop';
+    wordChallengeBackdrop.style.zIndex = '135';
+    wordChallengeBackdrop.innerHTML = `
+      <div class="danmaku-card" style="border-color:rgba(52,211,153,0.75);">
+        <div class="danmaku-header">
+          <span class="danmaku-tag" id="wcTitleTag">🎯 單字挑戰</span>
+          <button type="button" class="danmaku-close" id="closeWordChallengeBtn">✕</button>
+        </div>
+        <div id="wcWordBox" style="background:rgba(15,23,42,0.85);border:1px solid rgba(251,191,36,0.4);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;">
+          <div id="wcCnWord" style="font-size:15px;font-weight:800;color:#fde68a;"></div>
+          <div id="wcEnPinyin" style="font-size:12px;color:#93c5fd;font-weight:600;"></div>
+          <div id="wcJpRomaji" style="font-size:13px;color:#fbcfe8;font-weight:700;"></div>
+        </div>
+        <div class="danmaku-aligned-box">
+          <div class="jp-aligned-wrap" id="wcAlignedWrap"></div>
+        </div>
+        <div id="wcStatusText" style="font-size:12.5px;color:#6ee7b7;font-weight:700;">剩餘 3 次機會（命中 1 個音節即過關）</div>
+        <div id="wcHeardText" style="font-size:12px;color:#cbd5e1;min-height:18px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="mic-btn" id="wcMicBtn" style="flex:1;height:36px;border-radius:10px;">🎙️ 錄音挑戰</button>
+          <button type="button" class="danmaku-speak-btn" id="wcListenBtn" style="flex:0 0 auto;padding:0 12px;height:36px;">🔊 聽示範</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wordChallengeBackdrop);
+  }
+
+  let wcActiveSceneKey = '';
+  let wcAttemptsLeft = 3;
+  let wcRec = null;
+
+  function openFreeSceneWordChallenge(sceneKey) {
+    const fs = FREE_SCENES.find(s => s.key === sceneKey);
+    if (!fs || !fs.wordChallenge) return;
+    const ch = fs.wordChallenge;
+    const entry = getFreeSceneChallengeEntry(sceneKey);
+    wcActiveSceneKey = sceneKey;
+    wcAttemptsLeft = 3;
+
+    const titleTag = document.getElementById('wcTitleTag');
+    const cnWord = document.getElementById('wcCnWord');
+    const enPinyin = document.getElementById('wcEnPinyin');
+    const jpRomaji = document.getElementById('wcJpRomaji');
+    const alignedWrap = document.getElementById('wcAlignedWrap');
+    const statusText = document.getElementById('wcStatusText');
+    const heardText = document.getElementById('wcHeardText');
+
+    if (titleTag) titleTag.textContent = `🎯 ${fs.title} · 單字挑戰${entry.passed ? '（已挑戰成功）' : ''}`;
+    if (cnWord) cnWord.textContent = `單字：${ch.word}`;
+    if (enPinyin) enPinyin.textContent = `英文拼音：${ch.enPinyin}`;
+    if (jpRomaji) jpRomaji.textContent = `日文／羅馬音：${ch.jp}（${ch.romaji}）`;
+    if (alignedWrap) appendAlignedUnits(alignedWrap, ch.kana_units, ch.jp, ch.romaji);
+    if (statusText) {
+      statusText.style.color = entry.passed ? '#6ee7b7' : '#fde68a';
+      statusText.textContent = entry.passed
+        ? '🏆 已達成「挑戰成功」！仍可再次挑戰（剩餘 3 次機會）'
+        : '剩餘 3 次機會（命中 1 個音節即過關）';
+    }
+    if (heardText) heardText.textContent = ch.hint || '';
+    wordChallengeBackdrop.classList.add('open');
+  }
+
+  function finishWordChallengeAttempt(transcript) {
+    const fs = FREE_SCENES.find(s => s.key === wcActiveSceneKey);
+    if (!fs || !fs.wordChallenge) return;
+    const ch = fs.wordChallenge;
+    const entry = getFreeSceneChallengeEntry(wcActiveSceneKey);
+    const heard = String(transcript || '').trim();
+    const heardEl = document.getElementById('wcHeardText');
+    const statusEl = document.getElementById('wcStatusText');
+
+    const passed = (typeof window.evaluateFreeSceneVoiceMatch === 'function')
+      ? window.evaluateFreeSceneVoiceMatch(wcActiveSceneKey, heard, ch.romaji)
+      : Boolean(heard);
+
+    if (heardEl) heardEl.textContent = heard ? `辨識到：「${heard}」` : '未聽清楚發音';
+
+    if (passed) {
+      entry.passed = true;
+      saveFreeSceneChallengeState();
+      if (statusEl) {
+        statusEl.style.color = '#6ee7b7';
+        statusEl.textContent = '🎉 挑戰成功！已鎖定「挑戰成功」徽章，可隨時關閉或再玩。';
+      }
+      showToast(`🎉 「${ch.word}」單字挑戰成功！`);
+      return;
+    }
+
+    wcAttemptsLeft = Math.max(0, wcAttemptsLeft - 1);
+    if (wcAttemptsLeft > 0) {
+      if (statusEl) {
+        statusEl.style.color = '#fde68a';
+        statusEl.textContent = `未命中音節，請再試（剩餘 ${wcAttemptsLeft} 次機會）`;
+      }
+    } else {
+      if (statusEl) {
+        statusEl.style.color = '#fca5a5';
+        statusEl.textContent = '3 次機會已用完！可關閉後喺「我想說」再次點擊「單字挑戰」重新挑戰。';
+      }
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'closeWordChallengeBtn') {
+      if (wcRec) { try { wcRec.abort(); } catch (err) {} wcRec = null; }
+      wordChallengeBackdrop.classList.remove('open');
+    } else if (e.target && e.target.id === 'wcListenBtn') {
+      const fs = FREE_SCENES.find(s => s.key === wcActiveSceneKey);
+      if (fs && fs.wordChallenge) playJapaneseOnly(fs.wordChallenge.jp, 0.82);
+    } else if (e.target && e.target.id === 'wcMicBtn') {
+      const fs = FREE_SCENES.find(s => s.key === wcActiveSceneKey);
+      if (!fs || !fs.wordChallenge) return;
+      if (!SpeechRec || window.location.protocol === 'file:') {
+        finishWordChallengeAttempt(fs.wordChallenge.jp);
+        return;
+      }
+      stopAllAudio();
+      try {
+        const rec = new SpeechRec();
+        wcRec = rec;
+        rec.lang = 'ja-JP';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        const micBtnEl = document.getElementById('wcMicBtn');
+        if (micBtnEl) micBtnEl.textContent = '🔴 聆聽中…';
+        rec.onresult = (ev) => {
+          const txt = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
+          finishWordChallengeAttempt(txt);
+        };
+        rec.onerror = () => finishWordChallengeAttempt('');
+        rec.onend = () => {
+          wcRec = null;
+          if (micBtnEl) micBtnEl.textContent = '🎙️ 錄音挑戰';
+        };
+        rec.start();
+      } catch (err) {
+        finishWordChallengeAttempt('');
+      }
+    }
+  });
+
+
   dialoguePickerBackdrop.addEventListener('click', (e) => {
     if (e.target === dialoguePickerBackdrop) {
       dialoguePickerBackdrop.classList.remove('open');

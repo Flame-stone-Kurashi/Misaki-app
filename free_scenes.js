@@ -4188,6 +4188,7 @@ window.MISAKI_FREE_SCENES = [
     hours: [],
     hoursLabel: '全日開放',
     windowless: true,
+    wordChallenge: {"word": "鰻魚飯（漆盒）", "enPinyin": "Unaju (eel rice box)", "jp": "うな重", "romaji": "unajū", "kana_units": [["う", "u"], ["な", "na"], ["重", "jū"]], "hint": "試下讀「うな重 (unajū)」，命中 1 個音節即過關！"},
     bg: './bg_free_unagi.jpg',
     fallbackBg: './bg_6.jpg',
     openingTurn: {
@@ -4232,6 +4233,7 @@ window.MISAKI_FREE_SCENES = [
     hours: [],
     hoursLabel: '全日開放',
     windowless: true,
+    wordChallenge: {"word": "走芥末", "enPinyin": "Wasabi-nuki (no wasabi)", "jp": "わさび抜き", "romaji": "wasabi nuki", "kana_units": [["わ", "wa"], ["さ", "sa"], ["び", "bi"], ["抜", "nu"], ["き", "ki"]], "hint": "試下讀「わさび抜き (wasabi nuki)」，命中 1 個音節即過關！"},
     bg: './bg_free_sushi.jpg',
     fallbackBg: './bg_6.jpg',
     openingTurn: {
@@ -4275,6 +4277,7 @@ window.MISAKI_FREE_SCENES = [
     hours: [],
     hoursLabel: '全日開放',
     windowless: true,
+    wordChallenge: {"word": "替玉（加麵底）", "enPinyin": "Kaedama (extra noodles)", "jp": "替え玉", "romaji": "kaedama", "kana_units": [["替", "ka"], ["え", "e"], ["玉", "dama"]], "hint": "試下讀「替え玉 (kaedama)」，命中 1 個音節即過關！"},
     bg: './bg_free_ramen.jpg',
     fallbackBg: './bg_6.jpg',
     openingTurn: {
@@ -4319,6 +4322,7 @@ window.MISAKI_FREE_SCENES = [
     hours: [],
     hoursLabel: '全日開放',
     windowless: true,
+    wordChallenge: {"word": "試穿", "enPinyin": "Shichaku (try on clothes)", "jp": "試着", "romaji": "shichaku", "kana_units": [["試着", "shichaku"]], "hint": "試下讀「試着 (shichaku)」，命中 1 個音節即過關！"},
     bg: './bg_free_apparel.jpg',
     fallbackBg: './bg_8.jpg',
     openingTurn: {
@@ -4363,6 +4367,7 @@ window.MISAKI_FREE_SCENES = [
     hours: [],
     hoursLabel: '全日開放',
     windowless: true,
+    wordChallenge: {"word": "日本鞋碼（厘米）", "enPinyin": "Senchi (centimeters)", "jp": "センチ", "romaji": "senchi", "kana_units": [["セ", "se"], ["ン", "n"], ["チ", "chi"]], "hint": "試下讀「センチ (senchi)」，命中 1 個音節即過關！"},
     bg: './bg_free_shoe.jpg',
     fallbackBg: './bg_8.jpg',
     openingTurn: {
@@ -4407,6 +4412,7 @@ window.MISAKI_FREE_SCENES = [
     hours: [],
     hoursLabel: '全日開放',
     windowless: true,
+    wordChallenge: {"word": "賞味期限", "enPinyin": "Shomi-kigen (best-before date)", "jp": "賞味期限", "romaji": "shōmi kigen", "kana_units": [["賞味", "shōmi"], ["期限", "kigen"]], "hint": "試下讀「賞味期限 (shōmi kigen)」，命中 1 個音節即過關！"},
     bg: './bg_free_souvenir.jpg',
     fallbackBg: './bg_8.jpg',
     openingTurn: {
@@ -4450,6 +4456,7 @@ window.MISAKI_FREE_SCENES = [
     hours: [],
     hoursLabel: '全日開放',
     windowless: true,
+    wordChallenge: {"word": "便攜充電器", "enPinyin": "Mobairu Batteri (power bank)", "jp": "モバイルバッテリー", "romaji": "mobairu batterī", "kana_units": [["モ", "mo"], ["バ", "ba"], ["イ", "i"], ["ル", "ru"], ["バ", "ba"], ["ッ", "t"], ["テ", "te"], ["リー", "rī"]], "hint": "試下讀「モバイルバッテリー (mobairu batterī)」，命中 1 個音節即過關！"},
     bg: './bg_free_electronics.jpg',
     fallbackBg: './bg_8.jpg',
     openingTurn: {
@@ -4493,6 +4500,7 @@ window.MISAKI_FREE_SCENES = [
     hours: [],
     hoursLabel: '全日開放',
     windowless: true,
+    wordChallenge: {"word": "兌散銀", "enPinyin": "Ryogae (currency/coin exchange)", "jp": "両替", "romaji": "ryōgae", "kana_units": [["両替", "ryōgae"]], "hint": "試下讀「両替 (ryōgae)」，命中 1 個音節即過關！"},
     bg: './bg_free_anime.jpg',
     fallbackBg: './bg_4.jpg',
     openingTurn: {

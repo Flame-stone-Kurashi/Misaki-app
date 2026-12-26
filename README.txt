@@ -172,3 +172,6 @@ v2.2.1 發布：
 - app.js：修正「劇情回顧」解鎖判斷（移除 cafe_rain 僅憑 completed 就同時解鎖兩條分支嘅兜底，並分開判斷 workshop_shape / workshop_tea 對應路線）。
 - locations.js：清理 MISAKI_KANJI_ROMAJI_LEXICON 內重複鍵。
 - 統一 brain.js、locations.js、sw.js 頂部版本註釋至 2.2.1，並同步 index.html、app.js、sw.js 資源版本參數至 ?v=2.2.1。
+
+v2.2.2 發布：
+- 新增 8 個自由切換場景「單字挑戰」微事件（無需新圖片）：點選 2 條「我想說」對白後出現「單字挑戰」，點擊後 Misaki 講「好啦！睇下你講唔講到先~」並彈出單字與英文拼音，提供 3 次機會（超寬鬆命中 1 個音節即過關），成功後鎖定「挑戰成功」加邊徽章。
