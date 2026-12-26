@@ -469,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.49';
-  const ASSET_VER_QUERY = 'v=2.1.49';
+  const APP_VERSION = '版本 2.1.50';
+  const ASSET_VER_QUERY = 'v=2.1.50';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -1009,19 +1009,7 @@ function stepMouth() {
         return;
       }
       mouthFlag = !mouthFlag;
-      const targetSrc = mouthFlag ? openSrc : closedSrc;
-      if (targetSrc && charImg.getAttribute('src') !== targetSrc) {
-        const pre = new Image();
-        pre.onload = () => {
-          if (!isSpeakingAnim) return;
-          charImg.src = targetSrc;
-        };
-        pre.onerror = () => {
-          if (!isSpeakingAnim) return;
-          charImg.src = targetSrc;
-        };
-        pre.src = targetSrc;
-      }
+      charImg.src = mouthFlag ? openSrc : closedSrc;
       const nextDelay = mouthFlag
         ? 125 + Math.floor(Math.random() * 75)
         : 115 + Math.floor(Math.random() * 115);
