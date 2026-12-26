@@ -469,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.52';
-  const ASSET_VER_QUERY = 'v=2.1.52';
+  const APP_VERSION = '版本 2.1.55';
+  const ASSET_VER_QUERY = 'v=2.1.55';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -928,7 +928,6 @@
   });
 
   function switchScene(targetNum) {
-    activeFreeSceneKey = null;
     activeFreeSceneKey = '';
     const prevBg = activeBgIndex;
     if (typeof targetNum === 'number' && validSceneNums.includes(targetNum)) {
@@ -3939,6 +3938,7 @@ function stepMouth() {
       showToast('已取消收藏此則內容');
       return;
     }
+    const _fsFav = (typeof getActiveFreeScene === 'function') ? getActiveFreeScene() : null;
     const curLoc = getLocationByScene(activeBgIndex);
     const emoKey = currentTurnData.emotion || 'neutral';
     const emoLabel = currentTurnData._isNewsDiscussion
@@ -4195,8 +4195,9 @@ function stepMouth() {
     });
     choicesContainer.appendChild(hubBtn);
 
+    const _fsChoicesLoc = (typeof getActiveFreeScene === 'function') ? getActiveFreeScene() : null;
     const curLoc = getLocationByScene(activeBgIndex);
-    const fallbackThree = (curLoc && curLoc.defaultChoices) || (LOCATIONS[0] && LOCATIONS[0].defaultChoices) || [];
+    const fallbackThree = (_fsChoicesLoc && _fsChoicesLoc.defaultChoices) || (curLoc && curLoc.defaultChoices) || (LOCATIONS[0] && LOCATIONS[0].defaultChoices) || [];
     const candidateOpts = (data.choices && data.choices.length)
       ? data.choices.filter(o => !o.scene)
       : [];
@@ -5389,7 +5390,7 @@ function stepMouth() {
     }
     if (nextData) {
       let turnToPresent = nextData;
-      if (didSwitchScene && typeof window.getCrossSceneDiaryBridge === 'function') {
+      if (!activeFreeSceneKey && didSwitchScene && typeof window.getCrossSceneDiaryBridge === 'function') {
         const bridge = window.getCrossSceneDiaryBridge(activeBgIndex, text, true);
         if (bridge && bridge.bridgeChatSuffix && nextData.cantonese_chat) {
           turnToPresent = {
@@ -5405,7 +5406,7 @@ function stepMouth() {
   function handleSpokenJapaneseInput(spokenJp) {
     const raw = (spokenJp || '').trim();
     if (typeof window.evaluateMisakiSpokenJapanese === 'function') {
-      const gradedRaw = window.evaluateMisakiSpokenJapanese(raw, activeBgIndex);
+      const gradedRaw = window.evaluateMisakiSpokenJapanese(raw, activeFreeSceneKey ? 0 : activeBgIndex);
       if (typeof window.recordMisakiSpokenProgress === 'function') {
         const diarySaved = window.recordMisakiSpokenProgress(raw, gradedRaw);
         if (diarySaved && typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
@@ -5647,7 +5648,7 @@ function stepMouth() {
     micBtn.textContent = '🎙️ 講日文';
 
     if (transcript && typeof window.evaluateMisakiSpokenJapanese === 'function') {
-      const brainSpokenRaw = window.evaluateMisakiSpokenJapanese(transcript, activeBgIndex);
+      const brainSpokenRaw = window.evaluateMisakiSpokenJapanese(transcript, activeFreeSceneKey ? 0 : activeBgIndex);
       if (brainSpokenRaw) {
         const brainSpokenTurn = normalizeLlmTurn(brainSpokenRaw) || brainSpokenRaw;
         llmChatHistory.push({ role: 'user', text: `[語音日文] ${transcript}` });
@@ -6689,8 +6690,9 @@ function stepMouth() {
   let activeNewsDiscussionMode = false;
 
   function buildMisakiLlmSystemPrompt(userMessage = '', isNewsDiscussion = false) {
+    const _fsCur = (typeof getActiveFreeScene === 'function') ? getActiveFreeScene() : null;
     const curLoc = getLocationByScene(activeBgIndex);
-    const sceneName = (curLoc && curLoc.title) || '東京街頭';
+    const sceneName = (_fsCur && _fsCur.title) || (curLoc && curLoc.title) || '東京街頭';
     const currentLine = currentTurnData && currentTurnData.cantonese_chat
       ? `${currentTurnData.cantonese_chat}${currentTurnData.cantonese_followup ? '（' + currentTurnData.cantonese_followup + '）' : ''}`
       : '';
@@ -7188,7 +7190,7 @@ function stepMouth() {
     // 0. 專屬離線詞庫直查保護：只要問「日文／日本語／日語 ＋ 點講／點讀／點寫」，優先秒查全量詞庫
     if (!isNewsDiscussion && typeof window.isMisakiAskingJapaneseHowToSay === 'function' && window.isMisakiAskingJapaneseHowToSay(text)) {
       if (typeof window.lookupMisakiScene360Translation === 'function') {
-        const directVocabRaw = window.lookupMisakiScene360Translation(text, activeBgIndex);
+        const directVocabRaw = window.lookupMisakiScene360Translation(text, activeFreeSceneKey ? 0 : activeBgIndex);
         if (directVocabRaw) {
           const directVocabTurn = normalizeLlmTurn(directVocabRaw) || directVocabRaw;
           llmChatHistory.push({ role: 'user', text });
@@ -7217,7 +7219,7 @@ function stepMouth() {
       }
       const canUseAiNow = Boolean(useLlmChat && hasValidLlmCredentials(llmProvider));
       if (!canUseAiNow && typeof window.buildOfflineTeachJapaneseFallbackTurn === 'function') {
-        const offlineRaw = window.buildOfflineTeachJapaneseFallbackTurn(activeBgIndex);
+        const offlineRaw = window.buildOfflineTeachJapaneseFallbackTurn(activeFreeSceneKey ? 0 : activeBgIndex);
         const offlineTurn = normalizeLlmTurn(offlineRaw) || offlineRaw;
         if (offlineTurn) {
           presentVnTurn(offlineTurn, true);
@@ -7227,7 +7229,7 @@ function stepMouth() {
     }
 
     // 第一級：非新聞討論時，大腦先行思考與判斷；新聞討論專區直接進入深度時事討論流程
-    if (!isNewsDiscussion && useBrainDirect && typeof window.tryMisakiBrainDirectReply === 'function') {
+    if (!activeFreeSceneKey && !isNewsDiscussion && useBrainDirect && typeof window.tryMisakiBrainDirectReply === 'function') {
       const canUseAi = Boolean(useLlmChat && hasValidLlmCredentials(llmProvider));
       const brainRawTurn = window.tryMisakiBrainDirectReply(text, activeBgIndex, { aiEnabled: canUseAi });
       if (brainRawTurn) {
