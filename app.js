@@ -510,8 +510,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.61';
-  const ASSET_VER_QUERY = 'v=2.1.61';
+  const APP_VERSION = '版本 2.1.62';
+  const ASSET_VER_QUERY = 'v=2.1.62';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -1696,7 +1696,7 @@ function stepMouth() {
           img: `./story_aquarium_1.jpg?${ASSET_VER_QUERY}`,
           sprite: 'closed',
           badge: '第 2 / 3 幕',
-          text: '你見佢企喺原地猶豫，就直接拎部電話打開地圖 App 定位，好快就搵到前往 Sunshine 水族館嘅正確方向。Misaki 望住螢幕上面清晰嘅藍色導航路線，輕輕吐咗一啖氣，勉強擠出一個禮貌又帶點拘謹嘅微笑，收起原本想開口問路嘅念頭。\n\nMisaki 微笑講：「果然都係用電話方便～」',
+          text: '你見佢企喺原地猶豫，就直接拎部電話打開地圖 App 定位，好快就搵到前往 Sunshine 水族館嘅正確方向。Misaki 望住螢幕上面清晰嘅藍色導航，輕輕吐咗一啖氣，勉強擠出一個禮貌又帶點拘謹嘅微笑，收起原本想開口問路嘅念頭。\n\nMisaki 微笑講：「果然都係用電話方便～」',
           jp: '',
           btnLabel: '🐠 跟住 GPS 行去水族館 ▶'
         },
@@ -1906,7 +1906,7 @@ function stepMouth() {
           id: 'ws_shape_b_end',
           img: `./story_workshop_flower.jpg?${ASSET_VER_QUERY}`,
           badge: '第 3 / 3 幕 · 端正和菓子完成',
-          text: '花紋修好之後，件和菓子睇起嚟斯文大方。Misaki 拎住件作品眨眨眼同你講：\n\nMisaki 講：「今次走穩陣路線都幾靚㗎！不過下次再遇到小突發，我哋可以大膽啲試新造型，一定更好玩！」',
+          text: '花紋修好之後，件和菓子睇起嚟斯文大方。Misaki 拎住件作品眨眨眼同你講：\n\nMisaki 講：「今次走穩陣都幾靚㗎！不過下次再遇到小突發，我哋可以大膽啲試新造型，一定更好玩！」',
           jp: '',
           btnLabel: '🍡 回到手作工坊場景 ▶',
           replayEndLabel: '✅ 完成劇情回顧'
@@ -2144,9 +2144,9 @@ function stepMouth() {
     cafe_rain_a: {
       key: 'cafe_rain_a',
       category: 'cafe_rain',
-      shortName: '木系咖啡店·雨中漫步（1A 路線）',
+      shortName: '木系咖啡店·雨中漫步',
       title: '🎬 劇情模式 · 限定甜品之約',
-      replayTitle: '木系咖啡店 · 有限定甜品與雨中奔跑（1A 路線）',
+      replayTitle: '木系咖啡店 · 有限定甜品與雨中奔跑',
       replayDesc: '提早排隊成功盲聽留到限定甜品，Misaki 開心得滯撞到服務員淋咖啡。你陪佢返屋企中途落大雨，翌日再去藥妝店買藥。',
       thumb: `./assets/quests/cafe_rain_quest_v1/cg_03_rain_run_smile.jpg?${ASSET_VER_QUERY}`,
       sub: '木系咖啡店',
@@ -2237,9 +2237,9 @@ function stepMouth() {
     cafe_rain_b: {
       key: 'cafe_rain_b',
       category: 'cafe_rain',
-      shortName: '木系咖啡店·雨中背影（1B 路線）',
+      shortName: '木系咖啡店·雨中背影',
       title: '🎬 劇情模式 · 限定甜品之約',
-      replayTitle: '木系咖啡店 · 錯過限定甜品與雨中背影（1B 路線）',
+      replayTitle: '木系咖啡店 · 錯過限定甜品與雨中背影',
       replayDesc: '盲聽失敗用手機翻譯時，限定甜品已售罄。Misaki 失晒魂撞到服務員淋咖啡，獨自跑入大雨中離去。',
       thumb: `./assets/quests/cafe_rain_quest_v1/cg_04_rain_run_back.jpg?${ASSET_VER_QUERY}`,
       sub: '木系咖啡店',

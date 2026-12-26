@@ -452,7 +452,7 @@ window.recordMisakiUserMemory = function(userText, sourceType = 'text') {
       return window.upsertMisakiDiaryEntry({
         category: '口味與行程',
         tagKey: `trip_${dest}`,
-        diaryText: `你提過想去「${dest}」，我會多準備嗰邊用得著嘅旅遊日文同路線貼士！`,
+        diaryText: `你提過想去「${dest}」，我會多準備嗰邊用得著嘅旅遊日文同貼士！`,
         keywords: [dest]
       });
     }
@@ -1439,12 +1439,12 @@ window.MISAKI_SCENE_360_VOCAB = {
       "可以喺售票機買嗎？"
     ],
     [
-      "路線圖",
-      "路線図",
+      "圖",
+      "図",
       "rosenzu",
-      "【對外丁寧語】路線圖",
-      "路線図を見てもいいですか？",
-      "可以睇下路線圖嗎？"
+      "【對外丁寧語】圖",
+      "図を見てもいいですか？",
+      "可以睇下圖嗎？"
     ],
     [
       "到達時間",

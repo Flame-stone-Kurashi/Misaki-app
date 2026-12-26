@@ -886,7 +886,7 @@ window.MISAKI_LOCATIONS = [
     ],
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '企喺機場交通櫃台前面，無論係問巴士乘車處、買去市區嘅車票，定係確認 JR 路線，都可以喺呢度練習：',
+      cantonese_chat: '企喺機場交通櫃台前面，無論係問巴士乘車處、買去市區嘅車票，定係確認 JR，都可以喺呢度練習：',
       japanese_demo: '空港リムジンバスの乗り場はどこですか？',
       romaji: 'Kūkō rimujin basu no noriba wa doko desu ka?',
       kana_units: [
@@ -1711,7 +1711,7 @@ window.MISAKI_EPISODES = [
     scene: 3,
     data: {
       emotion: 'happy',
-      cantonese_chat: '喺機場交通櫃台買車票去東京市區好簡單，只要指住路線圖同職員講呢句就得：',
+      cantonese_chat: '喺機場交通櫃台買車票去東京市區好簡單，只要指住圖同職員講呢句就得：',
       japanese_demo: '東京駅までの切符を二枚ください。',
       romaji: 'Tōkyō-eki made no kippu o nimai kudasai.',
       kana_units: [
@@ -1961,7 +1961,7 @@ window.MISAKI_EPISODES = [
         ['ど', 'do'], ['こ', 'ko'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '【對外丁寧語】「請問地鐵丸之內線嘅檢票閘口喺邊度呀？」（地下鉄＝地鐵；改札＝檢票閘口）',
-      cantonese_followup: '學識「改札（kaisatsu）」，喺東京轉乘唔同鐵路線就唔會搵唔到入閘機！',
+      cantonese_followup: '學識「改札（kaisatsu）」，喺東京轉乘唔同鐵就唔會搵唔到入閘機！',
       choices: [
         { label: '🛗 推住行李或 BB 車，問邊度有升降機', prompt: '池袋問升降機位置' },
         { label: '🛍️ 問附近邊度有大型百貨公司或電器鋪', prompt: '池袋問商場位置' }
@@ -2882,7 +2882,7 @@ window.MISAKI_EPISODES = [
         ['始', 'haji'], ['ま', 'ma'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']
       ],
       cantonese_meaning: '【對外丁寧語】「請問今日嘅巡遊表演幾點開始呀？」（パレード＝巡遊；始まります＝開始）',
-      cantonese_followup: '睇巡遊通常開演前 30 分鐘就要喺路線兩旁鋪好野餐墊霸位！',
+      cantonese_followup: '睇巡遊通常開演前 30 分鐘就要喺兩旁鋪好野餐墊霸位！',
       choices: [
         { label: '📸 請工作人員幫手影合照', prompt: '樂園請人影相' },
         { label: '🍿 問人氣爆谷桶小食亭喺邊個方向', prompt: '樂園問爆谷桶位置' }
