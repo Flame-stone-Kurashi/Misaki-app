@@ -60,8 +60,8 @@
     }
     if (stageTimeTint) {
       stageTimeTint.classList.remove('dusk');
-      const _curFree = getActiveFreeScene();
-      const isWindowless = Boolean(_curFree && _curFree.windowless) || WINDOWLESS_INDOOR_SCENES.includes(Number(activeBgIndex));
+      const _sceneCtx = getCurrentSceneContext();
+      const isWindowless = _sceneCtx.windowless;
       if (!isWindowless && (currentGameHour === 16 || currentGameHour === 18)) {
         stageTimeTint.classList.add('dusk');
       }
@@ -396,6 +396,42 @@
     return FREE_SCENES.find(s => s.key === activeFreeSceneKey) || null;
   }
 
+  function getCurrentSceneContext() {
+    const fs = getActiveFreeScene();
+    if (fs) {
+      return {
+        kind: 'free',
+        id: fs.key,
+        key: fs.key,
+        sceneNum: Number(activeBgIndex) || 1,
+        title: fs.title || '東京街頭',
+        tagText: fs.tagText || `📍 ${fs.title || '東京街頭'}`,
+        bgSrc: fs.bg ? `${fs.bg}?${ASSET_VER_QUERY}` : getEffectiveSceneBg(activeBgIndex),
+        openingTurn: fs.openingTurn || null,
+        revisitTurn: fs.revisitTurn || null,
+        defaultChoices: fs.defaultChoices || null,
+        windowless: Boolean(fs.windowless),
+        raw: fs
+      };
+    }
+    const loc = getLocationByScene(activeBgIndex);
+    const sc = Number(activeBgIndex) || (loc && loc.scene) || 1;
+    return {
+      kind: 'main',
+      id: String(sc),
+      key: '',
+      sceneNum: sc,
+      title: (loc && loc.title) || '東京街頭',
+      tagText: (loc && loc.tagText) || '📍 東京街頭（目黑川）',
+      bgSrc: getEffectiveSceneBg(sc),
+      openingTurn: (loc && loc.openingTurn) || null,
+      revisitTurn: (loc && loc.revisitTurn) || null,
+      defaultChoices: (loc && loc.defaultChoices) || null,
+      windowless: WINDOWLESS_INDOOR_SCENES.includes(sc),
+      raw: loc
+    };
+  }
+
   function isFreeSceneOpenNow() {
     return true;
   }
@@ -469,8 +505,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.57';
-  const ASSET_VER_QUERY = 'v=2.1.57';
+  const APP_VERSION = '版本 2.1.59';
+  const ASSET_VER_QUERY = 'v=2.1.59';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -708,17 +744,9 @@
   }
 
   function renderLayers() {
-    const _fsActive = getActiveFreeScene();
-    if (_fsActive) {
-      const fsBg = `${_fsActive.bg}?${ASSET_VER_QUERY}`;
-      crossfadeBackground(fsBg);
-      if (sceneTag) sceneTag.textContent = _fsActive.tagText || `📍 ${_fsActive.title}`;
-    } else {
-      const loc = getLocationByScene(activeBgIndex);
-      const targetBg = getEffectiveSceneBg(activeBgIndex);
-      crossfadeBackground(targetBg);
-      sceneTag.textContent = (loc && loc.tagText) || '📍 東京街頭（目黑川）';
-    }
+    const _sceneCtx = getCurrentSceneContext();
+    crossfadeBackground(_sceneCtx.bgSrc);
+    if (sceneTag) sceneTag.textContent = _sceneCtx.tagText;
     renderGameTimeUI();
     charImg.src = getBaseSprite();
 
@@ -3938,8 +3966,7 @@ function stepMouth() {
       showToast('已取消收藏此則內容');
       return;
     }
-    const _fsFav = (typeof getActiveFreeScene === 'function') ? getActiveFreeScene() : null;
-    const curLoc = getLocationByScene(activeBgIndex);
+    const _sceneCtxFav = getCurrentSceneContext();
     const emoKey = currentTurnData.emotion || 'neutral';
     const emoLabel = currentTurnData._isNewsDiscussion
       ? `📰 新聞討論 · ${EMOTION_LABELS[emoKey] || '✨ 期待'}`
@@ -3949,8 +3976,8 @@ function stepMouth() {
       id: 'fav_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       fingerprint: fp,
       savedAt: formatFavTimestamp(),
-      scene: activeBgIndex,
-      sceneTag: (curLoc && curLoc.tagText) || (sceneTag ? sceneTag.textContent : '📍 東京街頭（目黑川）'),
+      scene: _sceneCtxFav.kind === 'free' ? _sceneCtxFav.key : _sceneCtxFav.sceneNum,
+      sceneTag: _sceneCtxFav.tagText || (sceneTag ? sceneTag.textContent : '📍 東京街頭（目黑川）'),
       emotion: emoKey,
       emotionLabel: emoLabel,
       isNewsDiscussion: Boolean(currentTurnData._isNewsDiscussion),
@@ -4195,9 +4222,8 @@ function stepMouth() {
     });
     choicesContainer.appendChild(hubBtn);
 
-    const _fsChoicesLoc = (typeof getActiveFreeScene === 'function') ? getActiveFreeScene() : null;
-    const curLoc = getLocationByScene(activeBgIndex);
-    const fallbackThree = (_fsChoicesLoc && _fsChoicesLoc.defaultChoices) || (curLoc && curLoc.defaultChoices) || (LOCATIONS[0] && LOCATIONS[0].defaultChoices) || [];
+    const _sceneCtxChoices = getCurrentSceneContext();
+    const fallbackThree = _sceneCtxChoices.defaultChoices || (LOCATIONS[0] && LOCATIONS[0].defaultChoices) || [];
     const candidateOpts = (data.choices && data.choices.length)
       ? data.choices.filter(o => !o.scene)
       : [];
@@ -4220,7 +4246,7 @@ function stepMouth() {
     sayBtn.addEventListener('click', () => openDialoguePickerDanmaku());
     choicesContainer.appendChild(sayBtn);
 
-    if (isTrendingTopicsScene(activeBgIndex)) {
+    if (getCurrentSceneContext().kind === 'main' && isTrendingTopicsScene(activeBgIndex)) {
       const hotBtn = document.createElement('button');
       hotBtn.type = 'button';
       hotBtn.className = 'choice-item';
@@ -4322,7 +4348,7 @@ function stepMouth() {
           if (opt.replyTurn) {
             presentVnTurn(opt.replyTurn, true, false);
           } else {
-            handlePlayerAction(opt.prompt, activeBgIndex, false);
+            handlePlayerAction(opt.prompt, getCurrentSceneContext().kind === 'main' ? getCurrentSceneContext().sceneNum : 0, false);
           }
         });
         dialoguePickerList.appendChild(btn);
@@ -4330,10 +4356,11 @@ function stepMouth() {
       dialoguePickerBackdrop.classList.add('open');
       return;
     }
-    const isAirportScene = Number(activeBgIndex) === 3;
-    const isIkebukuroScene = Number(activeBgIndex) === 4;
-    const isDrugstoreScene = Number(activeBgIndex) === 8;
-    const isWorkshopScene = Number(activeBgIndex) === 10;
+    const _dpCtx = getCurrentSceneContext();
+    const isAirportScene = _dpCtx.kind === 'main' && _dpCtx.sceneNum === 3;
+    const isIkebukuroScene = _dpCtx.kind === 'main' && _dpCtx.sceneNum === 4;
+    const isDrugstoreScene = _dpCtx.kind === 'main' && _dpCtx.sceneNum === 8;
+    const isWorkshopScene = _dpCtx.kind === 'main' && _dpCtx.sceneNum === 10;
     const prereqReady = isAirportPrereqDone();
     const questCompleted = isAirportQuestCompleted();
     const ikeTriggered = isIkebukuroAquariumTriggered();
@@ -4855,7 +4882,8 @@ function stepMouth() {
   async function openTrendingTopicsDanmaku() {
     if (!trendingTopicsBackdrop || !trendingTopicsList) return;
     if (newsPastePanel) newsPastePanel.style.display = 'none';
-    const fallbackTopics = TRENDING_TOPICS_BY_SCENE[activeBgIndex] || TRENDING_TOPICS_BY_SCENE[6] || [];
+    const _ttCtx = getCurrentSceneContext();
+    const fallbackTopics = (_ttCtx.kind === 'main' && TRENDING_TOPICS_BY_SCENE[_ttCtx.sceneNum]) || TRENDING_TOPICS_BY_SCENE[6] || [];
     renderTrendingTopicsList(fallbackTopics);
     trendingTopicsBackdrop.classList.add('open');
 
@@ -5319,7 +5347,8 @@ function stepMouth() {
     sceneSwitchDelayPending = false;
     // 優先精準比對完整 prompt / key（同場景最優先），其次先比對較長嘅關鍵字
     const exactMatches = vnEpisodes.filter(ep => ep.keys.some(k => text === k));
-    let matched = exactMatches.find(ep => ep.scene === activeBgIndex) || exactMatches[0];
+    const _paCtx = getCurrentSceneContext();
+    let matched = (_paCtx.kind === 'main' && exactMatches.find(ep => ep.scene === _paCtx.sceneNum)) || exactMatches[0];
     if (!matched) {
       const candidates = [];
       vnEpisodes.forEach(ep => {
@@ -5332,7 +5361,7 @@ function stepMouth() {
           }
         });
         if (bestScore > 0) {
-          const isSameScene = ep.scene === activeBgIndex ? 1 : 0;
+          const isSameScene = (_paCtx.kind === 'main' && ep.scene === _paCtx.sceneNum) ? 1 : 0;
           candidates.push({ ep, score: bestScore, isSameScene });
         }
       });
@@ -5394,7 +5423,7 @@ function stepMouth() {
     }
     if (nextData) {
       let turnToPresent = nextData;
-      if (!activeFreeSceneKey && didSwitchScene && typeof window.getCrossSceneDiaryBridge === 'function') {
+      if (getCurrentSceneContext().kind === 'main' && didSwitchScene && typeof window.getCrossSceneDiaryBridge === 'function') {
         const bridge = window.getCrossSceneDiaryBridge(activeBgIndex, text, true);
         if (bridge && bridge.bridgeChatSuffix && nextData.cantonese_chat) {
           turnToPresent = {
@@ -5410,7 +5439,7 @@ function stepMouth() {
   function handleSpokenJapaneseInput(spokenJp) {
     const raw = (spokenJp || '').trim();
     if (typeof window.evaluateMisakiSpokenJapanese === 'function') {
-      const gradedRaw = window.evaluateMisakiSpokenJapanese(raw, activeFreeSceneKey ? 0 : activeBgIndex);
+      const gradedRaw = window.evaluateMisakiSpokenJapanese(raw, getCurrentSceneContext().kind === 'main' ? getCurrentSceneContext().sceneNum : 0);
       if (typeof window.recordMisakiSpokenProgress === 'function') {
         const diarySaved = window.recordMisakiSpokenProgress(raw, gradedRaw);
         if (diarySaved && typeof updateLtmSwitchUI === 'function') updateLtmSwitchUI();
@@ -5652,7 +5681,7 @@ function stepMouth() {
     micBtn.textContent = '🎙️ 講日文';
 
     if (transcript && typeof window.evaluateMisakiSpokenJapanese === 'function') {
-      const brainSpokenRaw = window.evaluateMisakiSpokenJapanese(transcript, activeFreeSceneKey ? 0 : activeBgIndex);
+      const brainSpokenRaw = window.evaluateMisakiSpokenJapanese(transcript, getCurrentSceneContext().kind === 'main' ? getCurrentSceneContext().sceneNum : 0);
       if (brainSpokenRaw) {
         const brainSpokenTurn = normalizeLlmTurn(brainSpokenRaw) || brainSpokenRaw;
         llmChatHistory.push({ role: 'user', text: `[語音日文] ${transcript}` });
@@ -6694,9 +6723,8 @@ function stepMouth() {
   let activeNewsDiscussionMode = false;
 
   function buildMisakiLlmSystemPrompt(userMessage = '', isNewsDiscussion = false) {
-    const _fsCur = (typeof getActiveFreeScene === 'function') ? getActiveFreeScene() : null;
-    const curLoc = getLocationByScene(activeBgIndex);
-    const sceneName = (_fsCur && _fsCur.title) || (curLoc && curLoc.title) || '東京街頭';
+    const _sceneCtxLlm = getCurrentSceneContext();
+    const sceneName = _sceneCtxLlm.title || '東京街頭';
     const currentLine = currentTurnData && currentTurnData.cantonese_chat
       ? `${currentTurnData.cantonese_chat}${currentTurnData.cantonese_followup ? '（' + currentTurnData.cantonese_followup + '）' : ''}`
       : '';
@@ -7194,7 +7222,7 @@ function stepMouth() {
     // 0. 專屬離線詞庫直查保護：只要問「日文／日本語／日語 ＋ 點講／點讀／點寫」，優先秒查全量詞庫
     if (!isNewsDiscussion && typeof window.isMisakiAskingJapaneseHowToSay === 'function' && window.isMisakiAskingJapaneseHowToSay(text)) {
       if (typeof window.lookupMisakiScene360Translation === 'function') {
-        const directVocabRaw = window.lookupMisakiScene360Translation(text, activeFreeSceneKey ? 0 : activeBgIndex);
+        const directVocabRaw = window.lookupMisakiScene360Translation(text, getCurrentSceneContext().kind === 'main' ? getCurrentSceneContext().sceneNum : 0);
         if (directVocabRaw) {
           const directVocabTurn = normalizeLlmTurn(directVocabRaw) || directVocabRaw;
           llmChatHistory.push({ role: 'user', text });
@@ -7223,7 +7251,7 @@ function stepMouth() {
       }
       const canUseAiNow = Boolean(useLlmChat && hasValidLlmCredentials(llmProvider));
       if (!canUseAiNow && typeof window.buildOfflineTeachJapaneseFallbackTurn === 'function') {
-        const offlineRaw = window.buildOfflineTeachJapaneseFallbackTurn(activeFreeSceneKey ? 0 : activeBgIndex);
+        const offlineRaw = window.buildOfflineTeachJapaneseFallbackTurn(getCurrentSceneContext().kind === 'main' ? getCurrentSceneContext().sceneNum : 0);
         const offlineTurn = normalizeLlmTurn(offlineRaw) || offlineRaw;
         if (offlineTurn) {
           presentVnTurn(offlineTurn, true);
@@ -7233,7 +7261,7 @@ function stepMouth() {
     }
 
     // 第一級：非新聞討論時，大腦先行思考與判斷；新聞討論專區直接進入深度時事討論流程
-    if (!activeFreeSceneKey && !isNewsDiscussion && useBrainDirect && typeof window.tryMisakiBrainDirectReply === 'function') {
+    if (getCurrentSceneContext().kind === 'main' && !isNewsDiscussion && useBrainDirect && typeof window.tryMisakiBrainDirectReply === 'function') {
       const canUseAi = Boolean(useLlmChat && hasValidLlmCredentials(llmProvider));
       const brainRawTurn = window.tryMisakiBrainDirectReply(text, activeBgIndex, { aiEnabled: canUseAi });
       if (brainRawTurn) {
