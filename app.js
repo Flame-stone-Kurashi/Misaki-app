@@ -510,8 +510,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.2.0';
-  const ASSET_VER_QUERY = 'v=2.2.0';
+  const APP_VERSION = '版本 2.2.1';
+  const ASSET_VER_QUERY = 'v=2.2.1';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -3652,13 +3652,15 @@ function stepMouth() {
           ? (dsUnlocked.includes(epKey) || drugstoreQuestState.chosenRoute === epKey)
           : ep.category === 'koban'
             ? (kbUnlocked.includes(epKey) || kobanQuestState.chosenRoute === epKey)
-          : ep.category === 'izakaya'
-            ? (izUnlocked.includes(epKey) || izakayaQuestState.completed)
-          : ep.category === 'cafe_rain'
-            ? (crUnlocked.includes(epKey) || cafeRainQuestState.chosenRoute === epKey || (cafeRainQuestState.completed && (epKey === 'cafe_rain_a' || epKey === 'cafe_rain_b')))
-            : (ep.category === 'workshop_shape' || ep.category === 'workshop_tea')
-              ? (wsUnlocked.includes(epKey) || workshopQuestState.shapeRoute === epKey || workshopQuestState.teaRoute === epKey)
-              : (airportUnlocked.includes(epKey) || airportQuestState.selectedTransport === epKey);
+            : ep.category === 'izakaya'
+              ? (izUnlocked.includes(epKey) || Boolean(izakayaQuestState.completed))
+              : ep.category === 'cafe_rain'
+                ? (crUnlocked.includes(epKey) || cafeRainQuestState.chosenRoute === epKey)
+                : ep.category === 'workshop_shape'
+                  ? (wsUnlocked.includes(epKey) || workshopQuestState.shapeRoute === epKey)
+                  : ep.category === 'workshop_tea'
+                    ? (wsUnlocked.includes(epKey) || workshopQuestState.teaRoute === epKey)
+                    : (airportUnlocked.includes(epKey) || airportQuestState.selectedTransport === epKey);
 
       const card = document.createElement('div');
       card.className = 'fav-item-card';

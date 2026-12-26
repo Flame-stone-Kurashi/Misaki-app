@@ -166,3 +166,9 @@ v2.2.0 修改：
 v2.2.0 發布：
 - 正式升版至 版本 2.2.0（Service Worker 快取：misaki-app-cache-v2.2.0）。
 - 延續 v2.1.63 所有修正：移除提示第 2 項及轉場引導、停用輸入框／自由對話觸發轉場（保留「地點清單」按鈕）、清除 UI 路線／1A／1B 字眼及保留 cafe_rain 劇情回顧 completed 兜底。
+
+v2.2.1 發布：
+- 正式升版至 版本 2.2.1（Service Worker 快取：misaki-app-cache-v2.2.1）。
+- app.js：修正「劇情回顧」解鎖判斷（移除 cafe_rain 僅憑 completed 就同時解鎖兩條分支嘅兜底，並分開判斷 workshop_shape / workshop_tea 對應路線）。
+- locations.js：清理 MISAKI_KANJI_ROMAJI_LEXICON 內重複鍵。
+- 統一 brain.js、locations.js、sw.js 頂部版本註釋至 2.2.1，並同步 index.html、app.js、sw.js 資源版本參數至 ?v=2.2.1。
