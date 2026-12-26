@@ -469,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.50';
-  const ASSET_VER_QUERY = 'v=2.1.50';
+  const APP_VERSION = '版本 2.1.51';
+  const ASSET_VER_QUERY = 'v=2.1.51';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -4313,7 +4313,7 @@ function stepMouth() {
         btn.addEventListener('click', () => {
           dialoguePickerBackdrop.classList.remove('open');
           if (opt.replyTurn) {
-            presentVnTurn(opt.replyTurn, false, false);
+            presentVnTurn(opt.replyTurn, true, false);
           } else {
             handlePlayerAction(opt.prompt, activeBgIndex, false);
           }
