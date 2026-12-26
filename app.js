@@ -510,8 +510,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.62';
-  const ASSET_VER_QUERY = 'v=2.1.62';
+  const APP_VERSION = '版本 2.2.0';
+  const ASSET_VER_QUERY = 'v=2.2.0';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -5383,9 +5383,8 @@ function stepMouth() {
         matched = candidates[0].ep;
       }
     }
-    const isExplicitSceneSwitch = Boolean(forcedScene) || /(去|轉去|切換|行去|返去|去下)/.test(text);
-    const isBarePlaceName = /^(北海道|東京|大阪|京都|沖繩|福岡|名古屋|札幌)$/.test(text);
-    const targetScene = (isExplicitSceneSwitch || !isBarePlaceName) ? (forcedScene || (matched && matched.scene)) : null;
+    // 只容許透過「地點清單」明確傳入 forcedScene 轉場，停用輸入框／自由對話觸發轉場
+    const targetScene = forcedScene ? Number(forcedScene) : null;
     const didSwitchScene = Boolean(targetScene && (activeFreeSceneKey || targetScene !== activeBgIndex));
     if (didSwitchScene) {
       if (!isAirportQuestCompleted()) {
