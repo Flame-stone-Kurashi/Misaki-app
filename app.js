@@ -91,9 +91,9 @@
     } else {
       setGameHour(Math.min(22, currentGameHour + 2));
     }
-    if (Number(activeBgIndex) === 10 && isNightHours() && !isWorkshopNightRedirectRunning) {
+    if (!activeFreeSceneKey && Number(activeBgIndex) === 10 && isNightHours() && !isWorkshopNightRedirectRunning) {
       setTimeout(() => {
-        if (Number(activeBgIndex) === 10 && isNightHours()) {
+        if (!activeFreeSceneKey && Number(activeBgIndex) === 10 && isNightHours()) {
           triggerWorkshopNightClosedRedirect();
         }
       }, 0);
@@ -469,8 +469,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.1.51';
-  const ASSET_VER_QUERY = 'v=2.1.51';
+  const APP_VERSION = '版本 2.1.52';
+  const ASSET_VER_QUERY = 'v=2.1.52';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -708,11 +708,17 @@
   }
 
   function renderLayers() {
-    const loc = getLocationByScene(activeBgIndex);
-    const targetBg = getEffectiveSceneBg(activeBgIndex);
-    crossfadeBackground(targetBg);
-
-    sceneTag.textContent = (loc && loc.tagText) || '📍 東京街頭（目黑川）';
+    const _fsActive = getActiveFreeScene();
+    if (_fsActive) {
+      const fsBg = `${_fsActive.bg}?${ASSET_VER_QUERY}`;
+      crossfadeBackground(fsBg);
+      if (sceneTag) sceneTag.textContent = _fsActive.tagText || `📍 ${_fsActive.title}`;
+    } else {
+      const loc = getLocationByScene(activeBgIndex);
+      const targetBg = getEffectiveSceneBg(activeBgIndex);
+      crossfadeBackground(targetBg);
+      sceneTag.textContent = (loc && loc.tagText) || '📍 東京街頭（目黑川）';
+    }
     renderGameTimeUI();
     charImg.src = getBaseSprite();
 
@@ -3207,7 +3213,7 @@ function stepMouth() {
         return;
       }
       const _curStepObj = ep.steps[activeStoryEpStepIdx];
-      const _isBranchEnding = Boolean(_curStepObj && (_curStepObj.id === 'cr_ch2_2a_care' || _curStepObj.isBranchEnding));
+      const _isBranchEnding = Boolean(_curStepObj && (_curStepObj.id === 'cr_ch2_2a_care' || _curStepObj.id === 'cr_ch2_2b_door' || _curStepObj.isBranchEnding));
       if (!_isBranchEnding && activeStoryEpStepIdx + 1 < ep.steps.length) {
         if (ep.key === 'izakaya_sauce' && izakayaBlindFailedAll && ep.steps[activeStoryEpStepIdx].id === 'iz_okami_blind') {
           activeStoryEpStepIdx = ep.steps.length - 1;
@@ -3703,7 +3709,7 @@ function stepMouth() {
       const keptUnlocked = Array.isArray(ikebukuroQuestState.unlockedEpisodes) ? ikebukuroQuestState.unlockedEpisodes.slice() : [];
       ikebukuroQuestState = { triggered: false, completed: false, chosenRoute: '', unlockedEpisodes: keptUnlocked };
       saveIkebukuroQuestState();
-      if (activeBgIndex === 4) {
+      if (!activeFreeSceneKey && activeBgIndex === 4) {
         const ikeLoc = getLocationByScene(4);
         if (ikeLoc && ikeLoc.openingTurn) {
           presentVnTurn(ikeLoc.openingTurn, false);
@@ -3720,7 +3726,7 @@ function stepMouth() {
       const keptUnlocked = Array.isArray(drugstoreQuestState.unlockedEpisodes) ? drugstoreQuestState.unlockedEpisodes.slice() : [];
       drugstoreQuestState = { clickedPrompts: [], completed: false, chosenRoute: '', unlockedEpisodes: keptUnlocked };
       saveDrugstoreQuestState();
-      if (activeBgIndex === 8) {
+      if (!activeFreeSceneKey && activeBgIndex === 8) {
         const dsLoc = getLocationByScene(8);
         if (dsLoc && dsLoc.openingTurn) {
           presentVnTurn(dsLoc.openingTurn, false);
@@ -3737,7 +3743,7 @@ function stepMouth() {
       const keptUnlocked = Array.isArray(kobanQuestState.unlockedEpisodes) ? kobanQuestState.unlockedEpisodes.slice() : [];
       kobanQuestState = { completed: false, chosenRoute: '', unlockedEpisodes: keptUnlocked };
       saveKobanQuestState();
-      if (activeBgIndex === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
+      if (!activeFreeSceneKey && activeBgIndex === 4 && canTriggerKobanQuestOnIkebukuroEnter()) {
         openSuddenStoryPrompt('koban_a');
       }
       showToast('🔄 已重設手機失蹤任務進度');
@@ -3761,7 +3767,7 @@ function stepMouth() {
       const keptUnlocked = Array.isArray(izakayaQuestState.unlockedEpisodes) ? izakayaQuestState.unlockedEpisodes.slice() : [];
       izakayaQuestState = { completed: false, unlockedEpisodes: keptUnlocked };
       saveIzakayaQuestState();
-      if (activeBgIndex === 6 && canTriggerIzakayaQuestOnEnter()) {
+      if (!activeFreeSceneKey && activeBgIndex === 6 && canTriggerIzakayaQuestOnEnter()) {
         openSuddenStoryPrompt('izakaya_sauce');
       }
       showToast('🔄 已重設居酒屋任務進度');
@@ -3781,7 +3787,7 @@ function stepMouth() {
         unlockedEpisodes: keptUnlocked
       };
       saveWorkshopQuestState();
-      if (activeBgIndex === 10) {
+      if (!activeFreeSceneKey && activeBgIndex === 10) {
         const wsLoc = getLocationByScene(10);
         if (wsLoc && wsLoc.openingTurn) {
           presentVnTurn(wsLoc.openingTurn, false);
@@ -7290,7 +7296,7 @@ function stepMouth() {
   }
   const activeLocInit = getLocationByScene(activeBgIndex);
   const initialTurn = (activeLocInit && activeLocInit.openingTurn) || openingTurn;
-  if (Number(activeBgIndex) === 10 && isNightHours()) {
+  if (!activeFreeSceneKey && Number(activeBgIndex) === 10 && isNightHours()) {
     triggerWorkshopNightClosedRedirect();
   } else if (initialTurn) {
     presentVnTurn(initialTurn, false);
