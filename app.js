@@ -510,8 +510,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.2.2';
-  const ASSET_VER_QUERY = 'v=2.2.2';
+  const APP_VERSION = '版本 2.2.3';
+  const ASSET_VER_QUERY = 'v=2.2.3';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -4733,6 +4733,8 @@ function stepMouth() {
   let wcActiveSceneKey = '';
   let wcAttemptsLeft = 3;
   let wcRec = null;
+  let isWcRecording = false;
+  let wcTranscriptBuf = '';
 
   function openFreeSceneWordChallenge(sceneKey) {
     const fs = FREE_SCENES.find(s => s.key === sceneKey);
@@ -4807,7 +4809,11 @@ function stepMouth() {
 
   document.addEventListener('click', (e) => {
     if (e.target && e.target.id === 'closeWordChallengeBtn') {
+      isWcRecording = false;
+      wcTranscriptBuf = '';
       if (wcRec) { try { wcRec.abort(); } catch (err) {} wcRec = null; }
+      const micBtnEl = document.getElementById('wcMicBtn');
+      if (micBtnEl) micBtnEl.textContent = '🎙️ 錄音挑戰';
       wordChallengeBackdrop.classList.remove('open');
     } else if (e.target && e.target.id === 'wcListenBtn') {
       const fs = FREE_SCENES.find(s => s.key === wcActiveSceneKey);
@@ -4819,27 +4825,56 @@ function stepMouth() {
         finishWordChallengeAttempt(fs.wordChallenge.jp);
         return;
       }
+      const micBtnEl = document.getElementById('wcMicBtn');
+      if (isWcRecording) {
+        isWcRecording = false;
+        const finalTxt = wcTranscriptBuf.trim();
+        wcTranscriptBuf = '';
+        if (wcRec) { try { wcRec.stop(); } catch (err) {} wcRec = null; }
+        if (micBtnEl) micBtnEl.textContent = '🎙️ 錄音挑戰';
+        finishWordChallengeAttempt(finalTxt);
+        return;
+      }
       stopAllAudio();
+      wcTranscriptBuf = '';
+      isWcRecording = true;
       try {
         const rec = new SpeechRec();
         wcRec = rec;
         rec.lang = 'ja-JP';
-        rec.interimResults = false;
+        rec.interimResults = true;
         rec.maxAlternatives = 1;
-        const micBtnEl = document.getElementById('wcMicBtn');
-        if (micBtnEl) micBtnEl.textContent = '🔴 聆聽中…';
+        if (micBtnEl) micBtnEl.textContent = '🔴 聆聽中（再按完成）';
         rec.onresult = (ev) => {
-          const txt = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
-          finishWordChallengeAttempt(txt);
+          let txt = '';
+          for (let i = 0; i < ev.results.length; i++) {
+            txt += (ev.results[i][0] && ev.results[i][0].transcript) || '';
+          }
+          wcTranscriptBuf = txt.trim();
+          const heardEl = document.getElementById('wcHeardText');
+          if (heardEl && wcTranscriptBuf) heardEl.textContent = `即時：「${wcTranscriptBuf}」`;
         };
-        rec.onerror = () => finishWordChallengeAttempt('');
+        rec.onerror = (ev) => {
+          const code = ev && ev.error;
+          if (code === 'not-allowed' || code === 'service-not-allowed') {
+            isWcRecording = false;
+            if (micBtnEl) micBtnEl.textContent = '🎙️ 錄音挑戰';
+            showToast('請先允許瀏覽器使用咪高峰權限～');
+          }
+        };
         rec.onend = () => {
           wcRec = null;
+          if (!isWcRecording) return;
+          isWcRecording = false;
           if (micBtnEl) micBtnEl.textContent = '🎙️ 錄音挑戰';
+          finishWordChallengeAttempt(wcTranscriptBuf);
+          wcTranscriptBuf = '';
         };
         rec.start();
       } catch (err) {
-        finishWordChallengeAttempt('');
+        isWcRecording = false;
+        if (micBtnEl) micBtnEl.textContent = '🎙️ 錄音挑戰';
+        showToast('未能啟動咪高峰，請再試一次');
       }
     }
   });
