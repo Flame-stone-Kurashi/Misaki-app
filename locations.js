@@ -1,5 +1,5 @@
 // locations.js
-// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.2.7：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
+// 場景、地點清單、劇情劇本與詞彙彈幕辭典（版本 2.2.8：已完整收錄全部 12 個場景，每個場景新增 6 個實用對白並補齊關鍵字彙彈幕）
 
 window.MISAKI_VOCAB_DICT = {
   'ございます': {
@@ -1376,6 +1376,134 @@ window.MISAKI_LOCATIONS = [
         { label: '🪟 辦理登機手續時要求靠窗（窓側）座位', prompt: '機場離境揀靠窗位' },
         { label: '⚖️ 問寄艙行李有冇超重（重量制限）', prompt: '機場離境問行李重量' }
       ]
+    }
+  },
+  {
+    scene: 13,
+    id: 'ueno_zoo',
+    icon: '🐼',
+    title: '動物園',
+    tagText: '📍 動物園',
+    slotTitle: '場景 13：動物園',
+    slotSub: '點擊選取 16:9 橫圖（動物園場景圖）',
+    pickerSub: '上野動物公園、水豚與展區問路……',
+    prompt: '前往動物園',
+    defaultColors: ['#2d4a3e', '#162620'],
+    defaultCanvasTitle: '16:9 橫向背景圖層（動物園）',
+    fullWidthSlot: false,
+    defaultChoices: [
+      { label: '🐼 問熊貓館喺邊個方向', prompt: '動物園問熊貓館' },
+      { label: '📸 問可唔可以影相、禁唔禁閃光燈', prompt: '動物園問閃光燈' },
+      { label: '🌿 問有冇遮陽位同休息長椅', prompt: '動物園問休息位' },
+      { label: '🗺️ 問園區地圖同出口方向', prompt: '動物園問出口' },
+      { label: '🧴 問洗手間同洗手位置', prompt: '動物園問洗手間' },
+      { label: '🎁 問紀念品店喺邊個方向', prompt: '動物園問手信店' }
+    ],
+    openingTurn: {
+      emotion: 'happy',
+      cantonese_chat: '快啲過嚟睇！成班水豚呆呆滯滯咁浸喺水度，好得意呀！',
+      japanese_demo: 'パンダ舎はどこですか？',
+      romaji: 'Panda-sha wa doko desu ka?',
+      kana_units: [['パ', 'pa'], ['ン', 'n'], ['ダ', 'da'], ['舎', 'sha'], ['は', 'wa'], ['ど', 'do'], ['こ', 'ko'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']],
+      cantonese_meaning: '【對外丁寧語】「請問熊貓館喺邊度呀？」',
+      cantonese_followup: '',
+      choices: []
+    }
+  },
+  {
+    scene: 14,
+    id: 'odaiba_waterfront',
+    icon: '🌉',
+    title: '台場',
+    tagText: '📍 台場',
+    slotTitle: '場景 14：台場',
+    slotSub: '點擊選取 16:9 橫圖（台場海濱場景圖）',
+    pickerSub: '海濱公園、彩虹大橋與電車路線……',
+    prompt: '前往台場',
+    defaultColors: ['#283b5c', '#131d30'],
+    defaultCanvasTitle: '16:9 橫向背景圖層（台場）',
+    fullWidthSlot: false,
+    defaultChoices: [
+      { label: '🌊 問去海濱公園嘅路線', prompt: '台場問海濱' },
+      { label: '🚆 問返市區嘅電車／海鷗線車站', prompt: '台場問車站' },
+      { label: '🌅 問日落時間同最佳影相位', prompt: '台場問夕陽' },
+      { label: '🧥 講海邊風大，提醒著多件外套', prompt: '台場問保暖' },
+      { label: '🛍️ 問附近大型商場喺邊', prompt: '台場問商場' },
+      { label: '📷 請途人幫手影橋景合照', prompt: '台場影相' }
+    ],
+    openingTurn: {
+      emotion: 'expectant',
+      cantonese_chat: '日落前吹下海風真係好舒服。我每次做插畫做到好大壓力，都會過嚟台場行下。',
+      japanese_demo: '海辺までどうやって行きますか？',
+      romaji: 'Umibe made dō yatte ikimasu ka?',
+      kana_units: [['海辺', 'umibe'], ['ま', 'ma'], ['で', 'de'], ['ど', 'do'], ['う', 'u'], ['や', 'ya'], ['って', 'tte'], ['行', 'i'], ['き', 'ki'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']],
+      cantonese_meaning: '【對外丁寧語】「請問去海邊要點樣行呀？」',
+      cantonese_followup: '',
+      choices: []
+    }
+  },
+  {
+    scene: 15,
+    id: 'asakusa_kaminarimon',
+    icon: '🏮',
+    title: '淺草雷門',
+    tagText: '📍 淺草雷門',
+    slotTitle: '場景 15：淺草雷門',
+    slotSub: '點擊選取 16:9 橫圖（淺草雷門場景圖）',
+    pickerSub: '巨型紅燈籠、參拜禮儀與仲見世通……',
+    prompt: '前往淺草雷門',
+    defaultColors: ['#5c2424', '#2b1010'],
+    defaultCanvasTitle: '16:9 橫向背景圖層（淺草雷門）',
+    fullWidthSlot: false,
+    defaultChoices: [
+      { label: '🧧 問求籤位置同抽籤方法', prompt: '淺草問求籤' },
+      { label: '💧 問洗手池（手水舍）喺邊', prompt: '淺草問手水舍' },
+      { label: '🎐 問御守售賣處喺邊', prompt: '淺草問御守' },
+      { label: '🍡 問仲見世通有冇即食小食', prompt: '淺草問小食' },
+      { label: '👘 讚嘆和服街景好有氣氛', prompt: '淺草讚嘆和服' },
+      { label: '🚇 問淺草站出口方向', prompt: '淺草問車站' }
+    ],
+    openingTurn: {
+      emotion: 'happy',
+      cantonese_chat: '早晨！歡迎嚟到充滿江戶風情嘅淺草，一齊行下仲見世通同參拜啦。',
+      japanese_demo: 'おみくじはどこにありますか？',
+      romaji: 'Omikuji wa doko ni arimasu ka?',
+      kana_units: [['お', 'o'], ['み', 'mi'], ['く', 'ku'], ['じ', 'ji'], ['は', 'wa'], ['ど', 'do'], ['こ', 'ko'], ['に', 'ni'], ['あ', 'a'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']],
+      cantonese_meaning: '【對外丁寧語】「請問求籤處喺邊度呀？」',
+      cantonese_followup: '',
+      choices: []
+    }
+  },
+  {
+    scene: 16,
+    id: 'tokyo_skytree',
+    icon: '🗼',
+    title: '晴空塔',
+    tagText: '📍 晴空塔',
+    slotTitle: '場景 16：晴空塔',
+    slotSub: '點擊選取 16:9 橫圖（晴空塔展望台場景圖）',
+    pickerSub: '展望台購票、樓層指引與東京全景……',
+    prompt: '前往晴空塔',
+    defaultColors: ['#1f3a5a', '#0f1c2e'],
+    defaultCanvasTitle: '16:9 橫向背景圖層（晴空塔）',
+    fullWidthSlot: false,
+    defaultChoices: [
+      { label: '🎟️ 問展望台售票處／入場口', prompt: '晴空塔問門票' },
+      { label: '🛗 問高速電梯排隊位置', prompt: '晴空塔問電梯' },
+      { label: '🗻 問可以望到邊啲地標', prompt: '晴空塔問富士山' },
+      { label: '🌧️ 問雨天／起霧能見度', prompt: '晴空塔問能見度' },
+      { label: '🛍️ 問樓下商場與手信店', prompt: '晴空塔問商場' },
+      { label: '💪 同 Misaki 一齊講打氣日文', prompt: '晴空塔打氣' }
+    ],
+    openingTurn: {
+      emotion: 'expectant',
+      cantonese_chat: '我哋而家企喺高空展望台附近！望落去成個東京夜景好震撼。',
+      japanese_demo: '展望デッキのチケットはどこですか？',
+      romaji: 'Tenbō dekki no chiketto wa doko desu ka?',
+      kana_units: [['展望', 'tenbō'], ['デ', 'de'], ['ッ', ''], ['キ', 'ki'], ['の', 'no'], ['チ', 'chi'], ['ケ', 'ke'], ['ット', 'tto'], ['は', 'wa'], ['ど', 'do'], ['こ', 'ko'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']],
+      cantonese_meaning: '【對外丁寧語】「請問展望台門票喺邊度買呀？」',
+      cantonese_followup: '',
+      choices: []
     }
   }
 ];
@@ -3823,134 +3951,5 @@ window.MISAKI_FREE_CHAT_POOL = [
     ],
     cantonese_meaning: '【同行口語】「唔好勉強自己，慢慢嚟就得㗎喇。」（無理しないで＝唔好勉強；ゆっくり＝慢慢）',
     cantonese_followup: ''
-  },
-  {
-    scene: 13,
-    id: 'ueno_zoo',
-    icon: '🐼',
-    title: '動物園',
-    tagText: '📍 動物園',
-    slotTitle: '場景 13：動物園',
-    slotSub: '點擊選取 16:9 橫圖（動物園場景圖）',
-    pickerSub: '上野動物公園、水豚與展區問路……',
-    prompt: '前往動物園',
-    defaultColors: ['#2d4a3e', '#162620'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（動物園）',
-    fullWidthSlot: false,
-    defaultChoices: [
-      { label: '🐼 問熊貓館喺邊個方向', prompt: '動物園問熊貓館' },
-      { label: '📸 問可唔可以影相、禁唔禁閃光燈', prompt: '動物園問閃光燈' },
-      { label: '🌿 問有冇遮陽位同休息長椅', prompt: '動物園問休息位' },
-      { label: '🗺️ 問園區地圖同出口方向', prompt: '動物園問出口' },
-      { label: '🧴 問洗手間同洗手位置', prompt: '動物園問洗手間' },
-      { label: '🎁 問紀念品店喺邊個方向', prompt: '動物園問手信店' }
-    ],
-    openingTurn: {
-      emotion: 'happy',
-      cantonese_chat: '快啲過嚟睇！成班水豚呆呆滯滯咁浸喺水度，好得意呀！',
-      japanese_demo: 'パンダ舎はどこですか？',
-      romaji: 'Panda-sha wa doko desu ka?',
-      kana_units: [['パ', 'pa'], ['ン', 'n'], ['ダ', 'da'], ['舎', 'sha'], ['は', 'wa'], ['ど', 'do'], ['こ', 'ko'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']],
-      cantonese_meaning: '【對外丁寧語】「請問熊貓館喺邊度呀？」',
-      cantonese_followup: '',
-      choices: []
-    }
-  },
-  {
-    scene: 14,
-    id: 'odaiba_waterfront',
-    icon: '🌉',
-    title: '台場',
-    tagText: '📍 台場',
-    slotTitle: '場景 14：台場',
-    slotSub: '點擊選取 16:9 橫圖（台場海濱場景圖）',
-    pickerSub: '海濱公園、彩虹大橋與電車路線……',
-    prompt: '前往台場',
-    defaultColors: ['#283b5c', '#131d30'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（台場）',
-    fullWidthSlot: false,
-    defaultChoices: [
-      { label: '🌊 問去海濱公園嘅路線', prompt: '台場問海濱' },
-      { label: '🚆 問返市區嘅電車／海鷗線車站', prompt: '台場問車站' },
-      { label: '🌅 問日落時間同最佳影相位', prompt: '台場問夕陽' },
-      { label: '🧥 講海邊風大，提醒著多件外套', prompt: '台場問保暖' },
-      { label: '🛍️ 問附近大型商場喺邊', prompt: '台場問商場' },
-      { label: '📷 請途人幫手影橋景合照', prompt: '台場影相' }
-    ],
-    openingTurn: {
-      emotion: 'expectant',
-      cantonese_chat: '日落前吹下海風真係好舒服。我每次做插畫做到好大壓力，都會過嚟台場行下。',
-      japanese_demo: '海辺までどうやって行きますか？',
-      romaji: 'Umibe made dō yatte ikimasu ka?',
-      kana_units: [['海辺', 'umibe'], ['ま', 'ma'], ['で', 'de'], ['ど', 'do'], ['う', 'u'], ['や', 'ya'], ['って', 'tte'], ['行', 'i'], ['き', 'ki'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']],
-      cantonese_meaning: '【對外丁寧語】「請問去海邊要點樣行呀？」',
-      cantonese_followup: '',
-      choices: []
-    }
-  },
-  {
-    scene: 15,
-    id: 'asakusa_kaminarimon',
-    icon: '🏮',
-    title: '淺草雷門',
-    tagText: '📍 淺草雷門',
-    slotTitle: '場景 15：淺草雷門',
-    slotSub: '點擊選取 16:9 橫圖（淺草雷門場景圖）',
-    pickerSub: '巨型紅燈籠、參拜禮儀與仲見世通……',
-    prompt: '前往淺草雷門',
-    defaultColors: ['#5c2424', '#2b1010'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（淺草雷門）',
-    fullWidthSlot: false,
-    defaultChoices: [
-      { label: '🧧 問求籤位置同抽籤方法', prompt: '淺草問求籤' },
-      { label: '💧 問洗手池（手水舍）喺邊', prompt: '淺草問手水舍' },
-      { label: '🎐 問御守售賣處喺邊', prompt: '淺草問御守' },
-      { label: '🍡 問仲見世通有冇即食小食', prompt: '淺草問小食' },
-      { label: '👘 讚嘆和服街景好有氣氛', prompt: '淺草讚嘆和服' },
-      { label: '🚇 問淺草站出口方向', prompt: '淺草問車站' }
-    ],
-    openingTurn: {
-      emotion: 'happy',
-      cantonese_chat: '早晨！歡迎嚟到充滿江戶風情嘅淺草，一齊行下仲見世通同參拜啦。',
-      japanese_demo: 'おみくじはどこにありますか？',
-      romaji: 'Omikuji wa doko ni arimasu ka?',
-      kana_units: [['お', 'o'], ['み', 'mi'], ['く', 'ku'], ['じ', 'ji'], ['は', 'wa'], ['ど', 'do'], ['こ', 'ko'], ['に', 'ni'], ['あ', 'a'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']],
-      cantonese_meaning: '【對外丁寧語】「請問求籤處喺邊度呀？」',
-      cantonese_followup: '',
-      choices: []
-    }
-  },
-  {
-    scene: 16,
-    id: 'tokyo_skytree',
-    icon: '🗼',
-    title: '晴空塔',
-    tagText: '📍 晴空塔',
-    slotTitle: '場景 16：晴空塔',
-    slotSub: '點擊選取 16:9 橫圖（晴空塔展望台場景圖）',
-    pickerSub: '展望台購票、樓層指引與東京全景……',
-    prompt: '前往晴空塔',
-    defaultColors: ['#1f3a5a', '#0f1c2e'],
-    defaultCanvasTitle: '16:9 橫向背景圖層（晴空塔）',
-    fullWidthSlot: false,
-    defaultChoices: [
-      { label: '🎟️ 問展望台售票處／入場口', prompt: '晴空塔問門票' },
-      { label: '🛗 問高速電梯排隊位置', prompt: '晴空塔問電梯' },
-      { label: '🗻 問可以望到邊啲地標', prompt: '晴空塔問富士山' },
-      { label: '🌧️ 問雨天／起霧能見度', prompt: '晴空塔問能見度' },
-      { label: '🛍️ 問樓下商場與手信店', prompt: '晴空塔問商場' },
-      { label: '💪 同 Misaki 一齊講打氣日文', prompt: '晴空塔打氣' }
-    ],
-    openingTurn: {
-      emotion: 'expectant',
-      cantonese_chat: '我哋而家企喺高空展望台附近！望落去成個東京夜景好震撼。',
-      japanese_demo: '展望デッキのチケットはどこですか？',
-      romaji: 'Tenbō dekki no chiketto wa doko desu ka?',
-      kana_units: [['展望', 'tenbō'], ['デ', 'de'], ['ッ', ''], ['キ', 'ki'], ['の', 'no'], ['チ', 'chi'], ['ケ', 'ke'], ['ット', 'tto'], ['は', 'wa'], ['ど', 'do'], ['こ', 'ko'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']],
-      cantonese_meaning: '【對外丁寧語】「請問展望台門票喺邊度買呀？」',
-      cantonese_followup: '',
-      choices: []
-    }
   }
-
 ];

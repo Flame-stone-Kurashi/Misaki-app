@@ -1,5 +1,5 @@
 // free_scenes_voice_matcher.js
-// Misaki App v2.2.7 — 8 個自由切換場景語音判定（超寬鬆模式：命中 1 個音節／關鍵字即過關）
+// Misaki App v2.2.8 — 8 個自由切換場景語音判定（超寬鬆模式：命中 1 個音節／關鍵字即過關）
 
 (function () {
   function katakanaToHira(str) {

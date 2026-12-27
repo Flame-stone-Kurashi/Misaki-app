@@ -512,7 +512,7 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.2.7';
+  const APP_VERSION = '版本 2.2.8';
   const ASSET_VER_QUERY = 'v=2.2.5';
 
   const BUILTIN_BG_PATHS = {};
