@@ -188,10 +188,3 @@ v2.2.4 發布：
 v2.2.5 發布：
 - 修正木系咖啡店雨天任務分支跳轉至 cafe_rain_ch2 時未記錄 chosenRoute（cafe_rain_a / cafe_rain_b）導致完結後回顧卡唔解鎖嘅 Bug。
 - 統一升版至 版本 2.2.5（Service Worker 快取：misaki-app-cache-v2.2.5，資源參數 ?v=2.2.5）。
-
-v2.2.6 發布：
-- 加入 4 個新場景（動物園、台場、淺草雷門、晴空塔）至 free_scenes.js，均含開場白、重訪白、6 條「我想說」對白、單字挑戰及背景回退保護。
-- 同步更新 free_scenes_voice_matcher.js 與 sw.js 快取清單至 misaki-app-cache-v2.2.6（?v=2.2.6）。
-
-v2.2.6（分流修正）：
-- 將動物園（Scene 13）、台場（Scene 14）、淺草雷門（Scene 15）、晴空塔（Scene 16）移入 locations.js（MISAKI_LOCATIONS → 「景點及其它」分頁），還原 free_scenes.js 僅保留原有 8 個自由切換場景，避免影響既有錄音與自由切換狀態。
