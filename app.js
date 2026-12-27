@@ -512,7 +512,7 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.2.9';
+  const APP_VERSION = '版本 2.3.0';
   const ASSET_VER_QUERY = 'v=2.2.5';
 
   const BUILTIN_BG_PATHS = {};
@@ -1403,6 +1403,67 @@ function stepMouth() {
   let cafeRainMorningAskedThisCycle = false;
   function isCafeRainQuestEligibleForMorningAsk() {
     return Boolean(izakayaQuestState && izakayaQuestState.completed) && !Boolean(cafeRainQuestState && cafeRainQuestState.completed);
+  }
+
+  const TWO_DAY_TRIP_QUEST_STORAGE_KEY = 'misaki_two_day_trip_quest_v1';
+  const TWO_DAY_TRIP_LOCKED_SCENES = [13, 14, 15, 16];
+
+  function loadTwoDayTripQuestState() {
+    try {
+      const raw = localStorage.getItem(TWO_DAY_TRIP_QUEST_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          triggered: Boolean(parsed.triggered),
+          completed: Boolean(parsed.completed),
+          unlockedEpisodes: Array.isArray(parsed.unlockedEpisodes) ? parsed.unlockedEpisodes.slice() : []
+        };
+      }
+    } catch (e) {}
+    return { triggered: false, completed: false, unlockedEpisodes: [] };
+  }
+
+  let twoDayTripQuestState = loadTwoDayTripQuestState();
+
+  function saveTwoDayTripQuestState() {
+    try {
+      localStorage.setItem(TWO_DAY_TRIP_QUEST_STORAGE_KEY, JSON.stringify(twoDayTripQuestState));
+    } catch (e) {}
+  }
+
+  function isSceneUnlocked(sceneNum) {
+    if (!TWO_DAY_TRIP_LOCKED_SCENES.includes(Number(sceneNum))) return true;
+    return Boolean(twoDayTripQuestState && twoDayTripQuestState.completed);
+  }
+
+  function isAllFreeSceneChallengesPassed() {
+    const keys = FREE_SCENES.map(s => s.key);
+    if (keys.length < 8) return false;
+    return keys.every(k => Boolean(freeSceneChallengeState[k] && freeSceneChallengeState[k].passed));
+  }
+
+  function canTriggerTwoDayTripQuest() {
+    return Boolean(cafeRainQuestState && cafeRainQuestState.completed)
+      && isAllFreeSceneChallengesPassed()
+      && !Boolean(twoDayTripQuestState && twoDayTripQuestState.completed);
+  }
+
+  function maybeTriggerTwoDayTripInvitation() {
+    if (!canTriggerTwoDayTripQuest()) return false;
+    if (twoDayTripQuestState.triggered) return false;
+    twoDayTripQuestState.triggered = true;
+    saveTwoDayTripQuestState();
+    presentVnTurn({
+      emotion: 'expectant',
+      cantonese_chat: '嘩，你連雨天任務同咁多間店舖單字挑戰都搞掂晒！我哋不如準備出發去「2 日遊」啦～（劇情內容待定，完成後就會解鎖動物園、台場、淺草雷門同晴空塔！）',
+      japanese_demo: '二日間の旅に出かけようか！',
+      romaji: 'Futsuka-kan no tabi ni dekakeyō ka!',
+      kana_units: [['二日間', 'futsuka-kan'], ['の', 'no'], ['旅', 'tabi'], ['に', 'ni'], ['出', 'de'], ['か', 'ka'], ['け', 'ke'], ['よ', 'yo'], ['う', 'u'], ['か', 'ka'], ['！', '']],
+      cantonese_meaning: '【同行口語】「一齊出發去兩日遊好唔好呀？」',
+      cantonese_followup: '',
+      _skipBacklog: true
+    }, true, false);
+    return true;
   }
   function buildCafeRainMorningAskTurn() {
     return {
@@ -3892,6 +3953,19 @@ function stepMouth() {
     });
   }
 
+  const resetTwoDayTripQuestBtn = document.getElementById('resetTwoDayTripQuestBtn');
+  if (resetTwoDayTripQuestBtn) {
+    resetTwoDayTripQuestBtn.addEventListener('click', () => {
+      const keptUnlocked = Array.isArray(twoDayTripQuestState.unlockedEpisodes) ? twoDayTripQuestState.unlockedEpisodes.slice() : [];
+      twoDayTripQuestState = { triggered: false, completed: false, unlockedEpisodes: keptUnlocked };
+      saveTwoDayTripQuestState();
+      if (scenePickerBackdrop && scenePickerBackdrop.classList.contains('open')) {
+        renderScenePickerTab(scenePickerActiveTab);
+      }
+      showToast('🔄 已重設 2 日遊任務進度（13–16 號場景已重新上鎖）');
+    });
+  }
+
   const resetGameTimeBtn = document.getElementById('resetGameTimeBtn');
   if (resetGameTimeBtn) {
     resetGameTimeBtn.addEventListener('click', () => {
@@ -4826,6 +4900,7 @@ function stepMouth() {
         statusEl.textContent = '🎉 挑戰成功！已鎖定「挑戰成功」徽章，可隨時關閉或再玩。';
       }
       showToast(`🎉 「${ch.word}」單字挑戰成功！`);
+      maybeTriggerTwoDayTripInvitation();
       return;
     }
 
@@ -5265,23 +5340,30 @@ function stepMouth() {
 
     const buildMainLocButton = (dest) => {
       const isCurrent = !activeFreeSceneKey && activeBgIndex === dest.scene;
+      const unlocked = isSceneUnlocked(dest.scene);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = isCurrent ? 'scene-option-btn current-loc' : 'scene-option-btn';
-      if (isCurrent) {
+      if (isCurrent || !unlocked) {
         btn.disabled = true;
         btn.setAttribute('aria-disabled', 'true');
-        btn.style.opacity = '0.68';
+        btn.style.opacity = unlocked ? '0.68' : '0.52';
         btn.style.cursor = 'not-allowed';
+        if (!unlocked) {
+          btn.style.borderColor = 'rgba(148, 163, 184, 0.32)';
+          btn.style.background = 'rgba(15, 23, 42, 0.72)';
+        }
       }
+      const badgeText = isCurrent ? '身處此地' : (unlocked ? '前往 ▶' : '完成「2日遊」解鎖');
+      const titlePrefix = unlocked ? `${dest.icon} ` : '🔒 ';
       btn.innerHTML = `
         <div>
-          <div>${dest.icon} ${dest.title}</div>
+          <div>${titlePrefix}${dest.title}</div>
           <div style="font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px;">${dest.pickerSub}</div>
         </div>
-        <span class="scene-option-badge">${isCurrent ? '身處此地' : '前往 ▶'}</span>
+        <span class="scene-option-badge" style="${!unlocked ? 'background:rgba(148,163,184,0.2);color:#cbd5e1;' : ''}">${badgeText}</span>
       `;
-      if (!isCurrent) {
+      if (!isCurrent && unlocked) {
         btn.addEventListener('click', () => {
           scenePickerBackdrop.classList.remove('open');
           if (currentGameHour >= 22) {
@@ -5594,6 +5676,9 @@ function stepMouth() {
         presentVnTurn(buildCafeRainMorningAskTurn(), true, false);
         return;
       }
+      if (maybeTriggerTwoDayTripInvitation()) {
+        return;
+      }
 
       // 第 5 步：自動切換成新場景原本嘅開場對白，並解除輸入鎖定
       if (destFreeScene) {
@@ -5667,6 +5752,10 @@ function stepMouth() {
     if (didSwitchScene) {
       if (!isAirportQuestCompleted()) {
         showToast('請先喺機場交通櫃台完成全部對白任務，先可以前往其他地點！');
+        return;
+      }
+      if (!isSceneUnlocked(targetScene)) {
+        showToast('呢個景點需要先完成「2 日遊」任務先可以自由進出！');
         return;
       }
       if (!timeAlreadyHandled) {

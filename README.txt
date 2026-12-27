@@ -207,3 +207,9 @@ v2.2.8 發布：
 v2.2.9 發布：
 - 修正切換至動物園（13）、台場（14）、淺草雷門（15）、晴空塔（16）時，因 MISAKI_EPISODES 未收錄「前往XX」而跌入 freeChatPool 罐頭對白的問題；改為優先播放各場景專屬 openingTurn。
 - 統一升版至 版本 2.2.9（misaki-app-cache-v2.2.9、?v=2.2.9）。
+
+v2.3.0 發布：
+- 新增 2 日遊任務狀態儲存（misaki_two_day_trip_quest_v1：triggered、completed、unlockedEpisodes）與觸發守衛（完成雨天任務＋8 個自由切換場景單字挑戰，保留探索感、不顯示 X/8 進度）。
+- 地點清單內 13–16 號場景（動物園、台場、淺草雷門、晴空塔）於未完成 2 日遊前顯示 🔒 鎖定灰底，並於 handlePlayerAction 加入防穿透守衛。
+- 設定選單新增「🔄 重設 2 日遊任務」測試掣。
+- 統一升版至 版本 2.3.0（misaki-app-cache-v2.3.0、?v=2.3.0）。
