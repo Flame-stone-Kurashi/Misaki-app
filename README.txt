@@ -184,3 +184,7 @@ v2.2.3 發布：
 v2.2.4 發布：
 - 修正木系咖啡店雨天任務第 2 章（cafe_rain_ch2）完結時誤寫入 'cafe_rain_ch2' 導致「劇情回顧」唔解鎖嘅 Bug：改為寫入對應嘅 cafe_rain_a / cafe_rain_b 分支 key，並於 renderStoryReplayList() 重讀 localStorage。
 - 統一升版至 版本 2.2.4（Service Worker 快取：misaki-app-cache-v2.2.4，資源參數 ?v=2.2.4）。
+
+v2.2.5 發布：
+- 修正木系咖啡店雨天任務分支跳轉至 cafe_rain_ch2 時未記錄 chosenRoute（cafe_rain_a / cafe_rain_b）導致完結後回顧卡唔解鎖嘅 Bug。
+- 統一升版至 版本 2.2.5（Service Worker 快取：misaki-app-cache-v2.2.5，資源參數 ?v=2.2.5）。

@@ -510,8 +510,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.2.4';
-  const ASSET_VER_QUERY = 'v=2.2.4';
+  const APP_VERSION = '版本 2.2.5';
+  const ASSET_VER_QUERY = 'v=2.2.5';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -3143,6 +3143,14 @@ function stepMouth() {
               }
               return;
             }
+            if (activeStoryEpKey === 'cafe_rain_a' || activeStoryEpKey === 'cafe_rain_b') {
+              cafeRainQuestState.chosenRoute = activeStoryEpKey;
+              saveCafeRainQuestState();
+            }
+            if (activeStoryEpKey === 'cafe_rain_a' || activeStoryEpKey === 'cafe_rain_b') {
+              cafeRainQuestState.chosenRoute = activeStoryEpKey;
+              saveCafeRainQuestState();
+            }
             activeStoryEpKey = ch.targetEp;
             activeStoryEpStepIdx = Number(ch.targetStepIdx) || 0;
             renderStoryEpisodeStep(false);
@@ -3342,8 +3350,11 @@ function stepMouth() {
         }
 
         if (ep.category === 'cafe_rain') {
+          const routeFromState = (cafeRainQuestState.chosenRoute === 'cafe_rain_a' || cafeRainQuestState.chosenRoute === 'cafe_rain_b')
+            ? cafeRainQuestState.chosenRoute
+            : '';
           const unlockEpKey = (ep.key === 'cafe_rain_ch2')
-            ? (cafeRainQuestState.chosenRoute || 'cafe_rain_a')
+            ? (routeFromState || 'cafe_rain_a')
             : ep.key;
           cafeRainQuestState.started = true;
           cafeRainQuestState.completed = true;
