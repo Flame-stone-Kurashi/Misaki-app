@@ -180,3 +180,7 @@ v2.2.3 發布：
 - 修正 8 個自由切換場景「單字挑戰」共用之 `wcMicBtn` 錄音流程（`app.js`）：加入 `isWcRecording` 手動完成開關與 `wcTranscriptBuf` 即時字幕，並在 `onerror` 區分 `not-allowed` / `service-not-allowed` 與 `no-speech`，避免第 2、3 次未畀用戶講日文就提早結算扣光次數。
 - 關閉單字挑戰彈窗時同步重置錄音狀態與按鈕文字。
 - 統一升版至 版本 2.2.3（Service Worker 快取：misaki-app-cache-v2.2.3，資源參數 ?v=2.2.3）。
+
+v2.2.4 發布：
+- 修正木系咖啡店雨天任務第 2 章（cafe_rain_ch2）完結時誤寫入 'cafe_rain_ch2' 導致「劇情回顧」唔解鎖嘅 Bug：改為寫入對應嘅 cafe_rain_a / cafe_rain_b 分支 key，並於 renderStoryReplayList() 重讀 localStorage。
+- 統一升版至 版本 2.2.4（Service Worker 快取：misaki-app-cache-v2.2.4，資源參數 ?v=2.2.4）。

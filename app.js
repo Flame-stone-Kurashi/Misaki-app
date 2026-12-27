@@ -510,8 +510,8 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.2.3';
-  const ASSET_VER_QUERY = 'v=2.2.3';
+  const APP_VERSION = '版本 2.2.4';
+  const ASSET_VER_QUERY = 'v=2.2.4';
 
   const BUILTIN_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
@@ -3342,14 +3342,17 @@ function stepMouth() {
         }
 
         if (ep.category === 'cafe_rain') {
+          const unlockEpKey = (ep.key === 'cafe_rain_ch2')
+            ? (cafeRainQuestState.chosenRoute || 'cafe_rain_a')
+            : ep.key;
           cafeRainQuestState.started = true;
           cafeRainQuestState.completed = true;
-          cafeRainQuestState.chosenRoute = ep.key;
+          cafeRainQuestState.chosenRoute = unlockEpKey;
           if (!Array.isArray(cafeRainQuestState.unlockedEpisodes)) {
             cafeRainQuestState.unlockedEpisodes = [];
           }
-          if (!cafeRainQuestState.unlockedEpisodes.includes(ep.key)) {
-            cafeRainQuestState.unlockedEpisodes.push(ep.key);
+          if (!cafeRainQuestState.unlockedEpisodes.includes(unlockEpKey)) {
+            cafeRainQuestState.unlockedEpisodes.push(unlockEpKey);
           }
           saveCafeRainQuestState();
           if (typeof window.upsertMisakiDiaryEntry === 'function') {
@@ -3633,6 +3636,7 @@ function stepMouth() {
 
   function renderStoryReplayList() {
     if (!storyReplayList) return;
+    cafeRainQuestState = loadCafeRainQuestState();
     storyReplayList.innerHTML = '';
     const airportUnlocked = Array.isArray(airportQuestState.unlockedEpisodes) ? airportQuestState.unlockedEpisodes : [];
     const ikeUnlocked = Array.isArray(ikebukuroQuestState.unlockedEpisodes) ? ikebukuroQuestState.unlockedEpisodes : [];
