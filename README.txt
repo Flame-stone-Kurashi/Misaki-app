@@ -192,3 +192,6 @@ v2.2.5 發布：
 v2.2.6 發布：
 - 加入 4 個新場景（動物園、台場、淺草雷門、晴空塔）至 free_scenes.js，均含開場白、重訪白、6 條「我想說」對白、單字挑戰及背景回退保護。
 - 同步更新 free_scenes_voice_matcher.js 與 sw.js 快取清單至 misaki-app-cache-v2.2.6（?v=2.2.6）。
+
+v2.2.6（分流修正）：
+- 將動物園（Scene 13）、台場（Scene 14）、淺草雷門（Scene 15）、晴空塔（Scene 16）移入 locations.js（MISAKI_LOCATIONS → 「景點及其它」分頁），還原 free_scenes.js 僅保留原有 8 個自由切換場景，避免影響既有錄音與自由切換狀態。
