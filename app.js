@@ -512,7 +512,7 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.2.8';
+  const APP_VERSION = '版本 2.2.9';
   const ASSET_VER_QUERY = 'v=2.2.5';
 
   const BUILTIN_BG_PATHS = {};
@@ -640,6 +640,10 @@
       }
     }
   });
+
+  function didSwitchScene_opening(dest) {
+    return Boolean(dest && dest.openingTurn && Number(dest.scene) >= 13);
+  }
 
   function getLocationByScene(sceneNum) {
     return LOCATIONS.find(l => l.scene === sceneNum) || LOCATIONS[0];
@@ -5300,6 +5304,9 @@ function stepMouth() {
             switchScene(6);
             stopAllAudio();
             openSuddenStoryPrompt('izakaya_sauce');
+          } else if (didSwitchScene_opening(dest)) {
+            switchScene(dest.scene);
+            presentVnTurn(dest.openingTurn, true);
           } else {
             handlePlayerAction(dest.prompt, dest.scene, true);
           }
@@ -5700,6 +5707,10 @@ function stepMouth() {
         nextData = poolToUse[freeIdx % poolToUse.length];
         freeIdx++;
       }
+    }
+    if (!nextData && didSwitchScene && targetScene >= 13) {
+      const destLoc = getLocationByScene(targetScene);
+      if (destLoc && destLoc.openingTurn) nextData = destLoc.openingTurn;
     }
     if (nextData) {
       let turnToPresent = nextData;

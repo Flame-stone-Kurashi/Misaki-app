@@ -1,5 +1,5 @@
 // free_scenes.js
-// Misaki App v2.2.8 — 自由切換場景資料定義（8 原有店舖＋4 新景點：動物園、台場、淺草雷門、晴空塔）
+// Misaki App v2.2.9 — 自由切換場景資料定義（8 原有店舖＋4 新景點：動物園、台場、淺草雷門、晴空塔）
 
 window.MISAKI_FREE_SCENES = [
   {

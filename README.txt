@@ -203,3 +203,7 @@ v2.2.7 發布：
 v2.2.8 發布：
 - 修正 locations.js 內動物園（Scene 13）、台場（Scene 14）、淺草雷門（Scene 15）、晴空塔（Scene 16）誤置於 MISAKI_FREE_CHAT_POOL 尾端嘅問題，現已正確移入 window.MISAKI_LOCATIONS（「景點及其它」分頁顯示 12 個場景）。
 - index.html 改為註冊 ./sw.js?v=2.2.8，並統一升版至 版本 2.2.8（misaki-app-cache-v2.2.8、?v=2.2.8）。
+
+v2.2.9 發布：
+- 修正切換至動物園（13）、台場（14）、淺草雷門（15）、晴空塔（16）時，因 MISAKI_EPISODES 未收錄「前往XX」而跌入 freeChatPool 罐頭對白的問題；改為優先播放各場景專屬 openingTurn。
+- 統一升版至 版本 2.2.9（misaki-app-cache-v2.2.9、?v=2.2.9）。
