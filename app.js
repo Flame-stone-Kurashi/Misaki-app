@@ -62,7 +62,9 @@
       stageTimeTint.classList.remove('dusk');
       const _sceneCtx = getCurrentSceneContext();
       const isWindowless = _sceneCtx.windowless;
-      if (!isWindowless && (currentGameHour === 16 || currentGameHour === 18)) {
+      const scId = Number(_sceneCtx.sceneNum);
+      const hasDedicatedDusk = [13, 14, 15, 16].includes(scId) && !missingDuskScenes.has(scId);
+      if (!isWindowless && !hasDedicatedDusk && (currentGameHour === 16 || currentGameHour === 18)) {
         stageTimeTint.classList.add('dusk');
       }
     }
@@ -510,14 +512,17 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.2.6';
+  const APP_VERSION = '版本 2.2.7';
   const ASSET_VER_QUERY = 'v=2.2.5';
 
   const BUILTIN_BG_PATHS = {};
+  const BUILTIN_DUSK_BG_PATHS = {};
   const BUILTIN_EVENING_BG_PATHS = {};
+  const missingDuskScenes = new Set();
   const missingEveningScenes = new Set();
   LOCATIONS.forEach(loc => {
     BUILTIN_BG_PATHS[loc.scene] = `./bg_${loc.scene}.jpg?${ASSET_VER_QUERY}`;
+    BUILTIN_DUSK_BG_PATHS[loc.scene] = `./bg_${loc.scene}_dusk.jpg?${ASSET_VER_QUERY}`;
     BUILTIN_EVENING_BG_PATHS[loc.scene] = `./bg_${loc.scene}_evening.jpg?${ASSET_VER_QUERY}`;
   });
 
@@ -578,6 +583,15 @@
       if (!curSrc || bgFallbackTriedSet.has(curSrc)) return;
       bgFallbackTriedSet.add(curSrc);
 
+      const duskMatch = curSrc.match(/bg_(\d+)_dusk\.(jpg|png)/);
+      if (duskMatch) {
+        const scNum = Number(duskMatch[1]);
+        missingDuskScenes.add(scNum);
+        const fallbackDay = bgDataMap[scNum] || defaultBgCache[scNum];
+        if (fallbackDay) crossfadeBackground(fallbackDay);
+        renderGameTimeUI();
+        return;
+      }
       const eveningMatch = curSrc.match(/bg_(\d+)_evening\.(jpg|png)/);
       if (eveningMatch) {
         const scNum = Number(eveningMatch[1]);
@@ -744,6 +758,9 @@
     const daySrc = bgDataMap[sc] || defaultBgCache[sc];
     if (isNightHours() && !missingEveningScenes.has(sc) && BUILTIN_EVENING_BG_PATHS[sc]) {
       return BUILTIN_EVENING_BG_PATHS[sc];
+    }
+    if ((currentGameHour === 16 || currentGameHour === 18) && !missingDuskScenes.has(sc) && BUILTIN_DUSK_BG_PATHS[sc]) {
+      return BUILTIN_DUSK_BG_PATHS[sc];
     }
     return daySrc;
   }

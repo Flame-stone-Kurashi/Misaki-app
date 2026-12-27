@@ -195,3 +195,7 @@ v2.2.6 發布：
 
 v2.2.6（分流修正）：
 - 將動物園（Scene 13）、台場（Scene 14）、淺草雷門（Scene 15）、晴空塔（Scene 16）移入 locations.js（MISAKI_LOCATIONS → 「景點及其它」分頁），還原 free_scenes.js 僅保留原有 8 個自由切換場景，避免影響既有錄音與自由切換狀態。
+
+v2.2.7 發布：
+- 確認動物園（Scene 13）、台場（Scene 14）、淺草雷門（Scene 15）、晴空塔（Scene 16）已掛載於 locations.js（景點及其它分頁），並於 app.js 加入黃昏 _dusk.jpg 優先讀取與自動回退濾鏡。
+- sw.js 同步加入 13–16 號場景日間、黃昏、夜晚共 12 張圖片快取清單（misaki-app-cache-v2.2.7）。
