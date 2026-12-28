@@ -214,11 +214,17 @@ v2.3.0 發布：
 - 設定選單新增「🔄 重設 2 日遊任務」測試掣。
 - 統一升版至 版本 2.3.0（misaki-app-cache-v2.3.0、?v=2.3.0）。
 
-v2.3.2 發布：
+v2.4.0 發布：
 - 還原 free_scenes.js 內 8 個自由切換場景各 6 條（共 48 條）完整對白與掛載邏輯，並保留 wordChallenge 與背景回退保護。
 - 同步更新 free_scenes_vocab_patch.js 與 free_scenes_voice_matcher.js（保留 extraRomaji 容錯）。
-- 統一升版至 版本 2.3.2（misaki-app-cache-v2.3.2、?v=2.3.2）。
+- 統一升版至 版本 2.4.0（misaki-app-cache-v2.4.0、?v=2.4.0）。
 
-v2.3.2 發布：
-- 修正 v2.3.2 打包時 free_scenes.js 遺漏寫入 window.MISAKI_FREE_SCENE_CHOICES 導致 8 個自由切換場景「我想說…」顯示空白的問題，並經 Node 驗證 8 個場景共 48 條對白全部掛載。
-- 統一升版至 版本 2.3.2（misaki-app-cache-v2.3.2、?v=2.3.2）。
+v2.4.0 發布：
+- 修正 v2.4.0 打包時 free_scenes.js 遺漏寫入 window.MISAKI_FREE_SCENE_CHOICES 導致 8 個自由切換場景「我想說…」顯示空白的問題，並經 Node 驗證 8 個場景共 48 條對白全部掛載。
+- 統一升版至 版本 2.4.0（misaki-app-cache-v2.4.0、?v=2.4.0）。
+
+v2.4.0 發布：
+- 新增完整「2 日遊」9 站劇情（Day 1：木系咖啡店、動物園、壽司店、台場、拉麵店；Day 2：淺草雷門、鰻魚飯專門店、晴空塔、居酒屋），每站含兩段對白與 A/B CG 分歧選項。
+- 2 日遊邀請彈出後加入「出發」／「遲啲先」選擇掣。
+- CG 圖片暫以黑色佔位圖（SVG Data URL）代替，方便先測試流程；完成全部 9 站後自動解鎖 13–16 號場景自由進出。
+- 統一升版至 版本 2.4.0（misaki-app-cache-v2.4.0、?v=2.4.0）。

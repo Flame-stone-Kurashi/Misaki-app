@@ -512,7 +512,7 @@
   };
   let currentEmotion = 'neutral';
 
-  const APP_VERSION = '版本 2.3.2';
+  const APP_VERSION = '版本 2.4.0';
   const ASSET_VER_QUERY = 'v=2.2.5';
 
   const BUILTIN_BG_PATHS = {};
@@ -1455,12 +1455,16 @@ function stepMouth() {
     saveTwoDayTripQuestState();
     presentVnTurn({
       emotion: 'expectant',
-      cantonese_chat: '嘩，你連雨天任務同咁多間店舖單字挑戰都搞掂晒！我哋不如準備出發去「2 日遊」啦～（劇情內容待定，完成後就會解鎖動物園、台場、淺草雷門同晴空塔！）',
+      cantonese_chat: '嘩，你連雨天任務同咁多間店舖單字挑戰都搞掂晒！我哋不如出發去「2 日遊」啦～完成後就會解鎖動物園、台場、淺草雷門同晴空塔自由進出！',
       japanese_demo: '二日間の旅に出かけようか！',
       romaji: 'Futsuka-kan no tabi ni dekakeyō ka!',
       kana_units: [['二日間', 'futsuka-kan'], ['の', 'no'], ['旅', 'tabi'], ['に', 'ni'], ['出', 'de'], ['か', 'ka'], ['け', 'ke'], ['よ', 'yo'], ['う', 'u'], ['か', 'ka'], ['！', '']],
       cantonese_meaning: '【同行口語】「一齊出發去兩日遊好唔好呀？」',
       cantonese_followup: '',
+      storyChoices: [
+        { label: '出發', value: 'two_day_trip_go' },
+        { label: '遲啲先', value: 'two_day_trip_later' }
+      ],
       _skipBacklog: true
     }, true, false);
     return true;
@@ -2480,6 +2484,429 @@ function stepMouth() {
       ]
     },
 
+    two_day_trip_d1_s1: {
+      key: 'two_day_trip_d1_s1',
+      category: 'two_day_trip',
+      shortName: 'Day 1 · 第一站：木系咖啡店',
+      title: '🎬 2 日遊 · Day 1 · 第一站：木系咖啡店',
+      replayTitle: 'Day 1 · 第一站：木系咖啡店',
+      replayDesc: '中目黑木系精品咖啡店',
+      thumb: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+      sub: '中目黑木系精品咖啡店',
+      nextScene: 5,
+      steps: [
+        {
+          id: 'two_day_trip_d1_s1_intro',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 1 / 5 站',
+          text: '早晨呀！呢間舖頭嘅木系裝修係我私心推介，佢哋用嘅係北海道鮮奶，拉花好靚㗎！\n\n我幫你點咗份厚切牛油多士。對咗，如果喺日本落單想叫『走冰』，可以講『氷なし』（Kōri nashi）㗎！',
+          jp: '氷なしでお願いします。',
+          romaji: 'Kōri nashi de onegai shimasu.',
+          kana_units: [],
+          meaning: '【對外丁寧語】「唔該走冰。」',
+          choices: [
+            { label: 'A：好有文青 Feel 喎，你平時成日嚟搵靈感？', targetEp: 'two_day_trip_d1_s1', targetStepIdx: 1 },
+            { label: 'B：即學即用！唔該店員『氷なし』！', targetEp: 'two_day_trip_d1_s1', targetStepIdx: 2 }
+          ]
+        },
+        {
+          id: 'two_day_trip_d1_s1_cga',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 1 / 5 站 · 結局 A',
+          text: '【CG 1A 黑色佔位圖】\n\nMisaki：「係呀，畫插畫畫到卡關嗰陣，我就會坐喺呢個窗邊發下呆。」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d1_s2',
+          btnLabel: '前往下一站 ▶'
+        },
+        {
+          id: 'two_day_trip_d1_s1_cgb',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 1 / 5 站 · 結局 B',
+          text: '【CG 1B 黑色佔位圖】\n（舉起咖啡杯／拉花杯開心大笑）\n\nMisaki：「哇，發音好標準喎！有潛質做東京地膽！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d1_s2',
+          btnLabel: '前往下一站 ▶'
+        }
+      ]
+    },
+    two_day_trip_d1_s2: {
+      key: 'two_day_trip_d1_s2',
+      category: 'two_day_trip',
+      shortName: 'Day 1 · 第二站：動物園',
+      title: '🎬 2 日遊 · Day 1 · 第二站：動物園',
+      replayTitle: 'Day 1 · 第二站：動物園',
+      replayDesc: '上野動物園 · 水豚區',
+      thumb: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+      sub: '上野動物園 · 水豚區',
+      nextScene: 5,
+      steps: [
+        {
+          id: 'two_day_trip_d1_s2_intro',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 2 / 5 站',
+          text: '快啲過嚟睇！成班水豚呆呆滯滯咁浸喺水度，好得意呀！\n\n你睇下隻水豚個樣，係咪好似平時返工返到靈魂出竅嘅你？日文叫呢種呆萌做『癒し系』（治癒系）呀！',
+          jp: '癒し系だね！',
+          romaji: 'Iyashikei da ne!',
+          kana_units: [],
+          meaning: '【同行口語】「好治癒系呢！」',
+          choices: [
+            { label: 'A：喂！邊有咁似，我明明精神奕奕！', targetEp: 'two_day_trip_d1_s2', targetStepIdx: 1 },
+            { label: 'B：幫我同隻水豚影張合照做頭像先！', targetEp: 'two_day_trip_d1_s2', targetStepIdx: 2 }
+          ]
+        },
+        {
+          id: 'two_day_trip_d1_s2_cga',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 2 / 5 站 · 結局 A',
+          text: '【CG 2A 黑色佔位圖】\n\nMisaki：「講笑啫～不過見到佢哋係咪即刻覺得好減壓呢？」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d1_s3',
+          btnLabel: '前往下一站 ▶'
+        },
+        {
+          id: 'two_day_trip_d1_s2_cgb',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 2 / 5 站 · 結局 B',
+          text: '【CG 2B 黑色佔位圖】\n\nMisaki：「無問題！準備好未？一、二、三——『チーズ』（Cheese）！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d1_s3',
+          btnLabel: '前往下一站 ▶'
+        }
+      ]
+    },
+    two_day_trip_d1_s3: {
+      key: 'two_day_trip_d1_s3',
+      category: 'two_day_trip',
+      shortName: 'Day 1 · 第三站：壽司店',
+      title: '🎬 2 日遊 · Day 1 · 第三站：壽司店',
+      replayTitle: 'Day 1 · 第三站：壽司店',
+      replayDesc: '檜木吧枱迴轉壽司店',
+      thumb: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+      sub: '檜木吧枱迴轉壽司店',
+      nextScene: 5,
+      steps: [
+        {
+          id: 'two_day_trip_d1_s3_intro',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 3 / 5 站',
+          text: '我幫你喺平板點咗時令嘅油甘魚同拖羅！記得食壽司唔好成舊反轉點豉油，要用魚生嗰邊斜斜地掂少少就夠啦。\n\n嚟，快啲試下呢件『トロ』（拖羅），睇下係咪真係入口即溶！',
+          jp: 'トロを一つください。',
+          romaji: 'Toro o hitotsu kudasai.',
+          kana_units: [],
+          meaning: '【對外丁寧語】「唔該畀一件拖羅。」',
+          choices: [
+            { label: 'A：真係好鮮甜！唔怪得你特登推介！', targetEp: 'two_day_trip_d1_s3', targetStepIdx: 1 },
+            { label: 'B：學到嘢！差啲成舊飯浸落豉油度。', targetEp: 'two_day_trip_d1_s3', targetStepIdx: 2 }
+          ]
+        },
+        {
+          id: 'two_day_trip_d1_s3_cga',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 3 / 5 站 · 結局 A',
+          text: '【CG 3A 黑色佔位圖】\n\nMisaki：「係咪呢！跟住我搵食實無死錯人！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d1_s4',
+          btnLabel: '前往下一站 ▶'
+        },
+        {
+          id: 'two_day_trip_d1_s3_cgb',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 3 / 5 站 · 結局 B',
+          text: '【CG 3B 黑色佔位圖】\n\nMisaki：「唔緊要呀，第一次嚟好多人都會咁，慢慢習慣就得！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d1_s4',
+          btnLabel: '前往下一站 ▶'
+        }
+      ]
+    },
+    two_day_trip_d1_s4: {
+      key: 'two_day_trip_d1_s4',
+      category: 'two_day_trip',
+      shortName: 'Day 1 · 第四站：台場',
+      title: '🎬 2 日遊 · Day 1 · 第四站：台場',
+      replayTitle: 'Day 1 · 第四站：台場',
+      replayDesc: '台場海濱公園 · 夕陽彩虹大橋',
+      thumb: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+      sub: '台場海濱公園 · 夕陽彩虹大橋',
+      nextScene: 5,
+      steps: [
+        {
+          id: 'two_day_trip_d1_s4_intro',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 4 / 5 站',
+          text: '日落前吹下海風真係好舒服。我每次做插畫做到好大壓力，都會過嚟台場行下。\n\n香港嘅維港夜景好繁華，但呢度有種好開闊嘅感覺。你鍾意邊一種多啲呀？',
+          jp: '海風が気持ちいいね。',
+          romaji: 'Umikaze ga kimochi ii ne.',
+          kana_units: [],
+          meaning: '【同行口語】「海風吹得真係好舒服呢。」',
+          choices: [
+            { label: 'A：各有各靚，不過有你陪住行就最舒服。', targetEp: 'two_day_trip_d1_s4', targetStepIdx: 1 },
+            { label: 'B：呢度好適合放空，成個人即刻輕鬆晒。', targetEp: 'two_day_trip_d1_s4', targetStepIdx: 2 }
+          ]
+        },
+        {
+          id: 'two_day_trip_d1_s4_cga',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 4 / 5 站 · 結局 A',
+          text: '【CG 4A 黑色佔位圖】\n\nMisaki：「突、突然間講啲咁嘅嘢……多謝你呀，我都好開心！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d1_s5',
+          btnLabel: '前往下一站 ▶'
+        },
+        {
+          id: 'two_day_trip_d1_s4_cgb',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 4 / 5 站 · 結局 B',
+          text: '【CG 4B 黑色佔位圖】\n\nMisaki：「係咪呢！偶爾離開下市中心嘅煩囂真係好重要。」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d1_s5',
+          btnLabel: '前往下一站 ▶'
+        }
+      ]
+    },
+    two_day_trip_d1_s5: {
+      key: 'two_day_trip_d1_s5',
+      category: 'two_day_trip',
+      shortName: 'Day 1 · 第五站：拉麵店',
+      title: '🎬 2 日遊 · Day 1 · 第五站：拉麵店',
+      replayTitle: 'Day 1 · 第五站：拉麵店',
+      replayDesc: '東京地道拉麵店',
+      thumb: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+      sub: '東京地道拉麵店',
+      nextScene: 5,
+      steps: [
+        {
+          id: 'two_day_trip_d1_s5_intro',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 5 / 5 站',
+          text: '吹完海風有啲涼，食碗熱辣辣嘅豚骨醬油拉麵就最啱！喺日本食拉麵，吸麵發出『索索』聲係代表好味，唔使唔好意思㗎！\n\n如果覺得湯底太濃，可以同店員講『スープ割り』（加清湯）呀！',
+          jp: 'スープ割りをお願いします。',
+          romaji: 'Sūpu wari o onegai shimasu.',
+          kana_units: [],
+          meaning: '【對外丁寧語】「唔該幫我加清湯。」',
+          choices: [
+            { label: 'A：湯底好濃郁，飲埋成個人暖晒！', targetEp: 'two_day_trip_d1_s5', targetStepIdx: 1 },
+            { label: 'B：大聲吸麵真係幾過癮，感覺特別好食！', targetEp: 'two_day_trip_d1_s5', targetStepIdx: 2 }
+          ]
+        },
+        {
+          id: 'two_day_trip_d1_s5_cga',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 5 / 5 站 · 結局 A',
+          text: '【CG 5A 黑色佔位圖】\n\nMisaki：「係咪好幸福呢？食飽飽返去休息，聽日仲有好多地方要去！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d2_s1',
+          btnLabel: '前往下一站 ▶'
+        },
+        {
+          id: 'two_day_trip_d1_s5_cgb',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 1 · 第 5 / 5 站 · 結局 B',
+          text: '【CG 5B 黑色佔位圖】\n\nMisaki：「哈哈，你已經完全融入日本文化啦！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d2_s1',
+          btnLabel: '前往下一站 ▶'
+        }
+      ]
+    },
+    two_day_trip_d2_s1: {
+      key: 'two_day_trip_d2_s1',
+      category: 'two_day_trip',
+      shortName: 'Day 2 · 第一站：淺草雷門',
+      title: '🎬 2 日遊 · Day 2 · 第一站：淺草雷門',
+      replayTitle: 'Day 2 · 第一站：淺草雷門',
+      replayDesc: '淺草雷門 · 仲見世通',
+      thumb: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+      sub: '淺草雷門 · 仲見世通',
+      nextScene: 5,
+      steps: [
+        {
+          id: 'two_day_trip_d2_s1_intro',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 2 · 第 1 / 4 站',
+          text: '早晨！歡迎嚟到充滿江戶風情嘅淺草。我帶你行小巷避開人潮，順便買新鮮出爐嘅人形燒！\n\n一陣間參拜記得用五円硬幣，因為日文『五円』（Go-en）同『ご縁』（緣分）同音，寓意結下好緣分嘛！',
+          jp: 'ご縁がありますように！',
+          romaji: 'Go-en ga arimasu yō ni!',
+          kana_units: [],
+          meaning: '【祈願語】「希望結下好緣分！」',
+          choices: [
+            { label: 'A：好有意思！一齊去求支籤睇下今日運程！', targetEp: 'two_day_trip_d2_s1', targetStepIdx: 1 },
+            { label: 'B：呢度周圍都係着住和服嘅人，氣氛同尋日完全唔同！', targetEp: 'two_day_trip_d2_s1', targetStepIdx: 2 }
+          ]
+        },
+        {
+          id: 'two_day_trip_d2_s1_cga',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 2 · 第 1 / 4 站 · 結局 A',
+          text: '【CG 6A 黑色佔位圖】\n\nMisaki：「好呀！希望我哋兩個都抽到『大吉』啦！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d2_s2',
+          btnLabel: '前往下一站 ▶'
+        },
+        {
+          id: 'two_day_trip_d2_s1_cgb',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 2 · 第 1 / 4 站 · 結局 B',
+          text: '【CG 6B 黑色佔位圖】\n\nMisaki：「係呀，東京就係有呢種現代同傳統交融嘅魅力！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d2_s2',
+          btnLabel: '前往下一站 ▶'
+        }
+      ]
+    },
+    two_day_trip_d2_s2: {
+      key: 'two_day_trip_d2_s2',
+      category: 'two_day_trip',
+      shortName: 'Day 2 · 第二站：鰻魚飯專門店',
+      title: '🎬 2 日遊 · Day 2 · 第二站：鰻魚飯專門店',
+      replayTitle: 'Day 2 · 第二站：鰻魚飯專門店',
+      replayDesc: '淺草百年鰻魚飯專門店',
+      thumb: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+      sub: '淺草百年鰻魚飯專門店',
+      nextScene: 5,
+      steps: [
+        {
+          id: 'two_day_trip_d2_s2_intro',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 2 · 第 2 / 4 站',
+          text: '嘩，你聞下陣炭燒香氣！淺草一帶出名食傳統關東風鰻魚，師傅會先蒸後烤，所以肉質特別鬆軟！\n\n試下撒少少『山椒』（山椒粉），香味會更加有層次㗎！',
+          jp: '山椒をかけると美味しいよ！',
+          romaji: 'Sanshō o kakeru to oishii yo!',
+          kana_units: [],
+          meaning: '【同行口語】「撒少少山椒粉會好好味呀！」',
+          choices: [
+            { label: 'A：鰻魚入口即化，連啲汁撈飯都一流！', targetEp: 'two_day_trip_d2_s2', targetStepIdx: 1 },
+            { label: 'B：加咗山椒粉真係多咗陣清香，唔會膩！', targetEp: 'two_day_trip_d2_s2', targetStepIdx: 2 }
+          ]
+        },
+        {
+          id: 'two_day_trip_d2_s2_cga',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 2 · 第 2 / 4 站 · 結局 A',
+          text: '【CG 7A 黑色佔位圖】\n\nMisaki：「睇你食得咁開心，我專登一早訂位都值晒啦！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d2_s3',
+          btnLabel: '前往下一站 ▶'
+        },
+        {
+          id: 'two_day_trip_d2_s2_cgb',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 2 · 第 2 / 4 站 · 結局 B',
+          text: '【CG 7B 黑色佔位圖】\n\nMisaki：「你真係識食！呢個係識食之人先知嘅食法嚟㗎。」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d2_s3',
+          btnLabel: '前往下一站 ▶'
+        }
+      ]
+    },
+    two_day_trip_d2_s3: {
+      key: 'two_day_trip_d2_s3',
+      category: 'two_day_trip',
+      shortName: 'Day 2 · 第三站：晴空塔',
+      title: '🎬 2 日遊 · Day 2 · 第三站：晴空塔',
+      replayTitle: 'Day 2 · 第三站：晴空塔',
+      replayDesc: '東京晴空塔天望甲板',
+      thumb: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+      sub: '東京晴空塔天望甲板',
+      nextScene: 5,
+      steps: [
+        {
+          id: 'two_day_trip_d2_s3_intro',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 2 · 第 3 / 4 站',
+          text: '我哋而家企喺 350 米高空呀！你睇嗰邊就係東京鐵塔，天氣好嘅時候仲可以遠眺到富士山㗎！\n\n企喺咁高望落去，係咪覺得平時啲煩惱都變得好渺小呢？',
+          jp: '頑張ろう！',
+          romaji: 'Ganbarō!',
+          kana_units: [],
+          meaning: '【同行口語】「一齊加油！」',
+          choices: [
+            { label: 'A：成個東京喺腳下，風景真係好震撼！', targetEp: 'two_day_trip_d2_s3', targetStepIdx: 1 },
+            { label: 'B：係呀，感覺返去之後又有動力繼續努力！', targetEp: 'two_day_trip_d2_s3', targetStepIdx: 2 }
+          ]
+        },
+        {
+          id: 'two_day_trip_d2_s3_cga',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 2 · 第 3 / 4 站 · 結局 A',
+          text: '【CG 8A 黑色佔位圖】\n\nMisaki：「等陣再遲少少，睇埋黃昏同夜景交接嗰刻仲靚呀！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d2_s4',
+          btnLabel: '前往下一站 ▶'
+        },
+        {
+          id: 'two_day_trip_d2_s3_cgb',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 2 · 第 3 / 4 站 · 結局 B',
+          text: '【CG 8B 黑色佔位圖】\n\nMisaki：「我哋一齊加油！『頑張ろう！』」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: 'two_day_trip_d2_s4',
+          btnLabel: '前往下一站 ▶'
+        }
+      ]
+    },
+    two_day_trip_d2_s4: {
+      key: 'two_day_trip_d2_s4',
+      category: 'two_day_trip',
+      shortName: 'Day 2 · 第四站：居酒屋',
+      title: '🎬 2 日遊 · Day 2 · 第四站：居酒屋',
+      replayTitle: 'Day 2 · 第四站：居酒屋',
+      replayDesc: '東京橫街地道居酒屋',
+      thumb: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+      sub: '東京橫街地道居酒屋',
+      nextScene: 5,
+      steps: [
+        {
+          id: 'two_day_trip_d2_s4_intro',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 2 · 第 4 / 4 站',
+          text: '『お疲れ様でした！』（辛苦晒！）多謝你呢兩日陪我周圍行，同你一齊用廣東話傾偈真係好開心！\n\n兩日咁快就過咗，你有冇邊一站最難忘呀？',
+          jp: 'お疲れ様でした！',
+          romaji: 'Otsukaresama deshita!',
+          kana_units: [],
+          meaning: '【對外丁寧語】「辛苦晒！」',
+          choices: [
+            { label: 'A：最難忘當然係有你做我專屬導遊！', targetEp: 'two_day_trip_d2_s4', targetStepIdx: 1 },
+            { label: 'B：全部都好正，下次再嚟你要帶我去更多隱世好去處！', targetEp: 'two_day_trip_d2_s4', targetStepIdx: 2 }
+          ]
+        },
+        {
+          id: 'two_day_trip_d2_s4_cga',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 2 · 第 4 / 4 站 · 結局 A',
+          text: '【CG 9A 黑色佔位圖】\n\nMisaki：「俾你讚到我咁好……咁你下次一定要再嚟東京搵我呀，一言為定！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: '',
+          btnLabel: '完成 2 日遊旅程 ▶'
+        },
+        {
+          id: 'two_day_trip_d2_s4_cgb',
+          img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'960\' height=\'540\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23000000\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' fill=\'%2364748b\' font-size=\'22\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3ECG Placeholder%3C/text%3E%3C/svg%3E',
+          badge: 'Day 2 · 第 4 / 4 站 · 結局 B',
+          text: '【CG 9B 黑色佔位圖】\n\nMisaki：「無問題！我已經諗好下次帶你去邊度食好西啦，約定你！」',
+          jp: '',
+          isBranchEnding: true,
+          nextEpisodeKey: '',
+          btnLabel: '完成 2 日遊旅程 ▶'
+        }
+      ]
+    },
     izakaya_sauce: {
       key: 'izakaya_sauce',
       category: 'izakaya',
@@ -3360,6 +3787,25 @@ function stepMouth() {
       }
       const _curStepObj = ep.steps[activeStoryEpStepIdx];
       const _isBranchEnding = Boolean(_curStepObj && (_curStepObj.id === 'cr_ch2_2a_care' || _curStepObj.id === 'cr_ch2_2b_door' || _curStepObj.isBranchEnding));
+      if (ep.category === 'two_day_trip' && _isBranchEnding) {
+        if (_curStepObj.nextEpisodeKey && STORY_EPISODES[_curStepObj.nextEpisodeKey]) {
+          startStoryEpisode(_curStepObj.nextEpisodeKey, activeStoryIsReplayMode);
+          return;
+        }
+        if (storyEpisodeBackdrop) storyEpisodeBackdrop.classList.remove('open');
+        if (bottomDock) bottomDock.style.removeProperty('display');
+        if (!activeStoryIsReplayMode) {
+          twoDayTripQuestState.triggered = true;
+          twoDayTripQuestState.completed = true;
+          if (!Array.isArray(twoDayTripQuestState.unlockedEpisodes)) twoDayTripQuestState.unlockedEpisodes = [];
+          if (!twoDayTripQuestState.unlockedEpisodes.includes('two_day_trip')) {
+            twoDayTripQuestState.unlockedEpisodes.push('two_day_trip');
+          }
+          saveTwoDayTripQuestState();
+          showToast('🎉 已完成「2 日遊」！已解鎖動物園、台場、淺草雷門、晴空塔自由進出！');
+        }
+        return;
+      }
       if (!_isBranchEnding && activeStoryEpStepIdx + 1 < ep.steps.length) {
         if (ep.key === 'izakaya_sauce' && izakayaBlindFailedAll && ep.steps[activeStoryEpStepIdx].id === 'iz_okami_blind') {
           activeStoryEpStepIdx = ep.steps.length - 1;
@@ -3594,6 +4040,23 @@ function stepMouth() {
 
   function handleStoryChoiceSelect(choiceObj) {
     if (!choiceObj) return;
+    if (choiceObj.value === 'two_day_trip_go') {
+      startStoryEpisode('two_day_trip_d1_s1', false);
+      return;
+    }
+    if (choiceObj.value === 'two_day_trip_later') {
+      presentVnTurn({
+        emotion: 'neutral',
+        cantonese_chat: '好呀！咁等你準備好再隨時出發啦～',
+        japanese_demo: 'うん、準備ができたらまた出発しようね！',
+        romaji: 'Un, junbi ga dekitara mata shuppatsu shiyō ne!',
+        kana_units: [['う', 'u'], ['ん', 'n'], ['、', ''], ['準備', 'junbi'], ['が', 'ga'], ['で', 'de'], ['き', 'ki'], ['た', 'ta'], ['ら', 'ra'], ['ま', 'ma'], ['た', 'ta'], ['出発', 'shuppatsu'], ['し', 'shi'], ['よ', 'yo'], ['う', 'u'], ['ね', 'ne'], ['！', '']],
+        cantonese_meaning: '【同行口語】「好呀，等你準備好再一齊出發啦！」',
+        cantonese_followup: '',
+        _skipBacklog: true
+      }, true, false);
+      return;
+    }
     if (choiceObj.value === 'cafe_rain_yes') {
       cafeRainQuestState.started = true;
       saveCafeRainQuestState();

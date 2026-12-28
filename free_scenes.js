@@ -1,5 +1,5 @@
 // free_scenes.js
-// Misaki App v2.3.2 — 8 個自由切換場景資料定義（完整 48 條對白＋單字挑戰＋背景回退）
+// Misaki App v2.4.0 — 8 個自由切換場景資料定義（完整 48 條對白＋單字挑戰＋背景回退）
 
 window.MISAKI_FREE_SCENE_CHOICES = {
   unagi_shop: [
