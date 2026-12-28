@@ -1,5 +1,5 @@
 // free_scenes.js
-// Misaki App v2.3.0 — 自由切換場景資料定義（8 原有店舖＋4 新景點：動物園、台場、淺草雷門、晴空塔）
+// Misaki App v2.3.1 — 8 個自由切換場景資料定義（完整 48 條對白＋單字挑戰＋背景回退）
 
 window.MISAKI_FREE_SCENES = [
   {
@@ -8,25 +8,31 @@ window.MISAKI_FREE_SCENES = [
     icon: '🍱',
     title: '鰻魚飯專門店',
     tagText: '📍 鰻魚飯專門店',
-    pickerSub: '關東風蒲燒鰻魚、山椒粉與份量點餐……',
+    pickerSub: '並・上・特上、等候時間、山椒粉與三吃',
+    hours: [],
+    hoursLabel: '全日開放',
+    windowless: true,
     bg: './bg_free_unagi.jpg',
     fallbackBg: './bg_6.jpg',
-    windowless: true,
+    wordChallenge: { word: '鰻魚飯', enPinyin: 'Unajū', jp: 'うな重', romaji: 'Unajū', kana_units: [['う', 'u'], ['な', 'na'], ['重', 'jū']], hint: '試下講「うな重」（unajū）' },
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '嘩，你聞下陣炭燒香氣！呢度食關東風鰻魚飯，想問份量或山椒粉都可以隨時講。',
-      japanese_demo: 'うな重の上を一つください。',
-      romaji: 'Unajū no ue o hitotsu kudasai.',
-      kana_units: [['う', 'u'], ['な', 'na'], ['重', 'jū'], ['の', 'no'], ['上', 'ue'], ['を', 'o'], ['一', 'hito'], ['つ', 'tsu'], ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']],
-      cantonese_meaning: '【對外丁寧語】「唔該畀一份上等鰻魚飯我。」',
-      cantonese_followup: '',
-      choices: []
+      cantonese_chat: '呢間老字號鰻魚飯專門店即點即烤，香氣超誘人！你可以試下問份量等級（並・上・特上）或者等幾耐：',
+      japanese_demo: '上を一つお願いします。あとどのくらいかかりますか？',
+      romaji: 'Jō o hitotsu onegai shimasu. Ato dono kurai kakarimasu ka?',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「唔該要一份『上』等級嘅鰻魚飯。請問大約仲要等幾耐呀？」',
+      cantonese_followup: ''
     },
-    wordChallenge: { word: '鰻魚飯', enPinyin: 'Unajū', jp: 'うな重', romaji: 'Unajū', kana_units: [['う', 'u'], ['な', 'na'], ['重', 'jū']], hint: '試下講「うな重」（unajū）' },
-    dialogueChoices: [
-      { icon: '🍱', label: '點一份上等鰻魚飯', replyTurn: { emotion: 'happy', cantonese_chat: '好呀，直接講「うな重の上を一つください」就得！', japanese_demo: 'うな重の上を一つください。', romaji: 'Unajū no ue o hitotsu kudasai.', kana_units: [['う', 'u'], ['な', 'na'], ['重', 'jū'], ['の', 'no'], ['上', 'ue'], ['を', 'o'], ['一', 'hito'], ['つ', 'tsu'], ['く', 'ku'], ['だ', 'da'], ['さ', 'sa'], ['い', 'i'], ['。', '']], cantonese_meaning: '【對外丁寧語】「唔該畀一份上等鰻魚飯我。」', cantonese_followup: '' } },
-      { icon: '🌿', label: '問有冇山椒粉可以加', replyTurn: { emotion: 'expectant', cantonese_chat: '可以問「山椒はありますか？」！', japanese_demo: '山椒はありますか？', romaji: 'Sanshō wa arimasu ka?', kana_units: [['山椒', 'sanshō'], ['は', 'wa'], ['あ', 'a'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']], cantonese_meaning: '【對外丁寧語】「請問有山椒粉嗎？」', cantonese_followup: '' } }
-    ]
+    revisitTurn: {
+      emotion: 'happy',
+      cantonese_chat: '又返嚟食鰻魚飯啦！今次想試「並」、「上」定係「特上」？',
+      japanese_demo: 'ひつまぶしはありますか？',
+      romaji: 'Hitsumabushi wa arimasu ka?',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「請問有冇鰻魚飯三吃呀？」',
+      cantonese_followup: ''
+    }
   },
   {
     key: 'sushi_shop',
@@ -34,24 +40,31 @@ window.MISAKI_FREE_SCENES = [
     icon: '🍣',
     title: '壽司店',
     tagText: '📍 壽司店',
-    pickerSub: '平板點餐、走芥末與魚生點豉油……',
+    pickerSub: '走芥末、軍艦壽司、平板點餐與數碟結帳',
+    hours: [],
+    hoursLabel: '全日開放',
+    windowless: true,
     bg: './bg_free_sushi.jpg',
     fallbackBg: './bg_6.jpg',
-    windowless: true,
-    openingTurn: {
-      emotion: 'happy',
-      cantonese_chat: '檜木吧枱前食壽司最有氣氛！唔食芥末可以講「わさび抜き」。',
-      japanese_demo: 'わさび抜きでお願いします。',
-      romaji: 'Wasabi nuki de onegai shimasu.',
-      kana_units: [['わ', 'wa'], ['さ', 'sa'], ['び', 'bi'], ['抜', 'nu'], ['き', 'ki'], ['で', 'de'], ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']],
-      cantonese_meaning: '【對外丁寧語】「唔該走芥末。」',
-      cantonese_followup: '',
-      choices: []
-    },
     wordChallenge: { word: '走芥末', enPinyin: 'Wasabi nuki', jp: 'わさび抜き', romaji: 'Wasabi nuki', kana_units: [['わ', 'wa'], ['さ', 'sa'], ['び', 'bi'], ['抜', 'nu'], ['き', 'ki']], hint: '試下講「わさび抜き」（wasabi nuki）' },
-    dialogueChoices: [
-      { icon: '🍣', label: '要求壽司走芥末', replyTurn: { emotion: 'happy', cantonese_chat: '直接講「わさび抜きでお願いします」就得！', japanese_demo: 'わさび抜きでお願いします。', romaji: 'Wasabi nuki de onegai shimasu.', kana_units: [['わ', 'wa'], ['さ', 'sa'], ['び', 'bi'], ['抜', 'nu'], ['き', 'ki'], ['で', 'de'], ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']], cantonese_meaning: '【對外丁寧語】「唔該走芥末。」', cantonese_followup: '' } }
-    ]
+    openingTurn: {
+      emotion: 'expectant',
+      cantonese_chat: '壽司吧台同迴轉帶都好熱鬧！如果唔食得辣，記得同師傅或店員講「走芥末」：',
+      japanese_demo: 'すみません、わさび抜きでお願いします。',
+      romaji: 'Sumimasen, wasabi nuki de onegai shimasu.',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「唔好意思，唔該走芥末。」（〜抜き＝唔要某樣配料）',
+      cantonese_followup: ''
+    },
+    revisitTurn: {
+      emotion: 'happy',
+      cantonese_chat: '壽司吧台仲有位！今次想先叫軍艦壽司定係刺身？',
+      japanese_demo: '軍艦巻きを二貫お願いします。',
+      romaji: 'Gunkanmaki o nikan onegai shimasu.',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「唔該要兩件軍艦壽司。」',
+      cantonese_followup: ''
+    }
   },
   {
     key: 'ramen_shop',
@@ -59,49 +72,63 @@ window.MISAKI_FREE_SCENES = [
     icon: '🍜',
     title: '拉麵店',
     tagText: '📍 拉麵店',
-    pickerSub: '麵硬度、加麵（替玉）與濃淡調整……',
+    pickerSub: '麵硬度、湯底濃淡、加配料與替玉加麵',
+    hours: [],
+    hoursLabel: '全日開放',
+    windowless: true,
     bg: './bg_free_ramen.jpg',
     fallbackBg: './bg_6.jpg',
-    windowless: true,
+    wordChallenge: { word: '加麵', enPinyin: 'Kaedama', jp: '替え玉', romaji: 'Kaedama', kana_units: [['替', 'ka'], ['え', 'e'], ['玉', 'dama']], hint: '試下講「替え玉」（kaedama）' },
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '熱辣辣拉麵上枱！想揀硬少少嘅麵可以講「かためで」。',
-      japanese_demo: '麺はかためでお願いします。',
-      romaji: 'Men wa katame de onegai shimasu.',
-      kana_units: [['麺', 'men'], ['は', 'wa'], ['か', 'ka'], ['た', 'ta'], ['め', 'me'], ['で', 'de'], ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']],
-      cantonese_meaning: '【對外丁寧語】「唔該拉麵要硬少少。」',
-      cantonese_followup: '',
-      choices: []
+      cantonese_chat: '食券機喺門口，交飛嗰陣店員會問你麵硬度同湯底濃淡，你可以直接咁答：',
+      japanese_demo: '麺はカタめ、味は普通でお願いします。',
+      romaji: 'Men wa katame, aji wa futsū de onegai shimasu.',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「麵要硬身啲，味道普通唔該。」',
+      cantonese_followup: ''
     },
-    wordChallenge: { word: '加麵', enPinyin: 'Kaedama', jp: '替え玉', romaji: 'Kaedama', kana_units: [['替', 'ka'], ['え', 'e'], ['玉', 'dama']], hint: '試下講「替え玉」（kaedama）' },
-    dialogueChoices: [
-      { icon: '🍜', label: '要求麵質偏硬', replyTurn: { emotion: 'happy', cantonese_chat: '講「麺はかためでお願いします」就啱晒！', japanese_demo: '麺はかためでお願いします。', romaji: 'Men wa katame de onegai shimasu.', kana_units: [['麺', 'men'], ['は', 'wa'], ['か', 'ka'], ['た', 'ta'], ['め', 'me'], ['で', 'de'], ['お', 'o'], ['願', 'nega'], ['い', 'i'], ['し', 'shi'], ['ま', 'ma'], ['す', 'su'], ['。', '']], cantonese_meaning: '【對外丁寧語】「唔該拉麵要硬少少。」', cantonese_followup: '' } }
-    ]
+    revisitTurn: {
+      emotion: 'happy',
+      cantonese_chat: '又嚟食熱辣辣拉麵！今次想唔想試下加配料或者替玉？',
+      japanese_demo: '替え玉をカタめでお願いします！',
+      romaji: 'Kaedama o katame de onegai shimasu!',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「唔該加一份替玉（麵底），要硬身啲！」',
+      cantonese_followup: ''
+    }
   },
   {
     key: 'apparel_shop',
     category: 'shopping',
-    icon: '👗',
+    icon: '👕',
     title: '服裝店',
     tagText: '📍 服裝店',
-    pickerSub: '試衫、尺碼與換色查詢……',
+    pickerSub: '尺碼、顏色、試穿與免稅櫃台',
+    hours: [],
+    hoursLabel: '全日開放',
+    windowless: true,
     bg: './bg_free_apparel.jpg',
     fallbackBg: './bg_8.jpg',
-    windowless: true,
-    openingTurn: {
-      emotion: 'happy',
-      cantonese_chat: '呢度啲衫款幾啱你，想試身可以問「試着してもいいですか？」！',
-      japanese_demo: '試着してもいいですか？',
-      romaji: 'Shichaku shite mo ii desu ka?',
-      kana_units: [['試着', 'shichaku'], ['し', 'shi'], ['て', 'te'], ['も', 'mo'], ['い', 'i'], ['い', 'i'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']],
-      cantonese_meaning: '【對外丁寧語】「請問可以試穿嗎？」',
-      cantonese_followup: '',
-      choices: []
-    },
     wordChallenge: { word: '試穿', enPinyin: 'Shichaku', jp: '試着', romaji: 'Shichaku', kana_units: [['試', 'shi'], ['着', 'chaku']], hint: '試下講「試着」（shichaku）' },
-    dialogueChoices: [
-      { icon: '👗', label: '問可唔可以試穿', replyTurn: { emotion: 'happy', cantonese_chat: '直接講「試着してもいいですか？」就得！', japanese_demo: '試着してもいいですか？', romaji: 'Shichaku shite mo ii desu ka?', kana_units: [['試着', 'shichaku'], ['し', 'shi'], ['て', 'te'], ['も', 'mo'], ['い', 'i'], ['い', 'i'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']], cantonese_meaning: '【對外丁寧語】「請問可以試穿嗎？」', cantonese_followup: '' } }
-    ]
+    openingTurn: {
+      emotion: 'expectant',
+      cantonese_chat: '呢間服裝店啲剪裁好日系！見到啱心水嘅外套想試穿，可以問店員：',
+      japanese_demo: 'すみません、これ試着してもいいですか？',
+      romaji: 'Sumimasen, kore shichaku shite mo ii desu ka?',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「唔好意思，呢件可唔可以試穿呀？」',
+      cantonese_followup: ''
+    },
+    revisitTurn: {
+      emotion: 'happy',
+      cantonese_chat: '又返嚟睇衫啦！今次想搵邊個尺碼定邊隻顏色？',
+      japanese_demo: 'Mサイズの色違いはありますか？',
+      romaji: 'Emu saizu no irochigai wa arimasu ka?',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「請問 M 碼有冇其他顏色呀？」',
+      cantonese_followup: ''
+    }
   },
   {
     key: 'shoe_shop',
@@ -109,24 +136,31 @@ window.MISAKI_FREE_SCENES = [
     icon: '👟',
     title: '鞋店',
     tagText: '📍 鞋店',
-    pickerSub: '鞋碼、鬆緊度與試著……',
+    pickerSub: '日本 cm 鞋碼、半碼、夾腳與著感',
+    hours: [],
+    hoursLabel: '全日開放',
+    windowless: true,
     bg: './bg_free_shoe.jpg',
     fallbackBg: './bg_8.jpg',
-    windowless: true,
+    wordChallenge: { word: '厘米', enPinyin: 'Senchi', jp: 'センチ', romaji: 'Senchi', kana_units: [['セ', 'se'], ['ン', 'n'], ['チ', 'chi']], hint: '試下講「センチ」（senchi）' },
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '行街最緊要對鞋舒服，想問大一個碼可以講「ワンサイズ上はありますか？」！',
-      japanese_demo: 'ワンサイズ上はありますか？',
-      romaji: 'Wan saizu ue wa arimasu ka?',
-      kana_units: [['ワ', 'wa'], ['ン', 'n'], ['サ', 'sa'], ['イ', 'i'], ['ズ', 'zu'], ['上', 'ue'], ['は', 'wa'], ['あ', 'a'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']],
-      cantonese_meaning: '【對外丁寧語】「請問有冇大一個碼呀？」',
-      cantonese_followup: '',
-      choices: []
+      cantonese_chat: '日本鞋碼一律用厘米（cm／センチ）計算，想問店員有冇啱自己嘅碼可以講：',
+      japanese_demo: '26.5センチはありますか？',
+      romaji: 'Nijū-roku ten go senchi wa arimasu ka?',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「請問有冇 26.5 厘米嘅碼呀？」',
+      cantonese_followup: ''
     },
-    wordChallenge: { word: '厘米', enPinyin: 'Senchi', jp: 'センチ', romaji: 'Senchi', kana_units: [['セ', 'se'], ['ン', 'n'], ['チ', 'chi']], hint: '試下講「センチ」（senchi）' },
-    dialogueChoices: [
-      { icon: '👟', label: '問有冇大一個碼', replyTurn: { emotion: 'happy', cantonese_chat: '可以問「ワンサイズ上はありますか？」！', japanese_demo: 'ワンサイズ上はありますか？', romaji: 'Wan saizu ue wa arimasu ka?', kana_units: [['ワ', 'wa'], ['ン', 'n'], ['サ', 'sa'], ['イ', 'i'], ['ズ', 'zu'], ['上', 'ue'], ['は', 'wa'], ['あ', 'a'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']], cantonese_meaning: '【對外丁寧語】「請問有冇大一個碼呀？」', cantonese_followup: '' } }
-    ]
+    revisitTurn: {
+      emotion: 'happy',
+      cantonese_chat: '又嚟揀波鞋啦！記得試完行兩步睇下有冇夾腳。',
+      japanese_demo: '少しきついので、ハーフサイズ大きいのはありますか？',
+      romaji: 'Sukoshi kitsui node, hāfu saizu ōkii no wa arimasu ka?',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「有少少緊，請問有冇大半碼嘅？」',
+      cantonese_followup: ''
+    }
   },
   {
     key: 'souvenir_shop',
@@ -134,24 +168,31 @@ window.MISAKI_FREE_SCENES = [
     icon: '🎁',
     title: '手信店',
     tagText: '📍 手信店',
-    pickerSub: '賞味期限、獨立包裝與伴手禮……',
+    pickerSub: '賞味期限、分裝袋、限定手信與禮盒包裝',
+    hours: [],
+    hoursLabel: '全日開放',
+    windowless: true,
     bg: './bg_free_souvenir.jpg',
     fallbackBg: './bg_8.jpg',
-    windowless: true,
-    openingTurn: {
-      emotion: 'happy',
-      cantonese_chat: '買手信返香港最緊要睇保存期，可以問「賞味期限はいつまでですか？」！',
-      japanese_demo: '賞味期限はいつまでですか？',
-      romaji: 'Shōmi kigen wa itsu made desu ka?',
-      kana_units: [['賞味期限', 'shōmi kigen'], ['は', 'wa'], ['い', 'i'], ['つ', 'tsu'], ['ま', 'ma'], ['で', 'de'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']],
-      cantonese_meaning: '【對外丁寧語】「請問最佳賞味期限到幾時呀？」',
-      cantonese_followup: '',
-      choices: []
-    },
     wordChallenge: { word: '賞味期限', enPinyin: 'Shōmi kigen', jp: '賞味期限', romaji: 'Shōmi kigen', kana_units: [['賞味', 'shōmi'], ['期限', 'kigen']], hint: '試下講「賞味期限」（shōmi kigen）' },
-    dialogueChoices: [
-      { icon: '🎁', label: '問最佳賞味期限', replyTurn: { emotion: 'happy', cantonese_chat: '直接問「賞味期限はいつまでですか？」！', japanese_demo: '賞味期限はいつまでですか？', romaji: 'Shōmi kigen wa itsu made desu ka?', kana_units: [['賞味期限', 'shōmi kigen'], ['は', 'wa'], ['い', 'i'], ['つ', 'tsu'], ['ま', 'ma'], ['で', 'de'], ['で', 'de'], ['す', 'su'], ['か', 'ka'], ['？', '']], cantonese_meaning: '【對外丁寧語】「請問最佳賞味期限到幾時呀？」', cantonese_followup: '' } }
-    ]
+    openingTurn: {
+      emotion: 'expectant',
+      cantonese_chat: '手信架排到滿滿一牆！買返去送畀朋友或同事，最緊要問清楚保存期同分裝袋：',
+      japanese_demo: 'これ、賞味期限はいつまでですか？',
+      romaji: 'Kore, shōmi kigen wa itsu made desu ka?',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「請問呢款最佳食用日期到幾時呀？」',
+      cantonese_followup: ''
+    },
+    revisitTurn: {
+      emotion: 'happy',
+      cantonese_chat: '又嚟揀手信啦！今次睇下季節限定款定禮盒包裝？',
+      japanese_demo: '小分けの袋をいただけますか？',
+      romaji: 'Kowake no fukuro o itadakemasu ka?',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「可唔可以畀幾個分裝細膠袋我呀？」',
+      cantonese_followup: ''
+    }
   },
   {
     key: 'electronics_shop',
@@ -159,48 +200,70 @@ window.MISAKI_FREE_SCENES = [
     icon: '🔌',
     title: '電器店',
     tagText: '📍 電器店',
-    pickerSub: '海外電壓、保養與免稅查詢……',
-    bg: './bg_free_electronics.jpg',
-    fallbackBg: './bg_4.jpg',
+    pickerSub: '電壓、海外通用、保養期與免稅手續',
+    hours: [],
+    hoursLabel: '全日開放',
     windowless: true,
+    bg: './bg_free_electronics.jpg',
+    fallbackBg: './bg_8.jpg',
+    wordChallenge: { word: '海外', enPinyin: 'Kaigai', jp: '海外', romaji: 'Kaigai', kana_units: [['海', 'kai'], ['外', 'gai']], hint: '試下講「海外」（kaigai）' },
     openingTurn: {
       emotion: 'expectant',
-      cantonese_chat: '買電器返香港記得確認電壓，可以問「海外でも使えますか？」！',
-      japanese_demo: '海外でも使えますか？',
-      romaji: 'Kaigai de mo tsukaemasu ka?',
-      kana_units: [['海外', 'kaigai'], ['で', 'de'], ['も', 'mo'], ['使', 'tsuka'], ['え', 'e'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']],
-      cantonese_meaning: '【對外丁寧語】「請問喺海外都可以用嗎？」',
-      cantonese_followup: '',
-      choices: []
+      cantonese_chat: '日本家電電壓係 100V，同香港 220V 唔同，買風筒或小家電前一定要問清楚：',
+      japanese_demo: 'これは海外でも使えますか？',
+      romaji: 'Kore wa kaigai demo tsukaemasu ka?',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「請問呢件喺海外（香港）都可以用嗎？」',
+      cantonese_followup: ''
     },
-    wordChallenge: { word: '海外', enPinyin: 'Kaigai', jp: '海外', romaji: 'Kaigai', kana_units: [['海', 'kai'], ['外', 'gai']], hint: '試下講「海外」（kaigai）' },
-    dialogueChoices: [
-      { icon: '🔌', label: '問海外電壓支援', replyTurn: { emotion: 'expectant', cantonese_chat: '可以問「海外でも使えますか？」！', japanese_demo: '海外でも使えますか？', romaji: 'Kaigai de mo tsukaemasu ka?', kana_units: [['海外', 'kaigai'], ['で', 'de'], ['も', 'mo'], ['使', 'tsuka'], ['え', 'e'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']], cantonese_meaning: '【對外丁寧語】「請問喺海外都可以用嗎？」', cantonese_followup: '' } }
-    ]
+    revisitTurn: {
+      emotion: 'happy',
+      cantonese_chat: '又嚟睇電器啦！記得睇清楚電壓標示同免稅條件。',
+      japanese_demo: '免税の手続きはどこですか？',
+      romaji: 'Menzei no tetsuzuki wa doko desu ka?',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「請問免稅手續喺邊度辦理呀？」',
+      cantonese_followup: ''
+    }
   },
   {
     key: 'anime_toy_shop',
     category: 'shopping',
-    icon: '🧸',
+    icon: '🎮',
     title: '動漫玩具店',
     tagText: '📍 動漫玩具店',
-    pickerSub: '限定商品、庫存與扭蛋兌換……',
+    pickerSub: '兌散銀扭蛋、限定版存貨、未開封與二手',
+    hours: [],
+    hoursLabel: '全日開放',
+    windowless: true,
     bg: './bg_free_anime.jpg',
     fallbackBg: './bg_4.jpg',
-    windowless: true,
-    openingTurn: {
-      emotion: 'happy',
-      cantonese_chat: '呢度好多限定模型同公仔，想問有冇貨可以講「在庫はありますか？」！',
-      japanese_demo: '在庫はありますか？',
-      romaji: 'Zaiko wa arimasu ka?',
-      kana_units: [['在庫', 'zaiko'], ['は', 'wa'], ['あ', 'a'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']],
-      cantonese_meaning: '【對外丁寧語】「請問有存貨嗎？」',
-      cantonese_followup: '',
-      choices: []
-    },
     wordChallenge: { word: '存貨', enPinyin: 'Zaiko', jp: '在庫', romaji: 'Zaiko', kana_units: [['在', 'zai'], ['庫', 'ko']], hint: '試下講「在庫」（zaiko）' },
-    dialogueChoices: [
-      { icon: '🧸', label: '問有冇存貨', replyTurn: { emotion: 'happy', cantonese_chat: '直接問「在庫はありますか？」！', japanese_demo: '在庫はありますか？', romaji: 'Zaiko wa arimasu ka?', kana_units: [['在庫', 'zaiko'], ['は', 'wa'], ['あ', 'a'], ['り', 'ri'], ['ま', 'ma'], ['す', 'su'], ['か', 'ka'], ['？', '']], cantonese_meaning: '【對外丁寧語】「請問有存貨嗎？」', cantonese_followup: '' } }
-    ]
-  },
+    openingTurn: {
+      emotion: 'expectant',
+      cantonese_chat: '一入到動漫玩具店就好興奮！門口成排扭蛋機，唔夠硬幣可以先問店員兌散銀：',
+      japanese_demo: 'すみません、両替できますか？',
+      romaji: 'Sumimasen, ryōgae dekimasu ka?',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「唔好意思，請問可以兌散銀（紙幣換硬幣）嗎？」',
+      cantonese_followup: ''
+    },
+    revisitTurn: {
+      emotion: 'happy',
+      cantonese_chat: '又嚟尋寶啦！今次想扭蛋定係問限定版存貨？',
+      japanese_demo: 'この限定品の在庫はありますか？',
+      romaji: 'Kono genteihin no zaiko wa arimasu ka?',
+      kana_units: [],
+      cantonese_meaning: '【對外丁寧語】「請問呢款限定品仲有冇存貨呀？」',
+      cantonese_followup: ''
+    }
+  }
 ];
+
+if (Array.isArray(window.MISAKI_FREE_SCENES) && window.MISAKI_FREE_SCENE_CHOICES) {
+  window.MISAKI_FREE_SCENES.forEach(sc => {
+    if (sc && sc.key && window.MISAKI_FREE_SCENE_CHOICES[sc.key]) {
+      sc.dialogueChoices = window.MISAKI_FREE_SCENE_CHOICES[sc.key];
+    }
+  });
+}
